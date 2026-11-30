@@ -2,25 +2,26 @@
 Updated: 2026-11-30
 
 **Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
-**Branch:** main
+**Branch:** res/agent-decision-models-v0.2-reconciliation
 
 ## Phase checklist
-- [x] Workspace scaffold; scoring.py, messages.py (ledger+bucket), stats.py, splits + tests (8 previously reported; not rerun here)
-- [x] Supervisor clarified Agentic AI means autonomous multi-agent systems; LLM planner not required
+- [x] Supervisor clarified Agentic AI means autonomous multi-agent systems
 - [x] Multi-agent system specification v0.1 committed
-- [x] [RES] Agent Decision Models v0.1 drafted and handed off to [ENG] for feasibility review
-- [ ] [ENG] review and implementation contract
-- [ ] Researcher approval of mathematical model and proposed decisions
-- [ ] [CDX] implementation after approval
-- [ ] Phase 1: load FD001, verify 100 engines, cycle-count sanity check
-- [ ] Phase 2: frozen predictor + full-reporting reference
-- [ ] Phases 3-6: baselines, agents, preregistered comparisons, analysis and writing
+- [x] Agent Decision Models v0.1 preserved as historical draft
+- [x] [ENG] independent v0.1 review completed (commit 9d62e94)
+- [x] [RES] ten ENG research questions reconciled in draft Agent Decision Models v0.2
+- [x] [RES] detailed ENG response and second-review handoff prepared
+- [ ] [ENG] independent v0.2 review
+- [ ] Researcher approval of v0.2 and proposed D-005–D-012
+- [ ] [CDX] implementation only after approval
+- [ ] Phase 1 FD001 validation; Phase 2 frozen predictor/reference; Phases 3-6 experiments and analysis
 
 ## Open questions
-- Decision-value estimator, loss weights, urgency profiles and sender thresholds.
-- Packet sizes, budget grid, burst cap, initial bucket and refill/event ordering.
-- Alarm semantics and failure-cycle decision ordering.
-- PREREG.md remains unlocked; no final held-out experiments authorised.
+- Cross-fitted predictor outputs for value-table training and train/evaluation distribution alignment.
+- Numerical loss profiles, fixed-age continuation, state bins, support/smoothing/uncertainty and sender thresholds.
+- Packet sizes, token rate/burst, full initial balance and bootstrap packet.
+- Alarm sink boundary, reply-reset treatment interpretation and final preregistration.
+- experiments/PREREG.md remains unlocked; no held-out final experiments authorised.
 
 ## Next action
-[ENG] review proposal/agent_decision_models_v0.1.md and return feasibility findings plus implementation contract. No code changes until researcher approval.
+[ENG] independently review proposal/agent_decision_models_v0.2.md and return a classified feasibility report. No CDX implementation until researcher approval.
