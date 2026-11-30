@@ -22,13 +22,17 @@ This file is the master execution order. `context/01_STATE.md` is the live statu
 - ENG independently inspected the specification, decision log, brief, preregistration, state, roadmap, configuration and existing code scaffold.
 - ENG review report and provisional implementation contract prepared.
 
-### Current ENG verdict
-**Phase 1 is NOT CLEARED.** The review found:
-1. D-015 simultaneous upper-confidence-bound bootstrap tail has the wrong sign in Section 4.8.3.
-2. Section 17.6 contains stale statements contradicting the approved D-005–D-015 dispositions and current PREREG status.
-3. (V_0) support handling is incomplete when feasible no-request action estimates are unsupported.
-4. (C_{mass}) has an undefined denominator case when an engine has zero scored branch forecasts.
-5. D-014's (n_{shift,min}) needs a per-fold versus pooled persistent-engine-cluster definition before allocation.
+### Current ENG verdict and scope control
+**Only two immediate critical corrections return to RES:**
+1. **ENG-001 — Critical mathematical correction:** reverse the bootstrap error sign in the D-015 simultaneous upper confidence bound in Section 4.8.3. The current sign can invalidate the learned-deviation eligibility rule.
+2. **ENG-002 — Critical record correction:** remove the stale Section 17.6 statements that contradict the approved decision statuses and the current unlocked PREREG.
+
+The remaining review observations are retained, but they are **phase-specific follow-ups, not reasons for another broad specification revision now**:
+- **ENG-003 (`V_0` support handling):** resolve before implementing the request-value comparison/decision branch.
+- **ENG-004 (`C_{mass}` zero-score case):** resolve before locking or running the independent-validation acceptance gate.
+- **ENG-005 (`n_{shift,min}` cluster definition):** resolve before the Phase 3 D-014 allocation/precision analysis.
+
+No new research-design cycle is requested. RES should make the smallest possible erratum or successor correction for ENG-001 and ENG-002 only; preserve v0.2.3 unchanged. ENG then verifies only those two critical corrections. Other findings remain visible in the review report and are addressed at their roadmap gates.
 
 Review: `handoffs/ENG_review_agent_decision_models_v0.2.3.md`  
 Provisional contract: `handoffs/ENG_implementation_contract_v0.1.md`
@@ -68,24 +72,25 @@ RES proposes; the researcher approves; ENG verifies; CDX implements only the aut
 - D-014 independent engine-disjoint validation principle approved; allocation deferred.
 - v0.2.3 and unlocked PREREG published.
 
-### Phase 1 — ENG consistency review and implementation contract
+### Phase 1 — Critical ENG corrections
 
-**Status: REVIEW COMPLETED — BLOCKED PENDING RES CORRECTIONS**
+**Status: TWO CRITICAL CORRECTIONS RETURNED TO RES**
 
-**RES must:**
-1. Correct the D-015 UCB bootstrap tail/sign.
-2. Remove stale Section 17.6 approval/status language in a successor specification; preserve v0.2.3 unchanged.
-3. Define support-aware (V_0) and request-value fallback semantics.
-4. Define the zero-scored-engine treatment for (C_{mass}) and the validation gate.
-5. Clarify (n_{shift,min}) as per-fold and/or pooled unique persistent-engine count, with precision analysis matching the repeated-fold clustering.
+**RES action — limited to:**
+1. Correct the D-015 bootstrap upper-bound sign (ENG-001).
+2. Correct the stale approval/status statements in Section 17.6 (ENG-002).
 
-**ENG then:** re-review the successor and update the contract. Do not select numerical values or allocations.
+Do not reopen the research design, introduce new methodological revisions, or select numerical settings. Preserve v0.2.3 as the historical baseline. A minimal erratum or narrowly scoped successor is sufficient.
 
-**Phase 1 exit gate:** no unresolved implementation-blocking ambiguity; specification, decision log, brief and unlocked PREREG agree; researcher explicitly approves the restricted development-only scope.
+**ENG action:** verify only ENG-001 and ENG-002 after RES publishes the correction. No repeated full review is required unless the correction introduces a new material inconsistency.
+
+**Phase 1 exit gate:** the D-015 upper confidence bound is mathematically correct; approval records are consistent; the researcher authorises the restricted development scope.
+
+ENG-003, ENG-004 and ENG-005 remain recorded as phase-specific implementation/validation/allocation gates. They must be resolved only before the affected component is implemented or the relevant later phase begins; they do not trigger another broad revision now.
 
 ### Phase 2 — Restricted development pipeline
 
-**Status: BLOCKED — requires Phase 1 clearance and researcher authorisation**
+**Status: READY AFTER ENG-001/ENG-002 VERIFICATION AND RESEARCHER AUTHORISATION**
 
 Permitted after approval:
 - Verify environment, dependencies and tests.
@@ -94,6 +99,7 @@ Permitted after approval:
 - Implement counterfactual branch generation and four-outcome scorer.
 - Implement central SharedBudgetManager, exact token accrual, packet ledger and atomic request/reply.
 - Implement deterministic replay, event traces and support/fallback instrumentation.
+- Keep the request-value decision branch gated until ENG-003 is resolved; do not invent unsupported-action values.
 - Add leakage, engine-isolation, accounting, event-order and deterministic-replay tests.
 
 Prohibited: (D_{shift}) inspection/tuning, outer-test selection, invented parameters, final performance claims, or D-013 activation.
@@ -162,4 +168,4 @@ Values currently present in `configs/default.yaml` for packet costs, budget grid
 - Append only researcher-approved decisions to `context/02_DECISIONS.md`.
 - Never claim another role has approved or received work without repository evidence.
 
-**Immediate next action:** RES publishes a successor specification resolving ENG-001–ENG-005; ENG then performs the Phase 1 re-review. CDX must not start implementation.
+**Immediate next action:** RES makes only the two critical corrections (ENG-001 and ENG-002); ENG verifies those corrections; the researcher then authorises the restricted Phase 2 scope. Address ENG-003/004/005 only at their named roadmap gates. Do not start unauthorised implementation.
