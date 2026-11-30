@@ -30,55 +30,36 @@ These are proposed methodological decisions, not approved decisions. No frozen c
 
 ### R1. Decision-value estimator target and continuation policy
 
-**ENG concern:** The value of WAIT and REQUEST is underdetermined unless the continuation policy is fixed. ENG recommends estimating four-outcome distributions and applying the profile loss vector.
+**ENG concern:** WARN, WAIT and REQUEST require a reproducible terminal-outcome target and a fixed continuation convention.
 
-**RES answer: accepted, with the following formal definition.**
-
-Use the fixed-age push–pull comparator mu_theta as the reference continuation policy. For each monitor-observable state z, budget b and first action a in {WARN, WAIT, REQUEST}, estimate:
+**RES answer: accepted.** Estimate four-outcome distributions and apply the profile-specific loss vector:
 
 \[
-q_y^{\mu_\theta}(z,b,a)
-=
-P(Y^{a,\mu_\theta}=y\mid z,b),
-\quad y\in\{P,T,L,M\}.
+q_y^{\pi^{post}_\theta,\mu_\theta}(z,b,a)
+=P(Y^{a,\pi^{post}_\theta,\mu_\theta}=y\mid z,b),
+\qquad
+Q_\theta(z,b,a)=\sum_yq_y(z,b,a)\ell_\theta(y).
 \]
 
-Then calculate:
+WARN and WAIT branches follow \(\mu_\theta\) after the first action. REQUEST receives the current-cycle \(p_t\), applies the fixed post-reply threshold rule \(\pi^{post}_\theta\) exactly once, then follows \(\mu_\theta\) from the next cycle.
+
+**Correction to the previous v0.2 draft:** do not choose a fold-specific learned \(\nu_\theta=\arg\min(Q_{WARN},Q_{WAIT})\) when generating REQUEST labels. That creates a mismatch if the deployed post-reply rule is fitted on all development engines. Instead define one deterministic rule, shared by every training branch and held-out deployment:
 
 \[
-Q_\theta^{\mu_\theta}(z,b,a)
-=
-\sum_y q_y^{\mu_\theta}(z,b,a)\ell_\theta(y).
+\pi^{post}_\theta(z^+,b^+)=
+\begin{cases}
+WARN,&r^+\geq\tau_\theta\text{ and alarm affordable},\\
+WAIT,&\text{otherwise}.
+\end{cases}
 \]
 
-The estimator therefore stores/estimates the four outcome probabilities, not only a scalar expected loss. This permits one empirical outcome model to be evaluated under different simulated urgency profiles.
+This is the warning-threshold component of the fixed-age reference policy. It is not learned separately or changed across cross-fitting folds. The decision-aware monitor learns whether to REQUEST before receiving the reply; after a successful reply it uses this same fixed rule. Thus the counterfactual REQUEST target and deployed post-reply behaviour are identical by construction.
 
-**Continuation convention:**
+Training uses development-engine counterfactual replay, equal-engine weighting and the unchanged first-warning scorer. The offline failure cycle supplies the terminal label only; no future information enters the runtime state. No separate reply-distribution predictor is required.
 
-- WARN: issue the warning now; terminal outcome is scored.
-- WAIT: wait this cycle, then follow mu_theta from the next cycle.
-- REQUEST: acquire current-cycle p_t, apply nu_theta once (the lower estimated-loss WARN/WAIT choice using the updated semantic state and post-transaction budget), then follow mu_theta from the next cycle.
+The decision-aware monitor is a repeated one-step rollout relative to \(\mu_\theta\), not an exact POMDP solution. Held-out replay evaluates the actual deployed policy.
 
-The fixed-age continuation includes the same edge sender policy and preregistered warning/request thresholds. It is fixed before held-out evaluation.
-
-The decision-aware policy repeatedly chooses a one-step action using these Q values. This is a rollout/one-step policy-improvement heuristic, not exact POMDP optimisation. No optimality guarantee is claimed; its value is assessed by held-out replay.
-
-**Training procedure:**
-
-1. Preserve the existing outer engine-level folds.
-2. Use development engines only to generate monitor-observable states.
-3. Generate WARN and WAIT branches on the same observed engine trajectory under mu_theta.
-4. Fit WARN/WAIT outcome values, then use engine-grouped cross-fitting to select nu_theta for REQUEST branches; the request branch receives current-cycle p_t, applies nu_theta once, then follows mu_theta from the next cycle.
-5. Use the offline failure cycle only to assign each branch's terminal outcome.
-6. Estimate outcome frequencies with equal-engine weighting within each state/action cell.
-7. Use tune engines for state bins, smoothing, support thresholds and fallback selection.
-8. Freeze the estimator before held-out replay.
-
-The state key may contain received risk, message age, received-risk changes, profile, budget state and action feasibility. It may not contain raw sensors, untransmitted risk values, true RUL, future sensor values or held-out labels.
-
-For request branches, the current p_t is known to the offline branch generator because the edge has observed the current sensor row. At runtime, the monitor sees it only after the request/reply. Fit WARN/WAIT values first; use engine-grouped cross-fitting of those values to select nu_theta for each development request branch; then estimate REQUEST outcome distributions by direct branch replay. This avoids a separate conditional reply-distribution predictor and avoids using an engine's own outcome to choose its post-reply action.
-
-**Additional safeguard:** development risk outputs used to train the value estimator should be out-of-engine predictions from the same frozen predictor specification, preferably by engine-grouped cross-fitting. [ENG] must assess computational feasibility and the training/evaluation risk-output distribution shift. The outer predictor used for held-out evaluation remains fixed and identical across policies.
+**Predictor safeguard:** value-estimator training may use engine-grouped out-of-engine risk predictions from the same frozen predictor specification, but the resulting predictor-output distribution shift must be validated as specified in the v0.2 Section 4.7. This is separate from the fixed post-reply rule; cross-fitting must not change \(\pi^{post}_\theta\).
 
 ### R2. Meaning of the single-predictor constraint
 
@@ -101,27 +82,21 @@ It:
 
 This is compatible with the intended frozen-predictor control, provided “one predictor” means one sensor-based degradation predictor rather than prohibiting all downstream statistical decision models. V0.2 makes this distinction explicit. If the supervisor rejects this interpretation, implementation must stop and return to [RES].
 
-### R3. Sparse/unseen states and uncertainty
+### R3. Sparse/unseen states, uncertainty and engine-time representation
 
-**RES answer: use engine-level support, hierarchical backoff and a reference-policy fallback.**
+**RES answer: use a strictly monitor-observable state, engine-clustered support and a paired-loss upper-confidence-bound rule.**
 
-Required procedure:
+The primary state contains: no-message indicator; latest delivered risk; age of that risk in observed cycles; change between the two latest delivered risks; last delivery type (bootstrap/push/reply); exact or binned shared balance; active profile; and action-feasibility mask.
 
-1. Count unique contributing engines for every state/action cell; cycle rows alone are not support.
-2. Estimate uncertainty by resampling engines.
-3. Use a fixed backoff hierarchy:
-   - exact cell;
-   - remove received-risk-change bin;
-   - coarsen adjacent age bins;
-   - coarsen adjacent risk bins;
-   - coarsen budget only within the same action-feasibility class.
-4. Preserve no-message state and urgency profile.
-5. If support/uncertainty remains unacceptable, use the fixed-age reference action mu_theta.
-6. Record support, pooling level, uncertainty and fallback use.
+The absolute engine cycle \(t\) is a replay coordinate only. It is used to order events, compute information age and score offline lead time, but is not a value-estimator feature. Engine ID is only a cluster/pairing key. Do not include total engine length, failure cycle, true RUL, \(t/F_e\), percentage lifetime elapsed or any future-derived variable. This is consistent with the proposal's exclusion of percentage-of-lifetime features.
 
-Use engine-clustered confidence intervals for the four outcome probabilities and derived expected loss. Use a cell only when unique-engine support and uncertainty width meet preregistered criteria; otherwise back off to a supported parent cell, and if none qualifies, execute mu_theta. The confidence level, minimum engine support, smoothing and maximum uncertainty width must be tuned on development engines and preregistered.
+For a state cell \(c\), candidate action \(a\) and fixed-age reference action \(a_\mu\), calculate the per-engine paired difference in terminal warning loss. Resample engine IDs with replacement, retaining all cycle rows and paired branches within each sampled engine. A deviation is eligible only when:
+- unique contributing engines \(\geq n_{\min}\); and
+- the one-sided \(1-\alpha\) cluster-bootstrap upper confidence bound for the paired loss difference \(Q(a)-Q(a_\mu)\) is strictly below zero.
 
-Use engine-weighted multiclass Brier score and outcome-wise calibration summaries on tune engines. Do not calibrate on held-out outcomes.
+If the exact cell fails, apply the fixed backoff order: remove risk-change bin; merge nearest information-age bins; merge nearest received-risk bins; then coarsen budget bins only within the same feasibility class. Preserve profile, no-message indicator, last-delivery type and feasibility class. If no parent passes both criteria, use \(a_\mu\). If multiple deviations pass, select the lowest estimated loss, then apply the preregistered tie rule.
+
+The numerical \(n_{\min}\), \(\alpha\), bootstrap repetitions, bin boundaries and smoothing settings remain preregistration parameters. No cycle-row count substitutes for unique-engine support.
 
 ### R4. Hard budget versus separate byte-price term
 
@@ -249,9 +224,17 @@ Thus G is the nominal refill rate, not a strict maximum for every 100-cycle inte
 
 Use exact fractional accrual (for integer G, hundredths of a byte) rather than per-cycle rounding.
 
-### 3.2 Predictor-output optimism in value-table training
+### 3.2 Predictor-output distribution-shift validation
 
-If the value estimator is trained on risk estimates produced in-sample by a predictor fitted on those same engines, its semantic-state distribution may be overoptimistic. V0.2 recommends engine-grouped out-of-engine predictions for value-table training, followed by the fold predictor fitted on all development engines for held-out policy evaluation. [ENG] must review the computational and distribution-alignment implications.
+Out-of-engine/cross-fitted risk predictions used to train the value estimator may come from predictors trained on fewer engines than the final fold predictor used at deployment. This can shift the distribution of semantic risk states.
+
+Use the independent inner tune engines as an out-of-sample probe. On the same tune engine-cycle rows, compare:
+- \(p^{full}\), produced by the final fold predictor trained on all permitted predictor-fit engines; and
+- \(p^{cf}\), produced by the fold predictor assigned using the same deterministic fold rule as training OOF predictions.
+
+Also compare the OOF training-output distribution with \(p^{full}\) on tune engines. Report engine-weighted mean, standard deviation and quantiles; KS and Wasserstein-1 distances; changes in warning-threshold crossing rates; and Brier/reliability summaries against the offline 30-cycle target. Use engine-clustered bootstrap intervals. Predefine practical tolerances before viewing outer held-out outcomes. Do not recalibrate the frozen predictor on held-out engines.
+
+If the shift exceeds tolerance, stop and return to [RES]. A possible fallback is an engine-disjoint predictor-fit/value-estimator arrangement in which the same frozen predictor artifact generates both value-estimator training inputs on separate engines and held-out inputs. That fallback changes the predictor fitting-engine allocation and requires explicit researcher approval; it does not change predictor family, target, features, engine-level split-before-windowing or the requirement that all policies share one predictor artifact.
 
 ### 3.3 Same-cycle request/reply is an idealised simulation assumption
 
