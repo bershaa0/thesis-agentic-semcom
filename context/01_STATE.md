@@ -6,23 +6,24 @@ Updated: 2026-11-30
 
 ## Phase checklist
 - [x] Supervisor clarified Agentic AI means autonomous multi-agent systems
-- [x] Multi-agent system specification v0.1 committed
-- [x] Agent Decision Models v0.1 preserved as historical draft
-- [x] [ENG] independent v0.1 review completed (commit 9d62e94)
-- [x] [RES] ten ENG research questions reconciled in draft Agent Decision Models v0.2
-- [x] [RES] detailed ENG response and second-review handoff prepared
-- [x] [RES] five targeted v0.2 corrections: post-reply target alignment, predictor-output shift validation, state/time definition, paired-bootstrap backoff, opportunity-cost theorem
-- [ ] [ENG] independent review of corrected v0.2, including five targeted RES clarifications
-- [ ] Researcher approval of v0.2 and proposed D-005–D-013 (D-013 conditional and unapproved)
-- [ ] [CDX] implementation only after approval
-- [ ] Phase 1 FD001 validation; Phase 2 frozen predictor/reference; Phases 3-6 experiments and analysis
+- [x] Multi-agent system specification v0.1 committed; historical v0.1 preserved
+- [x] [ENG] initial v0.1 review completed
+- [x] [RES] Agent Decision Models v0.2 reconciled with initial ENG review
+- [x] [RES] five targeted corrections completed
+- [x] [ENG] independent review of five corrections completed (3 feasible as written; 2 feasible with clarification; none infeasible)
+- [x] [RES] joint state occupancy, independent shift validation, lookup/fallback rates, finite comparison family, row-specific reference pairing and positive-weight simultaneous bootstrap incorporated
+- [x] [RES] response to ENG findings and final ENG handoff published
+- [ ] [ENG] final implementation-readiness review of consolidated v0.2
+- [ ] Researcher approval of v0.2 and proposed D-005–D-015 (D-013 conditional and unapproved)
+- [ ] Preregistration approval; no preregistration changes made
+- [ ] [CDX] implementation only after researcher approval
 
 ## Open questions
-- Predictor OOF-versus-final output shift must pass preregistered tune-engine diagnostics; otherwise return for an approved disjoint fit arrangement (**FROZEN CHOICE AFFECTED** if invoked; proposed D-013 is unapproved).
-- Numerical loss profiles, fixed-age continuation, state bins, n_min/alpha/bootstrap settings, smoothing and sender thresholds.
-- Packet sizes, token rate/burst, full initial balance and bootstrap packet.
-- Alarm sink boundary, reply-reset treatment interpretation and final preregistration.
-- experiments/PREREG.md remains unlocked; no held-out final experiments authorised.
+- FD001 engine count adequacy for disjoint D_pred, D_tune, D_shift and D_test roles and the finite comparison family.
+- Empirical values for bins, n_min, alpha, bootstrap repetitions, shift/calibration/fallback tolerances and warning/request thresholds.
+- Positive-weight cluster bootstrap is asymptotic; small-sample adequacy must be assessed.
+- D-013 remains conditional; if invoked, FROZEN CHOICE AFFECTED and explicit researcher approval required.
+- experiments/PREREG.md and context/02_DECISIONS.md remain unchanged.
 
 ## Next action
-[ENG] independently review proposal/agent_decision_models_v0.2.md and return a classified feasibility report. No CDX implementation until researcher approval. D-013 is conditional only and remains unapproved.
+[ENG] perform final implementation-readiness review of proposal/agent_decision_models_v0.2.md and handoffs/RES_to_ENG_final_agent_decision_models_v0.2.md. [CDX] remains blocked.
