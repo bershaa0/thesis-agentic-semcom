@@ -82,7 +82,7 @@ Before opening \(D_{shift}\), preregister tolerances for marginal risk metrics, 
 
 **ENG finding:** The fixed-age reference action may vary across rows within one binned cell.
 
-**RES resolution:** For candidate \(a\), the matched row set includes only rows where \(a\) is feasible and differs from the actual row-specific \(a_\mu(z_{e,t},B_{e,t})\). On each such row, candidate loss is paired against the branch under that row's actual reference action. Rows where candidate \(a\) already equals the reference are excluded from both sides and reported separately; they are not inserted as zero differences.
+**RES resolution:** For candidate \(a\), the matched row set includes only rows where \(a\) is feasible and differs from the actual row-specific \(a_\mu(z_{e,t},B_{e,t})\). Define the exact unbinned monitor state separately from its binned cell key. The row-specific reference action is evaluated on that exact monitor state and exact budget, not on the cell label. On each matched row, candidate loss is paired against the branch under that row's actual reference action. Rows where candidate \(a\) already equals the reference are excluded from both sides and reported separately; they are not inserted as zero differences.
 
 Per-engine differences average rows within engine first. The cell/action estimate then averages engines equally. The REQUEST branch uses the same fixed post-reply rule as training and deployment.
 
@@ -96,7 +96,7 @@ Before drawing bootstrap weights, construct all exact cells from the preregister
 4. expand received-risk bins using the same rule;
 5. expand budget bins one adjacent bin at a time, only within the same action-feasibility class.
 
-Preserve profile, no-message indicator, last-delivery type and action-feasibility class. Deduplicate identical parent sets while retaining canonical identity and lookup priority.
+Preserve profile, no-message indicator, last-delivery type and action-feasibility class. Deduplicate identical parent sets by their sorted exact-cell IDs; create one statistical comparison per unique parent set while retaining each root cell's ordered lookup path and first occurrence.
 
 The family contains every supported candidate comparison across all preregistered outer folds, profiles, candidate actions, exact cells and unique generated parents. Family membership depends on the frozen grid, observed state rows, action feasibility, row-specific reference actions and original-sample support—not on observed loss differences or bootstrap results.
 
