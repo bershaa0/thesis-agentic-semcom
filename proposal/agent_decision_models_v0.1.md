@@ -14,6 +14,9 @@ This document formalises the decision objectives and policies of the two autonom
 
 It is a mathematical specification, not an implementation design. It does not authorise Python changes, lock preregistration values or amend the decision log. [ENG] must review feasibility and identify implementation ambiguities. [RES] must resolve scientific issues. The researcher must approve the resulting specification before [CDX] implements it.
 
+**Reconciliation note:** The earlier `proposal/multi_agent_system_spec.md` contains a provisional scalarised action objective with an added `lambda_B * bytes` term. This draft proposes a different primary formulation: minimise expected four-outcome warning loss subject to the shared token-bucket constraint, with byte opportunity cost represented through the remaining budget state. This is a proposed refinement, not an approved change. Until D-005 is approved, do not treat this draft as authority to remove or implement either formulation. [ENG] must review the modelling and feasibility implications and return the issue to [RES]/the researcher.
+
+
 ### Frozen choices preserved
 
 This document does not change:
