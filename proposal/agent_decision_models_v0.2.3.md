@@ -102,7 +102,7 @@ The two profiles are simulated operating assumptions, not empirically measured m
 \theta_B=(1,\ell_B,m_B)
 \]
 
-where ell_B > ell_A > 0 and m_B > m_A > 0. The premature penalty is normalised to one; profile B places greater relative weight on late and missed outcomes. Numerical values must be justified and preregistered. The ordering is a design definition, not an empirical finding.
+where ell_B > ell_A > 0 and m_B > m_A > 0. The premature component may be used as a common scale normalisation when the relative profile weights are eventually specified; this convention does not approve any relative loss weight. Profile B is intended to place greater relative weight on late and missed outcomes than profile A, but the numerical ratios and all profile settings remain unselected and must be justified and preregistered. The ordering is a design definition, not an empirical finding.
 
 The warning-loss function is the monitor's internal decision objective. It does not replace the thesis's primary reporting: timely counts/rates, premature/late/missed counts, and actual application bytes per 100 observed cycles.
 
@@ -1092,6 +1092,18 @@ Before any final held-out run, experiments/PREREG.md must specify:
 21. Request-effect diagnostic denominator and same-post-transaction-budget counterfactual.
 22. Engine ID and cycle index are grouping/replay coordinates only; only monitor-observable information age enters the primary value-estimator time state.
 23. Any deviation after locking, with reason and version history.
+
+### 14.1 D-014 minimum derivation and allocation gate
+
+D-014 approves the distinct engine-disjoint validation role, not an allocation. Before the final \(D_{shift}\) is opened:
+
+1. Derive \(n_{pred,min}\) from development-only engine-grouped learning curves for the unchanged frozen sensor predictor. Report predictor adequacy/stability and OOF training-size implications over candidate development training-engine counts. Do not use outer-test outcomes or change the predictor.
+2. Derive \(n_{shift,min}\) from a development-only design-stage precision analysis for the independent validation metrics and simultaneous acceptance family. Account for independent engine clusters, dependence across metrics, family size and the intended precision/confidence targets. Use development-only pilot variance/covariance evidence from cross-fitting or conservative design calculations; do not use final \(D_{shift}\) or \(D_{test}\) outcomes to select the minimum.
+3. State the assumptions, uncertainty and sensitivity of both minima. If either minimum cannot be justified, leave it unresolved and do not invent a value.
+4. Only then assess whether an integer allocation exists satisfying \(n_{pred,min}\leq |D_{pred}|\leq60-n_{shift,min}\), with \(|D_{shift}|=60-|D_{pred}|\). Preserve 20 \(D_{test}\) and 20 \(D_{tune}\) engines per fold.
+5. Return the evidence, proposed counts and exact engine-role manifest to the researcher for confirmation. If no admissible allocation exists within the 60-engine pool, report infeasibility. Do not weaken tolerances, borrow tune/test engines or treat cycles as independent.
+
+The minimums, precision targets, candidate counts, allocation and engine IDs remain unlocked and unapproved.
 
 All validation tolerances and minimum support requirements must be justified before \(D_{shift}\) is opened. They must not be selected or relaxed to obtain a passing result. D-014's principle is approved, but its numerical allocation is not. The D_pred minimum must be derived from development-only learning curves for the frozen predictor; the D_shift minimum must be derived from a development-only independent-validation precision analysis that accounts for engine clustering and the simultaneous validation family. The final D_pred/D_shift counts and IDs require separate researcher confirmation. This specification selects no numerical thresholds and does not lock the preregistration.
 
