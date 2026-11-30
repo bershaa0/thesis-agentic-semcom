@@ -56,7 +56,7 @@ Let e index engines and t index observed engine cycles.
 | B(e,t) | Shared token-bucket balance |
 | c(j) | Application-byte cost of message type j |
 | mu(theta) | Fixed-age reference continuation policy |
-| Y(e,t,a,mu) | Terminal first-warning outcome after action a at t, followed by the declared continuation |
+| Y(e,t,a,nu,mu) | Terminal first-warning outcome after action a at t, followed by the declared continuation |
 
 The frozen predictor produces:
 
@@ -226,10 +226,10 @@ This is compatible with a single frozen sensor-based prognostic predictor if tha
 Let z be a monitor-observable state, b the current shared budget and a a feasible first action. Define the four-outcome distribution:
 
 \[
-q_y^{\mu_\theta}(z,b,a)
+q_y^{\nu_\theta,\mu_\theta}(z,b,a)
 =
 P\left(
-Y^{a,\mu_\theta}=y
+Y^{a,\nu_\theta,\mu_\theta}=y
 \mid z,b
 \right),\quad y\in\{P,T,L,M\}.
 \]
@@ -241,7 +241,7 @@ This is a **counterfactual replay estimand**: communication actions do not alter
 The four-outcome distribution is estimated first. Profile-specific expected loss is derived afterward:
 
 \[
-Q^{\mu_\theta}_\theta(z,b,a)
+Q^{\nu_\theta,\mu_\theta}_\theta(z,b,a)
 =
 \sum_{y\in\{P,T,L,M\}}
 q_y^{\mu_\theta}(z,b,a)\ell_\theta(y).
@@ -296,7 +296,7 @@ For a state/action cell c,a, use engine-clustered weighting so a long trajectory
 \sum_{e\in E_{c,a}}
 \frac{1}{N_{e,c,a}}
 \sum_{t\in T_{e,c,a}}
-\mathbf 1\{Y^{a,\mu_\theta}_{e,t}=y\},
+\mathbf 1\{Y^{a,\nu_\theta,\mu_\theta}_{e,t}=y\},
 \]
 
 where E(c,a) is the set of engines with at least one sample in the cell and N(e,c,a) is the number of such states for engine e. The four estimates are normalised to sum to one if a smoothing procedure is used.
