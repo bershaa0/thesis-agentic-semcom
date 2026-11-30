@@ -384,7 +384,21 @@ Report the equal-engine means of these distances and the maximum observed per-en
 =\frac{1}{|D_{shift}|}\sum_{e\in D_{shift}}P_{e,s,\pi,\theta}(c),
 \]
 
-and report aggregate \(TV_{\pi,\theta}\) and \(D^{max}_{\pi,\theta}\) from \(\bar P_{cf}\) versus \(\bar P_{full}\). This reports both average within-engine movement and aggregate distribution movement; one must not substitute for the other. Cells absent from one stream remain in \(\mathcal C\) with occupancy zero.
+and calculate aggregate distances:
+
+\[
+TV_{\pi,\theta}
+=\frac12\sum_{c\in\mathcal C}
+|\bar P_{cf,\pi,\theta}(c)-\bar P_{full,\pi,\theta}(c)|,
+\]
+
+\[
+D^{max}_{\pi,\theta}
+=\max_{c\in\mathcal C}
+|\bar P_{cf,\pi,\theta}(c)-\bar P_{full,\pi,\theta}(c)|.
+\]
+
+This reports both average within-engine movement and aggregate distribution movement; one must not substitute for the other. Cells absent from one stream remain in \(\mathcal C\) with occupancy zero.
 
 #### 4.7.4 Four-outcome value-estimator validation
 
@@ -431,7 +445,7 @@ CE=\max_{y,b\in\mathcal B_{supported}}|\bar q_{y,b}-\bar o_{y,b}|.
 
 Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
 
-All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
+All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), the classwise reliability gap \(CE\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
 
 #### 4.7.5 Lookup, backoff and fallback diagnostics
 
@@ -494,13 +508,7 @@ Let \(q_{1-\alpha}\) be the preregistered inverse-empirical-CDF \(1-\alpha\) qua
 UCB_m=\widehat g_m+q_{1-\alpha}\widehat\sigma_m.
 \]
 
-For the supported-bin-mass lower-bound requirement, calculate:
-
-\[
-LCB_{mass}=\widehat g_{mass}-q_{1-\alpha}\widehat\sigma_{mass}.
-\]
-
-Use this same simultaneous family for all primary gate metrics, so the declared confidence level applies jointly rather than separately to each metric. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. 
+Encode the supported-bin-mass lower-bound constraint as an upper-bounded metric by including \(g_{mass}=-C_{mass}\) with tolerance \(-\kappa_{mass}\) in the same family. Its upper bound being no greater than \(-\kappa_{mass}\) is equivalent to a simultaneous lower bound on supported-bin mass being at least \(\kappa_{mass}\). Use this same simultaneous family for all primary gate metrics, so the declared confidence level applies jointly rather than separately to each metric. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. 
 
 \(D_{tune}\) diagnostics are tuning results only. They may guide the frozen model/policy choices but cannot establish independent acceptance. \(D_{shift}\) is one-time validation: no refitting, retuning, bin changes, backoff changes, threshold changes or tolerance relaxation are permitted after examining it. If the gate fails or is inconclusive, do not proceed to \(D_{test}\) with learned deviations. Return to [RES]/the researcher for a separately approved design; do not reuse \(D_{shift}\) as tuning data.
 
