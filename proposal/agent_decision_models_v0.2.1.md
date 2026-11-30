@@ -423,7 +423,7 @@ CIL_{y,a,\theta}
 \right|.
 \]
 
-Report classwise reliability summaries using probability bins fixed before \(D_{shift}\) is opened (they may be selected on \(D_{tune}\), then frozen). Empty/under-supported bins must be identified, not hidden. Report the fraction of scored prediction mass in supported calibration bins. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
+Report classwise reliability summaries using probability bins fixed before \(D_{shift}\) is opened (they may be selected on \(D_{tune}\), then frozen). Empty/under-supported bins must be identified, not hidden. Report the fraction of scored prediction mass in supported calibration bins. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics. For class (y) and fixed probability bin (b), compute the equal-engine mean forecast (ar q_{y,b}) and equal-engine observed frequency (ar o_{y,b}) over engines with observations in that bin. A bin is supported only if its preregistered unique-engine minimum is met. Define the classwise reliability gap as (CE=max_{y,binmathcal B_{supported}}|ar q_{y,b}-ar o_{y,b}|). Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated.
 
 All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
 
@@ -476,7 +476,7 @@ For every preregistered policy/profile, the gate passes only if all of the follo
 5. The upper bounds for both \(R^{all}_{fb}\) and \(R^{eligible}_{unsup}\) are no greater than their preregistered maximum fallback tolerances. The exact/pooled lookup shares and each backoff-level share are reported; any maximum permissible pooled/backoff reliance must also be preregistered.
 6. Every required replay has nonzero decision points, the independent \(D_{shift}\) engine-count requirement is met, and the validation uncertainty procedure is numerically defined.
 
-Use an engine-clustered paired multiplier bootstrap for the finite validation-metric family. One strictly positive exponential multiplier is drawn per persistent engine ID and reused across all paired streams, policies, profiles and validation metrics. Use a predeclared simultaneous one-sided max-\(t\) bound for metrics on different scales; define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. This is a nominal asymptotic procedure under independent engine clusters, not an exact small-sample guarantee.
+Let (g_m) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates. Use an engine-clustered paired multiplier bootstrap. In replicate (b), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let (widehatsigma_m) be the bootstrap standard deviation of metric (m). Form (M^{(b)}=max_m (g_m^{*(b)}-widehat g_m)/widehatsigma_m), and use its preregistered inverse-ECDF (1-alpha) quantile (q) to calculate (UCB_m=widehat g_m+qwidehatsigma_m). For the supported-bin-mass lower-bound requirement use (LCB=widehat g_m-qwidehatsigma_m) within the same simultaneous family. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. This is a nominal asymptotic procedure under independent engine clusters, not an exact small-sample guarantee.
 
 \(D_{tune}\) diagnostics are tuning results only. They may guide the frozen model/policy choices but cannot establish independent acceptance. \(D_{shift}\) is one-time validation: no refitting, retuning, bin changes, backoff changes, threshold changes or tolerance relaxation are permitted after examining it. If the gate fails or is inconclusive, do not proceed to \(D_{test}\) with learned deviations. Return to [RES]/the researcher for a separately approved design; do not reuse \(D_{shift}\) as tuning data.
 
@@ -1085,13 +1085,11 @@ The consolidated v0.2 is submitted to [ENG] for final implementation-readiness r
 
 ## 18. Approval and implementation boundary
 
-V0.2 is submitted for final [ENG] implementation-readiness review. The review should verify the consolidated statistical definitions, data-flow partitions, finite comparison family, positive-weight bootstrap and deterministic unsupported-state fallback, in addition to the previously reviewed protocol and budget contracts.
+This v0.2.1 document is submitted for the bounded final [ENG] review described in the accompanying handoff. The researcher retains authority over D-013, D-014, D-015, all other proposed decisions and the preregistration. [CDX] remains blocked until the empirical FD001 feasibility preflight is complete, the required decisions and preregistration are approved, and ENG confirms the corrected specification.
 
-After [ENG] confirms implementation readiness, the researcher must approve the specification and proposed decisions, and the required preregistration must be completed and approved. Only then may [CDX] implement the approved contract.
+**Status:** v0.2.1 bounded reconciliation; empirical FD001 preflight and researcher approvals pending; no implementation authorised.
 
-**Status:** Consolidated v0.2; final [ENG] implementation-readiness review and researcher approval pending; no implementation authorised.
-
-## 18. v0.2.1 bounded reconciliation and final status
+## 19. v0.2.1 bounded reconciliation and final status
 
 This v0.2.1 document preserves v0.2 as the historical baseline and makes only the bounded corrections requested in ENG's final review:
 
