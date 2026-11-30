@@ -679,7 +679,7 @@ Full reporting is an information-rich reference. If it exceeds a constrained tok
 
 For each successfully completed request/reply transaction, calculate the pre-reply no-request choice and the actual deployed post-reply choice at the **same post-transaction budget** \(b^-=b-c_Q-c_R\), same cycle and same urgency profile.
 
-Let \(a^{pre}_t\) be the supported WARN/WAIT choice at the pre-reply monitor state \(z_t\), evaluated at \(b^-\) using the decision-value estimator and Section 4.8 support rule. Let \(a^{post}_t=\pi^{post}_\theta(z_t^+,b^-)\) be the fixed deployed post-reply threshold rule after the actual reply.
+Let \(a^{pre}_t\) be the pre-reply choice restricted to feasible WARN/WAIT at state \(z_t\) and budget \(b^-\): choose the lower estimated expected-loss action using the decision-value estimator and the paired-support rule in Section 4.8. If neither no-request action has a supported estimate, fall back to the fixed warning threshold applied to the latest delivered risk (WARN only if a message exists, the threshold is met and the alarm is affordable; otherwise WAIT). Let \(a^{post}_t=\pi^{post}_\theta(z_t^+,b^-)\) be the fixed deployed post-reply threshold rule after the actual reply.
 
 \[
 D_t=\mathbf 1[a^{pre}_t\neq a^{post}_t].
@@ -693,7 +693,7 @@ The decision-change rate is:
 
 where \(\mathcal R\) is the set of completed request/reply transactions. Report WAIT-to-WARN and WARN-to-WAIT separately. Infeasible requests are reported separately and are not in the denominator.
 
-This diagnostic matches the deployed post-reply policy; it measures immediate decision change, not guaranteed outcome improvement. Interpret it alongside the four warning outcomes and actual bytes.
+This diagnostic matches the deployed post-reply policy and compares the fresh-reply decision with the best supported no-request decision at equal post-transaction budget. It measures immediate decision change, not guaranteed outcome improvement. Interpret it alongside the four warning outcomes and actual bytes.
 
 ## 14. Preregistration requirements
 
