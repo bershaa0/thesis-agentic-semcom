@@ -6,7 +6,7 @@
 ## Setup
 - Two autonomous agents: edge sees sensors, estimates risk and chooses PUSH/WAIT/RESPOND; monitor sees received semantic messages, age, objective and shared budget, and chooses WARN/WAIT/REQUEST.
 - Supervisor confirmed Agentic AI means autonomous multi-agent systems. LLM planners are not required.
-- Agents have distinct local observations, internal states, objectives, action sets and policies. One shared system-wide token bucket; every update, request, reply, alarm and config message is charged in both directions.
+- Agents have distinct local observations, internal states, objectives, action sets and policies. One shared system-wide application-byte token bucket covers edge-monitor updates/requests/replies, configuration messages and alarm delivery to a common logical warning sink. Each packet event is charged once; alarm bytes are reported separately.
 - Data: C-MAPSS FD001 TRAIN file (100 complete run-to-failure engines). Test file = secondary check only (truncated, never scored as "missed").
 - Predictor: ONE gradient-boosted classifier, P(failure within 30 cycles), trailing mean/slope/current features. FROZEN across all policies.
 - Splits: by ENGINE ID before windowing; grouped outer CV (one held-out outcome/engine); inner development engines tune thresholds/policy.
