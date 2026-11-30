@@ -119,7 +119,7 @@ Required procedure:
 5. If support/uncertainty remains unacceptable, use the fixed-age reference action mu_theta.
 6. Record support, pooling level, uncertainty and fallback use.
 
-A conservative improvement rule is to deviate from mu_theta only when the one-sided upper confidence bound for the candidate action's loss difference relative to mu_theta is below zero. The confidence level, minimum engine support, smoothing and maximum uncertainty width must be tuned on development engines and preregistered.
+Use engine-clustered confidence intervals for the four outcome probabilities and derived expected loss. Use a cell only when unique-engine support and uncertainty width meet preregistered criteria; otherwise back off to a supported parent cell, and if none qualifies, execute mu_theta. The confidence level, minimum engine support, smoothing and maximum uncertainty width must be tuned on development engines and preregistered.
 
 Use engine-weighted multiclass Brier score and outcome-wise calibration summaries on tune engines. Do not calibrate on held-out outcomes.
 
