@@ -193,21 +193,31 @@ where r_t is the latest delivered risk estimate (or an explicit no-message senti
 
 The monitor does not observe raw sensor measurements, untransmitted edge risk estimates or true RUL.
 
-### 4.2 State abstraction
+### 4.2 State abstraction and engine-time representation
 
-For estimation, define a preregistered monitor-observable abstraction:
+The primary value-estimator state contains only monitor-observable communication information:
 
 \[
-z_t=\psi(H^M_t,r_t,a_t,\Delta r_t,\theta,B_t,\mathcal F_t)
+z_{e,t}=
+(m_t,\ b_r(r_t),\ b_a(a_t),\ b_\Delta(\Delta r_t),\ d_t,\ b_B(B_t),\theta,\mathcal F_t)
 \]
 
-where F_t is the current action-feasibility mask. The abstraction may use bins for received risk, information age, received-risk change and budget balance, but it must preserve:
-- a distinct no-message state;
-- the active profile;
-- the feasibility of WARN and REQUEST;
-- enough budget information to represent the future effect of spending tokens.
+where:
 
-Bin boundaries and any coarsening rules are selected on development/tune engines only.
+- \(m_t\) is a no-message indicator;
+- \(r_t\) is the most recently delivered risk estimate, defined only when \(m_t=0\);
+- \(a_t=t-\tau_t^r\) is the age in observed cycles of that risk estimate;
+- \(\Delta r_t\) is the change between the two most recent delivered risk estimates, when at least two exist;
+- \(d_t\in\{\text{bootstrap},\text{push},\text{reply},\bot\}\) is the type of the latest successful semantic delivery;
+- \(B_t\) is the exact shared token balance (or its preregistered bin);
+- \(\theta\) is the monitor's active urgency profile;
+- \(\mathcal F_t\) is the action-feasibility mask.
+
+A missing risk estimate is represented by \(m_t=1\) and an explicit \(\bot\) value. It is never represented as risk zero. If fewer than two semantic estimates have been delivered, \(\Delta r_t=\bot\).
+
+**Engine-time convention:** \(t\) is the integer observed cycle index and is retained as a replay coordinate for event ordering, message-age calculation and offline lead-time scoring. The primary value-estimator state does **not** include absolute engine cycle \(t\), engine ID, total engine length, failure cycle, \(t/F_e\), percentage of lifetime elapsed, or any estimate of remaining lifetime. The only time-derived state feature is the monitor-observable information age \(a_t\). Thus the estimator cannot exploit a cycle-count-only lifetime prior. Engine ID is used only to cluster samples, pair counterfactual branches and bootstrap uncertainty; it is not a model feature.
+
+The bins \(b_r,b_a,b_\Delta,b_B\) and their boundaries are fixed using development/tune engines only. The no-message flag, profile, last-delivery type and action-feasibility class are never merged away during backoff. No raw sensor, untransmitted edge risk, true RUL, future sensor value or held-out outcome enters \(z_{e,t}\).
 
 ### 4.3 Meaning of the estimator
 
@@ -223,72 +233,96 @@ This is compatible with a single frozen sensor-based prognostic predictor if tha
 
 ### 4.4 Statistical estimand
 
-Let z be a monitor-observable state, b the current shared budget and a a feasible first action. Define the four-outcome distribution:
+Let \(z\) be a monitor-observable state, \(b\) the current shared budget and \(a\) a feasible first action. Define:
 
 \[
-q_y^{\nu_\theta,\mu_\theta}(z,b,a)
+q_y^{\pi^{post}_\theta,\mu_\theta}(z,b,a)
 =
-P\left(
-Y^{a,\nu_\theta,\mu_\theta}=y
-\mid z,b
-\right),\quad y\in\{P,T,L,M\}.
+P\left(Y^{a,\pi^{post}_\theta,\mu_\theta}=y\mid z,b\right),
+\quad y\in\{P,T,L,M\}.
 \]
 
-The probability is over the development/evaluation engine population and its observed future sensor trajectory, conditional on the monitor state abstraction, action, the post-reply rule nu_theta (for REQUEST branches), and the declared continuation mu_theta.
+For WARN and WAIT, the branch follows the declared continuation \(\mu_\theta\) after the first action. For REQUEST, it receives the current-cycle reply, applies the **same fixed post-reply rule** \(\pi^{post}_\theta\) used by the deployed system exactly once, and follows \(\mu_\theta\) from the next cycle. The superscript \(\pi^{post}_\theta\) is inactive for WARN and WAIT branches.
 
-This is a **counterfactual replay estimand**: communication actions do not alter the recorded engine degradation trajectory in this software experiment. For each development engine/state, candidate action branches can therefore be replayed against the same observed trajectory. Future observations and failure time are used only to generate offline branch outcomes, never as state features or runtime inputs.
+The probability is over development/evaluation engines and their observed future sensor trajectories, conditional on the monitor state, first action, fixed post-reply rule (for REQUEST), and continuation. This is a counterfactual replay estimand: communication does not alter the recorded physical degradation trajectory. Future observations and failure time generate offline branch outcomes only; they are never runtime inputs or state features.
 
-For WARN and WAIT, the continuation is mu_theta. For REQUEST, the immediate post-reply decision is nu_theta and the continuation from the next cycle is mu_theta. The four-outcome distribution is estimated first. Profile-specific expected loss is derived afterward:
+Estimate the four-outcome distribution first and derive profile-specific expected loss:
 
 \[
-Q^{\nu_\theta,\mu_\theta}_\theta(z,b,a)
+Q^{\pi^{post}_\theta,\mu_\theta}_\theta(z,b,a)
 =
 \sum_{y\in\{P,T,L,M\}}
-q_y^{\nu_\theta,\mu_\theta}(z,b,a)\ell_\theta(y).
+q_y^{\pi^{post}_\theta,\mu_\theta}(z,b,a)\ell_\theta(y).
 \]
 
-This separates empirical outcome estimation from simulated urgency preferences. It also makes missed-warning probability explicit.
+This separates empirical outcome estimation from simulated urgency preferences and retains the missed-warning probability explicitly.
 
-### 4.5 Reference continuation policy
+### 4.5 Reference continuation and fixed post-reply policy
 
-The action-value target requires a fixed continuation convention. V0.2 proposes the existing **fixed-age push–pull comparator** as mu_theta, with its sender rule held identical to the corresponding experiment.
+The reference continuation \(\mu_\theta\) is the fixed-age push–pull comparator, with the same sender function and preregistered thresholds used in the corresponding experiment.
 
 Its monitor rule is:
 
-1. If a delivered risk estimate meets the preregistered warning threshold tau_theta and the alarm is affordable, WARN.
-2. Otherwise, if no fresh current-cycle push has arrived, information age is at least the preregistered request age H_R, and the complete request/reply transaction is affordable, REQUEST.
+1. If a delivered risk estimate meets the preregistered warning threshold \(\tau_\theta\) and the alarm is affordable, WARN.
+2. Otherwise, if no fresh current-cycle push has arrived, information age is at least the preregistered request age \(H_R\), and the complete request/reply transaction is affordable, REQUEST.
 3. Otherwise WAIT.
-4. After a successful reply, apply the same warning threshold once in the current cycle; do not issue another request in that cycle.
-5. Continue this fixed-age rule at subsequent cycles.
+4. After a successful reply, apply the warning threshold once in the current cycle; do not issue another request in that cycle.
+5. Continue the fixed-age rule at subsequent cycles.
 
-The threshold(s) tau_theta and age H_R are not assigned numerical values here. They are selected on tune engines and frozen before held-out evaluation. Whether the warning threshold is shared or profile-specific must be declared in preregistration; the proposed default is profile-specific so the reference policy reflects the monitor's declared warning objective.
+Define the post-reply rule used by **both training branches and deployed decision-aware policy**:
+
+\[
+\pi^{post}_\theta(z^+,b^+)=
+\begin{cases}
+WARN,& r^+\geq\tau_\theta\ \text{and}\ c_A\leq b^+,\\
+WAIT,&\text{otherwise}.
+\end{cases}
+\]
+
+Here \(r^+\) is the just-delivered current-cycle risk estimate and \(b^+\) is the balance after the request/reply debit. REQUEST is disabled after the reply in that cycle. This rule is exactly the warning-threshold component of \(\mu_\theta\); it is deterministic once \(\tau_\theta\), alarm cost and budget are fixed.
+
+**Important alignment choice:** \(\pi^{post}_\theta\) is not a fold-specific learned \(\arg\min(Q_{WARN},Q_{WAIT})\) rule. Cross-fitted value estimates must not choose different post-reply actions for training branches. The decision-aware monitor learns whether to REQUEST at the pre-request state; after a successful reply, it uses the same fixed \(\pi^{post}_\theta\) in training and deployment. This deliberately avoids training REQUEST outcomes under one post-reply policy and deploying another.
+
+The warning threshold(s) and request age are selected on development/tune engines and frozen before held-out evaluation. Whether \(\tau_\theta\) is shared or profile-specific must be declared in preregistration; the proposed default remains profile-specific.
 
 ### 4.6 Counterfactual branch targets
 
-For each development monitor state z_t, feasible action a, budget state b_t and engine e, generate a branch:
+For each development monitor state \(z_t\), feasible action \(a\), budget state \(b_t\) and engine \(e\), generate:
 
-- **WARN:** attempt an alarm now; if delivered, the first-warning outcome is determined by the unchanged scorer and offline F_e.
-- **WAIT:** take no communication/warning action in the current cycle, then follow mu_theta from the next cycle.
-- **REQUEST:** atomically request and receive current-cycle p_t, apply the decision-aware post-reply rule nu_theta once (defined in Section 5), then follow mu_theta from the next cycle.
+- **WARN:** attempt an alarm now; if delivered, score the first-warning outcome using the unchanged scorer and offline failure cycle.
+- **WAIT:** take no communication/warning action this cycle, then follow \(\mu_\theta\) from the next cycle.
+- **REQUEST:** atomically request and receive current-cycle \(p_t\); apply the fixed \(\pi^{post}_\theta\) exactly once in the same cycle; then follow \(\mu_\theta\) from the next cycle.
 
-If a branch action is infeasible, it is not assigned a fictitious outcome value; it is masked from the decision set. For REQUEST, the future sensor trajectory is used only to supply the current-cycle reply and offline terminal label. The state key contains only information the monitor would actually observe at that decision time.
+If a branch action is infeasible, mask it rather than assigning a fictitious outcome. For REQUEST, the branch generator may access the current \(p_t\) because the edge has observed the current sensor row; the monitor receives it only after the simulated request/reply. The branch state key contains only information the monitor would observe at that decision time.
 
-All branches follow mu_theta from the next cycle onward. The REQUEST branch additionally applies the defined one-time post-reply rule nu_theta in the current cycle. This makes q_y^mu(z,b,a) well-defined. It is a one-step policy-improvement/rollout estimator relative to mu_theta, not an exact solution of the partially observed optimal-control problem. The deployed decision-aware policy is evaluated by full held-out replay; no optimality guarantee is claimed.
+The REQUEST branch must use exactly the same \(\pi^{post}_\theta\), warning threshold and affordability test as held-out deployment. Do not select its post-reply action using the branch engine's own outcome, a fold-specific value table or any future observation. This makes the action-value target reproducible and aligned with the deployed policy.
 
-### 4.7 Estimation procedure and engine weighting
+This is a one-step policy-improvement/rollout estimator relative to \(\mu_\theta\), not an exact solution of the partially observed optimal-control problem. The deployed decision-aware policy is evaluated by full held-out replay; no global optimality guarantee is claimed.
+
+### 4.7 Estimation procedure, predictor-output validation and engine weighting
 
 Within each outer engine-level fold:
 
-1. Preserve the existing outer held-out engine set. No held-out engine enters predictor fitting, value-estimator fitting, bin selection, smoothing, threshold tuning or fallback selection.
-2. Split the outer development engines according to the existing inner fit/tune protocol.
-3. Generate monitor-observable histories using the frozen predictor and the preregistered reference/baseline policies.
-4. Generate WARN and WAIT counterfactual branches under mu_theta on the fit engines and estimate their four-outcome distributions.
-5. Use engine-grouped cross-fitting of the WARN/WAIT value tables to select nu_theta for each request/reply branch. Simulate the request, deliver the same-cycle p_t, apply nu_theta once, then follow mu_theta from the next cycle.
-6. Estimate the REQUEST four-outcome distribution from these direct counterfactual branches; do not fit a separate reply-distribution predictor.
-7. Use tune engines only to select state bins, smoothing/backoff, support settings, reference-policy parameters and uncertainty thresholds.
-8. Freeze the state abstraction, continuation, estimator and policies before held-out replay.
+1. Preserve the existing outer held-out engine set. No held-out engine enters predictor fitting, value-estimator fitting, bin selection, smoothing, threshold tuning, uncertainty selection or fallback selection.
+2. Preserve engine-level splitting before all feature/window generation. Within the outer development set, retain the declared predictor-fit and tune partitions.
+3. Fit the final fold predictor \(f^{full}\) on the permitted predictor-fit engines. Generate out-of-engine/cross-fitted risk outputs for value-estimator training: for each predictor-fit engine, use a predictor trained without that engine's fold.
+4. Generate monitor-observable histories and WARN/WAIT/REQUEST branches. Every REQUEST branch uses the fixed \(\pi^{post}_\theta\) from Section 4.5, never a cross-fitted learned post-reply policy.
+5. Estimate the conditional four-outcome distributions with equal-engine weighting. Use tune engines only for state-bin selection, smoothing/backoff, support and uncertainty settings, reference-policy parameters, and predeclared validation diagnostics.
+6. Freeze the predictor artifact, state abstraction, continuation, post-reply rule, estimator and policies before held-out replay.
 
-For a state/action cell c,a, use engine-clustered weighting so a long trajectory does not count as many independent engines:
+#### Predictor-output distribution-shift validation
+
+Cross-fitted risk outputs used to train the value estimator are produced by predictors trained on fewer engines than \(f^{full}\), which is deployed on held-out engines. This is a potential covariate/distribution shift in the semantic state input and must be measured, not assumed negligible.
+
+Use the independent inner tune engines as an out-of-sample probe. For each tune engine, generate:
+- \(p^{full}_{e,t}\) from \(f^{full}\), trained on all permitted predictor-fit engines; and
+- \(p^{cf}_{e,t}\) from the fold predictor assigned by the same deterministic fold-assignment rule used to generate training OOF predictions.
+
+Compare the OOF training-output distribution with \(p^{full}\) on tune engines, and compare \(p^{cf}\) with \(p^{full}\) on the same tune engine-cycle rows. Report engine-weighted means, standard deviations and quantiles; KS and Wasserstein-1 distances; changes in preregistered warning-threshold crossing rates; and calibration/Brier summaries against the offline 30-cycle target on tune engines. Obtain uncertainty intervals by resampling engines, not cycle rows. Predefine practical acceptance tolerances in the preregistration; do not choose them after viewing outer held-out results. Do not recalibrate or alter the frozen predictor using held-out data.
+
+If the shift exceeds the preregistered tolerance, do not silently proceed with the cross-fitted-input value estimator. Return to [RES] to consider an engine-disjoint predictor-fit/value-estimator arrangement in which one frozen predictor artifact is trained on a predictor-fit subset and generates both value-estimator training inputs on separate engines and held-out inputs. That fallback changes the predictor's fitting-engine allocation and requires explicit researcher approval; it does not change the predictor family, target, features, outer engine-level split-before-windowing rule or common predictor across policies.
+
+For a state/action cell \(c,a\), use engine-clustered weighting so a long trajectory does not count as many independent engines:
 
 \[
 \widehat q_y(c,a)=
@@ -296,28 +330,53 @@ For a state/action cell c,a, use engine-clustered weighting so a long trajectory
 \sum_{e\in E_{c,a}}
 \frac{1}{N_{e,c,a}}
 \sum_{t\in T_{e,c,a}}
-\mathbf 1\{Y^{a,\nu_\theta,\mu_\theta}_{e,t}=y\},
+\mathbf 1\{Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t}=y\},
 \]
 
-where E(c,a) is the set of engines with at least one sample in the cell and N(e,c,a) is the number of such states for engine e. The four estimates are normalised to sum to one if a smoothing procedure is used.
-
-**Predictor-output overfitting safeguard requiring [ENG] feasibility review:** decision-value training states should use out-of-engine predictions from the same frozen predictor specification, preferably via engine-grouped cross-fitting within the outer development set. The final outer-fold predictor is then fitted on all permitted development engines and reused unchanged across held-out policies. [ENG] must assess compute and the distribution shift between cross-fitted training risk outputs and final fold-predictor outputs. If cross-fitting is not feasible, propose an engine-disjoint predictor-fit/value-estimator data arrangement; do not train the value table on in-sample risk outputs without documenting and evaluating that optimism risk. This safeguard does not change the predictor target or the outer engine-level split-before-windowing rule.
+where \(E(c,a)\) is the set of engines with at least one sample in the cell and \(N(e,c,a)\) is the number of such states for engine \(e\). Each engine has equal total weight within the cell. The four estimated outcome probabilities sum to one; any smoothing must preserve normalisation and be fitted without held-out outcomes.
 
 ### 4.8 Sparse states, uncertainty and fallback
 
-A table must never return zero loss or an arbitrary action for an unsupported state.
+A table must never return zero loss or an arbitrary action for an unsupported state. The reference action \(a_\mu(z,b)=\mu_\theta(z,b)\) is always the fallback.
 
-The proposed hierarchy is:
+For each state cell \(c\) and candidate action \(a\neq a_\mu\), define the per-engine paired loss difference:
 
-1. Use an exact state cell only if its number of contributing engines meets the preregistered minimum support and its uncertainty criterion is satisfied.
-2. Otherwise back off in a fixed, preregistered order: remove the received-risk-change bin; coarsen adjacent age bins; coarsen adjacent risk bins; then coarsen budget balance only within the same action-feasibility class. Preserve the no-message indicator and urgency profile.
-3. If no acceptable parent cell exists, use the fixed-age reference action mu_theta for that state.
+\[
+D_{e,c,a}=
+\frac{1}{N_{e,c,a}}
+\sum_{t\in T_{e,c,a}}
+\left[
+\ell_\theta(Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t})
+-
+\ell_\theta(Y^{a_\mu,\pi^{post}_\theta,\mu_\theta}_{e,t})
+\right].
+\]
 
-Record row count, unique-engine support, pooling level, estimator version and uncertainty for every lookup.
+The cell-level estimate is the equal-engine mean
+\(\widehat\Delta_{c,a}=|E_{c,a}|^{-1}\sum_eD_{e,c,a}\).
+Construct a one-sided \(1-\alpha\) upper confidence bound \(UCB_{1-\alpha}(\Delta_{c,a})\) by a paired cluster bootstrap: resample engine IDs with replacement, retain all rows and all action branches for each sampled engine, recompute the equal-engine mean, and take the \(1-\alpha\) percentile. The bootstrap seed and number of replicates \(B_{boot}\) are preregistered.
 
-Uncertainty is estimated by resampling engines, not cycle rows. For each candidate action/state cell, calculate engine-clustered confidence intervals for the four outcome probabilities and derived expected loss. Use the cell only when unique-engine support meets the preregistered minimum and the confidence-interval width meets the preregistered uncertainty criterion. Otherwise back off to a supported parent cell; if none qualifies, execute the fixed-age reference action mu_theta. This avoids making a policy change on an unsupported or highly uncertain value estimate. The confidence level, minimum unique-engine support, maximum uncertainty width, backoff order and smoothing strength are tuning/preregistration parameters, not engineering defaults.
+A state/action cell supports a deviation from the reference only when both conditions hold:
 
-Evaluate the four-outcome probability estimates on tune engines using a proper multiclass score (for example, engine-weighted multiclass Brier score) and outcome-wise calibration summaries. Do not select or recalibrate the estimator on outer held-out outcomes.
+\[
+|E_{c,a}|\geq n_{\min}
+\quad\text{and}\quad
+UCB_{1-\alpha}(\Delta_{c,a})<0.
+\]
+
+Thus a candidate action is selected only when there are enough independent engines and its paired expected-loss improvement over the reference is statistically supported. No separate cycle-row support threshold is used.
+
+If the exact cell fails, apply this fixed backoff order, recomputing support and the paired confidence bound at each parent:
+1. Remove the received-risk-change bin.
+2. Merge the nearest adjacent information-age bin(s), expanding symmetrically; if equally near, include the lower-index bin first.
+3. Merge the nearest adjacent received-risk bin(s), using the same deterministic tie rule.
+4. Coarsen budget-balance bins only within the same action-feasibility class.
+
+Never merge across urgency profiles, the no-message indicator, last-delivery type or action-feasibility class. If no parent cell meets both conditions, execute \(a_\mu\). If multiple candidate actions qualify at the first qualifying level, select the one with the lowest estimated expected loss; resolve numerical ties using the preregistered immediate-byte and action-priority rule.
+
+Record for every lookup the exact/pooled cell, unique-engine support, cycle-row count, paired estimate, bootstrap upper bound, pooling level, fallback indicator and estimator version. The values of \(n_{\min}\), \(\alpha\), \(B_{boot}\), bin boundaries and smoothing strength are preregistration parameters, not engineering defaults.
+
+Evaluate four-outcome probability estimates on tune engines using a proper multiclass score (for example, engine-weighted multiclass Brier score) and outcome-wise calibration summaries. Do not select or recalibrate the estimator on outer held-out outcomes.
 
 ---
 
@@ -326,31 +385,22 @@ Evaluate the four-outcome probability estimates on tune engines using a proper m
 The monitor's available actions are:
 
 \[
-\mathcal A^M_t=\{W,\,WAIT,\,REQ\}
+\mathcal A^M_t=\{WARN,WAIT,REQUEST\}
 \]
 
 with feasibility determined by the shared budget and current-cycle protocol.
 
-For a feasible action a, define:
+For a feasible action \(a\), define:
 
 \[
 \widehat Q_\theta(z_t,B_t,a)
 =
-\sum_y \widehat q_y^{\nu_\theta,\mu_\theta}(z_t,B_t,a)\ell_\theta(y).
+\sum_y \widehat q_y^{\pi^{post}_\theta,\mu_\theta}(z_t,B_t,a)\ell_\theta(y).
 \]
 
-The decision-aware monitor selects:
+The monitor first identifies the fixed-age reference action \(a_\mu=\mu_\theta(z_t,B_t)\). It may deviate to a candidate action only if that action passes the support and paired-bootstrap criterion in Section 4.8. Among qualifying deviations, choose the action with the lowest estimated expected loss; if none qualifies, execute \(a_\mu\). Apply the deterministic tie rule in Section 11.
 
-\[
-\pi_{DA}(z_t,B_t,\theta)
-=
-\arg\min_{a\in\mathcal F_t}
-\widehat Q_\theta(z_t,B_t,a)
-\]
-
-subject to the sparse-state/uncertainty safeguard in Section 4.8.
-
-This is repeated one-step improvement relative to the fixed-age continuation. It is not presented as globally optimal POMDP control. The empirical held-out comparison determines whether it improves warning outcomes and communication efficiency.
+This is repeated one-step improvement relative to the fixed-age continuation, not globally optimal POMDP control. The empirical held-out comparison determines whether it improves warning outcomes and communication efficiency.
 
 ### 5.1 WARN
 
@@ -358,90 +408,69 @@ WARN is feasible only if the alarm packet can be committed from the current shar
 
 ### 5.2 WAIT
 
-WAIT consumes no packet bytes and is always feasible before terminal engine failure. It advances the replay to the next observed cycle, where the agents update their permitted local observations.
+WAIT consumes no packet bytes and is always feasible before terminal engine failure. It advances replay to the next observed cycle, where agents update their permitted local observations.
 
 ### 5.3 REQUEST
 
 REQUEST is feasible only if:
-- no fresh current-cycle push has already delivered p_t;
+- no fresh current-cycle push has already delivered \(p_t\);
 - the shared balance can fund the complete request and reply;
 - the engine is not terminal.
 
-After a successful request/reply, the monitor applies nu_theta exactly once in the same cycle, using the updated semantic state and post-transaction budget. It cannot issue another request in that cycle.
-
----
+After a successful request/reply, the monitor applies the fixed \(\pi^{post}_\theta\) rule from Section 4.5 exactly once in the same cycle, using the updated semantic state and post-transaction budget. It cannot issue another request in that cycle.
 
 ## 6. Expected benefit of requesting fresh information
 
-Let V0(z,b) be the best no-request value:
+Let the best feasible no-request value be:
 
 \[
-V_0(z,b)=\min\{Q_W(z,b),Q_{WAIT}(z,b)\}.
+V_0(z,b)=\min\{Q_{WARN}(z,b),Q_{WAIT}(z,b)\}.
 \]
 
-For a feasible request, let r^+ denote the current-cycle risk estimate returned by the edge and let z^+ be the monitor state after receiving it. Define the post-reply decision:
+For a feasible request, let \(r^+\) be the current-cycle risk estimate returned by the edge and \(z^+\) the updated monitor state. The free-reply and paid-reply branches use the **same fixed post-reply rule** \(\pi^{post}_\theta\) and the same continuation \(\mu_\theta\):
 
 \[
-\nu_\theta(z^+,b^+)
-=
-\arg\min_{a\in\{WARN,WAIT\}\cap\mathcal F^+}
-\widehat Q_\theta(z^+,b^+,a),
-\]
-
-using the same deterministic tie and uncertainty rules. REQUEST is not available after the reply in that cycle.
-
-Define three paired counterfactual values, using the same development state and same reply r^+:
-
-\[
-V_0(z,b)=\min\{Q_W(z,b),Q_{WAIT}(z,b)\},
-\]
-
-\[
-V_{free}(z,b)
-=
+V_{free}(z,b)=
 \mathbb E_{r^+\mid z}
 \left[
-\min\{Q_W(z^+,b),Q_{WAIT}(z^+,b)\}
+\mathcal L_\theta(z^+,b;\pi^{post}_\theta,\mu_\theta)
 \right],
 \]
 
 \[
-V_{paid}(z,b)
-=
+V_{paid}(z,b)=
 \mathbb E_{r^+\mid z}
 \left[
-\min\{Q_W(z^+,b-c_Q-c_R),Q_{WAIT}(z^+,b-c_Q-c_R)\}
+\mathcal L_\theta(z^+,b-c_Q-c_R;\pi^{post}_\theta,\mu_\theta)
 \right].
 \]
 
-The paid branch includes the request and reply debit and all subsequent token-bucket effects under the common continuation. The free branch changes only the information received, not the budget. The request action value is Q_REQ(z,b)=V_paid(z,b).
+Here \(\mathcal L_\theta\) is the expected terminal warning loss under the stated post-reply rule and continuation. Estimate both branches by paired replay on the same development-engine state and same actual current-cycle \(p_t\); only the request/reply debit differs. \(V_{paid}=Q_{REQUEST}\) for the declared REQUEST branch.
 
-The information-only benefit is:
-
-\[
-EVSI(z,b)=V_0(z,b)-V_{free}(z,b).
-\]
-
-The communication opportunity cost is:
+For a transparent policy-conditional decomposition, define:
 
 \[
-OC(z,b)=V_{paid}(z,b)-V_{free}(z,b).
+IB^{ref}(z,b)=V_0(z,b)-V_{free}(z,b),
 \]
-
-The net request value is:
 
 \[
-NV(z,b)=EVSI(z,b)-OC(z,b)
-=V_0(z,b)-Q_{REQ}(z,b).
+OC^{ref}(z,b)=V_{paid}(z,b)-V_{free}(z,b),
 \]
 
-A request is preferred only when it is feasible and its estimated expected terminal warning loss is lower than the best feasible no-request action, subject to the uncertainty safeguard.
+\[
+NV^{ref}(z,b)=IB^{ref}(z,b)-OC^{ref}(z,b)
+=V_0(z,b)-Q_{REQUEST}(z,b).
+\]
 
-The free-reply branch is a diagnostic counterfactual only; it is not an executable policy or a reported budget baseline. It can be generated from the same development-engine state and same actual current-cycle p_t, with nu_theta selecting WARN or WAIT from the updated monitor state, so a separate reply-distribution predictor is unnecessary.
+\(IB^{ref}\) is the information benefit relative to the best no-request action under this reference post-reply convention. It is not asserted to be the canonical Bayesian EVSI of an optimally adapting receiver. The deployed monitor chooses REQUEST only by comparing its estimated \(Q_{REQUEST}\) with feasible WARN/WAIT values and applying the Section 4.8 uncertainty safeguard.
 
-Under an exact Bayesian model with an action set that can ignore the information, EVSI is nonnegative. Under finite data, approximation and sparse-state estimation, the empirical estimate may be negative; do not clip it to zero. A larger available budget cannot worsen the optimal value when it only enlarges the feasible action set and carries no separate cost, so the theoretical opportunity cost is nonnegative. Finite-sample estimates can violate monotonicity and should be reported, not silently corrected.
+**Opportunity-cost sign correction.** \(OC^{ref}\) is a policy-conditional budget-debit effect and is not guaranteed to be nonnegative when both branches follow a fixed, potentially non-optimal post-reply/continuation policy. A lower balance can change later actions under that fixed policy; in some trajectories it may suppress an unhelpful future request and reduce loss. Therefore do not impose \(OC^{ref}\geq0\), clip negative estimates, or interpret every negative estimate as an arithmetic error.
 
-**No separate byte-price penalty is included in the primary objective.** The request/reply cost is already reflected in B_t, action feasibility and the future token-bucket state. Adding lambda_B would create an additional preference for lower byte use beyond the hard rate/burst constraint. That would be a different scalarised objective requiring a separate interpretation and calibration. No evidence currently supports such a second cost.
+A nonnegativity theorem applies to a different quantity: if \(V^*(z,b)\) is the exact optimal expected loss over a nested feasible-policy set, extra tokens never remove feasible choices, and the decision-maker may ignore surplus tokens, then \(V^*(z,b-c)\geq V^*(z,b)\) for \(c\geq0\). The corresponding optimal-value opportunity cost is nonnegative. That theorem does **not** automatically apply to the fixed-policy \(OC^{ref}\) used here. Report its signed estimate and engine-clustered confidence interval; investigate negative values as possible policy interaction, finite-sample noise or estimator misspecification.
+
+Likewise, a canonical EVSI is nonnegative only when the receiver can choose an optimal post-information action and can ignore the information. The policy-conditional \(IB^{ref}\) above is signed and may be negative.
+
+**No separate byte-price penalty is included in the primary objective.** Request/reply costs are already reflected in \(B_t\), action feasibility and future token-bucket dynamics. Adding \(\lambda_B\) would define a different scalarised objective requiring separate justification and calibration.
 
 ---
 
@@ -558,7 +587,7 @@ For each observed cycle:
 6. If WARN is selected and alarm is affordable, commit/deliver the alarm and record the first warning; the scored warning state becomes absorbing.
 7. If REQUEST is selected, atomically reserve/debit c_Q+c_R, record request and reply separately, deliver the request, and return the already-computed current-cycle p_t.
 8. The reply updates the monitor state and the edge's semantic-delivery reference; it clears a pending push trigger.
-9. Apply nu_theta exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
+9. Apply pi_post_theta exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
 10. No recursive request is allowed in the same cycle.
 11. After all permitted actions on the failure-cycle row, if no warning has been delivered, record MISSED and terminate. Do not advance to a fictitious next cycle and do not deliver any message after terminal failure.
 
@@ -679,8 +708,8 @@ Before final held-out runs, experiments/PREREG.md must specify:
 3. Fixed-age reference continuation mu_theta, including warning threshold, request-age threshold and post-reply warning rule.
 4. Decision-value state variables, bin boundaries and state-generation policies.
 5. Counterfactual branch construction for WARN, WAIT and REQUEST.
-6. Predictor-output generation for decision-value training, including cross-fitting or engine-disjoint alternative.
-7. Estimator fit/tune partition, smoothing, backoff order, minimum unique-engine support, uncertainty method and fallback.
+6. Predictor-output generation and cross-fit procedure; distribution-shift metrics, engine-clustered uncertainty and predeclared acceptance tolerances; fallback if tolerance is exceeded.
+7. Estimator fit/tune partition; state abstraction and explicit exclusion of absolute engine time/lifetime; smoothing; backoff order; n_min, alpha, bootstrap replicates, paired-loss UCB criterion and reference fallback.
 8. Calibration diagnostics and any acceptance criteria.
 9. Edge delta_E,H_E, bootstrap report, pending-trigger coalescing and reply-reset convention.
 10. Packet schema and actual application-byte costs.
@@ -693,6 +722,9 @@ Before final held-out runs, experiments/PREREG.md must specify:
 17. Seeds, engine folds, bootstrap repetitions and all analysis choices.
 18. Request-effect diagnostic denominator and same-post-transaction-budget counterfactual.
 19. Any deviation after locking, with reason and version history.
+20. The post-reply rule is fixed and identical in REQUEST target generation and held-out deployment; no fold-specific learned post-reply action is permitted.
+21. Predictor-output distribution-shift diagnostics and practical acceptance tolerances.
+22. Engine ID and cycle index are grouping/replay coordinates only; only information age enters the primary value-estimator time state.
 
 No numerical values are invented or locked by this document.
 
