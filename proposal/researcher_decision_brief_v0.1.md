@@ -1,10 +1,11 @@
 # [RES] Researcher Decision Brief — Agent Decision Models v0.1
 
 **Date:** 2026-11-30  
-**For:** Researcher decision on proposed D-005 through D-015  
-**Specification:** `proposal/agent_decision_models_v0.2.1.md`  
+**For:** Researcher decision on proposed D-005 through D-015; D-009 approved  
+**Current specification:** `proposal/agent_decision_models_v0.2.2.md`  
+**Historical baseline:** `proposal/agent_decision_models_v0.2.1.md` (preserved unchanged)  
 **ENG audit:** `handoffs/ENG_FD001_feasibility_preflight.md` on `eng/fd001-empirical-preflight`  
-**Status:** FOR RESEARCHER REVIEW — NO DECISIONS APPROVED BY RES
+**Status:** D-009 APPROVED BY RESEARCHER; ALL OTHER PROPOSALS PENDING
 
 ---
 
@@ -33,7 +34,7 @@ All are proposals in v0.2.1 and are absent from the current decision log.
 | **D-006 — Decision-value estimator** | Estimate four-outcome distributions for WARN/WAIT/REQUEST under the fixed-age continuation. REQUEST training targets and deployment must use the same fixed post-reply rule; use monitor-observable states and development-engine counterfactual replay. This keeps the training estimand aligned with runtime behaviour and prevents future-information leakage. | **Accept.** Describe the policy as repeated one-step improvement, not globally optimal POMDP control. | Approval fixes branch targets and continuation consistency. Rejection requires a replacement action-value estimand, continuation and post-request rule. | Four-class loss weights; fixed-age warning/request thresholds; post-reply rule; state bins/support; branch construction and estimator tuning. |
 | **D-007 — Redundant request rule** | Mask REQUEST after a current-cycle push has already delivered the current \(p_t\). Otherwise the request/reply may purchase information already received. | **Accept.** | Approval prevents same-cycle redundant communication. Rejection requires a defensible definition of what additional information the request obtains. | No threshold; lock successful-push definition and exact event order. |
 | **D-008 — Sender reference and estimand** | A successful reply resets the sender's last-semantic-delivery reference. Fixed-age versus decision-aware estimates the total interactive-system effect; sender-push changes are reported as mediators. | **Accept**, with the total effect clearly distinguished from descriptive mediator analysis. | Approval aligns sender state with delivered information and includes induced push changes in the total effect. Rejection requires another reset convention and revised estimand. | Edge-sender parameters and exact reply/reset/event semantics. |
-| **D-009 — Alarm boundary** | Use a common logical warning sink and include alarm bytes exactly once in the system-wide application-byte budget. This gives all policies the same delivery/accounting boundary. | **Accept.** | Approval includes alarms in the common ledger. Rejection requires another common sink/accounting boundary and explicit exclusions. | Alarm packet schema and serialized byte cost; delivery-success convention. |
+| **D-009 — Communication accounting** | Include edge-monitor messages and warning-alarm delivery to a common logical sink in one system-wide application-byte budget; charge each alarm exactly once and report alarm bytes separately. | **APPROVED by researcher (2026-11-30).** | The accounting boundary is binding across policies. It does not represent physical network traffic, latency or energy. | Alarm packet schema, serialized byte size and delivery-success convention remain to be preregistered; no numerical cost was approved. |
 | **D-010 — Token-bucket semantics** | Treat \(G\) as the refill allowance in bytes per 100 observed cycles, with burst cap \(K\), full initial bucket and exact fractional accrual. This is a rate-plus-burst envelope, not a strict rolling 100-cycle cap. | **Accept** if rate-plus-burst is the intended constraint. Do not describe it as a rolling-window maximum. | Approval fixes refill, cap, initial balance and per-engine reset. Rejection requires a different budget mechanism and changes the simulation contract. | Allowance grid \(G\), cap \(K\), packet costs \(c_U,c_Q,c_R,c_A,c_C\), exact accrual convention and check that \(K\) can fund each enabled packet/transaction. |
 | **D-011 — Pending push** | Coalesce repeated triggers into one pending push; a successful push or reply clears it; when affordable, send the latest current risk. This avoids stale queues under budget scarcity. | **Accept.** | Approval fixes pending-state transitions and latest-value behaviour. Rejection requires another queue discipline and its byte/freshness consequences. | Sender trigger parameters, pending-state transitions, event ordering and definition of latest current risk. |
 | **D-012 — Profiles and ties** | Evaluate both urgency profiles on every held-out engine as paired replays and use a deterministic tie rule. Pairing controls engine difficulty; deterministic ties make action choice reproducible. | **Accept.** | Approval supports paired profile contrasts and reproducible action selection. Rejection risks profile/sample confounding or implementation-dependent ties. | Profile A/B settings and weights; numerical tie tolerance and action-priority order. |
@@ -132,7 +133,7 @@ where \(r\) is the actual fixed-age reference action at the exact monitor state/
 The current `experiments/PREREG.md` still has blanks/placeholders for the alternative window, packet sizes, allowance grid, burst cap, profiles, decision costs, seeds and bootstrap repetitions. Complete the following before any \(D_{shift}\) inspection or final held-out run.
 
 ### Objective, outcomes and reference policy
-- [ ] Record researcher disposition for D-005–D-012 and D-015.
+- [ ] Record researcher disposition for D-005–D-008, D-010–D-012 and D-015. D-009 is already approved and recorded.
 - [ ] Four-outcome loss weights/normalisation for profiles A/B, including positive missed-warning penalty.
 - [ ] Shared versus profile-specific warning threshold.
 - [ ] Fixed-age continuation \(\mu_\theta\): warning threshold, request-age threshold and post-reply rule.
@@ -167,7 +168,8 @@ The current `experiments/PREREG.md` still has blanks/placeholders for the altern
 - [ ] Packet schema and actual application-byte costs for update, request, reply, alarm and configuration.
 - [ ] Token allowance/refill grid \(G\), burst cap \(K\), full initial balance, exact fractional accrual, per-engine reset and \(K\)-feasibility check.
 - [ ] Bootstrap packet convention and policy-specific startup cost.
-- [ ] Common alarm sink; alarm bytes included exactly once.
+- [x] D-009 accounting boundary approved: common logical sink, once-only alarm charging and separate alarm-byte reporting.
+- [ ] Finalise alarm packet schema and numerical application-byte size; these were not set by D-009.
 - [ ] Same-cycle push/request mask and exact event order.
 - [ ] Deterministic tie tolerance and action priority.
 - [ ] Both urgency profiles paired on every held-out engine.
@@ -185,7 +187,7 @@ The current `experiments/PREREG.md` still has blanks/placeholders for the altern
 | D-006 | Accept four-outcome estimator under fixed continuation | Pending |
 | D-007 | Accept same-cycle redundant-request mask | Pending |
 | D-008 | Accept reply reset and total interactive-system estimand | Pending |
-| D-009 | Accept common alarm sink/once-only accounting | Pending |
+| D-009 | Approved: common logical sink, once-only alarm charge and separate alarm-byte reporting | **Approved by researcher (2026-11-30)** |
 | D-010 | Accept rate-plus-burst token bucket | Pending |
 | D-011 | Accept coalesced pending push/latest-risk rule | Pending |
 | D-012 | Accept paired profiles and deterministic ties | Pending |
@@ -197,6 +199,6 @@ The current `experiments/PREREG.md` still has blanks/placeholders for the altern
 
 The raw-data audit supports moving to researcher-level decisions; it does not demonstrate adequate policy-dependent support or a passing validation gate. D-014 is the immediate design decision: approve the distinct validation role only with a defensible process for setting both predictor and validation minima. No numeric allocation can be selected from the audit alone.
 
-D-015 is recommended because it compares each candidate with the actual reference action on the same feasible matched population, accepting the trade-off of smaller strata and potentially more fallback. D-013 remains a separate contingency and, if invoked, **FROZEN CHOICE AFFECTED**.
+D-009 is approved and recorded in `context/02_DECISIONS.md`. Its accounting boundary is now reflected in `proposal/agent_decision_models_v0.2.2.md`; the alarm packet schema and numerical size remain open. D-015 remains recommended because it compares each candidate with the actual reference action on the same feasible matched population, accepting the trade-off of smaller strata and potentially more fallback. D-013 remains a separate contingency and, if invoked, **FROZEN CHOICE AFFECTED**.
 
-**This brief prepares decisions; it does not approve them.** No decision-log or preregistration file has been modified. The v0.2.1 specification is preserved. No agents are implemented; CDX remains blocked pending researcher decisions, completed preregistration, policy-dependent evidence and ENG confirmation.
+This brief records D-009 but does not approve any other decision. `context/02_DECISIONS.md` has been updated only for D-009; `experiments/PREREG.md` remains unchanged and unlocked. The historical v0.2.1 specification is preserved. No agents are implemented; CDX remains blocked pending the remaining researcher decisions, completed preregistration, policy-dependent evidence and ENG confirmation.
