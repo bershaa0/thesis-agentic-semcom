@@ -315,15 +315,7 @@ The proposed hierarchy is:
 
 Record row count, unique-engine support, pooling level, estimator version and uncertainty for every lookup.
 
-Uncertainty is estimated by resampling engines, not cycle rows. For an action a, define its estimated advantage relative to the reference action:
-
-\[
-\Delta_a=Q^{\nu_\theta,\mu_\theta}_\theta(z,b,a)
--
-Q^{\nu_\theta,\mu_\theta}_\theta(z,b,\mu_\theta(z,b)).
-\]
-
-A conservative candidate rule is to permit a deviation from mu_theta only when the preregistered one-sided upper confidence bound for Delta_a is below zero. Otherwise use mu_theta. The confidence level, minimum unique-engine support, maximum uncertainty width, backoff order and smoothing strength are tuning/preregistration parameters, not engineering defaults.
+Uncertainty is estimated by resampling engines, not cycle rows. For each candidate action/state cell, calculate engine-clustered confidence intervals for the four outcome probabilities and derived expected loss. Use the cell only when unique-engine support meets the preregistered minimum and the confidence-interval width meets the preregistered uncertainty criterion. Otherwise back off to a supported parent cell; if none qualifies, execute the fixed-age reference action mu_theta. This avoids making a policy change on an unsupported or highly uncertain value estimate. The confidence level, minimum unique-engine support, maximum uncertainty width, backoff order and smoothing strength are tuning/preregistration parameters, not engineering defaults.
 
 Evaluate the four-outcome probability estimates on tune engines using a proper multiclass score (for example, engine-weighted multiclass Brier score) and outcome-wise calibration summaries. Do not select or recalibrate the estimator on outer held-out outcomes.
 
