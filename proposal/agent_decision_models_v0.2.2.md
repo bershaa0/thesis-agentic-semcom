@@ -1137,17 +1137,17 @@ ENG's independent review classifies corrections 1, 3 and 5 as **FEASIBLE AS WRIT
 5. Counterfactual replay assumes communication does not alter the physical degradation trajectory.
 6. D-013 remains conditional and unapproved. D-014 and D-015 remain proposals only. D-009 is the sole newly approved decision recorded in the decision log. The preregistration has not been modified or locked.
 
-The consolidated v0.2 is submitted to [ENG] for final implementation-readiness review. It is not implementation authorisation.
+The v0.2.2 accounting clarification is submitted to [ENG] for review alongside the remaining implementation-readiness questions. It is not implementation authorisation.
 
 ## 18. Approval and implementation boundary
 
-This v0.2.1 document is submitted for the bounded final [ENG] review described in the accompanying handoff. The researcher retains authority over D-013, D-014, D-015, D-005–D-008, D-010–D-012 and the preregistration. D-009 is approved and recorded; no other proposed decision is approved by this revision. [CDX] remains blocked until the empirical FD001 feasibility preflight is complete, the remaining required decisions and preregistration are approved, and ENG confirms the corrected specification.
+This v0.2.2 document is submitted for [ENG]'s review of the approved D-009 accounting clarification; the remaining implementation-readiness review described in the accompanying handoff is still required. The researcher retains authority over D-013, D-014, D-015, D-005–D-008, D-010–D-012 and the preregistration. D-009 is approved and recorded; no other proposed decision is approved by this revision. [CDX] remains blocked until the empirical FD001 feasibility preflight is complete, the remaining required decisions and preregistration are approved, and ENG confirms the corrected specification.
 
 **Status:** v0.2.2 accounting clarification; D-009 approved; empirical FD001 preflight and remaining researcher approvals pending; no implementation authorised.
 
-## 19. v0.2.1 bounded reconciliation and final status
+## 19. v0.2.2 accounting clarification and final status
 
-This v0.2.1 document preserves v0.2 as the historical baseline and makes only the bounded corrections requested in ENG's final review:
+This v0.2.2 document preserves v0.2.1 as the historical bounded-reconciliation baseline and records the researcher's approval of D-009. It carries forward, without reopening, the bounded corrections requested in ENG's final review:
 
 1. paired action-value comparisons and action selection are stratified by the actual row-specific reference action, and that dimension is included in the simultaneous family;
 2. predictor/state-shift acceptance is expressed as preregistered simultaneous upper-bound criteria for paired joint occupancy, marginal-risk movement, threshold crossing, unsupported occupancy and fallback/backoff rates;
