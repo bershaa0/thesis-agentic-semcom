@@ -234,7 +234,7 @@ Use the independent inner tune engines as an out-of-sample probe. On the same tu
 
 Also compare the OOF training-output distribution with \(p^{full}\) on tune engines. Report engine-weighted mean, standard deviation and quantiles; KS and Wasserstein-1 distances; changes in warning-threshold crossing rates; and Brier/reliability summaries against the offline 30-cycle target. Use engine-clustered bootstrap intervals. Predefine practical tolerances before viewing outer held-out outcomes. Do not recalibrate the frozen predictor on held-out engines.
 
-If the shift exceeds tolerance, stop and return to [RES]. A possible fallback is an engine-disjoint predictor-fit/value-estimator arrangement in which the same frozen predictor artifact generates both value-estimator training inputs on separate engines and held-out inputs. That fallback changes the predictor fitting-engine allocation and requires explicit researcher approval; it does not change predictor family, target, features, engine-level split-before-windowing or the requirement that all policies share one predictor artifact.
+If the shift exceeds tolerance, stop and return to [RES]. A possible fallback is an engine-disjoint predictor-fit/value-estimator arrangement in which the same frozen predictor artifact generates both value-estimator training inputs on separate engines and held-out inputs. **FROZEN CHOICE AFFECTED — conditional fallback only:** this changes the predictor fitting-engine allocation and fitted artifact, so it requires researcher approval and proposed D-013 before adoption. It does not change predictor family, target, features, engine-level split-before-windowing or the requirement that all policies share one predictor artifact. The primary v0.2 procedure does not invoke this fallback.
 
 ### 3.3 Same-cycle request/reply is an idealised simulation assumption
 
@@ -314,6 +314,10 @@ Coalesce pending triggers; a successful push or reply clears the pending flag; t
 ### Proposed D-012 — Profile pairing and tie-breaking
 
 Evaluate both urgency profiles on every held-out engine as paired replays and use a preregistered deterministic tie rule.
+
+### Proposed D-013 — Conditional predictor/value split fallback
+
+Only if the preregistered OOF-versus-final predictor-output shift check fails, approve a disjoint predictor-fit/value-estimator-fit engine allocation and document the reduced predictor-fit sample. This affects the frozen predictor fitting allocation and is not approved or activated by v0.2.
 
 None of these proposals changes the frozen predictor, warning windows, engine-level split-before-windowing, application-byte accounting principle or common packet encoding.
 
