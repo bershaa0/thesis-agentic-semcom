@@ -443,7 +443,14 @@ Report classwise reliability summaries using probability bins fixed before \(D_{
 CE=\max_{y,b\in\mathcal B_{supported}}|\bar q_{y,b}-\bar o_{y,b}|.
 \]
 
-Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
+For engine \(e\), let \(N^{scored}_e\) be its scored branch forecasts and \(N^{supported}_e\) the forecasts falling in bins meeting the preregistered unique-engine minimum. Define supported-bin mass as:
+
+\[
+C_{mass}=\frac{1}{|E_{score}|}\sum_{e\in E_{score}}
+\frac{N^{supported}_e}{N^{scored}_e}.
+\]
+
+Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
 
 All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), the classwise reliability gap \(CE\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
 
@@ -496,7 +503,7 @@ For every preregistered policy/profile, the gate passes only if all of the follo
 5. The upper bounds for both \(R^{all}_{fb}\) and \(R^{eligible}_{unsup}\) are no greater than their preregistered maximum fallback tolerances. The exact/pooled lookup shares and each backoff-level share are reported; any maximum permissible pooled/backoff reliance must also be preregistered.
 6. Every required replay has nonzero decision points, the independent \(D_{shift}\) engine-count requirement is met, and the validation uncertainty procedure is numerically defined.
 
-Let \(g_m\) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates. Use an engine-clustered paired multiplier bootstrap. In replicate \(b\), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let \(\widehat\sigma_m\) be the bootstrap standard deviation of metric \(m\). Form the simultaneous studentized maximum:
+Let \(g_m\) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates; \(\widehat g_m\) is the observed equal-engine estimate of metric \(m\), and \(g_m^{*(b)}\) is its value under bootstrap replicate \(b\). Use an engine-clustered paired multiplier bootstrap. In replicate \(b\), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let \(\widehat\sigma_m\) be the bootstrap standard deviation of metric \(m\). Form the simultaneous studentized maximum:
 
 \[
 M^{(b)}=\max_m\frac{g_m^{*(b)}-\widehat g_m}{\widehat\sigma_m}.
