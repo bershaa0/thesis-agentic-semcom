@@ -689,8 +689,8 @@ The structural count implied by the current configuration is:
 | Outer development pool | 80 | 100 minus 20 |
 | Existing \(D_{tune}\) | 20 | 0.25 of the 80-engine development pool |
 | Remaining development-training pool | 60 | Existing train pool; must be split into \(D_{pred}\) and \(D_{shift}\) |
-| \(D_{pred}\) | Not specified | Researcher-approved allocation required |
-| \(D_{shift}\) | Not specified | Researcher-approved allocation required |
+| \(D_{pred}\) | Not specified | Predictor minimum and allocation remain to be evidence-derived and confirmed |
+| \(D_{shift}\) | Not specified | Distinct engine-disjoint validation principle approved; minimum and allocation remain open |
 
 Thus, if the existing five-fold and tune-fraction settings are retained:
 
@@ -702,7 +702,7 @@ Thus, if the existing five-fold and tune-fraction settings are retained:
 
 The predictor-fit sample size is \(|D_{pred,k}|\); each OOF predictor has fewer training engines according to the deterministic inner-fold assignment. Neither the \(D_{pred}/D_{shift}\) allocation nor the inner OOF fold count is specified in the current repository. This document does not choose them.
 
-**Empirical preflight status: NOT EXECUTED.** The repository contains neither the raw FD001 training file nor a proposed four-role engine allocation, frozen state-bin/tuning values, nor replay outputs. Therefore exact unique-engine support per \((k,\theta,c,r,a)\), the number of comparisons in \(\mathcal J\), parent/backoff usage, four-outcome validation scores and unsupported-reference-fallback rates cannot be calculated from the current repository. No empirical rates or support counts are invented here.
+**Policy-dependent partition/action-support preflight: NOT EXECUTED.** The raw-data integrity audit has established the 100-engine, 20,631-row training cohort and the existing 20-test/20-tune/60-residual structure. The four-role engine manifest, frozen state-bin/tuning values and replay outputs are not yet available. Therefore exact unique-engine support per \((k,\theta,c,r,a)\), the number of comparisons in \(\mathcal J\), parent/backoff usage, four-outcome validation scores and unsupported-reference-fallback rates cannot be calculated from the current repository. No empirical rates or support counts are invented here.
 
 Before the researcher confirms the allocation and before implementation approval, the preflight report must be generated from the actual FD001 training file and a deterministic proposed fold/role manifest. In addition to the items below, it must establish \(n_{pred,min}\) from development-only predictor learning-curve evidence and \(n_{shift,min}\) from a justified independent-validation precision analysis. Neither minimum may be chosen by inspecting the final \(D_{shift}\) validation result or \(D_{test}\). For every outer fold and every policy/profile/predictor stream, report:
 
