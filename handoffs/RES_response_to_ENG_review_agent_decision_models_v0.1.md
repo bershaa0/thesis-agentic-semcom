@@ -57,7 +57,7 @@ The estimator therefore stores/estimates the four outcome probabilities, not onl
 
 - WARN: issue the warning now; terminal outcome is scored.
 - WAIT: wait this cycle, then follow mu_theta from the next cycle.
-- REQUEST: acquire current-cycle p_t, apply the fixed-age policy's post-reply WARN/WAIT rule once, then follow mu_theta from the next cycle.
+- REQUEST: acquire current-cycle p_t, apply nu_theta once (the lower estimated-loss WARN/WAIT choice using the updated semantic state and post-transaction budget), then follow mu_theta from the next cycle.
 
 The fixed-age continuation includes the same edge sender policy and preregistered warning/request thresholds. It is fixed before held-out evaluation.
 
@@ -67,16 +67,16 @@ The decision-aware policy repeatedly chooses a one-step action using these Q val
 
 1. Preserve the existing outer engine-level folds.
 2. Use development engines only to generate monitor-observable states.
-3. Generate each candidate action branch on the same observed engine trajectory.
-4. Follow the fixed continuation convention after the initial action.
-5. Use the offline failure cycle only to assign the branch's terminal outcome.
+3. Generate WARN and WAIT branches on the same observed engine trajectory under mu_theta.
+4. Fit WARN/WAIT outcome values, then use engine-grouped cross-fitting to select nu_theta for REQUEST branches; the request branch receives current-cycle p_t, applies nu_theta once, then follows mu_theta from the next cycle.
+5. Use the offline failure cycle only to assign each branch's terminal outcome.
 6. Estimate outcome frequencies with equal-engine weighting within each state/action cell.
 7. Use tune engines for state bins, smoothing, support thresholds and fallback selection.
 8. Freeze the estimator before held-out replay.
 
 The state key may contain received risk, message age, received-risk changes, profile, budget state and action feasibility. It may not contain raw sensors, untransmitted risk values, true RUL, future sensor values or held-out labels.
 
-For request branches, the current p_t is known to the offline branch generator because the edge has observed the current sensor row. At runtime, the monitor sees it only after the request/reply. Direct branch replay is preferred to fitting a separate conditional reply-distribution predictor.
+For request branches, the current p_t is known to the offline branch generator because the edge has observed the current sensor row. At runtime, the monitor sees it only after the request/reply. Fit WARN/WAIT values first; use engine-grouped cross-fitting of those values to select nu_theta for each development request branch; then estimate REQUEST outcome distributions by direct branch replay. This avoids a separate conditional reply-distribution predictor and avoids using an engine's own outcome to choose its post-reply action.
 
 **Additional safeguard:** development risk outputs used to train the value estimator should be out-of-engine predictions from the same frozen predictor specification, preferably by engine-grouped cross-fitting. [ENG] must assess computational feasibility and the training/evaluation risk-output distribution shift. The outer predictor used for held-out evaluation remains fixed and identical across policies.
 
