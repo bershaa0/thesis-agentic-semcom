@@ -96,7 +96,7 @@ For a state cell \(c\), candidate action \(a\) and fixed-age reference action \(
 
 If the exact cell fails, apply the fixed backoff order: remove risk-change bin; merge nearest information-age bins; merge nearest received-risk bins; then coarsen budget bins only within the same feasibility class. Preserve profile, no-message indicator, last-delivery type and feasibility class. If no parent passes both criteria, use \(a_\mu\). If multiple deviations pass, select the lowest estimated loss, then apply the preregistered tie rule.
 
-The numerical \(n_{\min}\), \(\alpha\), bootstrap repetitions, bin boundaries and smoothing settings remain preregistration parameters. No cycle-row count substitutes for unique-engine support.
+The numerical \(n_{\min}\), \(\alpha\), bootstrap repetitions, bin boundaries and smoothing settings remain preregistration parameters. If ENG finds the max-statistic bootstrap computationally infeasible, it must propose an explicit family-wise alternative; unadjusted per-cell intervals are not acceptable. No cycle-row count substitutes for unique-engine support.
 
 ### R4. Hard budget versus separate byte-price term
 
