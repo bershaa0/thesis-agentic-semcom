@@ -308,7 +308,7 @@ Within each outer engine-level fold, split engines before any feature/window gen
 - \(D_{shift}\): independent predictor/state-shift validation engines. Do not use for fitting either estimator, selecting bins, tuning thresholds, smoothing, backoff, acceptance tolerances or any other model/policy choice.
 - \(D_{test}\): outer held-out evaluation engines. Do not inspect their outcomes or diagnostics until the complete procedure is frozen.
 
-The partitions are engine-disjoint. \(D_{tune}\) and \(D_{shift}\) are both within the outer development data; neither is part of \(D_{test}\). If the available engines cannot support a genuinely independent \(D_{shift}\) partition, do not relabel reused tuning engines as independent validation. Return to [RES] for a researcher-approved validation design; the shift gate cannot be declared passed without independent validation.
+The partitions are engine-disjoint within each outer fold. \(D_{tune}\) and \(D_{shift}\) are both within that fold's outer development data; neither is part of that fold's \(D_{test}\). Under ordinary repeated outer CV, an engine may occupy a different role in another fold; this does not relax the within-fold separation, and pooled uncertainty must continue to cluster by engine ID. If the available engines cannot support a genuinely independent \(D_{shift}\) partition within a fold, do not relabel reused tuning engines as independent validation. Return to [RES] for a researcher-approved validation design; the shift gate cannot be declared passed without independent validation.
 
 1. Preserve the outer held-out engine set and engine-level split-before-windowing.
 2. Fit \(f^{full}\) on \(D_{pred}\). Generate OOF training predictions on \(D_{pred}\), with each engine's prediction produced by a predictor that excluded that engine's fold.
@@ -419,7 +419,7 @@ T_{e,j}=
 \left\{t:
 z_{e,t}\in c,\ 
 a\in\mathcal F_{e,t},\
-a\ne a_\mu(z_{e,t},B_{e,t})
+a\ne a_\mu(x^M_{e,t},B_{e,t})
 \right\}.
 \]
 
@@ -434,7 +434,7 @@ D_{e,j}=
 \left[
 \ell_\theta(Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t})
 -
-\ell_\theta(Y^{a_\mu(z_{e,t},B_{e,t}),\pi^{post}_\theta,\mu_\theta}_{e,t})
+\ell_\theta(Y^{a_\mu(x^M_{e,t},B_{e,t}),\pi^{post}_\theta,\mu_\theta}_{e,t})
 \right].
 \]
 
@@ -454,7 +454,7 @@ Before uncertainty calculation, construct a finite family from the preregistered
 
 1. Include every exact cell in the Cartesian product of the frozen bins and structural strata.
 2. For every exact cell, generate every intermediate parent reachable by the lookup hierarchy: first remove the received-risk-change dimension; then add adjacent information-age bins one at a time in increasing distance (lower-index bin first on equal-distance ties); then add adjacent received-risk bins using the same rule; then add adjacent budget bins one at a time, only within the same action-feasibility class.
-3. Preserve urgency profile, no-message indicator, last-delivery type and action-feasibility class in every parent. Deduplicate identical parent sets reached from multiple exact cells, but retain their canonical parent identity and lookup priority.
+3. Preserve urgency profile, no-message indicator, last-delivery type and action-feasibility class in every parent. Deduplicate identical parent sets reached from multiple exact cells by their sorted set of exact-cell IDs; create one statistical comparison per unique parent set. For runtime lookup, retain each root cell's ordered path to that shared parent and use the earliest path occurrence for that root. This avoids duplicate tests without making the lookup order ambiguous.
 4. Form \(\mathcal J\) from every tuple \(j=(k,\theta,c,a)\) over all preregistered outer folds, profiles, exact cells and unique generated parents for which at least one matched deviation row exists and \(|E_j|\geq n_{\min}\).
 
 The family \(\mathcal J\) is fixed before bootstrap weights are drawn. Its membership depends only on the preregistered grid, observed state rows, action feasibility, row-specific reference actions and original-sample unique-engine support—not on observed loss differences or bootstrap results. Comparisons with \(|E_j|<n_{\min}\), no matched rows or no observations are not tested and are automatically ineligible; their lookup proceeds to the next parent. Let \(K=|\mathcal J|\). If \(K=0\), no deviation is supported anywhere and the policy uses \(a_\mu\) throughout.
