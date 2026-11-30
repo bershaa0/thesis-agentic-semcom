@@ -320,7 +320,7 @@ Use the independent inner tune engines as an out-of-sample probe. For each tune 
 
 Compare the OOF training-output distribution with \(p^{full}\) on tune engines, and compare \(p^{cf}\) with \(p^{full}\) on the same tune engine-cycle rows. Report engine-weighted means, standard deviations and quantiles; KS and Wasserstein-1 distances; changes in preregistered warning-threshold crossing rates; and calibration/Brier summaries against the offline 30-cycle target on tune engines. Obtain uncertainty intervals by resampling engines, not cycle rows. Predefine practical acceptance tolerances in the preregistration; do not choose them after viewing outer held-out results. Do not recalibrate or alter the frozen predictor using held-out data.
 
-If the shift exceeds the preregistered tolerance, do not silently proceed with the cross-fitted-input value estimator. Return to [RES] to consider an engine-disjoint predictor-fit/value-estimator arrangement in which one frozen predictor artifact is trained on a predictor-fit subset and generates both value-estimator training inputs on separate engines and held-out inputs. That fallback changes the predictor's fitting-engine allocation and requires explicit researcher approval; it does not change the predictor family, target, features, outer engine-level split-before-windowing rule or common predictor across policies.
+If the shift exceeds the preregistered tolerance, do not silently proceed with the cross-fitted-input value estimator. Return to [RES] to consider an engine-disjoint predictor-fit/value-estimator arrangement in which one frozen predictor artifact is trained on a predictor-fit subset and generates both value-estimator training inputs on separate engines and held-out inputs. **FROZEN CHOICE AFFECTED — conditional fallback only:** this arrangement changes the predictor's fitting-engine allocation and therefore the fitted predictor artifact. It must not be adopted without researcher approval and a proposed DECISIONS.md entry (proposed D-013: approve the predictor-fit/value-fit engine allocation for train/deployment distribution alignment, recording the reduced predictor-fit sample and its consequences). It does not change the predictor family, target, features, outer engine-level split-before-windowing rule or common predictor across policies. The primary v0.2 procedure does not invoke this fallback and does not change the frozen predictor.
 
 For a state/action cell \(c,a\), use engine-clustered weighting so a long trajectory does not count as many independent engines:
 
@@ -587,7 +587,7 @@ For each observed cycle:
 6. If WARN is selected and alarm is affordable, commit/deliver the alarm and record the first warning; the scored warning state becomes absorbing.
 7. If REQUEST is selected, atomically reserve/debit c_Q+c_R, record request and reply separately, deliver the request, and return the already-computed current-cycle p_t.
 8. The reply updates the monitor state and the edge's semantic-delivery reference; it clears a pending push trigger.
-9. Apply pi_post_theta exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
+9. Apply \\(\\pi^{post}_\\theta\\) exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
 10. No recursive request is allowed in the same cycle.
 11. After all permitted actions on the failure-cycle row, if no warning has been delivered, record MISSED and terminate. Do not advance to a fictitious next cycle and do not deliver any message after terminal failure.
 
@@ -677,14 +677,12 @@ Full reporting is an information-rich reference. If it exceeds a constrained tok
 
 ## 13. Request-effect diagnostic
 
-For each successfully completed request/reply transaction, calculate the pre-reply and post-reply WARN/WAIT choices at the **same post-transaction budget** b_minus = b - c_Q - c_R, same cycle and same urgency profile.
+For each successfully completed request/reply transaction, calculate the pre-reply no-request choice and the actual deployed post-reply choice at the **same post-transaction budget** \(b^-=b-c_Q-c_R\), same cycle and same urgency profile.
+
+Let \(a^{pre}_t\) be the supported WARN/WAIT choice at the pre-reply monitor state \(z_t\), evaluated at \(b^-\) using the decision-value estimator and Section 4.8 support rule. Let \(a^{post}_t=\pi^{post}_\theta(z_t^+,b^-)\) be the fixed deployed post-reply threshold rule after the actual reply.
 
 \[
-D_t=\mathbf 1\left[
-\arg\min_{a\in\{W,WAIT\}}Q_a(z_t,b^-)
-\neq
-\arg\min_{a\in\{W,WAIT\}}Q_a(z_t^+,b^-)
-\right].
+D_t=\mathbf 1[a^{pre}_t\neq a^{post}_t].
 \]
 
 The decision-change rate is:
@@ -693,11 +691,9 @@ The decision-change rate is:
 \frac{\sum_{t\in\mathcal R}D_t}{|\mathcal R|}
 \]
 
-where R is the set of completed request/reply transactions. Report WAIT-to-WARN and WARN-to-WAIT separately. Infeasible requests are reported separately and are not in the denominator.
+where \(\mathcal R\) is the set of completed request/reply transactions. Report WAIT-to-WARN and WARN-to-WAIT separately. Infeasible requests are reported separately and are not in the denominator.
 
-This diagnostic measures immediate decision change, not guaranteed outcome improvement. Interpret it alongside the four warning outcomes and actual bytes.
-
----
+This diagnostic matches the deployed post-reply policy; it measures immediate decision change, not guaranteed outcome improvement. Interpret it alongside the four warning outcomes and actual bytes.
 
 ## 14. Preregistration requirements
 
