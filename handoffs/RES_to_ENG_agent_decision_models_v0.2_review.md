@@ -14,7 +14,7 @@
 ## 2. Required review scope
 
 1. **Decision-value estimand:** four-outcome distribution q_y^mu_theta(z,b,a) under the fixed-age continuation.
-2. **Branch construction:** WARN now; WAIT then mu_theta; REQUEST + current-cycle reply + one post-reply reference warning rule, then mu_theta.
+2. **Branch construction:** WARN now; WAIT then mu_theta; REQUEST + current-cycle reply + one post-reply value-based WARN/WAIT choice nu_theta, then mu_theta.
 3. **Value-estimator training:** engine-level counterfactual branches, equal-engine weighting, fit/tune separation, cross-fitted predictor-output safeguard and distribution shift.
 4. **Sparse states:** support counts by unique engine, fixed backoff, uncertainty and fallback to mu_theta.
 5. **Objective:** expected four-outcome warning loss subject to hard token-bucket constraints; no separate byte-price term.
@@ -28,7 +28,7 @@
 ## 3. Questions requiring explicit ENG response
 
 - Is the fixed-age continuation fully deterministic after all parameters are preregistered?
-- Is the request branch's post-reply action rule consistent with the action-value training target?
+- Is the request branch's post-reply action rule nu_theta, derived from cross-fitted WARN/WAIT values, consistent with the action-value training target?
 - Is the repeated greedy one-step policy correctly described as approximate policy improvement rather than optimal control?
 - Can the value table be trained without in-sample predictor-output optimism?
 - Does the proposed engine-level cross-fitting introduce unacceptable training/inference distribution shift?
