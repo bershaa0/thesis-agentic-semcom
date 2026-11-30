@@ -269,7 +269,7 @@ For each development monitor state z_t, feasible action a, budget state b_t and 
 
 - **WARN:** attempt an alarm now; if delivered, the first-warning outcome is determined by the unchanged scorer and offline F_e.
 - **WAIT:** take no communication/warning action in the current cycle, then follow mu_theta from the next cycle.
-- **REQUEST:** atomically request and receive current-cycle p_t, apply mu_theta's post-reply warning rule once, then follow mu_theta from the next cycle.
+- **REQUEST:** atomically request and receive current-cycle p_t, apply the decision-aware post-reply rule nu_theta once (defined in Section 5), then follow mu_theta from the next cycle.
 
 If a branch action is infeasible, it is not assigned a fictitious outcome value; it is masked from the decision set. For REQUEST, the future sensor trajectory is used only to supply the current-cycle reply and offline terminal label. The state key contains only information the monitor would actually observe at that decision time.
 
@@ -374,7 +374,7 @@ REQUEST is feasible only if:
 - the shared balance can fund the complete request and reply;
 - the engine is not terminal.
 
-After a successful request/reply, the monitor applies the fixed-age reference post-reply warning rule exactly once in the same cycle. It cannot issue another request in that cycle.
+After a successful request/reply, the monitor applies nu_theta exactly once in the same cycle, using the updated semantic state and post-transaction budget. It cannot issue another request in that cycle.
 
 ---
 
@@ -386,11 +386,42 @@ Let V0(z,b) be the best no-request value:
 V_0(z,b)=\min\{Q_W(z,b),Q_{WAIT}(z,b)\}.
 \]
 
-For a feasible request, define three paired counterfactual values:
+For a feasible request, let r^+ denote the current-cycle risk estimate returned by the edge and let z^+ be the monitor state after receiving it. Define the post-reply decision:
 
-- V_free(z,b): expected value after receiving the same current-cycle reply for free, with the budget unchanged;
-- V_paid(z,b): expected value after receiving the reply and paying both request and reply bytes, with all subsequent token-bucket dynamics applied;
-- Q_REQ(z,b)=V_paid(z,b): the action value used by the monitor.
+\[
+\nu_\theta(z^+,b^+)
+=
+\arg\min_{a\in\{WARN,WAIT\}\cap\mathcal F^+}
+\widehat Q_\theta(z^+,b^+,a),
+\]
+
+using the same deterministic tie and uncertainty rules. REQUEST is not available after the reply in that cycle.
+
+Define three paired counterfactual values, using the same development state and same reply r^+:
+
+\[
+V_0(z,b)=\min\{Q_W(z,b),Q_{WAIT}(z,b)\},
+\]
+
+\[
+V_{free}(z,b)
+=
+\mathbb E_{r^+\mid z}
+\left[
+\min\{Q_W(z^+,b),Q_{WAIT}(z^+,b)\}
+\right],
+\]
+
+\[
+V_{paid}(z,b)
+=
+\mathbb E_{r^+\mid z}
+\left[
+\min\{Q_W(z^+,b-c_Q-c_R),Q_{WAIT}(z^+,b-c_Q-c_R)\}
+\right].
+\]
+
+The paid branch includes the request and reply debit and all subsequent token-bucket effects under the common continuation. The free branch changes only the information received, not the budget. The request action value is Q_REQ(z,b)=V_paid(z,b).
 
 The information-only benefit is:
 
@@ -413,7 +444,7 @@ NV(z,b)=EVSI(z,b)-OC(z,b)
 
 A request is preferred only when it is feasible and its estimated expected terminal warning loss is lower than the best feasible no-request action, subject to the uncertainty safeguard.
 
-The free-reply branch is a diagnostic counterfactual only; it is not an executable policy or a reported budget baseline. It can be generated from the same development-engine state and same actual current-cycle p_t, so a separate reply-distribution predictor is unnecessary.
+The free-reply branch is a diagnostic counterfactual only; it is not an executable policy or a reported budget baseline. It can be generated from the same development-engine state and same actual current-cycle p_t, with nu_theta selecting WARN or WAIT from the updated monitor state, so a separate reply-distribution predictor is unnecessary.
 
 Under an exact Bayesian model with an action set that can ignore the information, EVSI is nonnegative. Under finite data, approximation and sparse-state estimation, the empirical estimate may be negative; do not clip it to zero. A larger available budget cannot worsen the optimal value when it only enlarges the feasible action set and carries no separate cost, so the theoretical opportunity cost is nonnegative. Finite-sample estimates can violate monotonicity and should be reported, not silently corrected.
 
@@ -534,7 +565,7 @@ For each observed cycle:
 6. If WARN is selected and alarm is affordable, commit/deliver the alarm and record the first warning; the scored warning state becomes absorbing.
 7. If REQUEST is selected, atomically reserve/debit c_Q+c_R, record request and reply separately, deliver the request, and return the already-computed current-cycle p_t.
 8. The reply updates the monitor state and the edge's semantic-delivery reference; it clears a pending push trigger.
-9. Apply the fixed-age post-reply warning rule exactly once. If it issues WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
+9. Apply nu_theta exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
 10. No recursive request is allowed in the same cycle.
 11. After all permitted actions on the failure-cycle row, if no warning has been delivered, record MISSED and terminate. Do not advance to a fictitious next cycle and do not deliver any message after terminal failure.
 
