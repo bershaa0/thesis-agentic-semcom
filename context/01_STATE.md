@@ -12,13 +12,13 @@ Updated: 2026-11-30
 - [x] [RES] ten ENG research questions reconciled in draft Agent Decision Models v0.2
 - [x] [RES] detailed ENG response and second-review handoff prepared
 - [x] [RES] five targeted v0.2 corrections: post-reply target alignment, predictor-output shift validation, state/time definition, paired-bootstrap backoff, opportunity-cost theorem
-- [ ] [ENG] independent review of corrected v0.2
+- [ ] [ENG] independent review of corrected v0.2, including five targeted RES clarifications
 - [ ] Researcher approval of v0.2 and proposed D-005–D-012
 - [ ] [CDX] implementation only after approval
 - [ ] Phase 1 FD001 validation; Phase 2 frozen predictor/reference; Phases 3-6 experiments and analysis
 
 ## Open questions
-- Predictor OOF-versus-final output shift must pass preregistered tune-engine diagnostics; otherwise return for an approved disjoint fit arrangement.
+- Predictor OOF-versus-final output shift must pass preregistered tune-engine diagnostics; otherwise return for an approved disjoint fit arrangement (**FROZEN CHOICE AFFECTED** if invoked; proposed D-013 is unapproved).
 - Numerical loss profiles, fixed-age continuation, state bins, n_min/alpha/bootstrap settings, smoothing and sender thresholds.
 - Packet sizes, token rate/burst, full initial balance and bootstrap packet.
 - Alarm sink boundary, reply-reset treatment interpretation and final preregistration.
