@@ -13,7 +13,7 @@ Updated: 2026-11-30
 - [x] [RES] detailed ENG response and second-review handoff prepared
 - [x] [RES] five targeted v0.2 corrections: post-reply target alignment, predictor-output shift validation, state/time definition, paired-bootstrap backoff, opportunity-cost theorem
 - [ ] [ENG] independent review of corrected v0.2, including five targeted RES clarifications
-- [ ] Researcher approval of v0.2 and proposed D-005–D-012
+- [ ] Researcher approval of v0.2 and proposed D-005–D-013 (D-013 conditional and unapproved)
 - [ ] [CDX] implementation only after approval
 - [ ] Phase 1 FD001 validation; Phase 2 frozen predictor/reference; Phases 3-6 experiments and analysis
 
@@ -25,4 +25,4 @@ Updated: 2026-11-30
 - experiments/PREREG.md remains unlocked; no held-out final experiments authorised.
 
 ## Next action
-[ENG] independently review proposal/agent_decision_models_v0.2.md and return a classified feasibility report. No CDX implementation until researcher approval.
+[ENG] independently review proposal/agent_decision_models_v0.2.md and return a classified feasibility report. No CDX implementation until researcher approval. D-013 is conditional only and remains unapproved.
