@@ -234,17 +234,17 @@ Y^{a,\nu_\theta,\mu_\theta}=y
 \right),\quad y\in\{P,T,L,M\}.
 \]
 
-The probability is over the development/evaluation engine population and its observed future sensor trajectory, conditional on the monitor state abstraction, action and the declared continuation mu_theta.
+The probability is over the development/evaluation engine population and its observed future sensor trajectory, conditional on the monitor state abstraction, action, the post-reply rule nu_theta (for REQUEST branches), and the declared continuation mu_theta.
 
 This is a **counterfactual replay estimand**: communication actions do not alter the recorded engine degradation trajectory in this software experiment. For each development engine/state, candidate action branches can therefore be replayed against the same observed trajectory. Future observations and failure time are used only to generate offline branch outcomes, never as state features or runtime inputs.
 
-The four-outcome distribution is estimated first. Profile-specific expected loss is derived afterward:
+For WARN and WAIT, the continuation is mu_theta. For REQUEST, the immediate post-reply decision is nu_theta and the continuation from the next cycle is mu_theta. The four-outcome distribution is estimated first. Profile-specific expected loss is derived afterward:
 
 \[
 Q^{\nu_\theta,\mu_\theta}_\theta(z,b,a)
 =
 \sum_{y\in\{P,T,L,M\}}
-q_y^{\mu_\theta}(z,b,a)\ell_\theta(y).
+q_y^{\nu_\theta,\mu_\theta}(z,b,a)\ell_\theta(y).
 \]
 
 This separates empirical outcome estimation from simulated urgency preferences. It also makes missed-warning probability explicit.
@@ -318,9 +318,9 @@ Record row count, unique-engine support, pooling level, estimator version and un
 Uncertainty is estimated by resampling engines, not cycle rows. For an action a, define its estimated advantage relative to the reference action:
 
 \[
-\Delta_a=Q^{\mu_\theta}_\theta(z,b,a)
+\Delta_a=Q^{\nu_\theta,\mu_\theta}_\theta(z,b,a)
 -
-Q^{\mu_\theta}_\theta(z,b,\mu_\theta(z,b)).
+Q^{\nu_\theta,\mu_\theta}_\theta(z,b,\mu_\theta(z,b)).
 \]
 
 A conservative candidate rule is to permit a deviation from mu_theta only when the preregistered one-sided upper confidence bound for Delta_a is below zero. Otherwise use mu_theta. The confidence level, minimum unique-engine support, maximum uncertainty width, backoff order and smoothing strength are tuning/preregistration parameters, not engineering defaults.
@@ -344,7 +344,7 @@ For a feasible action a, define:
 \[
 \widehat Q_\theta(z_t,B_t,a)
 =
-\sum_y \widehat q_y^{\mu_\theta}(z_t,B_t,a)\ell_\theta(y).
+\sum_y \widehat q_y^{\nu_\theta,\mu_\theta}(z_t,B_t,a)\ell_\theta(y).
 \]
 
 The decision-aware monitor selects:
