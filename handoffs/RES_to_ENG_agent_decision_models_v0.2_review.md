@@ -14,10 +14,10 @@
 ## 2. Required review scope
 
 1. **Decision-value estimand:** four-outcome distribution q_y^mu_theta(z,b,a) under the fixed-age continuation.
-2. **Branch construction:** WARN now; WAIT then mu_theta; REQUEST + current-cycle reply + one post-reply value-based WARN/WAIT choice nu_theta, then mu_theta.
-3. **Value-estimator training:** engine-level counterfactual branches, equal-engine weighting, fit/tune separation, cross-fitted predictor-output safeguard and distribution shift.
-4. **Sparse states:** support counts by unique engine, fixed backoff, uncertainty and fallback to mu_theta.
-5. **Objective:** expected four-outcome warning loss subject to hard token-bucket constraints; no separate byte-price term.
+2. **Branch construction:** WARN now; WAIT then mu_theta; REQUEST + current-cycle reply + the fixed post-reply threshold rule pi_post_theta, then mu_theta. Training targets and held-out deployment must use the identical rule; no fold-specific learned post-reply action.
+3. **Value-estimator training:** engine-level counterfactual branches, equal-engine weighting, fit/tune separation, cross-fitted predictor-output safeguard, paired predictor-output distribution-shift validation and predeclared acceptance tolerances.
+4. **Sparse states:** explicit monitor-observable state and engine-time convention; unique-engine support; fixed backoff; paired engine-cluster bootstrap UCB criterion; fallback to mu_theta.
+5. **Objective:** expected four-outcome warning loss subject to hard token-bucket constraints; no separate byte-price term; signed policy-conditional budget-debit effect, with optimal-value nonnegativity theorem stated only under its assumptions.
 6. **Budget:** one manager, atomic request/reply, full initial bucket, exact fractional accrual, rate/burst envelope, per-engine reset.
 7. **Cycle sequence:** push before monitor action; same-cycle fresh push masks request; current p_t reply; one post-reply rule; failure-cycle scoring unchanged.
 8. **Sender state:** reply resets last-semantic-delivery reference; push/reply timestamps retained separately; total interactive-system estimand.
@@ -28,7 +28,11 @@
 ## 3. Questions requiring explicit ENG response
 
 - Is the fixed-age continuation fully deterministic after all parameters are preregistered?
-- Is the request branch's post-reply action rule nu_theta, derived from cross-fitted WARN/WAIT values, consistent with the action-value training target?
+- Are REQUEST training targets and held-out deployment aligned by using the identical fixed post-reply rule pi_post_theta?
+- Are the OOF-versus-final predictor-output shift diagnostics, tune-engine probe and stop/fallback criterion adequate?
+- Is the monitor state abstraction fully observable, with absolute engine cycle used only as replay coordinate and information age as the sole time-derived state feature?
+- Is the paired engine-bootstrap UCB rule and deterministic backoff hierarchy precise and leakage-safe?
+- Is the corrected opportunity-cost statement valid for a fixed continuation, with nonnegativity restricted to exact optimal values under nested feasible sets?
 - Is the repeated greedy one-step policy correctly described as approximate policy improvement rather than optimal control?
 - Can the value table be trained without in-sample predictor-output optimism?
 - Does the proposed engine-level cross-fitting introduce unacceptable training/inference distribution shift?
