@@ -354,7 +354,7 @@ D_{e,c,a}=
 
 The cell-level estimate is the equal-engine mean
 \(\widehat\Delta_{c,a}=|E_{c,a}|^{-1}\sum_eD_{e,c,a}\).
-Construct a one-sided \(1-\alpha\) upper confidence bound \(UCB_{1-\alpha}(\Delta_{c,a})\) by a paired cluster bootstrap: resample engine IDs with replacement, retain all rows and all action branches for each sampled engine, recompute the equal-engine mean, and take the \(1-\alpha\) percentile. The bootstrap seed and number of replicates \(B_{boot}\) are preregistered.
+Construct simultaneous one-sided \(1-\alpha\) upper confidence bounds by a paired cluster bootstrap: resample engine IDs with replacement, retain all rows and all action branches for each sampled engine, and recompute every \(\widehat\Delta_{c,a}\) for all preregistered state cells, feasible candidate actions, urgency profiles and backoff parents. For bootstrap replicate \(b\), calculate the maximum one-sided estimation error \(M^{(b)}=\max_{c,a,\theta}(\widehat\Delta_{c,a,\theta}-\Delta^{(b)}_{c,a,\theta})\). Let \(q_{1-\alpha}\) be the \(1-\alpha\) percentile of \(M^{(b)}\), and define \(UCB^{sim}_{1-\alpha}(\Delta_{c,a,\theta})=\widehat\Delta_{c,a,\theta}+q_{1-\alpha}\). This max-statistic adjustment accounts for selecting among actions, state cells, profiles and backoff levels. The bootstrap seed and number of replicates \(B_{boot}\) are preregistered. If ENG finds the simultaneous procedure computationally infeasible, it must propose a specified family-wise alternative before approval; unadjusted per-cell intervals are not an acceptable silent substitute.
 
 A state/action cell supports a deviation from the reference only when both conditions hold:
 
@@ -374,7 +374,7 @@ If the exact cell fails, apply this fixed backoff order, recomputing support and
 
 Never merge across urgency profiles, the no-message indicator, last-delivery type or action-feasibility class. If no parent cell meets both conditions, execute \(a_\mu\). If multiple candidate actions qualify at the first qualifying level, select the one with the lowest estimated expected loss; resolve numerical ties using the preregistered immediate-byte and action-priority rule.
 
-Record for every lookup the exact/pooled cell, unique-engine support, cycle-row count, paired estimate, bootstrap upper bound, pooling level, fallback indicator and estimator version. The values of \(n_{\min}\), \(\alpha\), \(B_{boot}\), bin boundaries and smoothing strength are preregistration parameters, not engineering defaults.
+Record for every lookup the exact/pooled cell, unique-engine support, cycle-row count, paired estimate, simultaneous bootstrap upper bound, pooling level, fallback indicator and estimator version. The values of \(n_{\min}\), \(\alpha\), \(B_{boot}\), bin boundaries and smoothing strength are preregistration parameters, not engineering defaults.
 
 Evaluate four-outcome probability estimates on tune engines using a proper multiclass score (for example, engine-weighted multiclass Brier score) and outcome-wise calibration summaries. Do not select or recalibrate the estimator on outer held-out outcomes.
 
@@ -705,7 +705,7 @@ Before final held-out runs, experiments/PREREG.md must specify:
 4. Decision-value state variables, bin boundaries and state-generation policies.
 5. Counterfactual branch construction for WARN, WAIT and REQUEST.
 6. Predictor-output generation and cross-fit procedure; distribution-shift metrics, engine-clustered uncertainty and predeclared acceptance tolerances; fallback if tolerance is exceeded.
-7. Estimator fit/tune partition; state abstraction and explicit exclusion of absolute engine time/lifetime; smoothing; backoff order; n_min, alpha, bootstrap replicates, paired-loss UCB criterion and reference fallback.
+7. Estimator fit/tune partition; state abstraction and explicit exclusion of absolute engine time/lifetime; smoothing; backoff order; n_min, alpha, bootstrap replicates, simultaneous paired-loss UCB criterion and reference fallback.
 8. Calibration diagnostics and any acceptance criteria.
 9. Edge delta_E,H_E, bootstrap report, pending-trigger coalescing and reply-reset convention.
 10. Packet schema and actual application-byte costs.
