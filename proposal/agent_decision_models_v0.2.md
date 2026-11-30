@@ -389,7 +389,22 @@ Report engine-weighted rates for all five statuses, the pooled-level distributio
 
 If the shift gate fails, an engine-disjoint predictor-fit/value-estimator-fit arrangement may be considered. **FROZEN CHOICE AFFECTED — conditional fallback only:** that arrangement changes predictor fitting-engine allocation and the fitted predictor artifact. It is not activated automatically. It requires explicit researcher approval and proposed D-013 before adoption, including a documented allocation across \(D_{pred}\), value-estimator training engines, \(D_{tune}\), \(D_{shift}\) and \(D_{test}\), and the resulting predictor sample-size consequences. The primary procedure above does not invoke this fallback and does not change the frozen predictor.
 
-For each state/action cell \(c,a\), retain equal-engine weighting so long trajectories do not count as many independent engines. The four-outcome probabilities must sum to one. Any probability smoothing is fixed on \(D_{tune}\), is applied identically across candidate/reference branches, and cannot create support, override the uncertainty gate or convert an unsupported state into a learned action.
+For the decision-value outcome table, let \(T^{all}_{e,c,a}\) contain all decision rows in cell \(c\) on which candidate action \(a\) is feasible, and let \(N^{all}_{e,c,a}=|T^{all}_{e,c,a}|\). The equal-engine four-outcome estimate is:
+
+\[
+\widehat q_y(c,a)=
+\frac{1}{|E^{all}_{c,a}|}
+\sum_{e\in E^{all}_{c,a}}
+\frac{1}{N^{all}_{e,c,a}}
+\sum_{t\in T^{all}_{e,c,a}}
+\mathbf 1\{Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t}=y\},
+\]
+
+where \(E^{all}_{c,a}\) contains engines with at least one feasible action row. The same branch convention applies: REQUEST receives the current-cycle reply and uses \(\pi^{post}_\theta\) once; WARN and WAIT follow \(\mu_\theta\) after the first action. The four probabilities are normalised to sum to one. This outcome-table estimate is distinct from the matched deviation-row set used for the paired support/UCB gate in Section 4.8.
+
+For the occupancy replay, \(\pi^{DA}_\theta\) denotes the frozen decision-aware monitor assembled from the Section 5 rule and the already-fitted value table; it is not refitted separately for the \(p^{cf}\) and \(p^{full}\) streams.
+
+Any probability smoothing is fixed on \(D_{tune}\), is applied identically across candidate/reference branches, and cannot create support, override the uncertainty gate or convert an unsupported state into a learned action.
 
 ### 4.8 Sparse states, simultaneous uncertainty and fallback
 
