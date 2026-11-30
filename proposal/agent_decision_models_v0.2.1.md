@@ -530,18 +530,12 @@ the actual row-specific reference action evaluated on the exact state and exact 
 
 The cell's action-feasibility component \(\mathcal F(c)\) is the exact feasible-action signature. Every backoff parent must preserve that signature. This ensures that candidate actions compared within a cell/parent are feasible on the same decision-row population.
 
-The comparison index is:
-
-\[
-j=(k,\theta,c,r,a),
-\]
-
-where \(k\) is outer fold, \(\theta\) urgency profile, \(c\) exact cell or unique generated parent, \(r\in\{WARN,WAIT,REQUEST\}\) the actual reference action, and \(a\in\mathcal F(c)\setminus\{r\}\) a candidate deviation.
+Define the reference-action stratum \(s=(k,\theta,c,r)\), where \(k\) is outer fold, \(\theta\) urgency profile, \(c\) exact cell or unique generated parent, and \(r\in\{WARN,WAIT,REQUEST\}\) is the actual reference action. A candidate \(a\) must satisfy \(a\in\mathcal F(c)\setminus\{r\}\). The complete comparison identifier is \(\iota=(s,a)=(k,\theta,c,r,a)\).
 
 For each engine and reference-action stratum, define the common matched row set:
 
 \[
-T_{e,k,\theta,c,r}=
+T_{e,s}=
 \left\{t:
 g(x^M_{e,t})\in c,\;
 r_{e,t}=r,\;
@@ -549,14 +543,14 @@ r_{e,t}=r,\;
 \right\}.
 \]
 
-All candidate actions \(a\in\mathcal F(c)\setminus\{r\}\) in the same \((k,\theta,c,r)\) stratum use this same row set. If the feasibility signature is not constant in a proposed cell/parent, that cell/parent must be split by exact feasible-action signature before family construction; do not compare candidates on different row populations.
+All candidate actions \(a\in\mathcal F(c)\setminus\{r\}\) in the same stratum \(s\) use this same row set. If the feasibility signature is not constant in a proposed cell/parent, that cell/parent must be split by exact feasible-action signature before family construction; do not compare candidates on different row populations.
 
-Let \(N_{e,j}=|T_{e,k,\theta,c,r}|\) and \(E_j=\{e:N_{e,j}>0\}\). Because the exact feasible-action signature is part of \(c\), \(E_j\) and the matched row set are common to every feasible candidate \(a\ne r\) in this reference-action stratum. Define the per-engine paired loss difference:
+Let \(N_{e,s}=|T_{e,s}|\) and \(E_s=\{e:N_{e,s}>0\}\). Because the exact feasible-action signature is part of \(c\), \(E_s\) and the matched row set are common to every feasible candidate \(a\ne r\) in this reference-action stratum. Define the per-engine paired loss difference for \(\iota=(s,a)\):
 
 \[
-D_{e,j,a}=
-\frac{1}{N_{e,j}}
-\sum_{t\in T_{e,k,\theta,c,r}}
+D_{e,\iota}=
+\frac{1}{N_{e,s}}
+\sum_{t\in T_{e,s}}
 \left[
 \ell_\theta(Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t})
 -\ell_\theta(Y^{r,\pi^{post}_\theta,\mu_\theta}_{e,t})
@@ -566,11 +560,11 @@ D_{e,j,a}=
 Both potential branches begin at the same row/state. The reference branch is the actual row-specific reference action \(r\), not a pooled or representative cell action. REQUEST uses the same fixed post-reply rule \(\pi^{post}_\theta\) in training and deployment. Equal-engine weighting gives:
 
 \[
-\widehat\Delta_{k,\theta,c,r,a}
-=\frac{1}{|E_j|}\sum_{e\in E_j}D_{e,j,a}.
+\widehat\Delta_\iota
+=\frac{1}{|E_s|}\sum_{e\in E_s}D_{e,\iota}.
 \]
 
-Thus all candidate deviations in a given \((k,\theta,c,r)\) stratum are compared with the same reference action on the same matched engine/row population. Different reference actions are never pooled into one candidate estimate. Report the number of state rows in each reference-action stratum and all same-as-reference/other-stratum rows excluded from that comparison.
+Thus all candidate deviations in a given stratum \(s=(k,\theta,c,r)\) are compared with the same reference action on the same matched engine/row population. Different reference actions are never pooled into one candidate estimate. Report the number of state rows in each reference-action stratum and all same-as-reference/other-stratum rows excluded from that comparison.
 
 #### 4.8.2 Complete finite family
 
@@ -584,15 +578,16 @@ Before drawing bootstrap weights:
 4. Deduplicate identical parent sets by their sorted exact-cell IDs. Create one statistical comparison per unique parent set, while retaining each root cell's ordered lookup path to that shared parent.
 5. For every outer fold, profile, exact cell/unique parent and reference action \(r\), include every candidate \(a\in\mathcal F(c)\setminus\{r\}\) with at least one matched row and at least \(n_{\min}\) unique contributing engines.
 
-The complete family is:
+The complete finite family is:
 
 \[
 \mathcal J=
-\left\{(k,\theta,c,r,a):
-|E_j|\geq n_{\min},
-\ T_{e,k,\theta,c,r}\neq\varnothing
+\left\{\iota=(k,\theta,c,r,a):
+|E_s|\geq n_{\min},
+\ T_{e,s}\neq\varnothing
 \text{ for at least one }e
-\right\}.
+\right\},
+\quad s=(k,\theta,c,r).
 \]
 
 Family membership depends only on the preregistered grid/backoff hierarchy, observed \(D_{pred}\) state rows, actual reference actions, exact feasible-action signatures and original-sample unique-engine support. It must not depend on observed loss differences, candidate ranking, bootstrap weights or bootstrap results. Comparisons with no matched rows or fewer than \(n_{\min}\) unique engines are unsupported and are not inserted into \(\mathcal J\). If \(\mathcal J\) is empty, no learned deviation is supported and the monitor uses \(a_\mu\) throughout.
@@ -605,12 +600,13 @@ For each replicate \(b=1,\ldots,B_{boot}\), draw one strictly positive exponenti
 W_e^{(b)}\sim\operatorname{Exp}(1),\qquad W_e^{(b)}>0.
 \]
 
-Reuse the same \(W_e^{(b)}\) in every comparison in which engine \(e\) contributes, across folds, profiles, cells, parents, reference actions and candidate actions. For each \(j=(k,\theta,c,r)\) and candidate \(a\in\mathcal F(c)\setminus\{r\}\), use the common engine set \(E_j\):
+Reuse the same \(W_e^{(b)}\) in every comparison in which engine \(e\) contributes, across folds, profiles, cells, parents, reference actions and candidate actions. For each comparison \(\iota=(s,a)\in\mathcal J\), use the common engine set \(E_s\):
+
 \[
-\widehat\Delta_{j,a}^{*(b)}
+\widehat\Delta_{\iota}^{*(b)}
 =
-\frac{\sum_{e\in E_j}W_e^{(b)}D_{e,j,a}}
-{\sum_{e\in E_j}W_e^{(b)}}.
+\frac{\sum_{e\in E_s}W_e^{(b)}D_{e,\iota}}
+{\sum_{e\in E_s}W_e^{(b)}}.
 \]
 
 The same engine multiplier preserves candidate/reference pairing and cross-comparison dependence. Because every original contributing engine has a strictly positive weight, every comparison admitted to \(\mathcal J\) remains defined in every replicate. Comparisons with no original support or fewer than \(n_{\min}\) engines are excluded before resampling and fall back; they are not assigned an artificial bootstrap estimate. No undefined replicate is discarded. If any generated weight or estimate is invalid, fail the bootstrap run and report the failure.
@@ -620,8 +616,8 @@ The original-sample \(n_{\min}\) rule is applied once when constructing \(\mathc
 For every replicate, calculate the one-sided maximum estimation error over the same fixed family:
 
 \[
-M^{(b)}=\max_{j,a\in\mathcal J}
-\left(\widehat\Delta_{j,a}-\widehat\Delta_{j,a}^{*(b)}\right).
+M^{(b)}=\max_{\iota\in\mathcal J}
+\left(\widehat\Delta_{\iota}-\widehat\Delta_{\iota}^{*(b)}\right).
 \]
 
 Define the empirical quantile reproducibly by the inverse empirical CDF:
@@ -637,11 +633,11 @@ q_{1-\alpha}
 The simultaneous upper confidence bound is:
 
 \[
-UCB^{sim}_{1-\alpha}(\Delta_{j,a})
-=\widehat\Delta_{j,a}+q_{1-\alpha}.
+UCB^{sim}_{1-\alpha}(\Delta_{\iota})
+=\widehat\Delta_{\iota}+q_{1-\alpha}.
 \]
 
-A deviation is statistically eligible only if it belongs to \(\mathcal J\) and \(UCB^{sim}_{1-\alpha}(\Delta_{j,a})<0\). The family-wise statement is nominally asymptotic under independent engine clusters and the regularity conditions for the positive-weight multiplier bootstrap. It is not an exact finite-sample guarantee.
+A deviation is statistically eligible only if it belongs to \(\mathcal J\) and \(UCB^{sim}_{1-\alpha}(\Delta_{\iota})<0\). The family-wise statement is nominally asymptotic under independent engine clusters and the regularity conditions for the positive-weight multiplier bootstrap. It is not an exact finite-sample guarantee.
 
 **Conditional inference scope.** These bounds are conditional on the fitted predictor artifacts and OOF predictions, the frozen value-estimator/state grid, tuning choices, branch-generation procedure, reference and post-reply rules, continuation policy, fold assignments and fixed comparison family. They quantify engine-cluster sampling variability in the paired branch contrasts conditional on those frozen objects. They do not include uncertainty from refitting the sensor predictor, regenerating OOF predictions under a new fit, retuning bins/backoff/policies, changing partitions, or selecting a different continuation. Do not describe them as full-pipeline uncertainty.
 
@@ -649,9 +645,9 @@ For reproducibility, preregister the RNG algorithm/version, seed, exponential-we
 
 #### 4.8.4 Selection within the same reference-action stratum
 
-At a runtime state, compute the exact reference action \(r=a_\mu(x^M,B)\), the exact state cell and its deterministic parent path. At each lookup level, consider only comparisons with that same \((k,\theta,c,r)\) and candidate actions feasible under the preserved exact feasible-action signature.
+At a runtime state, compute the exact reference action \(r=a_\mu(x^M,B)\), the exact state cell and its deterministic parent path. At each lookup level, consider only comparisons \(\iota=(s,a)\) with the same stratum \(s=(k,\theta,c,r)\) and candidate actions feasible under the preserved exact feasible-action signature.
 
-If one or more candidates have simultaneous \(UCB^{sim}<0\) at the first qualifying lookup level, select the candidate with the most negative paired estimate \(\widehat\Delta_{k,\theta,c,r,a}\). These candidate estimates share the same reference-action stratum and matched row population. Resolve numerical ties using the preregistered immediate-byte/action-priority rule. Do not rank candidates across different \(r\) strata or across different cells/parents.
+If one or more candidates have simultaneous \(UCB^{sim}<0\) at the first qualifying lookup level, select the candidate with the most negative paired estimate \(\widehat\Delta_{(s,a)}\). These candidate estimates share the same reference-action stratum and matched row population. Resolve numerical ties using the preregistered immediate-byte/action-priority rule. Do not rank candidates across different \(r\) strata or across different cells/parents.
 
 If no candidate qualifies at the exact cell, follow the frozen parent sequence. If no exact or parent comparison qualifies, execute \(a_\mu\) and record exactly one reason:
 - unsupported-reference-fallback: no feasible non-reference comparison at any exact/parent level reaches \(n_{\min}\);
