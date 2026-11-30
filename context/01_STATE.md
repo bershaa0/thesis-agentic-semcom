@@ -3,25 +3,21 @@ Updated: 2026-11-30
 
 **Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
 **Specification:** proposal/agent_decision_models_v0.2.1.md
-**ENG review branch:** eng/v0.2.1-final-review
+**ENG preflight branch:** eng/fd001-empirical-preflight
 
 ## Phase checklist
-- [x] Supervisor clarified Agentic AI means autonomous multi-agent systems
-- [x] Historical v0.1 and v0.2 baselines preserved
 - [x] RES v0.2.1 bounded correction cycle completed
-- [x] ENG final mathematical review completed: findings 1-5 feasible as written
-- [ ] Obtain raw FD001 train_FD001.txt
-- [ ] Prepare candidate four-role engine manifest; obtain researcher approval of D-014 allocation
-- [ ] Run FD001 support, finite-family, backoff/fallback and D_shift validation preflight
-- [ ] Researcher approval of D-005–D-012, D-014/D-015 and preregistration; D-013 conditional only
-- [ ] ENG confirms empirical preflight and approval gates
+- [x] ENG mathematical review completed: six findings classified; five mathematical areas feasible as written
+- [ ] Access actual Codespace files in 03_Data/Raw (not exposed to current review tools)
+- [ ] Verify raw FD001 counts/schema and trajectory integrity
+- [ ] Researcher approve candidate four-role allocation and D_pred/D_shift split
+- [ ] Run action-support, joint-occupancy, backoff/fallback, four-outcome and bootstrap preflight
+- [ ] Researcher approve D-005–D-012, D-014/D-015 and lock preregistration; D-013 conditional only
+- [ ] ENG confirm empirical gates
 - [ ] CDX implementation only after all gates pass
 
-## Final ENG status
-**NOT READY — SUBSTANTIVE BLOCKER REMAINS.** The mathematical corrections are sufficient, but the raw dataset, four-role manifest and replay outputs are absent. Structural counts only: 100 engines; five folds; per fold 20 test, 80 development, 20 tune and 60 remaining for D_pred + D_shift. Unique-engine support, |J|, backoff and fallback rates, and independent four-outcome/shift validation are unknown.
+## FD001 preflight status
+**NOT READY — SUBSTANTIVE BLOCKER REMAINS.** User reports raw files at Codespace path 03_Data/Raw, but live Codespace filesystem is not accessible through available tools and files are absent from inspected repository refs/local runtime. No raw data were read; no empirical results are claimed. Repository metadata documents 100 engines/20,631 rows only (not verified in this run). Conditional split arithmetic: five folds -> 20 test, 80 development; tune fraction .25 -> 20 tune, 60 remaining for D_pred + D_shift. D_pred/D_shift allocation and all action support, occupancy, backoff, fallback, validation and bootstrap results remain unknown.
 
 ## Preservation
-D-001–D-004 and the five frozen methodological choices remain unchanged. D-005–D-012, D-014 and D-015 are unapproved; D-013 is conditional and unapproved. DECISIONS.md and PREREG.md unchanged. No Python implementation or tests. CDX not authorised. PR #2 remains open and unmerged.
-
-## Next action
-Obtain FD001 raw data and prepare a candidate four-role manifest for researcher review; then complete the empirical preflight before implementation approval.
+No raw data, Python source, frozen choices, DECISIONS.md or PREREG.md changed. No agents implemented. CDX not authorised.
