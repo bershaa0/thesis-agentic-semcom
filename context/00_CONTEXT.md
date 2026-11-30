@@ -1,37 +1,39 @@
-# THESIS CONTEXT (compressed, ~700 tokens). Source of truth: proposal/proposal.md
+# THESIS CONTEXT (compressed). Detailed source: proposal/proposal.md; agent architecture: proposal/multi_agent_system_spec.md.
 
-**Title:** Agentic Semantic Communication for Early Degradation Warnings in IIoT: a Budgeted Push-Pull Study on NASA C-MAPSS.
-**Question:** When does it pay for a remote monitor to ask (pull) an engine for fresh info before issuing a degradation warning?
+**Title:** Agentic Semantic Communication for Early Degradation Warnings in IIoT: a Budgeted Push-Pull Study on NASA C-MAPSS FD001.
+**Question:** When does it pay for a remote monitor to ask an engine for fresh information before issuing a degradation warning?
 
 ## Setup
-- Edge agent sees all sensors, estimates risk, may PUSH updates. Monitor sees only received msgs, their age, remaining byte allowance; actions: warn / wait / request (PULL).
-- Every update, request, reply, alarm, config message costs bytes (application bytes; both directions). Same allowance per fixed number of OBSERVED cycles, same burst rule. Never allocate from eventual lifetime.
+- Two autonomous agents: edge sees sensors, estimates risk and chooses PUSH/WAIT/RESPOND; monitor sees received semantic messages, age, objective and shared budget, and chooses WARN/WAIT/REQUEST.
+- Supervisor confirmed Agentic AI means autonomous multi-agent systems. LLM planners are not required.
+- Agents have distinct local observations, internal states, objectives, action sets and policies. One shared system-wide token bucket; every update, request, reply, alarm and config message is charged in both directions.
 - Data: C-MAPSS FD001 TRAIN file (100 complete run-to-failure engines). Test file = secondary check only (truncated, never scored as "missed").
-- Predictor: ONE gradient-boosted classifier, P(failure within 30 cycles), trailing mean/slope/current features. FROZEN across all policies. Not the contribution.
-- Splits: by ENGINE ID before windowing; grouped outer CV (one held-out outcome/engine); inner dev engines tune thresholds/policy.
-- Leakage rules: true RUL/lifetime only offline for labels; no %-lifetime features; no centered windows; cycle-count-only sanity predictor.
+- Predictor: ONE gradient-boosted classifier, P(failure within 30 cycles), trailing mean/slope/current features. FROZEN across all policies.
+- Splits: by ENGINE ID before windowing; grouped outer CV (one held-out outcome/engine); inner development engines tune thresholds/policy.
+- Leakage: true RUL/lifetime only offline for labels; no %-lifetime features; no centered windows; cycle-count-only sanity predictor.
 
-## Outcome (per engine, lead = failure_cycle - first_warning_cycle)
-premature >30 | timely 5..30 | late 0..4 | missed = no warning. Window is an experimental utility, not a NASA requirement; alt window fixed BEFORE results (sensitivity).
+## Outcome
+Per engine, lead = failure_cycle - first_warning_cycle:
+premature >30 | timely 5..30 | late 0..4 | missed = no warning.
+The window is an experimental utility, not a NASA requirement; sensitivity alternative fixed BEFORE results.
 
-## Policies (same packet encoding)
-Full reporting | Periodic(k) | One-way event (tuned silence limit) | Edge-issued alarm | Fixed-age push-pull | **Decision-aware push-pull (proposed)**: lowest expected-loss among warn/wait/request via lookup table learned on dev engines; decision costs fixed before final test. Must log a reason per decision.
+## Policies
+Full reporting reference | Periodic(k) | One-way event | Edge-issued alarm | Fixed-age push-pull | Decision-aware push-pull. Same packet encoding across policies. In fixed-age vs decision-aware comparisons, edge-side sender policy is identical; only monitor request selection changes.
 
 ## Settings
-1 Shared objective (edge can afford one alarm) | 2 Information asymmetry (two warning-urgency profiles, known only to monitor) | 3 Fairness: one config msg to edge (charged) - if it suffices, that's the cheaper design.
+1 Shared objective | 2 Two urgency profiles known only to monitor | 3 One charged config message to edge as fairness check.
 
-## RQ / Hypotheses (falsifiable; null results are valid)
-RQ1 simple-sender baseline strength; RQ2 decision-aware vs fixed-age at equal bytes; RQ3 does dialogue pay under asymmetry; RQ4 fraction of requests that change the decision.
-H1 shared objective: queries vs edge alarm. H2 asymmetry: decision-aware requests per byte. H3 decision-aware vs fixed-age at matched budgets.
-
-## Metrics / stats
-Primary: #/% engines timely per byte allowance (+premature/late/missed). Main figure: timely vs actual bytes/100 cycles. Diagnostic: % requests that changed decision. Paired on same engines; bootstrap CIs resampled BY ENGINE.
+## Metrics
+Primary: #/% engines timely at each actual byte allowance (+ premature/late/missed). Main figure: timely vs actual bytes/100 cycles. Diagnostic: fraction of requests that change the immediate WARN/WAIT decision, counterfactually holding post-transaction budget constant. Paired comparisons; bootstrap by ENGINE.
 
 ## Out of scope
-Better predictor, other C-MAPSS subsets, hardware, LLM planners. "Agentic" = goal-directed software agents w/ state+actions (confirm with supervisor if programme requires LLM).
+Better predictor, other C-MAPSS subsets, hardware, network latency, LLM planners, and raw-versus-semantic superiority claims.
 
-## Prior art (do NOT claim as novel)
-Push-pull two-agent framework: Agheli et al. 2025. Request-when-stale: Stamatakis et al. 2024. Novelty claim is narrow: does receiver-query benefit survive on noisy degradation trajectories vs strong edge-only baseline when requests+replies cost bytes.
+## Open experimental parameters
+Loss weights, urgency profiles, sender trigger, packet schema/sizes, budget grid/burst cap, sensitivity window, seeds/bootstrap count and replay event ordering remain to be justified and locked in experiments/PREREG.md.
+
+## Prior art
+Push-pull two-agent framework: Agheli et al. 2025. Request-when-stale: Stamatakis et al. 2024. Novelty claim remains narrow: receiver-query benefit on noisy degradation trajectories versus strong edge-only baselines when requests and replies cost bytes.
 
 ## Repo map
-configs/default.yaml (frozen params) | src/thesis_lab/{data,scoring,predictor,messages,policies,agent,replay,stats}.py | experiments/ | results/ | thesis/ chapters | context/ (this system)
+configs/default.yaml | src/thesis_lab/{data,scoring,predictor,messages,policies,agent,replay,stats}.py | proposal/multi_agent_system_spec.md | experiments/ | results/ | thesis/ | context/

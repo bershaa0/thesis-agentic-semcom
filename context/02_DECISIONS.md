@@ -9,3 +9,8 @@ Why: differences must be attributable to the communication policy, not predictio
 
 ## D-003 | 2026-11-30 | Bytes = application-level serialized bytes (placeholder sizes)
 Why: simple, inspectable; thesis states explicitly it is not network traffic.
+
+## D-004 | 2026-11-30 | Agentic AI means autonomous multi-agent systems
+Why: supervisor clarified that agentic refers to autonomous multi-agent systems. The thesis therefore specifies two goal-directed software agents with distinct local observations, internal states, objectives, action sets and autonomous decision policies. An LLM planner is not required and remains out of scope.
+Scope: conceptual clarification only. No change to the frozen predictor, outcome windows, engine-level splitting, application-byte accounting or common packet-encoding principle.
+Who decides: Researcher, following supervisor clarification.
