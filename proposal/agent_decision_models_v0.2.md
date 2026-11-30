@@ -4,7 +4,7 @@
 **Dataset:** NASA C-MAPSS FD001  
 **Specification owner:** [RES] Research & Methodology  
 **Engineering review basis:** [ENG] review commit 9d62e940efd8818c55fc1cb37264d709a679c29e  
-**Status:** Revised scientific draft — requires independent [ENG] review and researcher approval  
+**Status:** Consolidated v0.2 scientific specification — final [ENG] implementation-readiness review and researcher approval pending  
 **Version:** 0.2  
 **Historical predecessor:** proposal/agent_decision_models_v0.1.md (preserved unchanged)
 
@@ -12,7 +12,7 @@
 
 ## 0. Purpose, status and precedence
 
-This document resolves the ten research questions returned by [ENG] after its independent review of v0.1. It defines a reproducible statistical target for the monitor's decision-value estimator, the reference continuation policy, request value, shared-budget semantics, same-cycle protocol, information asymmetry and experimental estimands.
+This document resolves the ten research questions returned by [ENG] after its independent review of v0.1 and the five targeted corrections. It also incorporates the bounded clarifications in ENG's independent review of those five corrections (review commit b2d4e5dc46e01d963272af799abf9cfc7cb96a3f): joint state-cell occupancy and independent shift validation; and a finite-family positive-weight simultaneous paired cluster bootstrap with explicit handling of reference-action variation.
 
 It is a research specification, not an implementation authorisation. [ENG] must review the revised mathematical and protocol details. The researcher must approve the specification and proposed decisions before [CDX] implements anything.
 
@@ -301,84 +301,210 @@ This is a one-step policy-improvement/rollout estimator relative to \(\mu_\theta
 
 ### 4.7 Estimation procedure, predictor-output validation and engine weighting
 
-Within each outer engine-level fold:
+Within each outer engine-level fold, split engines before any feature/window generation into four mutually exclusive roles:
 
-1. Preserve the existing outer held-out engine set. No held-out engine enters predictor fitting, value-estimator fitting, bin selection, smoothing, threshold tuning, uncertainty selection or fallback selection.
-2. Preserve engine-level splitting before all feature/window generation. Within the outer development set, retain the declared predictor-fit and tune partitions.
-3. Fit the final fold predictor \(f^{full}\) on the permitted predictor-fit engines. Generate out-of-engine/cross-fitted risk outputs for value-estimator training: for each predictor-fit engine, use a predictor trained without that engine's fold.
-4. Generate monitor-observable histories and WARN/WAIT/REQUEST branches. Every REQUEST branch uses the fixed \(\pi^{post}_\theta\) from Section 4.5, never a cross-fitted learned post-reply policy.
-5. Estimate the conditional four-outcome distributions with equal-engine weighting. Use tune engines only for state-bin selection, smoothing/backoff, support and uncertainty settings, reference-policy parameters, and predeclared validation diagnostics.
-6. Freeze the predictor artifact, state abstraction, continuation, post-reply rule, estimator and policies before held-out replay.
+- \(D_{pred}\): predictor-fit engines. Fit \(f^{full}\) here and generate engine-level out-of-fold/cross-fitted predictions for value-estimator training.
+- \(D_{tune}\): development tuning engines. Use only for selecting state bins, smoothing/backoff settings, reference-policy parameters, warning/request thresholds, support settings and other declared tuning choices.
+- \(D_{shift}\): independent predictor/state-shift validation engines. Do not use for fitting either estimator, selecting bins, tuning thresholds, smoothing, backoff, acceptance tolerances or any other model/policy choice.
+- \(D_{test}\): outer held-out evaluation engines. Do not inspect their outcomes or diagnostics until the complete procedure is frozen.
 
-#### Predictor-output distribution-shift validation
+The partitions are engine-disjoint. \(D_{tune}\) and \(D_{shift}\) are both within the outer development data; neither is part of \(D_{test}\). If the available engines cannot support a genuinely independent \(D_{shift}\) partition, do not relabel reused tuning engines as independent validation. Return to [RES] for a researcher-approved validation design; the shift gate cannot be declared passed without independent validation.
 
-Cross-fitted risk outputs used to train the value estimator are produced by predictors trained on fewer engines than \(f^{full}\), which is deployed on held-out engines. This is a potential covariate/distribution shift in the semantic state input and must be measured, not assumed negligible.
+1. Preserve the outer held-out engine set and engine-level split-before-windowing.
+2. Fit \(f^{full}\) on \(D_{pred}\). Generate OOF training predictions on \(D_{pred}\), with each engine's prediction produced by a predictor that excluded that engine's fold.
+3. Fit the decision-value estimator and generate its counterfactual branches using only the OOF semantic histories from \(D_{pred}\). Use \(D_{tune}\) for the declared tuning tasks. The frozen predictor, value estimator, state abstraction, continuation, post-reply rule and policies are fixed before \(D_{shift}\) is examined.
+4. After freezing those choices, run the predictor/state-shift validation once on \(D_{shift}\). Only if its preregistered acceptance gate passes may the procedure proceed to \(D_{test}\).
+5. Evaluate the final policy on \(D_{test}\) using the common frozen predictor artifact and unchanged scorer.
 
-Use the independent inner tune engines as an out-of-sample probe. For each tune engine, generate:
-- \(p^{full}_{e,t}\) from \(f^{full}\), trained on all permitted predictor-fit engines; and
-- \(p^{cf}_{e,t}\) from the fold predictor assigned by the same deterministic fold-assignment rule used to generate training OOF predictions.
+#### Predictor-output and joint state-cell distribution-shift validation
 
-Compare the OOF training-output distribution with \(p^{full}\) on tune engines, and compare \(p^{cf}\) with \(p^{full}\) on the same tune engine-cycle rows. Report engine-weighted means, standard deviations and quantiles; KS and Wasserstein-1 distances; changes in preregistered warning-threshold crossing rates; and calibration/Brier summaries against the offline 30-cycle target on tune engines. Obtain uncertainty intervals by resampling engines, not cycle rows. Predefine practical acceptance tolerances in the preregistration; do not choose them after viewing outer held-out results. Do not recalibrate or alter the frozen predictor using held-out data.
+Cross-fitted risk outputs used to train the value estimator are produced by predictors trained on fewer engines than \(f^{full}\). The relevant risk is not only a marginal shift in \(p\): a change in \(p\) can alter sender triggers, message ages, risk changes, budget trajectories, action feasibility and therefore the joint monitor-state distribution.
 
-If the shift exceeds the preregistered tolerance, do not silently proceed with the cross-fitted-input value estimator. Return to [RES] to consider an engine-disjoint predictor-fit/value-estimator arrangement in which one frozen predictor artifact is trained on a predictor-fit subset and generates both value-estimator training inputs on separate engines and held-out inputs. **FROZEN CHOICE AFFECTED — conditional fallback only:** this arrangement changes the predictor's fitting-engine allocation and therefore the fitted predictor artifact. It must not be adopted without researcher approval and a proposed DECISIONS.md entry (proposed D-013: approve the predictor-fit/value-fit engine allocation for train/deployment distribution alignment, recording the reduced predictor-fit sample and its consequences). It does not change the predictor family, target, features, outer engine-level split-before-windowing rule or common predictor across policies. The primary v0.2 procedure does not invoke this fallback and does not change the frozen predictor.
+For every engine \(e\in D_{shift}\), generate two predictions on the same observed sensor rows:
 
-For a state/action cell \(c,a\), use engine-clustered weighting so a long trajectory does not count as many independent engines:
+- \(p^{full}_{e,t}\), from \(f^{full}\), trained on all \(D_{pred}\);
+- \(p^{cf}_{e,t}\), from the fold predictor assigned by the same deterministic fold-assignment rule and predictor training-size convention used for OOF training predictions.
+
+The paired \(p^{cf}\)-versus-\(p^{full}\) comparison on identical \(D_{shift}\) engine-cycle rows is the primary predictor-fit-size diagnostic. Also compare the OOF training-output distribution from \(D_{pred}\) with \(p^{full}\) on \(D_{shift}\), but label this second comparison descriptive: it combines predictor-fit-size and engine-cohort differences and is not a paired isolation of predictor shift.
+
+Report, with engine-level weighting and engine-clustered uncertainty:
+
+1. Marginal \(p\) summaries (mean, standard deviation and quantiles), KS and Wasserstein-1 distances for \(p^{cf}\) versus \(p^{full}\).
+2. Calibration/Brier and reliability summaries against the offline 30-cycle target. Results calculated on \(D_{tune}\) are tuning diagnostics only; only the untouched \(D_{shift}\) results are independent validation.
+3. Warning-threshold crossing-rate differences. The threshold(s) must be selected on \(D_{tune}\), frozen, and only then applied to \(D_{shift}\).
+4. The received-risk-change distribution, including its preregistered bin occupancy.
+5. The joint monitor-state occupancy distribution defined below.
+6. Action-specific unique-engine support and decision-value-estimator lookup/fallback rates under both \(p^{cf}\) and \(p^{full}\).
+
+**Joint state-cell occupancy.** Let \(\mathcal C\) be the finite Cartesian state grid formed by the frozen bins and structural strata in Section 4.2:
 
 \[
-\widehat q_y(c,a)=
-\frac{1}{|E_{c,a}|}
-\sum_{e\in E_{c,a}}
-\frac{1}{N_{e,c,a}}
-\sum_{t\in T_{e,c,a}}
-\mathbf 1\{Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t}=y\},
+c=(m,b_r(r),b_a(a),b_\Delta(\Delta r),d,b_B(B),\theta,\mathcal F).
 \]
 
-where \(E(c,a)\) is the set of engines with at least one sample in the cell and \(N(e,c,a)\) is the number of such states for engine \(e\). Each engine has equal total weight within the cell. The four estimated outcome probabilities sum to one; any smoothing must preserve normalisation and be fitted without held-out outcomes.
+It includes the no-message indicator, received-risk bin, information-age bin, received-risk-change bin, last-delivery type, budget bin, urgency profile and action-feasibility class. No structural stratum is dropped for this diagnostic.
 
-### 4.8 Sparse states, uncertainty and fallback
+For each \(D_{shift}\) engine, replay \(p^{cf}\) and \(p^{full}\) separately through the same sender function and the same communication-policy configuration, using the same sensor trajectory, initial budget, refill, packet encoding/costs and event order. Run the fixed-age reference \(\mu_\theta\) and the frozen decision-aware policy separately; this detects both predictor-induced state movement and policy-state occupancy at the intended deployment rule. No parameters may be retuned between the paired replays.
 
-A table must never return zero loss or an arbitrary action for an unsupported state. The reference action \(a_\mu(z,b)=\mu_\theta(z,b)\) is always the fallback.
-
-For each state cell \(c\) and candidate action \(a\neq a_\mu\), define the per-engine paired loss difference:
+Let \(n_{e,s,\pi,\theta}(c)\) be the number of monitor decision points in cell \(c\) for engine \(e\), prediction stream \(s\in\{cf,full\}\), policy \(\pi\in\{\mu_\theta,\pi^{DA}_\theta\}\) and profile \(\theta\), and \(N_{e,s,\pi,\theta}\) the total decision points for that engine/replay. Define equal-engine occupancy:
 
 \[
-D_{e,c,a}=
-\frac{1}{N_{e,c,a}}
-\sum_{t\in T_{e,c,a}}
+\widehat P_{s,\pi,\theta}(c)=
+\frac{1}{|D_{shift}|}
+\sum_{e\in D_{shift}}
+\frac{n_{e,s,\pi,\theta}(c)}{N_{e,s,\pi,\theta}}.
+\]
+
+For each policy/profile pair, report total-variation distance and maximum cellwise absolute difference:
+
+\[
+TV_{\pi,\theta}=
+\frac12\sum_{c\in\mathcal C}
+\left|\widehat P_{cf,\pi,\theta}(c)
+-\widehat P_{full,\pi,\theta}(c)\right|,
+\]
+
+\[
+D_{\max,\pi,\theta}=
+\max_{c\in\mathcal C}
+\left|\widehat P_{cf,\pi,\theta}(c)
+-\widehat P_{full,\pi,\theta}(c)\right|.
+\]
+
+Also report the distribution of per-engine paired occupancy distances. Equal-engine weighting prevents long trajectories from dominating the comparison. Cells absent from one stream have occupancy zero in that stream; they are not deleted from \(\mathcal C\).
+
+**Estimator lookup and unsupported-state diagnostics.** Apply the already-frozen decision-value table and backoff rule to every decision state in the paired \(p^{cf}\) and \(p^{full}\) replays. For each state, record one mutually exclusive status:
+
+- exact-deviation: an action deviation is supported at the exact cell and selected;
+- pooled-deviation: a deviation is supported at a generated parent, with the parent level recorded;
+- reference-no-improvement: at least one exact/parent comparison has the preregistered unique-engine support, but no candidate has a simultaneous upper confidence bound below zero;
+- unsupported-reference-fallback: no exact or generated parent comparison for any feasible non-reference action reaches \(n_{\min}\); execute \(a_\mu\);
+- no-feasible-deviation: no feasible action differs from \(a_\mu\) at that state.
+
+Report engine-weighted rates for all five statuses, the pooled-level distribution, the proportion of state occupancy in cells with no supported action comparison, and \(n_{eng}(c,a)\) for every candidate comparison. Do not combine reference-no-improvement with unsupported-reference-fallback: the former is evidence that no improvement is established; the latter is lack of support.
+
+**Acceptance gate and separation from tuning.** Before \(D_{shift}\) is opened, preregister practical tolerances for the marginal risk metrics, calibration/Brier diagnostics, threshold-crossing differences, \(TV_{\pi,\theta}\), \(D_{\max,\pi,\theta}\), unsupported-reference-fallback rates and supported/pooled occupancy. The shift gate passes only if every designated primary metric meets its predeclared tolerance for every preregistered policy/profile and the unsupported-reference-fallback rate is below its predeclared maximum. No tolerance may be selected or relaxed after observing \(D_{shift}\).
+
+\(D_{tune}\) summaries may be used to tune and diagnose, but must be labelled tuning results and cannot establish independent acceptance. \(D_{shift}\) is a one-time validation set: if the gate fails, do not retune on \(D_{shift}\), do not proceed to \(D_{test}\) with the learned decision-aware deviations, and return to [RES]. The fixed-age reference remains the conservative policy. A new validation set or a newly approved validation design is required after any material retuning.
+
+If the shift gate fails, an engine-disjoint predictor-fit/value-estimator-fit arrangement may be considered. **FROZEN CHOICE AFFECTED — conditional fallback only:** that arrangement changes predictor fitting-engine allocation and the fitted predictor artifact. It is not activated automatically. It requires explicit researcher approval and proposed D-013 before adoption, including a documented allocation across \(D_{pred}\), value-estimator training engines, \(D_{tune}\), \(D_{shift}\) and \(D_{test}\), and the resulting predictor sample-size consequences. The primary procedure above does not invoke this fallback and does not change the frozen predictor.
+
+For each state/action cell \(c,a\), retain equal-engine weighting so long trajectories do not count as many independent engines. The four-outcome probabilities must sum to one. Any probability smoothing is fixed on \(D_{tune}\), is applied identically across candidate/reference branches, and cannot create support, override the uncertainty gate or convert an unsupported state into a learned action.
+
+### 4.8 Sparse states, simultaneous uncertainty and fallback
+
+A table must never return zero loss or an arbitrary action for an unsupported state. The fixed-age reference action \(a_\mu(z,b)=\mu_\theta(z,b)\) is always the fallback and is feasible by definition.
+
+#### Paired comparison when the reference action varies within a cell
+
+Let \(j=(k,\theta,c,a)\) index an outer fold \(k\), urgency profile \(\theta\), exact or backoff cell \(c\), and candidate action \(a\in\{WARN,WAIT,REQUEST\}\). For each engine \(e\), define the matched row set:
+
+\[
+T_{e,j}=
+\left\{t:
+z_{e,t}\in c,\ 
+a\in\mathcal F_{e,t},\
+a\ne a_\mu(z_{e,t},B_{e,t})
+\right\}.
+\]
+
+Only rows on which \(a\) is feasible and is an actual deviation from the row-specific reference action enter the comparison. If \(a=a_\mu\) on a row, that row is excluded from both sides of the paired comparison; it is not counted as evidence for or against a deviation. If the reference action differs across rows in the same binned cell, compare candidate \(a\) against the actual \(a_\mu(z_{e,t},B_{e,t})\) separately on each matched row.
+
+Let \(N_{e,j}=|T_{e,j}|\), \(E_j=\{e:N_{e,j}>0\}\), and define the per-engine paired loss difference:
+
+\[
+D_{e,j}=
+\frac{1}{N_{e,j}}
+\sum_{t\in T_{e,j}}
 \left[
 \ell_\theta(Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t})
 -
-\ell_\theta(Y^{a_\mu,\pi^{post}_\theta,\mu_\theta}_{e,t})
+\ell_\theta(Y^{a_\mu(z_{e,t},B_{e,t}),\pi^{post}_\theta,\mu_\theta}_{e,t})
 \right].
 \]
 
-The cell-level estimate is the equal-engine mean
-\(\widehat\Delta_{c,a}=|E_{c,a}|^{-1}\sum_eD_{e,c,a}\).
-Construct simultaneous one-sided \(1-\alpha\) upper confidence bounds by a paired cluster bootstrap: resample engine IDs with replacement, retain all rows and all action branches for each sampled engine, and recompute every \(\widehat\Delta_{c,a}\) for all preregistered state cells, feasible candidate actions, urgency profiles and backoff parents. For bootstrap replicate \(b\), calculate the maximum one-sided estimation error \(M^{(b)}=\max_{c,a,\theta}(\widehat\Delta_{c,a,\theta}-\Delta^{(b)}_{c,a,\theta})\). Let \(q_{1-\alpha}\) be the \(1-\alpha\) percentile of \(M^{(b)}\), and define \(UCB^{sim}_{1-\alpha}(\Delta_{c,a,\theta})=\widehat\Delta_{c,a,\theta}+q_{1-\alpha}\). This max-statistic adjustment accounts for selecting among actions, state cells, profiles and backoff levels. The bootstrap seed and number of replicates \(B_{boot}\) are preregistered. If ENG finds the simultaneous procedure computationally infeasible, it must propose a specified family-wise alternative before approval; unadjusted per-cell intervals are not an acceptable silent substitute.
-
-A state/action cell supports a deviation from the reference only when both conditions hold:
+The second term is the branch under the actual reference action on that same starting row. The REQUEST branch always uses the fixed \(\pi^{post}_\theta\) from Section 4.5. Equal-engine weighting gives:
 
 \[
-|E_{c,a}|\geq n_{\min}
-\quad\text{and}\quad
-UCB^{sim}_{1-\alpha}(\Delta_{c,a,\theta})<0.
+\widehat\Delta_j=
+\frac{1}{|E_j|}
+\sum_{e\in E_j}D_{e,j}.
 \]
 
-Thus a candidate action is selected only when there are enough independent engines and its paired expected-loss improvement over the reference is statistically supported. No separate cycle-row support threshold is used.
+This estimand is the mean paired loss change on rows where candidate \(a\) would genuinely replace the reference action. Report the number of omitted same-as-reference rows as a diagnostic; do not silently include them as zero differences.
 
-If the exact cell fails, apply this fixed backoff order, recomputing support and the paired confidence bound at each parent:
-1. Remove the received-risk-change bin.
-2. Merge the nearest adjacent information-age bin(s), expanding symmetrically; if equally near, include the lower-index bin first.
-3. Merge the nearest adjacent received-risk bin(s), using the same deterministic tie rule.
-4. Coarsen budget-balance bins only within the same action-feasibility class.
+#### Complete finite comparison family
 
-Never merge across urgency profiles, the no-message indicator, last-delivery type or action-feasibility class. If no parent cell meets both conditions, execute \(a_\mu\). If multiple candidate actions qualify at the first qualifying level, select the one with the lowest estimated expected loss; resolve numerical ties using the preregistered immediate-byte and action-priority rule.
+Before uncertainty calculation, construct a finite family from the preregistered state grid and deterministic backoff hierarchy:
 
-Record for every lookup the exact/pooled cell, unique-engine support, cycle-row count, paired estimate, simultaneous bootstrap upper bound, pooling level, fallback indicator and estimator version. The values of \(n_{\min}\), \(\alpha\), \(B_{boot}\), bin boundaries and smoothing strength are preregistration parameters, not engineering defaults.
+1. Include every exact cell in the Cartesian product of the frozen bins and structural strata.
+2. For every exact cell, generate every intermediate parent reachable by the lookup hierarchy: first remove the received-risk-change dimension; then add adjacent information-age bins one at a time in increasing distance (lower-index bin first on equal-distance ties); then add adjacent received-risk bins using the same rule; then add adjacent budget bins one at a time, only within the same action-feasibility class.
+3. Preserve urgency profile, no-message indicator, last-delivery type and action-feasibility class in every parent. Deduplicate identical parent sets reached from multiple exact cells, but retain their canonical parent identity and lookup priority.
+4. Form \(\mathcal J\) from every tuple \(j=(k,\theta,c,a)\) over all preregistered outer folds, profiles, exact cells and unique generated parents for which at least one matched deviation row exists and \(|E_j|\geq n_{\min}\).
 
-Evaluate four-outcome probability estimates on tune engines using a proper multiclass score (for example, engine-weighted multiclass Brier score) and outcome-wise calibration summaries. Do not select or recalibrate the estimator on outer held-out outcomes.
+The family \(\mathcal J\) is fixed before bootstrap weights are drawn. Its membership depends only on the preregistered grid, observed state rows, action feasibility, row-specific reference actions and original-sample unique-engine support—not on observed loss differences or bootstrap results. Comparisons with \(|E_j|<n_{\min}\), no matched rows or no observations are not tested and are automatically ineligible; their lookup proceeds to the next parent. Let \(K=|\mathcal J|\). If \(K=0\), no deviation is supported anywhere and the policy uses \(a_\mu\) throughout.
 
----
+#### Positive-weight simultaneous paired cluster bootstrap
+
+Use a positive-weight engine-cluster bootstrap so no contributing cell can become empty in a replicate. For each replicate \(b=1,\ldots,B_{boot}\), draw one independent positive exponential multiplier per distinct engine ID:
+
+\[
+W_e^{(b)}\sim\operatorname{Exp}(1),\qquad W_e^{(b)}>0.
+\]
+
+Use the **same engine multiplier \(W_e^{(b)}\)** in every comparison \(j\) in which engine \(e\) contributes, across candidate actions, cells, parents, urgency profiles and outer folds. For each \(j\in\mathcal J\), compute:
+
+\[
+\widehat\Delta_j^{*(b)}=
+\frac{\sum_{e\in E_j}W_e^{(b)}D_{e,j}}
+{\sum_{e\in E_j}W_e^{(b)}}.
+\]
+
+This is a positive-weight Bayesian/cluster multiplier bootstrap (normalised exponential weights are Dirichlet weights at engine level). It preserves candidate/reference pairing within each engine and induces the shared engine-level dependence across the complete comparison family.
+
+**Zero-observation rule.** Because every original contributing engine receives a strictly positive weight, every \(j\in\mathcal J\) remains defined in every replicate. No cell/replicate combination is discarded, imputed with a favourable value, or silently omitted. A comparison with no original contributing engine or fewer than \(n_{\min}\) unique engines is excluded from \(\mathcal J\) before resampling and is unsupported by definition. If a numerical implementation produces a zero/invalid weight or undefined estimate despite the positive-weight construction, the replicate is invalid and the bootstrap run fails validation; it must not be dropped. Use numerically stable weight normalisation.
+
+The original-sample \(n_{\min}\) rule is applied once when constructing \(\mathcal J\). It is **not** reapplied to bootstrap replicates: positive weights preserve all \(|E_j|\) contributing engine IDs, and repeated or concentrated weight does not create a new support count.
+
+For each replicate, form the maximum one-sided estimation error over the same fixed family:
+
+\[
+M^{(b)}=
+\max_{j\in\mathcal J}
+\left(\widehat\Delta_j-\widehat\Delta_j^{*(b)}\right).
+\]
+
+Let \(q_{1-\alpha}\) be the preregistered empirical \(1-\alpha\) quantile of \(M^{(b)}\). The simultaneous upper bound is:
+
+\[
+UCB^{sim}_{1-\alpha}(\Delta_j)=
+\widehat\Delta_j+q_{1-\alpha}.
+\]
+
+The same positive engine weights and the maximum over the complete fixed family preserve the joint cluster dependence and account for selection over folds, profiles, candidate actions, exact cells and every generated backoff parent. No per-cell unadjusted interval may replace this family-wise bound. The bootstrap gives nominal **asymptotic** simultaneous coverage under independent engine clusters and the regularity conditions for the positive-weight cluster bootstrap; it is not an exact finite-sample theorem. If the available number of independent engines is inadequate for the bootstrap approximation, the affected comparison is treated as unsupported and falls back to \(a_\mu\); do not claim exact coverage or silently switch methods.
+
+A candidate deviation is eligible only when:
+
+\[
+|E_j|\geq n_{\min}
+\quad\text{and}\quad
+UCB^{sim}_{1-\alpha}(\Delta_j)<0.
+\]
+
+Here the first condition is already enforced in \(\mathcal J\), but is repeated to make the decision rule explicit. A candidate is selected only when its paired expected-loss improvement is supported by the simultaneous upper bound. The bootstrap seed, \(B_{boot}\), \(\alpha\), \(n_{\min}\) and weight-generation convention are preregistered.
+
+#### Deterministic backoff and unsupported-state action
+
+At runtime, apply the exact-cell lookup and then the finite parent sequence in the order above. At each level, consider only candidate comparisons in \(\mathcal J\) that meet the simultaneous UCB rule. If one or more deviations qualify at the first qualifying level, select the action with the lowest paired estimated expected loss; resolve numerical ties using the preregistered immediate-byte and action-priority rule. Do not continue to a coarser parent after a qualifying action has been found.
+
+If no exact or parent comparison qualifies, execute \(a_\mu\). Log the reason separately:
+- unsupported-reference-fallback if no exact or parent comparison for any feasible non-reference action reaches \(n_{\min}\);
+- reference-no-improvement if at least one comparison reaches \(n_{\min}\) but none has \(UCB^{sim}<0\);
+- no-feasible-deviation if no feasible action differs from \(a_\mu\).
+
+Never merge across urgency profile, no-message indicator, last-delivery type or action-feasibility class. A smoothed probability estimate cannot create support or override this fallback rule.
+
+Record for every lookup the exact/pooled cell, parent identity and level, unique-engine support for each candidate, matched row count, same-as-reference rows omitted, paired estimate, simultaneous bootstrap upper bound, selected action, fallback reason and estimator version. Evaluate four-outcome probability estimates on \(D_{tune}\) for tuning diagnostics and on \(D_{shift}\) only for the independent, frozen validation gate. Do not use \(D_{test}\) outcomes for any estimator selection or calibration.
 
 ## 5. Monitor action values and decision rule
 
@@ -701,30 +827,29 @@ Before final held-out runs, experiments/PREREG.md must specify:
 
 1. Four-outcome loss weights and normalisation for profiles A and B, including positive missed-warning cost.
 2. Whether the warning threshold is profile-specific or shared.
-3. Fixed-age reference continuation mu_theta, including warning threshold, request-age threshold and post-reply warning rule.
+3. Fixed-age reference continuation \(\mu_\theta\), including warning threshold, request-age threshold and post-reply warning rule.
 4. Decision-value state variables, bin boundaries and state-generation policies.
 5. Counterfactual branch construction for WARN, WAIT and REQUEST.
-6. Predictor-output generation and cross-fit procedure; distribution-shift metrics, engine-clustered uncertainty and predeclared acceptance tolerances; fallback if tolerance is exceeded.
-7. Estimator fit/tune partition; state abstraction and explicit exclusion of absolute engine time/lifetime; smoothing; backoff order; n_min, alpha, bootstrap replicates, simultaneous paired-loss UCB criterion and reference fallback.
-8. Calibration diagnostics and any acceptance criteria.
-9. Edge delta_E,H_E, bootstrap report, pending-trigger coalescing and reply-reset convention.
-10. Packet schema and actual application-byte costs.
-11. Token rate grid, burst cap, full initial balance B0=K, exact fractional accrual and per-engine reset.
-12. Bootstrap packet convention and policy-specific startup cost.
-13. Alarm sink and inclusion in the system-wide application communication budget.
-14. Same-cycle push/request mask and exact event ordering.
-15. Deterministic tie tolerance and priority.
-16. Both-profile paired evaluation on every held-out engine.
-17. Seeds, engine folds, bootstrap repetitions and all analysis choices.
-18. Request-effect diagnostic denominator and same-post-transaction-budget counterfactual.
-19. Any deviation after locking, with reason and version history.
-20. The post-reply rule is fixed and identical in REQUEST target generation and held-out deployment; no fold-specific learned post-reply action is permitted.
-21. Predictor-output distribution-shift diagnostics and practical acceptance tolerances.
+6. Outer-fold engine allocation into \(D_{pred}\), \(D_{tune}\), \(D_{shift}\) and \(D_{test}\), with the independent validation role and no reuse of \(D_{shift}\) for tuning.
+7. Predictor-output and joint state-cell distribution-shift metrics; warning-threshold crossing, calibration and action-specific support diagnostics; unsupported-reference-fallback acceptance tolerance; and predeclared validation gate.
+8. Estimator fit/tune partition; state abstraction and explicit exclusion of absolute engine time/lifetime; smoothing; finite parent-cell enumeration and backoff order.
+9. \(n_{\min}\), \(\alpha\), \(B_{boot}\), positive exponential engine-weight generation, the fixed comparison-family construction, simultaneous max-statistic UCB and reference fallback.
+10. Calibration diagnostics and all practical acceptance criteria; distinguish tuning diagnostics on \(D_{tune}\) from independent validation on \(D_{shift}\).
+11. Edge \(\delta_E,H_E\), bootstrap report, pending-trigger coalescing and reply-reset convention.
+12. Packet schema and actual application-byte costs.
+13. Token rate grid, burst cap, full initial balance \(B_0=K\), exact fractional accrual and per-engine reset.
+14. Bootstrap packet convention and policy-specific startup cost.
+15. Alarm sink and inclusion in the system-wide application communication budget.
+16. Same-cycle push/request mask and exact event ordering.
+17. Deterministic tie tolerance and priority.
+18. Both-profile paired evaluation on every held-out engine.
+19. Seeds, engine folds, bootstrap repetitions and all analysis choices.
+20. Request-effect diagnostic denominator and same-post-transaction-budget counterfactual.
+21. The post-reply rule is fixed and identical in REQUEST target generation and held-out deployment; no fold-specific learned post-reply action is permitted.
 22. Engine ID and cycle index are grouping/replay coordinates only; only information age enters the primary value-estimator time state.
+23. Any deviation after locking, with reason and version history.
 
-No numerical values are invented or locked by this document.
-
----
+No numerical values are invented or locked by this document. This specification lists what must be preregistered; it does not edit or unlock experiments/PREREG.md.
 
 ## 15. Assumptions and limitations
 
@@ -742,19 +867,42 @@ No numerical values are invented or locked by this document.
 
 The following entries are proposals for the researcher. They must not be added to context/02_DECISIONS.md until explicitly approved.
 
-- **Proposed D-005 — Primary objective:** expected four-outcome warning loss minimisation subject to one shared token-bucket rate/burst constraint; no separate lambda_B byte-price term in the primary objective.
-- **Proposed D-006 — Decision-value estimator:** estimate four-outcome distributions for WARN/WAIT/REQUEST branches under the fixed-age continuation; REQUEST target generation and deployment must use the identical fixed post-reply threshold rule. Use only monitor-observable semantic states and development-engine counterfactual replay. The estimator is downstream policy evaluation, not a second raw-sensor prognostic predictor.
-- **Proposed D-007 — Redundant request rule:** mask REQUEST after a current-cycle push has delivered the current p_t.
+- **Proposed D-005 — Primary objective:** expected four-outcome warning loss minimisation subject to one shared token-bucket rate/burst constraint; no separate \(\lambda_B\) byte-price term in the primary objective.
+- **Proposed D-006 — Decision-value estimator:** estimate four-outcome distributions for WARN/WAIT/REQUEST branches under the fixed-age continuation; REQUEST target generation and deployment must use the identical fixed post-reply threshold rule. Use only monitor-observable semantic states and development-engine counterfactual replay.
+- **Proposed D-007 — Redundant request rule:** mask REQUEST after a current-cycle push has delivered the current \(p_t\).
 - **Proposed D-008 — Sender reference and estimand:** a successful reply resets the last-semantic-delivery reference; fixed-age versus decision-aware is interpreted as the total interactive-system effect, with sender-push changes reported as mediators.
 - **Proposed D-009 — Alarm boundary:** alarms are directed to a common logical warning sink and included once in the system-wide application-byte budget.
 - **Proposed D-010 — Token-bucket semantics:** nominal bytes/100 cycles are the refill rate, with a burst allowance; initialise each engine at full burst capacity and use exact fractional accrual.
 - **Proposed D-011 — Pending push:** coalesce triggers; a successful push or reply clears the pending flag; use the latest current risk when a pending push becomes affordable.
 - **Proposed D-012 — Profiles and ties:** evaluate both urgency profiles on every held-out engine as paired replays and use a preregistered deterministic tie rule.
-- **Proposed D-013 — Conditional predictor/value split fallback:** only if the preregistered OOF-versus-final predictor-output shift check fails, approve a disjoint predictor-fit/value-estimator-fit engine allocation and document the reduced predictor-fit sample. This would affect the frozen predictor fitting allocation and is not approved or activated by v0.2.
+- **Proposed D-013 — Conditional predictor/value split fallback:** only if the independent predictor/state-shift validation gate fails, consider a disjoint predictor-fit/value-estimator-fit engine allocation and document the reduced predictor-fit sample. This affects the frozen predictor fitting allocation and is not approved or activated by v0.2.
+- **Proposed D-014 — Independent shift-validation partition:** within each outer development fold, reserve engine-disjoint \(D_{shift}\) engines that are not used for predictor/value fitting or tuning. Use them once for the preregistered predictor-output, joint state-occupancy and unsupported-state acceptance gate. This does not change the frozen predictor under the primary procedure; the partition allocation and adequacy require researcher approval.
+- **Proposed D-015 — Finite-family simultaneous uncertainty:** use a fixed finite family of exact cells and every generated backoff parent, row-specific paired comparisons against the actual reference action, and a positive-weight engine-cluster bootstrap with a shared max-statistic UCB across folds, profiles and candidate actions. Unsupported comparisons fall back to the reference. This is a proposed inference rule, not an approved preregistration change.
 
-These proposals do not change the five frozen methodological choices listed in Section 0.2 under the primary procedure. The conditional predictor/value-engine-disjoint fallback in Section 4.7 would change the predictor fitting-engine allocation: **FROZEN CHOICE AFFECTED** if invoked, requiring researcher approval and proposed D-013 before adoption. None of D-005–D-012 is approved merely by appearing here.
+The primary procedure preserves the five frozen methodological choices listed in Section 0.2. The conditional predictor/value-engine-disjoint fallback in Section 4.7 would change predictor fitting-engine allocation: **FROZEN CHOICE AFFECTED** if invoked, requiring explicit researcher approval and D-013 before adoption. None of D-005–D-015 is approved merely by appearing here.
 
----
+
+## 18. Final reconciliation of ENG's five-correction review
+
+ENG's independent review classifies corrections 1, 3 and 5 as **FEASIBLE AS WRITTEN**, corrections 2 and 4 as **FEASIBLE WITH CLARIFICATION**, and none as NOT FEASIBLE. The bounded clarifications are incorporated in Sections 4.7 and 4.8.
+
+- **Correction 1 — REQUEST target/deployment alignment:** accepted as written; one fixed \(\pi^{post}_\theta\) is shared by branch generation, deployment and diagnostics.
+- **Correction 2 — Predictor-output shift:** clarified with joint state-cell occupancy, action-specific support, lookup/fallback status rates, and a strictly separate \(D_{shift}\) validation partition. Tuning diagnostics on \(D_{tune}\) are not independent validation.
+- **Correction 3 — State and engine time:** accepted as written; the state remains an approximation, not a sufficient POMDP belief state.
+- **Correction 4 — Simultaneous paired bootstrap:** clarified with row-specific reference pairing, a fixed finite family including every generated parent, and positive engine-level exponential weights shared across the family. No bootstrap replicate can have an empty originally supported cell; no undefined replicate is discarded.
+- **Correction 5 — Opportunity-cost sign:** accepted as written; policy-conditional debit effect remains signed, and nonnegativity is restricted to the exact optimal-value theorem under its assumptions.
+
+**Mathematical justification versus empirical calibration.** The state-occupancy total-variation definition, row-matched paired loss contrast, positive-weight bootstrap construction and max-statistic family are mathematical definitions. Bootstrap simultaneous coverage is asymptotic under independent engine clusters and regularity conditions, not exact finite-sample coverage. The number of engines required, \(n_{\min}\), bins, \(\alpha\), \(B_{boot}\), predictor-shift tolerances, calibration tolerances and maximum unsupported-fallback rate are empirical/preregistration choices; no values are selected here.
+
+**Unresolved assumptions and issues.**
+1. FD001 may not contain enough independent engines to populate \(D_{pred},D_{tune},D_{shift},D_{test}\) and the finite comparison family with useful power. The partition sizes and support adequacy must be assessed before locking.
+2. The monitor-state abstraction remains partially informative and is not guaranteed Markov-sufficient.
+3. Positive-weight cluster bootstrap validity is asymptotic; small-sample performance must not be overstated.
+4. Same-cycle request/reply remains a zero-latency, reliable-delivery simulation assumption.
+5. Counterfactual replay assumes communication does not alter the physical degradation trajectory.
+6. D-013 remains conditional and unapproved. D-014 and D-015 are proposals only. No preregistration or decision-log entry has been approved or changed.
+
+The consolidated v0.2 is submitted to [ENG] for final implementation-readiness review. It is not implementation authorisation.
 
 ## 17. Approval and implementation boundary
 
