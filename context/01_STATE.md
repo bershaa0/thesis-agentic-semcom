@@ -9,21 +9,23 @@ Updated: 2026-11-30
 - [x] Multi-agent system specification v0.1 committed; historical v0.1 preserved
 - [x] [ENG] initial v0.1 review completed
 - [x] [RES] Agent Decision Models v0.2 reconciled with initial ENG review
-- [x] [RES] five targeted corrections completed
-- [x] [ENG] independent review of five corrections completed (3 feasible as written; 2 feasible with clarification; none infeasible)
-- [x] [RES] joint state occupancy, independent shift validation, lookup/fallback rates, finite comparison family, row-specific reference pairing and positive-weight simultaneous bootstrap incorporated
-- [x] [RES] response to ENG findings and final ENG handoff published
-- [ ] [ENG] final implementation-readiness review of consolidated v0.2
-- [ ] Researcher approval of v0.2 and proposed D-005–D-015 (D-013 conditional and unapproved)
-- [ ] Preregistration approval; no preregistration changes made
-- [ ] [CDX] implementation only after researcher approval
+- [x] [ENG] five-correction review completed
+- [x] [RES] final reconciliation, response and handoff published
+- [x] [ENG] independent final implementation-readiness review published
+- [ ] [RES] resolve ENG finding: stratify paired comparisons by actual reference action and extend simultaneous family
+- [ ] [RES] clarify shift-gate uncertainty rule, four-outcome validation metrics, conditional bootstrap scope and feasible-action V0
+- [ ] Researcher approve D-014/D-015 and overall proposed decisions; D-013 remains conditional and unapproved
+- [ ] Fold-specific FD001 partition/support feasibility preflight
+- [ ] Preregistration approval
+- [ ] [ENG] confirmation review
+- [ ] [CDX] implementation only after all approvals
 
-## Open questions
-- FD001 engine count adequacy for disjoint D_pred, D_tune, D_shift and D_test roles and the finite comparison family.
-- Empirical values for bins, n_min, alpha, bootstrap repetitions, shift/calibration/fallback tolerances and warning/request thresholds.
-- Positive-weight cluster bootstrap is asymptotic; small-sample adequacy must be assessed.
-- D-013 remains conditional; if invoked, FROZEN CHOICE AFFECTED and explicit researcher approval required.
-- experiments/PREREG.md and context/02_DECISIONS.md remain unchanged.
+## Open blockers
+- Candidate/reference comparisons pool different reference-action strata; action estimates are not necessarily comparable.
+- FD001 standard training split has 100 engines; four disjoint roles and the high-dimensional comparison family may leave inadequate independent support.
+- Shift acceptance needs an uncertainty-aware rule and explicit four-outcome estimator validation criteria.
+- D-014/D-015 are researcher decisions, not approved. If D-013 is invoked, FROZEN CHOICE AFFECTED and explicit approval are required.
+- Decision log and preregistration remain unchanged; historical v0.1 is preserved.
 
 ## Next action
-[ENG] perform final implementation-readiness review of proposal/agent_decision_models_v0.2.md and handoffs/RES_to_ENG_final_agent_decision_models_v0.2.md. [CDX] remains blocked.
+[RES] address the bounded ENG corrections without changing architecture or frozen choices. Researcher approves the resulting decisions and preregistration. [ENG] then confirms readiness. [CDX] remains blocked.
