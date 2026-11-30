@@ -361,7 +361,7 @@ A state/action cell supports a deviation from the reference only when both condi
 \[
 |E_{c,a}|\geq n_{\min}
 \quad\text{and}\quad
-UCB_{1-\alpha}(\Delta_{c,a})<0.
+UCB^{sim}_{1-\alpha}(\Delta_{c,a,\theta})<0.
 \]
 
 Thus a candidate action is selected only when there are enough independent engines and its paired expected-loss improvement over the reference is statistically supported. No separate cycle-row support threshold is used.
