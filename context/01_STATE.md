@@ -6,26 +6,26 @@ Updated: 2026-11-30
 
 ## Phase checklist
 - [x] Supervisor clarified Agentic AI means autonomous multi-agent systems
-- [x] Multi-agent system specification v0.1 committed; historical v0.1 preserved
-- [x] [ENG] initial v0.1 review completed
-- [x] [RES] Agent Decision Models v0.2 reconciled with initial ENG review
-- [x] [ENG] five-correction review completed
-- [x] [RES] final reconciliation, response and handoff published
-- [x] [ENG] independent final implementation-readiness review published
-- [ ] [RES] resolve ENG finding: stratify paired comparisons by actual reference action and extend simultaneous family
-- [ ] [RES] clarify shift-gate uncertainty rule, four-outcome validation metrics, conditional bootstrap scope and feasible-action V0
-- [ ] Researcher approve D-014/D-015 and overall proposed decisions; D-013 remains conditional and unapproved
-- [ ] Fold-specific FD001 partition/support feasibility preflight
+- [x] Historical multi-agent and Agent Decision Models v0.1 preserved
+- [x] RES v0.2 reconciliation and five targeted corrections completed
+- [x] ENG final v0.2 readiness review completed
+- [x] RES v0.2.1 bounded corrections published; final ENG handoff prepared
+- [ ] ENG bounded review of six findings in v0.2.1
+- [ ] Obtain raw FD001 data and deterministic four-role engine manifest
+- [ ] Complete fold-specific action-support, backoff, fallback and D_shift precision preflight
+- [ ] Researcher approval of D-014/D-015 and any other proposed decisions; D-013 remains conditional/unapproved
 - [ ] Preregistration approval
-- [ ] [ENG] confirmation review
-- [ ] [CDX] implementation only after all approvals
+- [ ] ENG final confirmation
+- [ ] CDX implementation only after all gates pass
 
-## Open blockers
-- Candidate/reference comparisons pool different reference-action strata; action estimates are not necessarily comparable.
-- FD001 standard training split has 100 engines; four disjoint roles and the high-dimensional comparison family may leave inadequate independent support.
-- Shift acceptance needs an uncertainty-aware rule and explicit four-outcome estimator validation criteria.
-- D-014/D-015 are researcher decisions, not approved. If D-013 is invoked, FROZEN CHOICE AFFECTED and explicit approval are required.
-- Decision log and preregistration remain unchanged; historical v0.1 is preserved.
+## Current specification status
+proposal/agent_decision_models_v0.2.1.md is the bounded RES correction proposal. v0.2 and v0.1 remain unchanged historical baselines. Final status: NOT READY — SUBSTANTIVE BLOCKER REMAINS.
+
+## Open blocker
+Repository metadata establishes 100 FD001 engines; current five-fold/tune configuration implies per fold 20 test, 80 development, 20 tune, and 60 engines to divide between D_pred and D_shift. The D_pred/D_shift allocation is not selected. Raw train_FD001.txt, four-role manifest and replay outputs are absent, so unique-engine action support, comparison-family size, backoff use and unsupported/fallback rates are unknown. Do not invent counts or relax thresholds/partitions post hoc.
+
+## Approval/preservation
+D-013 conditional/unapproved; if invoked, FROZEN CHOICE AFFECTED. D-014 and D-015 proposed/unapproved. context/02_DECISIONS.md and experiments/PREREG.md unchanged. Frozen predictor, warning windows, engine-level split-before-windowing, byte accounting and common packet encoding preserved. No Python or architecture changes; CDX blocked.
 
 ## Next action
-[RES] address the bounded ENG corrections without changing architecture or frozen choices. Researcher approves the resulting decisions and preregistration. [ENG] then confirms readiness. [CDX] remains blocked.
+ENG reviews only the six bounded findings, classifies new issues A (blocking) or B (future improvement), and does not reopen accepted architecture absent a substantive invalidating error.
