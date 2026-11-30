@@ -36,10 +36,10 @@ Please independently classify the following as FEASIBLE AS WRITTEN, FEASIBLE WIT
 7. Is the conditional D-013 boundary preserved?
 
 ### B. Simultaneous paired bootstrap
-8. Does the row-specific matched set correctly handle a reference action that varies within a binned cell?
+8. Does the row-specific matched set evaluate the reference rule on the exact unbinned monitor state and correctly handle a reference action that varies within a binned cell?
 9. Does the positive-weight engine-cluster bootstrap ensure every originally supported comparison remains defined in every replicate?
 10. Does using the same engine multipliers across the entire family preserve the relevant paired and cross-comparison dependence?
-11. Is the finite family complete: outer folds, profiles, exact cells, every generated parent and feasible candidate actions?
+11. Is the finite family complete: outer folds, profiles, exact cells, every generated parent, feasible candidate actions and canonical deduplication of shared parent sets?
 12. Is family membership fixed independently of loss differences and bootstrap results?
 13. Is the max-statistic UCB and its asymptotic—not finite-sample exact—coverage statement correct?
 14. Are the original-sample support threshold and bootstrap-replicate treatment clearly separated?
