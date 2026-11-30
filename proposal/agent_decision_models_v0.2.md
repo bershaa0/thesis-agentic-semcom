@@ -412,18 +412,20 @@ A table must never return zero loss or an arbitrary action for an unsupported st
 
 #### Paired comparison when the reference action varies within a cell
 
+Let \(x^M_{e,t}\) denote the exact, unbinned monitor-observable state at a decision point, and let \(g(x^M_{e,t})\) map it to its exact finite state cell. A parent cell is a specified union of exact cells. The reference rule \(a_\mu(x^M_{e,t},B_{e,t})\) is evaluated on the exact monitor state and exact current balance, not on the binned key.
+
 Let \(j=(k,\theta,c,a)\) index an outer fold \(k\), urgency profile \(\theta\), exact or backoff cell \(c\), and candidate action \(a\in\{WARN,WAIT,REQUEST\}\). For each engine \(e\), define the matched row set:
 
 \[
 T_{e,j}=
 \left\{t:
-z_{e,t}\in c,\ 
+g(x^M_{e,t})\in c,\ 
 a\in\mathcal F_{e,t},\
 a\ne a_\mu(x^M_{e,t},B_{e,t})
 \right\}.
 \]
 
-Only rows on which \(a\) is feasible and is an actual deviation from the row-specific reference action enter the comparison. If \(a=a_\mu\) on a row, that row is excluded from both sides of the paired comparison; it is not counted as evidence for or against a deviation. If the reference action differs across rows in the same binned cell, compare candidate \(a\) against the actual \(a_\mu(z_{e,t},B_{e,t})\) separately on each matched row.
+Only rows on which \(a\) is feasible and is an actual deviation from the row-specific reference action enter the comparison. If \(a=a_\mu\) on a row, that row is excluded from both sides of the paired comparison; it is not counted as evidence for or against a deviation. If the reference action differs across rows in the same binned cell, compare candidate \(a\) against the actual \(a_\mu(x^M_{e,t},B_{e,t})\) separately on each matched row.
 
 Let \(N_{e,j}=|T_{e,j}|\), \(E_j=\{e:N_{e,j}>0\}\), and define the per-engine paired loss difference:
 
