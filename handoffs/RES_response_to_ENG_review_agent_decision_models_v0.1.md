@@ -248,6 +248,10 @@ All action branches reuse the same recorded sensor trajectory because the commun
 
 The state abstraction is partially informative and may be sparse. The fixed-age continuation gives a well-defined reference value but does not solve the full POMDP. V0.2 therefore calls the decision-aware policy a one-step rollout/policy-improvement heuristic and evaluates its actual performance on held-out engines.
 
+### 3.6 Opportunity-cost sign correction
+
+The policy-conditional debit effect (OC^{ref}=V_{paid}-V_{free}) is not guaranteed nonnegative under a fixed, potentially non-optimal continuation. A debit may suppress an unhelpful future communication action and reduce the loss under that fixed policy. The nonnegativity theorem applies only to the exact optimal value over nested feasible-policy sets when extra tokens can be ignored. Do not clip negative policy-conditional estimates; report signed estimates and engine-clustered uncertainty. The policy-conditional information benefit is likewise not automatically the canonical Bayesian EVSI.
+
 ---
 
 ## 4. ENG finding disposition
@@ -260,7 +264,7 @@ The state abstraction is partially informative and may be sparse. The fixed-age 
 | E07 request after same-cycle push | Resolved: mask REQUEST |
 | E08 scorer boundaries | Preserved exactly |
 | E09 alarm endpoint | Resolved provisionally: common warning sink, included in system-wide application budget |
-| E10–E12 semantic value estimator/offline labels | Accepted with fixed-age continuation and four-outcome distribution |
+| E10–E12 semantic value estimator/offline labels | Accepted with fixed-age continuation, fixed post-reply rule and four-outcome distribution |
 | E11 estimator under-specified | Resolved in v0.2; branch target and continuation defined |
 | E13 sparse states | Resolved provisionally with engine support, hierarchical backoff, cluster uncertainty and reference fallback |
 | E14 fairness | Accepted; same sender function and common controls |
@@ -317,23 +321,30 @@ None of these proposals changes the frozen predictor, warning windows, engine-le
 
 ## 6. Required second [ENG] review
 
-Please independently review proposal/agent_decision_models_v0.2.md and return:
+Please independently review the corrected proposal/agent_decision_models_v0.2.md and classify each item:
 
-1. Whether the q_y^mu_theta(z,b,a) estimand and fixed-age continuation are reproducible.
-2. Whether the compound REQUEST branch and post-reply reference rule are internally consistent.
-3. Whether engine-grouped cross-fitting for value-table training is feasible and how to manage predictor-output distribution shift.
-4. Whether the proposed support, backoff and uncertainty contracts can be implemented without tuning on held-out engines.
-5. Whether the hard-budget-only objective and token-bucket rate/burst interpretation are correctly represented.
-6. Whether full-bucket initialisation, bootstrap update and burst-cap feasibility are coherent across policies.
-7. Whether reply-reset mediation and the total-system estimand are measurable.
-8. Whether the warning-sink budget boundary is technically unambiguous.
-9. Whether the pending-trigger and same-cycle request mask are deterministic.
-10. Whether profile pairing, tie-breaking, traces and scorer integration are sufficiently specified.
+1. Is the four-outcome action-value estimand reproducible under \(\mu_\theta\)?
+2. Are REQUEST target generation and held-out deployment aligned by the identical fixed \(\pi^{post}_\theta\), with no fold-specific learned post-reply action?
+3. Is the predictor-output shift diagnostic valid: OOF versus final predictor on independent tune engines, paired \(p^{cf}\) versus \(p^{full}\), engine-weighted distribution/calibration metrics and a preregistered stop/fallback rule?
+4. Is the monitor state fully observable and appropriately restricted to semantic message state, information age, delivery type, budget, profile and feasibility?
+5. Is absolute engine cycle correctly retained only as a replay coordinate, with engine ID only as a cluster key and no lifetime-derived feature?
+6. Is the paired engine-cluster bootstrap rule implementable: \(n_{eng}\geq n_{\min}\) and one-sided \(UCB_{1-\alpha}(\Delta_a)<0\)?
+7. Is the deterministic backoff order and preservation of profile/no-message/delivery-type/feasibility strata adequate?
+8. Is the corrected distinction between policy-conditional \(OC^{ref}\) and optimal-value nonnegativity mathematically valid?
+9. Are the free/paid reply branches matched on the same current-cycle \(p_t\), with only the budget debit differing?
+10. Are the hard-budget-only objective and token-bucket rate/burst interpretation correctly represented?
+11. Are full-bucket initialisation, bootstrap update and burst-cap feasibility coherent across policies?
+12. Are reply-reset mediation and the total interactive-system estimand measurable?
+13. Is the warning-sink budget boundary technically unambiguous?
+14. Are pending-trigger handling and the same-cycle fresh-push request mask deterministic?
+15. Are profile pairing, tie-breaking, traces and scorer integration sufficiently specified?
 
-Classify each item as:
-- FEASIBLE AS WRITTEN;
-- FEASIBLE WITH CLARIFICATION;
-- NOT FEASIBLE; or
-- RESEARCH DECISION REQUIRED.
+For each item return one classification:
+- **FEASIBLE AS WRITTEN**
+- **FEASIBLE WITH CLARIFICATION**
+- **NOT FEASIBLE**
+- **RESEARCH DECISION REQUIRED**
 
-Do not implement code or choose numerical parameters. The researcher must approve the revised specification and proposed decisions before [CDX] receives implementation authority.
+For every clarification/blocker, identify the smallest compatible resolution. Do not choose numerical loss weights, thresholds, bin boundaries, support cutoffs, packet sizes, token rates, burst values, bootstrap counts or confidence levels.
+
+No code, tests or implementation are authorised by this handoff. [CDX] remains blocked until the researcher approves the scientific specification and ENG confirms the implementation contract.
