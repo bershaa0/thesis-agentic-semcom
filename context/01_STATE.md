@@ -2,30 +2,26 @@
 Updated: 2026-11-30
 
 **Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
-**Branch:** res/agent-decision-models-v0.2-reconciliation
+**Specification:** proposal/agent_decision_models_v0.2.1.md
+**ENG review branch:** eng/v0.2.1-final-review
 
 ## Phase checklist
 - [x] Supervisor clarified Agentic AI means autonomous multi-agent systems
-- [x] Historical multi-agent and Agent Decision Models v0.1 preserved
-- [x] RES v0.2 reconciliation and five targeted corrections completed
-- [x] ENG final v0.2 readiness review completed
-- [x] RES v0.2.1 bounded corrections published; final ENG handoff prepared
-- [ ] ENG bounded review of six findings in v0.2.1
-- [ ] Obtain raw FD001 data and deterministic four-role engine manifest
-- [ ] Complete fold-specific action-support, backoff, fallback and D_shift precision preflight
-- [ ] Researcher approval of D-014/D-015 and any other proposed decisions; D-013 remains conditional/unapproved
-- [ ] Preregistration approval
-- [ ] ENG final confirmation
+- [x] Historical v0.1 and v0.2 baselines preserved
+- [x] RES v0.2.1 bounded correction cycle completed
+- [x] ENG final mathematical review completed: findings 1-5 feasible as written
+- [ ] Obtain raw FD001 train_FD001.txt
+- [ ] Prepare candidate four-role engine manifest; obtain researcher approval of D-014 allocation
+- [ ] Run FD001 support, finite-family, backoff/fallback and D_shift validation preflight
+- [ ] Researcher approval of D-005–D-012, D-014/D-015 and preregistration; D-013 conditional only
+- [ ] ENG confirms empirical preflight and approval gates
 - [ ] CDX implementation only after all gates pass
 
-## Current specification status
-proposal/agent_decision_models_v0.2.1.md is the bounded RES correction proposal. v0.2 and v0.1 remain unchanged historical baselines. Final status: NOT READY — SUBSTANTIVE BLOCKER REMAINS.
+## Final ENG status
+**NOT READY — SUBSTANTIVE BLOCKER REMAINS.** The mathematical corrections are sufficient, but the raw dataset, four-role manifest and replay outputs are absent. Structural counts only: 100 engines; five folds; per fold 20 test, 80 development, 20 tune and 60 remaining for D_pred + D_shift. Unique-engine support, |J|, backoff and fallback rates, and independent four-outcome/shift validation are unknown.
 
-## Open blocker
-Repository metadata establishes 100 FD001 engines; current five-fold/tune configuration implies per fold 20 test, 80 development, 20 tune, and 60 engines to divide between D_pred and D_shift. The D_pred/D_shift allocation is not selected. Raw train_FD001.txt, four-role manifest and replay outputs are absent, so unique-engine action support, comparison-family size, backoff use and unsupported/fallback rates are unknown. Do not invent counts or relax thresholds/partitions post hoc.
-
-## Approval/preservation
-D-013 conditional/unapproved; if invoked, FROZEN CHOICE AFFECTED. D-014 and D-015 proposed/unapproved. context/02_DECISIONS.md and experiments/PREREG.md unchanged. Frozen predictor, warning windows, engine-level split-before-windowing, byte accounting and common packet encoding preserved. No Python or architecture changes; CDX blocked.
+## Preservation
+D-001–D-004 and the five frozen methodological choices remain unchanged. D-005–D-012, D-014 and D-015 are unapproved; D-013 is conditional and unapproved. DECISIONS.md and PREREG.md unchanged. No Python implementation or tests. CDX not authorised. PR #2 remains open and unmerged.
 
 ## Next action
-ENG reviews only the six bounded findings, classifies new issues A (blocking) or B (future improvement), and does not reopen accepted architecture absent a substantive invalidating error.
+Obtain FD001 raw data and prepare a candidate four-role manifest for researcher review; then complete the empirical preflight before implementation approval.
