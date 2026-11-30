@@ -34,7 +34,7 @@ True RUL, eventual failure cycle and future sensor values remain unavailable to 
 
 ### 0.3 Reconciliation with the earlier architecture document
 
-The earlier proposal/multi_agent_system_spec.md contains a provisional scalarised expression with a separate \\(\\lambda_B\\) times byte-cost term. Under approved D-005, that provisional byte-price term is superseded: the primary objective is constrained four-outcome warning-loss minimisation under the one shared communication budget. The budget operates through the token-bucket state and action feasibility; no separate byte-price coefficient is included. Communication bytes and budget use remain reported outcomes, not an additional penalty in the primary objective.
+The earlier proposal/multi_agent_system_spec.md contains a provisional scalarised expression with a separate \(\lambda_B\) times byte-cost term. Under approved D-005, that provisional byte-price term is superseded: the primary objective is constrained four-outcome warning-loss minimisation under the one shared communication budget. The budget operates through the token-bucket state and action feasibility; no separate byte-price coefficient is included. Communication bytes and budget use remain reported outcomes, not an additional penalty in the primary objective.
 
 This resolves the objective inconsistency without changing any frozen choice in D-001–D-004 or the sensor predictor.
 
@@ -242,7 +242,7 @@ The monitor uses a **decision-value estimator**, not a second raw-sensor prognos
 - It does not retrain, recalibrate or replace f(phi,k).
 - Its parameters are fitted on development engines and frozen before held-out replay.
 
-This is compatible with the frozen-predictor constraint and is explicitly approved under D-006. The frozen sensor-based prognostic predictor remains the sole raw-sensor predictor and continues to produce \\(p_t\\). The separate downstream decision-value estimator uses only monitor-observable information to estimate four terminal warning outcomes for feasible actions under the fixed continuation. It does not replace, retrain, recalibrate or alter the frozen sensor predictor.
+This is compatible with the frozen-predictor constraint and is explicitly approved under D-006. The frozen sensor-based prognostic predictor remains the sole raw-sensor predictor and continues to produce \(p_t\). The separate downstream decision-value estimator uses only monitor-observable information to estimate four terminal warning outcomes for feasible actions under the fixed continuation. It does not replace, retrain, recalibrate or alter the frozen sensor predictor.
 
 ### 4.4 Statistical estimand
 
