@@ -423,7 +423,13 @@ CIL_{y,a,\theta}
 \right|.
 \]
 
-Report classwise reliability summaries using probability bins fixed before \(D_{shift}\) is opened (they may be selected on \(D_{tune}\), then frozen). Empty/under-supported bins must be identified, not hidden. Report the fraction of scored prediction mass in supported calibration bins. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics. For class (y) and fixed probability bin (b), compute the equal-engine mean forecast (ar q_{y,b}) and equal-engine observed frequency (ar o_{y,b}) over engines with observations in that bin. A bin is supported only if its preregistered unique-engine minimum is met. Define the classwise reliability gap as (CE=max_{y,binmathcal B_{supported}}|ar q_{y,b}-ar o_{y,b}|). Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated.
+Report classwise reliability summaries using probability bins fixed before \(D_{shift}\) is opened (they may be selected on \(D_{tune}\), then frozen). Empty/under-supported bins must be identified, not hidden. For class \(y\) and fixed probability bin \(b\), compute the equal-engine mean forecast \(\bar q_{y,b}\) and equal-engine observed frequency \(\bar o_{y,b}\) over engines with observations in that bin. A bin is supported only if its preregistered unique-engine minimum is met. Define the classwise reliability gap as:
+
+\[
+CE=\max_{y,b\in\mathcal B_{supported}}|\bar q_{y,b}-\bar o_{y,b}|.
+\]
+
+Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
 
 All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
 
@@ -476,7 +482,570 @@ For every preregistered policy/profile, the gate passes only if all of the follo
 5. The upper bounds for both \(R^{all}_{fb}\) and \(R^{eligible}_{unsup}\) are no greater than their preregistered maximum fallback tolerances. The exact/pooled lookup shares and each backoff-level share are reported; any maximum permissible pooled/backoff reliance must also be preregistered.
 6. Every required replay has nonzero decision points, the independent \(D_{shift}\) engine-count requirement is met, and the validation uncertainty procedure is numerically defined.
 
-Let (g_m) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates. Use an engine-clustered paired multiplier bootstrap. In replicate (b), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let (widehatsigma_m) be the bootstrap standard deviation of metric (m). Form (M^{(b)}=max_m (g_m^{*(b)}-widehat g_m)/widehatsigma_m), and use its preregistered inverse-ECDF (1-alpha) quantile (q) to calculate (UCB_m=widehat g_m+qwidehatsigma_m). For the supported-bin-mass lower-bound requirement use (LCB=widehat g_m-qwidehatsigma_m) within the same simultaneous family. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. This is a nominal asymptotic procedure under independent engine clusters, not an exact small-sample guarantee.
+Let \(g_m\) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates. Use an engine-clustered paired multiplier bootstrap. In replicate \(b\), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let \(\widehat\sigma_m\) be the bootstrap standard deviation of metric \(m\). Form the simultaneous studentized maximum:
+
+\[
+M^{(b)}=\max_m\frac{g_m^{*(b)}-\widehat g_m}{\widehat\sigma_m}.
+\]
+
+Let \(q_{1-\alpha}\) be the preregistered inverse-empirical-CDF \(1-\alpha\) quantile of \(M^{(b)}\). For each upper-bounded metric, calculate:
+
+\[
+UCB_m=\widehat g_m+q_{1-\alpha}\widehat\sigma_m.
+\]
+
+For the supported-bin-mass lower-bound requirement, calculate:
+
+\[
+LCB_{mass}=\widehat g_{mass}-q_{1-\alpha}\widehat\sigma_{mass}.
+\]
+
+Use this same simultaneous family for all primary gate metrics, so the declared confidence level applies jointly rather than separately to each metric. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. 
+
+\(D_{tune}\) diagnostics are tuning results only. They may guide the frozen model/policy choices but cannot establish independent acceptance. \(D_{shift}\) is one-time validation: no refitting, retuning, bin changes, backoff changes, threshold changes or tolerance relaxation are permitted after examining it. If the gate fails or is inconclusive, do not proceed to \(D_{test}\) with learned deviations. Return to [RES]/the researcher for a separately approved design; do not reuse \(D_{shift}\) as tuning data.
+
+If the shift gate fails, an engine-disjoint predictor-fit/value-estimator-fit arrangement may be considered only under D-013. **FROZEN CHOICE AFFECTED — conditional fallback only:** it changes predictor fitting-engine allocation and fitted predictor artifact. It is not activated automatically and requires explicit researcher approval before any adoption. The primary procedure above does not invoke it.
+
+### 4.8 Sparse states, reference-action-stratified simultaneous uncertainty and fallback
+
+A table must never return zero loss or an arbitrary action for an unsupported state. The fixed-age reference action \(a_\mu(z,b)=\mu_\theta(z,b)\) is the fallback and is feasible by definition.
+
+#### 4.8.1 Exact reference-action and feasibility stratum
+
+Let \(x^M_{e,t}\) be the exact, unbinned monitor-observable state, \(g(x^M_{e,t})\) its exact finite cell key, and:
+
+\[
+r_{e,t}=a_\mu(x^M_{e,t},B_{e,t})
+\]
+
+the actual row-specific reference action evaluated on the exact state and exact balance.
+
+The cell's action-feasibility component \(\mathcal F(c)\) is the exact feasible-action signature. Every backoff parent must preserve that signature. This ensures that candidate actions compared within a cell/parent are feasible on the same decision-row population.
+
+The comparison index is:
+
+\[
+j=(k,\theta,c,r,a),
+\]
+
+where \(k\) is outer fold, \(\theta\) urgency profile, \(c\) exact cell or unique generated parent, \(r\in\{WARN,WAIT,REQUEST\}\) the actual reference action, and \(a\in\mathcal F(c)\setminus\{r\}\) a candidate deviation.
+
+For each engine and reference-action stratum, define the common matched row set:
+
+\[
+T_{e,k,\theta,c,r}=
+\left\{t:
+g(x^M_{e,t})\in c,\;
+r_{e,t}=r,\;
+\mathcal F_{e,t}=\mathcal F(c)
+\right\}.
+\]
+
+All candidate actions \(a\in\mathcal F(c)\setminus\{r\}\) in the same \((k,\theta,c,r)\) stratum use this same row set. If the feasibility signature is not constant in a proposed cell/parent, that cell/parent must be split by exact feasible-action signature before family construction; do not compare candidates on different row populations.
+
+Let \(N_{e,j}=|T_{e,k,\theta,c,r}|\) and \(E_j=\{e:N_{e,j}>0\}\). Because the exact feasible-action signature is part of \(c\), \(E_j\) and the matched row set are common to every feasible candidate \(a\ne r\) in this reference-action stratum. Define the per-engine paired loss difference:cientific Reconciliation
+
+**Project:** Agentic Semantic Communication for Early Degradation Warnings in IIoT  
+**Dataset:** NASA C-MAPSS FD001  
+**Specification owner:** [RES] Research & Methodology  
+**Engineering review basis:** [ENG] review commit 9d62e940efd8818c55fc1cb37264d709a679c29e  
+**Status:** v0.2.1 bounded RES reconciliation — ENG review and researcher approval pending; implementation not authorised  
+**Version:** 0.2.1  
+**Historical baselines:** proposal/agent_decision_models_v0.1.md and proposal/agent_decision_models_v0.2.md (both preserved unchanged)
+
+---
+
+## 0. Purpose, status and precedence
+
+This document preserves the prior v0.2 design and resolves the bounded findings in [ENG]'s final implementation-readiness review. It also incorporates the bounded clarifications in ENG's independent review of those five corrections (review commit b2d4e5dc46e01d963272af799abf9cfc7cb96a3f): joint state-cell occupancy and independent shift validation; and a finite-family positive-weight simultaneous paired cluster bootstrap with explicit handling of reference-action variation.
+
+It is a research specification, not an implementation authorisation. [ENG] must review the revised mathematical and protocol details. The researcher must approve the specification and proposed decisions before [CDX] implements anything.
+
+### 0.1 Historical preservation
+
+Versions 0.1 and 0.2 remain historical records and are not to be overwritten. Version 0.2.1 is a bounded correction proposal, not evidence that the researcher has approved the changes.
+
+### 0.2 Frozen choices preserved
+
+No change is made to:
+
+1. The single frozen gradient-boosted sensor-based predictor and its failure-within-30-cycles target.
+2. The primary first-warning window [5, 30] cycles; the existing alternative [10, 40] remains a placeholder until preregistered.
+3. Engine-level splitting before feature/window generation.
+4. Application-level serialized-byte accounting, consistently applied to all relevant messages and directions.
+5. Identical packet encoding across communication policies.
+
+True RUL, eventual failure cycle and future sensor values remain unavailable to runtime agents. Offline outcome labels may use them only for development target construction and final scoring.
+
+### 0.3 Reconciliation with the earlier architecture document
+
+The earlier proposal/multi_agent_system_spec.md contains a provisional scalarised expression with a separate lambda_B times byte-cost term. V0.2 recommends a constrained expected-warning-loss objective with the shared token bucket represented in the state and action feasibility. This is a proposed resolution of a non-frozen inconsistency, not an approved change to the decision log. The researcher must approve it before the earlier architecture's provisional expression is treated as superseded for implementation.
+
+---
+
+## 1. Research object and notation
+
+Let e index engines and t index observed engine cycles.
+
+| Symbol | Definition |
+|---|---|
+| X(e,t) | Current sensor vector observed by the edge |
+| F(e) | Eventual failure cycle; offline label only |
+| R(e,t) = F(e) - t | True remaining cycles; latent to both agents |
+| f(phi,k) | Frozen predictor fitted within outer fold k |
+| p(e,t) = f(phi,k)(X(e,<=t)) | Estimated probability of failure within 30 cycles |
+| M(e,t) | Semantic risk message, if delivered |
+| H(E,e,t) | Edge-local observation and action history |
+| H(M,e,t) | Monitor's delivered-message history |
+| theta | Warning-urgency profile known to the monitor |
+| B(e,t) | Shared token-bucket balance |
+| c(j) | Application-byte cost of message type j |
+| mu(theta) | Fixed-age reference continuation policy |
+| Y(e,t,a,nu,mu) | Terminal first-warning outcome after action a at t, followed by the declared continuation |
+
+The frozen predictor produces:
+
+\[
+p_{e,t}=P(R_{e,t}\leq30\mid X_{e,\leq t})
+\]
+
+This is a 30-cycle cumulative failure-risk estimate. It is not true RUL, does not identify a point estimate of remaining life, and does not directly provide the probability of a timely warning. The monitor-side estimator below must estimate action consequences from semantic histories; it must not replace or retrain the sensor-based predictor.
+
+## 2. First-warning outcomes and warning loss
+
+Let T(e,pi) be the first successfully delivered warning cycle under policy pi, and let L(e,pi) = F(e) - T(e,pi). The existing scorer's definitions remain unchanged:
+
+\[
+Y_e^\pi =
+\begin{cases}
+P & T_e^\pi\text{ exists and }L_e^\pi>30\\
+T & T_e^\pi\text{ exists and }5\leq L_e^\pi\leq30\\
+L & T_e^\pi\text{ exists and }0\leq L_e^\pi\leq4\\
+M & \text{no warning is delivered by failure}
+\end{cases}
+\]
+
+Here P,T,L,M denote premature, timely, late and missed. Lead time zero is late. The first successfully delivered warning is absorbing for scoring; later warnings cannot replace it.
+
+For urgency profile theta, define:
+
+\[
+\ell_\theta(P)=c_P^\theta,\quad
+\ell_\theta(T)=0,\quad
+\ell_\theta(L)=c_L^\theta,\quad
+\ell_\theta(M)=c_M^\theta
+\]
+
+with c_P, c_L and c_M all strictly positive. Timely warning is the zero reference loss. A missed warning has an explicit positive penalty and is never assigned zero merely because no alarm packet was sent.
+
+The two profiles are simulated operating assumptions, not empirically measured maintenance preferences. A proposed contrast is:
+
+\[
+\theta_A=(1,\ell_A,m_A),\qquad
+\theta_B=(1,\ell_B,m_B)
+\]
+
+where ell_B > ell_A > 0 and m_B > m_A > 0. The premature penalty is normalised to one; profile B places greater relative weight on late and missed outcomes. Numerical values must be justified and preregistered. The ordering is a design definition, not an empirical finding.
+
+The warning-loss function is the monitor's internal decision objective. It does not replace the thesis's primary reporting: timely counts/rates, premature/late/missed counts, and actual application bytes per 100 observed cycles.
+
+---
+
+## 3. Edge Intelligence Agent
+
+### 3.1 Observations and information boundary
+
+At cycle t, the edge observes:
+
+\[
+O^E_t=(X_t,p_t,\mathcal R_t,B_t)
+\]
+
+where R_t contains any valid request delivered in the current cycle. The edge also knows its local clock and its own communication history.
+
+The edge never observes true RUL, F(e), future sensor values, held-out outcomes or the monitor's private urgency profile in the asymmetric setting.
+
+### 3.2 Private state
+
+The sender state distinguishes the most recent semantic delivery from the most recent push:
+
+\[
+S^E_t=(p_t,r^{ref}_t,\tau^{ref}_t,\tau^{push}_t,\tau^{reply}_t,q_t,H^E_t,B_t)
+\]
+
+where:
+- p_t is the current frozen-predictor output;
+- r_ref and tau_ref are the risk value and cycle of the most recent successfully delivered semantic update, whether push or reply;
+- tau_push is the cycle of the most recent successful push, for diagnostics;
+- tau_reply is the cycle of the most recent successful reply, for diagnostics;
+- q_t is one coalesced pending-push flag;
+- H_E is local trigger and message history;
+- B_t is the shared budget state.
+
+The reference state r_ref,tau_ref is reset by either a successful push or a successful reply. The separate push/reply timestamps preserve diagnostics and allow the total interactive-system effect to be analysed.
+
+### 3.3 Sender objective and push rule
+
+The edge does not know the monitor's private profile and cannot optimise its profile-specific warning loss. Its local goal is to limit redundant transmissions while maintaining a sufficiently fresh semantic risk estimate at the monitor.
+
+Define local discrepancy and age:
+
+\[
+d_t=|p_t-r^{ref}_t|,\qquad a^E_t=t-\tau^{ref}_t.
+\]
+
+A candidate deterministic send-on-delta / maximum-silence rule is:
+
+\[
+g_t=\mathbf 1\left[
+\text{no semantic update has yet been delivered}
+\;\lor\;
+d_t\geq\delta_E
+\;\lor\;
+a^E_t\geq H_E
+\;\lor\;
+q_t=1
+\right].
+\]
+
+If g_t=1 and a risk-update packet is affordable, the edge PUSHes the current p_t. If it is not affordable, it retains one pending flag and re-evaluates using the latest p_t on subsequent cycles. It does not queue obsolete risk snapshots.
+
+A successful push clears the pending flag and updates r_ref,tau_ref,tau_push. A successful reply also clears the pending flag and updates r_ref,tau_ref,tau_reply, because the monitor has received the current semantic estimate. The reply does not change tau_push.
+
+Repeated triggers coalesce into one pending update. A warning or terminal engine state deactivates the sender.
+
+The parameters delta_E,H_E, initial report and pending-trigger behaviour are development-selected and preregistered. The edge uses the same sender function and parameters in fixed-age and decision-aware variants.
+
+### 3.4 Response to requests
+
+A valid, affordable request is answered with the current-cycle p_t already computed from X_t. It is not answered with p_(t+1), future sensor data or a value computed using future observations.
+
+The edge does not infer the hidden monitor profile from request timing or adapt its sender thresholds to that profile in the primary asymmetry experiment.
+
+---
+
+## 4. Monitor state and decision-value estimator
+
+### 4.1 Monitor observations
+
+The monitor observes only:
+
+\[
+O^M_t=(H^M_t,r_t,\tau^r_t,a_t,\Delta r_t,\theta,B_t)
+\]
+
+where r_t is the latest delivered risk estimate (or an explicit no-message sentinel bottom), tau_r is its measurement cycle, a_t=t-tau_r, and Delta r_t summarises changes between received risk estimates.
+
+The monitor does not observe raw sensor measurements, untransmitted edge risk estimates or true RUL.
+
+### 4.2 State abstraction and engine-time representation
+
+The primary value-estimator state contains only monitor-observable communication information:
+
+\[
+z_{e,t}=
+(m_t,\ b_r(r_t),\ b_a(a_t),\ b_\Delta(\Delta r_t),\ d_t,\ b_B(B_t),\theta,\mathcal F_t)
+\]
+
+where:
+
+- \(m_t\) is a no-message indicator;
+- \(r_t\) is the most recently delivered risk estimate, defined only when \(m_t=0\);
+- \(a_t=t-\tau_t^r\) is the age in observed cycles of that risk estimate;
+- \(\Delta r_t\) is the change between the two most recent delivered risk estimates, when at least two exist;
+- \(d_t\in\{\text{bootstrap},\text{push},\text{reply},\bot\}\) is the type of the latest successful semantic delivery;
+- \(B_t\) is the exact shared token balance (or its preregistered bin);
+- \(\theta\) is the monitor's active urgency profile;
+- \(\mathcal F_t\) is the action-feasibility mask.
+
+A missing risk estimate is represented by \(m_t=1\) and an explicit \(\bot\) value. It is never represented as risk zero. If fewer than two semantic estimates have been delivered, \(\Delta r_t=\bot\).
+
+**Engine-time convention:** \(t\) is the integer observed cycle index and is retained as a replay coordinate for event ordering, message-age calculation and offline lead-time scoring. The primary value-estimator state does **not** include absolute engine cycle \(t\), engine ID, total engine length, failure cycle, \(t/F_e\), percentage of lifetime elapsed, or any estimate of remaining lifetime. The only time-derived state feature is the monitor-observable information age \(a_t\). Thus the estimator cannot exploit a cycle-count-only lifetime prior. Engine ID is used only to cluster samples, pair counterfactual branches and bootstrap uncertainty; it is not a model feature.
+
+The bins \(b_r,b_a,b_\Delta,b_B\) and their boundaries are fixed using development/tune engines only. The no-message flag, profile, last-delivery type and action-feasibility class are never merged away during backoff. No raw sensor, untransmitted edge risk, true RUL, future sensor value or held-out outcome enters \(z_{e,t}\).
+
+### 4.3 Meaning of the estimator
+
+The monitor uses a **decision-value estimator**, not a second raw-sensor prognostic predictor.
+
+- The frozen predictor f(phi,k) maps trailing sensor features to p_t at the edge.
+- The decision-value estimator maps monitor-observable semantic histories, action and budget state to a distribution over terminal warning outcomes under a declared continuation policy.
+- It receives no raw sensors and no true RUL at runtime.
+- It does not retrain, recalibrate or replace f(phi,k).
+- Its parameters are fitted on development engines and frozen before held-out replay.
+
+This is compatible with a single frozen sensor-based prognostic predictor if that is the approved meaning of the frozen-predictor constraint. It does mean the system contains a separate downstream policy-evaluation estimator. If the supervisor/researcher intends “one predictor” to prohibit any learned downstream outcome/value estimator, this scope interpretation must be explicitly rejected before implementation.
+
+### 4.4 Statistical estimand
+
+Let \(z\) be a monitor-observable state, \(b\) the current shared budget and \(a\) a feasible first action. Define:
+
+\[
+q_y^{\pi^{post}_\theta,\mu_\theta}(z,b,a)
+=
+P\left(Y^{a,\pi^{post}_\theta,\mu_\theta}=y\mid z,b\right),
+\quad y\in\{P,T,L,M\}.
+\]
+
+For WARN and WAIT, the branch follows the declared continuation \(\mu_\theta\) after the first action. For REQUEST, it receives the current-cycle reply, applies the **same fixed post-reply rule** \(\pi^{post}_\theta\) used by the deployed system exactly once, and follows \(\mu_\theta\) from the next cycle. The superscript \(\pi^{post}_\theta\) is inactive for WARN and WAIT branches.
+
+The probability is over development/evaluation engines and their observed future sensor trajectories, conditional on the monitor state, first action, fixed post-reply rule (for REQUEST), and continuation. This is a counterfactual replay estimand: communication does not alter the recorded physical degradation trajectory. Future observations and failure time generate offline branch outcomes only; they are never runtime inputs or state features.
+
+Estimate the four-outcome distribution first and derive profile-specific expected loss:
+
+\[
+Q^{\pi^{post}_\theta,\mu_\theta}_\theta(z,b,a)
+=
+\sum_{y\in\{P,T,L,M\}}
+q_y^{\pi^{post}_\theta,\mu_\theta}(z,b,a)\ell_\theta(y).
+\]
+
+This separates empirical outcome estimation from simulated urgency preferences and retains the missed-warning probability explicitly.
+
+### 4.5 Reference continuation and fixed post-reply policy
+
+The reference continuation \(\mu_\theta\) is the fixed-age push–pull comparator, with the same sender function and preregistered thresholds used in the corresponding experiment.
+
+Its monitor rule is:
+
+1. If a delivered risk estimate meets the preregistered warning threshold \(\tau_\theta\) and the alarm is affordable, WARN.
+2. Otherwise, if no fresh current-cycle push has arrived, information age is at least the preregistered request age \(H_R\), and the complete request/reply transaction is affordable, REQUEST.
+3. Otherwise WAIT.
+4. After a successful reply, apply the warning threshold once in the current cycle; do not issue another request in that cycle.
+5. Continue the fixed-age rule at subsequent cycles.
+
+Define the post-reply rule used by **both training branches and deployed decision-aware policy**:
+
+\[
+\pi^{post}_\theta(z^+,b^+)=
+\begin{cases}
+WARN,& r^+\geq\tau_\theta\ \text{and}\ c_A\leq b^+,\\
+WAIT,&\text{otherwise}.
+\end{cases}
+\]
+
+Here \(r^+\) is the just-delivered current-cycle risk estimate and \(b^+\) is the balance after the request/reply debit. REQUEST is disabled after the reply in that cycle. This rule is exactly the warning-threshold component of \(\mu_\theta\); it is deterministic once \(\tau_\theta\), alarm cost and budget are fixed.
+
+**Important alignment choice:** \(\pi^{post}_\theta\) is not a fold-specific learned \(\arg\min(Q_{WARN},Q_{WAIT})\) rule. Cross-fitted value estimates must not choose different post-reply actions for training branches. The decision-aware monitor learns whether to REQUEST at the pre-request state; after a successful reply, it uses the same fixed \(\pi^{post}_\theta\) in training and deployment. This deliberately avoids training REQUEST outcomes under one post-reply policy and deploying another.
+
+The warning threshold(s) and request age are selected on development/tune engines and frozen before held-out evaluation. Whether \(\tau_\theta\) is shared or profile-specific must be declared in preregistration; the proposed default remains profile-specific.
+
+### 4.6 Counterfactual branch targets
+
+For each development monitor state \(z_t\), feasible action \(a\), budget state \(b_t\) and engine \(e\), generate:
+
+- **WARN:** attempt an alarm now; if delivered, score the first-warning outcome using the unchanged scorer and offline failure cycle.
+- **WAIT:** take no communication/warning action this cycle, then follow \(\mu_\theta\) from the next cycle.
+- **REQUEST:** atomically request and receive current-cycle \(p_t\); apply the fixed \(\pi^{post}_\theta\) exactly once in the same cycle; then follow \(\mu_\theta\) from the next cycle.
+
+If a branch action is infeasible, mask it rather than assigning a fictitious outcome. For REQUEST, the branch generator may access the current \(p_t\) because the edge has observed the current sensor row; the monitor receives it only after the simulated request/reply. The branch state key contains only information the monitor would observe at that decision time.
+
+The REQUEST branch must use exactly the same \(\pi^{post}_\theta\), warning threshold and affordability test as held-out deployment. Do not select its post-reply action using the branch engine's own outcome, a fold-specific value table or any future observation. This makes the action-value target reproducible and aligned with the deployed policy.
+
+This is a one-step policy-improvement/rollout estimator relative to \(\mu_\theta\), not an exact solution of the partially observed optimal-control problem. The deployed decision-aware policy is evaluated by full held-out replay; no global optimality guarantee is claimed.
+
+### 4.7 Estimation procedure, predictor-output validation and engine weighting
+
+#### 4.7.1 Engine-disjoint roles within each outer fold
+
+Within each outer engine-level fold, split engine IDs before feature/window generation into four mutually exclusive roles:
+
+- \(D_{pred}\): predictor-fit engines. Fit the fold's \(f^{full}\) artifact here and generate engine-level OOF/cross-fitted predictions for decision-value estimation.
+- \(D_{tune}\): tuning engines. Use only for selecting state bins, smoothing/backoff settings, reference-policy parameters, warning/request thresholds, support settings and other declared tuning choices.
+- \(D_{shift}\): independent predictor/state-shift and four-outcome value-estimator validation engines. Never use them for fitting, tuning, bin selection, backoff selection, threshold selection or acceptance-tolerance selection.
+- \(D_{test}\): outer held-out evaluation engines. Do not inspect their outcomes or diagnostics until the entire procedure is frozen.
+
+All four roles are engine-disjoint within each outer fold. Under repeated outer CV, an engine may occupy a different role in another fold; this does not relax within-fold separation. All pooled uncertainty calculations must cluster by persistent engine ID, not by fold-role occurrence.
+
+The current repository configuration has 100 FD001 training engines, five outer folds and tune_fraction 0.25. Under the current grouped-fold routine this implies, per fold, 20 outer-test engines and 80 outer-development engines; the existing tuning fraction corresponds to 20 \(D_{tune}\) engines and a remaining 60-engine development-training pool. The four-role design requires that 60-engine pool to be divided between \(D_{pred}\) and \(D_{shift}\):
+
+\[
+|D_{pred,k}|+|D_{shift,k}|=60,\quad
+|D_{tune,k}|=20,\quad
+|D_{test,k}|=20.
+\]
+
+No allocation between \(D_{pred}\) and \(D_{shift}\) is selected in this specification. It must be proposed only after the feasibility preflight in Section 4.9 and approved by the researcher. Do not reduce \(D_{shift}\), merge it into \(D_{tune}\), or relabel reused tuning engines as independent validation merely to make the gate pass.
+
+#### 4.7.2 Predictor fitting and OOF value-estimator training
+
+1. Preserve the existing outer held-out engine set and engine-level split-before-windowing.
+2. Fit \(f^{full}\) using only \(D_{pred}\).
+3. Generate OOF training predictions for every \(D_{pred}\) engine using a deterministic inner engine-fold assignment. The predictor producing an engine's OOF stream must exclude that engine and all rows/windows belonging to it. Record the exact unique engine IDs and training-engine count for every OOF predictor artifact.
+4. Fit the decision-value estimator and generate its counterfactual branch targets using only OOF semantic histories and branch outcomes from \(D_{pred}\). Do not use in-sample predictions from \(f^{full}\) as substitutes for OOF training predictions.
+5. Use \(D_{tune}\) only for the preregistered tuning tasks. Freeze the predictor artifact(s), value estimator, state abstraction, continuation, post-reply rule, backoff hierarchy, action-selection rule and all acceptance tolerances before opening \(D_{shift}\).
+6. Run the independent validation once on \(D_{shift}\). Only if every primary validation criterion in Section 4.7.6 passes may the learned decision-aware deviations proceed to \(D_{test}\).
+7. Evaluate the final frozen procedure on \(D_{test}\) using the common predictor artifact and unchanged first-warning scorer.
+
+The fold-to-\(p^{cf}\) mapping for \(D_{shift}\) must be deterministic and use the same predictor training-size convention as the OOF models. The \(p^{cf}\)-versus-\(p^{full}\) comparison is paired on identical \(D_{shift}\) sensor rows. The OOF training-output versus \(p^{full}\)-validation comparison is descriptive only because it also changes the engine cohort.
+
+#### 4.7.3 Predictor-output and joint state-cell distribution shift
+
+For every \(e\in D_{shift}\), generate two risk streams on the same observed sensor rows:
+
+- \(p^{full}_{e,t}\), from \(f^{full}\), fitted on all \(D_{pred}\);
+- \(p^{cf}_{e,t}\), from the deterministically assigned fold predictor, trained with the same engine-count convention used for OOF training predictions.
+
+The primary predictor-fit-size diagnostic is the paired \(p^{cf}\)-versus-\(p^{full}\) comparison on identical engines and cycles. Report marginal risk summaries, KS and Wasserstein-1 distances, threshold-crossing differences and received-risk-change distributions. The predictor threshold(s) must be selected on \(D_{tune}\), frozen, and then applied unchanged to \(D_{shift}\).
+
+For the full finite state grid \(\mathcal C\), retain every structural stratum:
+
+\[
+c=(m,b_r(r),b_a(a),b_\Delta(\Delta r),d,b_B(B),
+\theta,\mathcal F),
+\]
+
+where \(\mathcal F\) is the exact feasible-action signature (the set/bitmask of actions feasible at that decision point), not a broad label that can combine different feasible-action sets. Parent-cell construction must preserve this signature.
+
+For each policy/profile pair, replay \(p^{cf}\) and \(p^{full}\) on the same \(D_{shift}\) sensor trajectory, with identical sender function, packet schema/costs, initial budget, refill, event order and frozen policy parameters. Evaluate both the fixed-age reference \(\mu_\theta\) and the frozen decision-aware policy \(\pi^{DA}_\theta\). Do not refit or retune between streams.
+
+Let \(n_{e,s,\pi,\theta}(c)\) be the number of monitor decision points in cell \(c\), and \(N_{e,s,\pi,\theta}\) the total decision points for that engine/replay. Define the within-engine occupancy:
+
+\[
+P_{e,s,\pi,\theta}(c)=
+\frac{n_{e,s,\pi,\theta}(c)}{N_{e,s,\pi,\theta}}.
+\]
+
+If \(N_{e,s,\pi,\theta}=0\) for any required engine/policy/profile replay, that replay is invalid for the gate; do not omit the engine or assign it a zero occupancy vector. The gate is inconclusive/fails until the replay protocol is corrected without changing the research design.
+
+Define per-engine paired distances:
+
+\[
+d^{TV}_{e,\pi,\theta}
+=\frac12\sum_{c\in\mathcal C}
+|P_{e,cf,\pi,\theta}(c)-P_{e,full,\pi,\theta}(c)|,
+\]
+
+\[
+d^{max}_{e,\pi,\theta}
+=\max_{c\in\mathcal C}
+|P_{e,cf,\pi,\theta}(c)-P_{e,full,\pi,\theta}(c)|.
+\]
+
+Report the equal-engine means of these distances and the maximum observed per-engine distance. Also define equal-engine aggregate occupancy:
+
+\[
+\bar P_{s,\pi,\theta}(c)
+=\frac{1}{|D_{shift}|}\sum_{e\in D_{shift}}P_{e,s,\pi,\theta}(c),
+\]
+
+and report aggregate \(TV_{\pi,\theta}\) and \(D^{max}_{\pi,\theta}\) from \(\bar P_{cf}\) versus \(\bar P_{full}\). This reports both average within-engine movement and aggregate distribution movement; one must not substitute for the other. Cells absent from one stream remain in \(\mathcal C\) with occupancy zero.
+
+#### 4.7.4 Four-outcome value-estimator validation
+
+The outcome classes are \(y\in\{P,T,L,M\}\): premature, timely, late and missed. The value estimator returns a normalised four-class probability vector \(\widehat q_{i,y}^{a,\theta}\) for each supported \(D_{shift}\) monitor state \(i\), feasible candidate branch \(a\), and profile \(\theta\).
+
+The primary independent validation stream is \(p^{full}\), because it is the predictor stream used by the frozen deployed policy. The \(p^{cf}\) stream may be scored as a secondary diagnostic. For each \(D_{shift}\) state/action branch, obtain the actual counterfactual first-warning outcome \(Y_i^a\) by replaying the same frozen branch definition, fixed post-reply rule and continuation used in training. This is offline validation only; the true outcome is never exposed to either runtime agent.
+
+Use the multiclass Brier score as the primary proper scoring rule:
+
+\[
+BS_{e,a,\theta,s}
+=\frac{1}{N_{e,a,\theta,s}}
+\sum_{i\in(e,a,\theta,s)}
+\sum_{y\in\{P,T,L,M\}}
+\left(\widehat q_{i,y}^{a,\theta}
+-\mathbf 1\{Y_i^a=y\}\right)^2.
+\]
+
+Average rows within engine first, then engines equally. The set of scored branches must be defined by the frozen support/backoff rule. Do not score unsupported states as if the fallback were a calibrated four-class forecast; report their occupancy and fallback separately.
+
+For context, construct a fixed action/profile-specific climatology forecast \(\widehat q^{base}_{y,a,\theta}\) using only \(D_{pred}\) OOF branch outcomes. Freeze it before \(D_{shift}\). On the same supported \(D_{shift}\) branch rows, calculate the paired Brier difference:
+
+\[
+\Delta BS_{a,\theta}
+=\overline{BS}^{model}_{a,\theta,full}
+-\overline{BS}^{base}_{a,\theta,full}.
+\]
+
+Also report classwise calibration-in-the-large for every outcome class:
+
+\[
+CIL_{y,a,\theta}
+=\left|
+\overline{\widehat q}_{y,a,\theta,full}
+-\overline{\mathbf 1\{Y_i^a=y\}}_{a,\theta,full}
+\right|.
+\]
+
+Report classwise reliability summaries using probability bins fixed before \(D_{shift}\) is opened (they may be selected on \(D_{tune}\), then frozen). Empty/under-supported bins must be identified, not hidden. For class \(y\) and fixed probability bin \(b\), compute the equal-engine mean forecast \(\bar q_{y,b}\) and equal-engine observed frequency \(\bar o_{y,b}\) over engines with observations in that bin. A bin is supported only if its preregistered unique-engine minimum is met. Define the classwise reliability gap as:
+
+\[
+CE=\max_{y,b\in\mathcal B_{supported}}|\bar q_{y,b}-\bar o_{y,b}|.
+\]
+
+Define supported-bin mass as the equal-engine proportion of scored forecasts falling in supported bins. Report unsupported-bin mass separately; do not treat empty bins as perfectly calibrated. The Brier score is the primary proper score; classwise calibration and reliability are complementary diagnostics.
+
+All scores are engine-weighted and accompanied by engine-clustered uncertainty. The acceptance tolerances for \(\Delta BS\), each classwise \(CIL_y\), and the supported calibration-bin mass must be preregistered before \(D_{shift}\). A proper score alone does not establish calibration, and a calibration summary alone does not establish useful discrimination.
+
+#### 4.7.5 Lookup, backoff and fallback diagnostics
+
+Apply the frozen estimator and deterministic backoff rule to every decision state in both paired \(p^{cf}\) and \(p^{full}\) replays. Record exactly one mutually exclusive status:
+
+- exact-deviation;
+- pooled-deviation, with parent level;
+- reference-no-improvement;
+- unsupported-reference-fallback;
+- no-feasible-deviation.
+
+For each fold, policy, profile and predictor stream, report:
+
+1. unique-engine support \(n_{eng}(k,\theta,c,r,a)\) and matched row count for every exact-cell/parent/reference-action/candidate-action comparison;
+2. number of supported comparisons and total finite-family size \(|\mathcal J|\);
+3. lookup proportions resolved at exact cells and at every backoff level;
+4. equal-engine rates for all five statuses;
+5. unsupported-state occupancy among decision points at which at least one feasible non-reference action exists;
+6. overall unsupported-reference-fallback rate among all decision points;
+7. same-as-reference rows excluded from matched comparisons;
+8. engines with zero decision points or zero support for a required profile/action.
+
+Keep reference-no-improvement separate from unsupported fallback: it means there was adequate original-sample support but no candidate passed the simultaneous improvement rule. No-feasible-deviation is also separate and is not evidence of estimator failure.
+
+For engine \(e\), let \(N_e\) be its decision points, \(N^{eligible}_e\) the points with at least one feasible non-reference action, and \(N^{unsup}_e\) the points assigned unsupported-reference-fallback. Define:
+
+\[
+R^{all}_{fb,e}=N^{unsup}_e/N_e,\qquad
+R^{eligible}_{unsup,e}=
+\begin{cases}
+N^{unsup}_e/N^{eligible}_e,&N^{eligible}_e>0,\\
+\text{not applicable},&N^{eligible}_e=0.
+\end{cases}
+\]
+
+If \(N^{eligible}_e=0\), report the engine's no-feasible-deviation rate; do not treat it as unsupported. Report the equal-engine mean and the maximum observed engine-specific rate for both fallback measures.
+
+#### 4.7.6 Predeclared independent validation acceptance gate
+
+Before \(D_{shift}\) is opened, preregister (i) every primary validation metric, (ii) its practically meaningful tolerance, (iii) the engine-clustered uncertainty procedure, (iv) the minimum independent-engine support needed to calculate that procedure, and (v) the rule for an inconclusive/underpowered gate. Tolerances must be justified by the maximum acceptable decision-relevant distribution/calibration error, not chosen or relaxed after inspecting \(D_{shift}\).
+
+For every preregistered policy/profile, the gate passes only if all of the following hold:
+
+1. Simultaneous one-sided upper confidence bounds for equal-engine mean per-engine \(d^{TV}\) and \(d^{max}\), and for aggregate \(TV\) and \(D^{max}\), are no greater than their preregistered tolerances.
+2. The corresponding bounds for the designated marginal-risk and warning-threshold-crossing absolute differences are within their preregistered tolerances.
+3. The upper bound for each action/profile Brier difference \(\Delta BS_{a,\theta}\) is within its preregistered non-inferiority margin relative to the frozen \(D_{pred}\) climatology baseline.
+4. The upper bounds for the four classwise calibration-in-the-large gaps and the classwise reliability summary are within their preregistered tolerances; the supported calibration-bin mass is at least its preregistered minimum.
+5. The upper bounds for both \(R^{all}_{fb}\) and \(R^{eligible}_{unsup}\) are no greater than their preregistered maximum fallback tolerances. The exact/pooled lookup shares and each backoff-level share are reported; any maximum permissible pooled/backoff reliance must also be preregistered.
+6. Every required replay has nonzero decision points, the independent \(D_{shift}\) engine-count requirement is met, and the validation uncertainty procedure is numerically defined.
+
+Let \(g_m\) index the finite set of primary validation metrics across all preregistered policies, profiles, predictor streams, state-occupancy distances, risk/threshold shifts, Brier differences, calibration gaps and fallback rates. Use an engine-clustered paired multiplier bootstrap. In replicate \(b\), draw one strictly positive exponential multiplier per persistent engine ID and reuse it across all paired streams, policies, profiles and metrics. Let \(\widehat\sigma_m\) be the bootstrap standard deviation of metric \(m\). Form the simultaneous studentized maximum:
+
+\[
+M^{(b)}=\max_m\frac{g_m^{*(b)}-\widehat g_m}{\widehat\sigma_m}.
+\]
+
+Let \(q_{1-\alpha}\) be the preregistered inverse-empirical-CDF \(1-\alpha\) quantile of \(M^{(b)}\). For each upper-bounded metric, calculate:
+
+\[
+UCB_m=\widehat g_m+q_{1-\alpha}\widehat\sigma_m.
+\]
+
+For the supported-bin-mass lower-bound requirement, calculate:
+
+\[
+LCB_{mass}=\widehat g_{mass}-q_{1-\alpha}\widehat\sigma_{mass}.
+\]
+
+Use this same simultaneous family for all primary gate metrics, so the declared confidence level applies jointly rather than separately to each metric. Define the standard-error and empirical-quantile conventions in the preregistration. If a metric has zero/undefined bootstrap standard error, an invalid replicate occurs, or the minimum independent-engine requirement is not met, the gate is inconclusive and therefore does not pass. Metrics with zero unique-engine support or no scored branch are not assigned a fabricated value. 
 
 \(D_{tune}\) diagnostics are tuning results only. They may guide the frozen model/policy choices but cannot establish independent acceptance. \(D_{shift}\) is one-time validation: no refitting, retuning, bin changes, backoff changes, threshold changes or tolerance relaxation are permitted after examining it. If the gate fails or is inconclusive, do not proceed to \(D_{test}\) with learned deviations. Return to [RES]/the researcher for a separately approved design; do not reuse \(D_{shift}\) as tuning data.
 
@@ -573,8 +1142,7 @@ For each replicate \(b=1,\ldots,B_{boot}\), draw one strictly positive exponenti
 W_e^{(b)}\sim\operatorname{Exp}(1),\qquad W_e^{(b)}>0.
 \]
 
-Reuse the same \(W_e^{(b)}\) in every comparison in which engine \(e\) contributes, across folds, profiles, cells, parents, reference actions and candidate actions. For each \(j,a\):
-
+Reuse the same \(W_e^{(b)}\) in every comparison in which engine \(e\) contributes, across folds, profiles, cells, parents, reference actions and candidate actions. For each \(j=(k,\theta,c,r)\) and candidate \(a\in\mathcal F(c)\setminus\{r\}\), use the common engine set \(E_j\):
 \[
 \widehat\Delta_{j,a}^{*(b)}
 =
