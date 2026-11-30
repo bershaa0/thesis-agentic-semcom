@@ -1,30 +1,28 @@
 # STATE (keep under ~400 tokens; rewrite, don't append. Updated at every handoff)
 Updated: 2026-11-30
 
-**Current phase:** Researcher decision recording and FD001 empirical-feasibility follow-up
+**Current phase:** Researcher methodological approvals recorded; ENG consistency verification
 **Branch:** res/agent-decision-models-v0.2-reconciliation
-**Current specification:** proposal/agent_decision_models_v0.2.2.md
-**Historical baseline:** proposal/agent_decision_models_v0.2.1.md (preserved unchanged)
+**Current specification:** proposal/agent_decision_models_v0.2.3.md
+**Historical specifications:** v0.1, v0.2, v0.2.1 and v0.2.2 preserved unchanged
 
 ## Completed
-- [x] ENG raw-data audit: 100 training engines, 20,631 rows; integrity checks pass
-- [x] Existing five-fold split reproduced: 20 test / 20 tune / 60 residual engines per fold
-- [x] Researcher approved D-009 communication-accounting boundary
-- [x] D-009 appended to context/02_DECISIONS.md
-- [x] v0.2.2 records D-009 and defines once-only alarm charging/category reporting
+- [x] ENG FD001 audit: 100 training engines, 20,631 rows; existing five-fold structure reproduced
+- [x] Researcher approved D-005–D-012 and D-015
+- [x] D-009 existing approval and decision-log entry preserved
+- [x] D-013 explicitly kept dormant and unapproved
+- [x] D-014 distinct engine-disjoint D_shift principle approved; allocation deferred
+- [x] v0.2.3 specification published
+- [x] Decision log appended without changing D-001–D-004 or the existing D-009 entry
 - [x] Researcher Decision Brief updated
-- [x] Historical v0.1, v0.2 and v0.2.1 preserved
+- [x] PREREG.md aligned as an unlocked working draft
+- [x] ENG consistency-verification handoff prepared
 
-## D-009 approved scope
-Shared system-wide application-byte budget includes edge-monitor messages and alarm delivery to a common logical sink. Charge each successful alarm exactly once; report alarm bytes separately from push/update, request and reply. This is not physical network traffic, latency or energy. Alarm schema/serialized size remain unselected.
+## D-014 allocation gate
+Per fold preserve 20 D_test and 20 D_tune; allocate the remaining 60 only after deriving n_pred,min from development-only frozen-predictor learning curves and n_shift,min from development-only independent-validation precision analysis accounting for engine clusters and the simultaneous family. No counts/IDs selected. If no admissible integer allocation exists, report infeasibility.
 
-## Pending decisions and gates
-- [ ] D-005–D-008 and D-010–D-012 researcher decisions
-- [ ] D-013 remains conditional/unapproved; FROZEN CHOICE AFFECTED if invoked
-- [ ] D-014 independent D_shift principle/allocation and D-015 reference-action inference approval
-- [ ] Justify D_pred/D_shift minima, inner OOF folds, support/bin/threshold and validation/bootstrap parameters
-- [ ] Generate predictor/OOF/replay evidence; calculate action support, occupancy, backoff/fallback and independent validation
-- [ ] Complete and lock PREREG.md only after researcher approval; ENG final confirmation
+## Open calibration
+Loss weights; predictor/validation minima and D_pred/D_shift counts; bins/support/backoff; validation tolerances; bootstrap repetitions/confidence/seeds; packet sizes; G/K; sender/profile settings; tie tolerance. D-009 alarm size remains open. No separate byte-price coefficient.
 
 ## Preservation / implementation
-No frozen choice changed. PREREG.md and Python implementation unchanged. No numerical packet/budget parameters locked. No architecture redesign or CDX authorisation. CDX remains blocked pending remaining approvals, empirical gates and ENG confirmation.
+D-013 remains dormant; any activation requires separate approval and FROZEN CHOICE AFFECTED assessment. D-001–D-004 and frozen choices unchanged. PREREG.md is NOT LOCKED. No Python implementation, architecture redesign or CDX authorisation. ENG must verify consistency and D-014 evidence methodology before further decisions.
