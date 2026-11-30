@@ -587,7 +587,7 @@ For each observed cycle:
 6. If WARN is selected and alarm is affordable, commit/deliver the alarm and record the first warning; the scored warning state becomes absorbing.
 7. If REQUEST is selected, atomically reserve/debit c_Q+c_R, record request and reply separately, deliver the request, and return the already-computed current-cycle p_t.
 8. The reply updates the monitor state and the edge's semantic-delivery reference; it clears a pending push trigger.
-9. Apply \\(\\pi^{post}_\\theta\\) exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
+9. Apply \(\\pi^{post}_\\theta\) exactly once using the updated monitor state and post-transaction budget. If it selects WARN and the alarm is affordable, commit/deliver the alarm and record the first warning. Otherwise WAIT.
 10. No recursive request is allowed in the same cycle.
 11. After all permitted actions on the failure-cycle row, if no warning has been delivered, record MISSED and terminate. Do not advance to a fictitious next cycle and do not deliver any message after terminal failure.
 
@@ -743,15 +743,16 @@ No numerical values are invented or locked by this document.
 The following entries are proposals for the researcher. They must not be added to context/02_DECISIONS.md until explicitly approved.
 
 - **Proposed D-005 — Primary objective:** expected four-outcome warning loss minimisation subject to one shared token-bucket rate/burst constraint; no separate lambda_B byte-price term in the primary objective.
-- **Proposed D-006 — Decision-value estimator:** estimate four-outcome distributions for WARN/WAIT/REQUEST branches under a fixed-age reference continuation, using only monitor-observable semantic states and development-engine counterfactual replay. The estimator is downstream policy evaluation, not a second raw-sensor prognostic predictor.
+- **Proposed D-006 — Decision-value estimator:** estimate four-outcome distributions for WARN/WAIT/REQUEST branches under the fixed-age continuation; REQUEST target generation and deployment must use the identical fixed post-reply threshold rule. Use only monitor-observable semantic states and development-engine counterfactual replay. The estimator is downstream policy evaluation, not a second raw-sensor prognostic predictor.
 - **Proposed D-007 — Redundant request rule:** mask REQUEST after a current-cycle push has delivered the current p_t.
 - **Proposed D-008 — Sender reference and estimand:** a successful reply resets the last-semantic-delivery reference; fixed-age versus decision-aware is interpreted as the total interactive-system effect, with sender-push changes reported as mediators.
 - **Proposed D-009 — Alarm boundary:** alarms are directed to a common logical warning sink and included once in the system-wide application-byte budget.
 - **Proposed D-010 — Token-bucket semantics:** nominal bytes/100 cycles are the refill rate, with a burst allowance; initialise each engine at full burst capacity and use exact fractional accrual.
 - **Proposed D-011 — Pending push:** coalesce triggers; a successful push or reply clears the pending flag; use the latest current risk when a pending push becomes affordable.
 - **Proposed D-012 — Profiles and ties:** evaluate both urgency profiles on every held-out engine as paired replays and use a preregistered deterministic tie rule.
+- **Proposed D-013 — Conditional predictor/value split fallback:** only if the preregistered OOF-versus-final predictor-output shift check fails, approve a disjoint predictor-fit/value-estimator-fit engine allocation and document the reduced predictor-fit sample. This would affect the frozen predictor fitting allocation and is not approved or activated by v0.2.
 
-These proposals do not change the five frozen methodological choices listed in Section 0.2. They do clarify previously unresolved protocol and objective details and require researcher approval.
+These proposals do not change the five frozen methodological choices listed in Section 0.2 under the primary procedure. The conditional predictor/value-engine-disjoint fallback in Section 4.7 would change the predictor fitting-engine allocation: **FROZEN CHOICE AFFECTED** if invoked, requiring researcher approval and proposed D-013 before adoption. None of D-005–D-012 is approved merely by appearing here.
 
 ---
 
