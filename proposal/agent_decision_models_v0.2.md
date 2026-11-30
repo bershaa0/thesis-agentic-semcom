@@ -897,7 +897,7 @@ The following entries are proposals for the researcher. They must not be added t
 The primary procedure preserves the five frozen methodological choices listed in Section 0.2. The conditional predictor/value-engine-disjoint fallback in Section 4.7 would change predictor fitting-engine allocation: **FROZEN CHOICE AFFECTED** if invoked, requiring explicit researcher approval and D-013 before adoption. None of D-005–D-015 is approved merely by appearing here.
 
 
-## 18. Final reconciliation of ENG's five-correction review
+## 17. Final reconciliation of ENG's five-correction review
 
 ENG's independent review classifies corrections 1, 3 and 5 as **FEASIBLE AS WRITTEN**, corrections 2 and 4 as **FEASIBLE WITH CLARIFICATION**, and none as NOT FEASIBLE. The bounded clarifications are incorporated in Sections 4.7 and 4.8.
 
@@ -919,22 +919,10 @@ ENG's independent review classifies corrections 1, 3 and 5 as **FEASIBLE AS WRIT
 
 The consolidated v0.2 is submitted to [ENG] for final implementation-readiness review. It is not implementation authorisation.
 
-## 17. Approval and implementation boundary
+## 18. Approval and implementation boundary
 
-V0.2 is ready for a second [ENG] review, not for implementation.
+V0.2 is submitted for final [ENG] implementation-readiness review. The review should verify the consolidated statistical definitions, data-flow partitions, finite comparison family, positive-weight bootstrap and deterministic unsupported-state fallback, in addition to the previously reviewed protocol and budget contracts.
 
-[ENG] should independently review:
-- statistical target and fixed-age continuation;
-- decision-value table training, support and uncertainty;
-- predictor-output cross-fitting feasibility;
-- hard-budget-only objective and token-bucket envelope;
-- same-cycle request mask and post-reply rule;
-- sender-reference reset and total-system estimand;
-- alarm sink/accounting boundary;
-- full-bucket initialisation and bootstrap packet;
-- pending-trigger lifecycle;
-- profile pairing and tie-breaking.
+After [ENG] confirms implementation readiness, the researcher must approve the specification and proposed decisions, and the required preregistration must be completed and approved. Only then may [CDX] implement the approved contract.
 
-After [ENG] review, [RES] resolves remaining scientific issues and the researcher approves the decisions. Only then may [CDX] implement the approved contract.
-
-**Status:** Draft v0.2; independent [ENG] review pending; no implementation authorised.
+**Status:** Consolidated v0.2; final [ENG] implementation-readiness review and researcher approval pending; no implementation authorised.
