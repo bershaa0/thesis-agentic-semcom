@@ -31,7 +31,7 @@
 - Are REQUEST training targets and held-out deployment aligned by using the identical fixed post-reply rule pi_post_theta?
 - Are the OOF-versus-final predictor-output shift diagnostics, tune-engine probe and stop/fallback criterion adequate?
 - Is the monitor state abstraction fully observable, with absolute engine cycle used only as replay coordinate and information age as the sole time-derived state feature?
-- Is the paired engine-bootstrap UCB rule and deterministic backoff hierarchy precise and leakage-safe?
+- Is the simultaneous max-statistic engine-bootstrap UCB across state cells/actions/profiles/backoff parents and the deterministic backoff hierarchy precise and leakage-safe? If max-statistic computation is infeasible, what explicit family-wise alternative is acceptable?
 - Is the corrected opportunity-cost statement valid for a fixed continuation, with nonnegativity restricted to exact optimal values under nested feasible sets?
 - Is the repeated greedy one-step policy correctly described as approximate policy improvement rather than optimal control?
 - Can the value table be trained without in-sample predictor-output optimism?
