@@ -2,23 +2,25 @@
 Updated: 2026-11-30
 
 **Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
-**Branch:** main (only branch currently present on GitHub)
+**Branch:** main
 
 ## Phase checklist
-- [x] Workspace scaffold; scoring.py, messages.py (ledger+bucket), stats.py, splits + tests (8 reported in prior state; not rerun in this documentation update)
+- [x] Workspace scaffold; scoring.py, messages.py (ledger+bucket), stats.py, splits + tests (8 previously reported; not rerun here)
 - [x] Supervisor clarified Agentic AI means autonomous multi-agent systems; LLM planner not required
-- [x] Multi-agent system specification v0.1 committed; numerical parameters remain open
-- [ ] Phase 1: load real FD001 (data/raw/train_FD001.txt), verify 100 engines, cycle-count sanity check
-- [ ] Phase 2: frozen predictor + full-reporting reference (checkpoint: useful lead time?)
-- [ ] Phase 3: periodic / event / edge-alarm baselines with byte accounting
-- [ ] Phase 4: monitoring agent + fixed-age comparator + decision trace
-- [ ] Phase 5: locked budget comparisons, asymmetry experiment, window sensitivity
-- [ ] Phase 6: paired analysis, figures, reproducibility package, writing, defense
+- [x] Multi-agent system specification v0.1 committed
+- [x] [RES] Agent Decision Models v0.1 drafted and handed off to [ENG] for feasibility review
+- [ ] [ENG] review and implementation contract
+- [ ] Researcher approval of mathematical model and proposed decisions
+- [ ] [CDX] implementation after approval
+- [ ] Phase 1: load FD001, verify 100 engines, cycle-count sanity check
+- [ ] Phase 2: frozen predictor + full-reporting reference
+- [ ] Phases 3-6: baselines, agents, preregistered comparisons, analysis and writing
 
 ## Open questions
-- Justify packet sizes, budget grid and burst cap; configs/default.yaml values remain placeholders.
-- Preregister loss weights, urgency profiles, sender trigger, sensitivity window and analysis settings.
-- Specify and test replay event ordering and request/reply feasibility before final runs.
+- Decision-value estimator, loss weights, urgency profiles and sender thresholds.
+- Packet sizes, budget grid, burst cap, initial bucket and refill/event ordering.
+- Alarm semantics and failure-cycle decision ordering.
+- PREREG.md remains unlocked; no final held-out experiments authorised.
 
 ## Next action
-Download FD001 into data/raw/ and run the Phase 1 sanity check (lane: data-eval).
+[ENG] review proposal/agent_decision_models_v0.1.md and return feasibility findings plus implementation contract. No code changes until researcher approval.
