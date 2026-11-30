@@ -2,8 +2,8 @@
 
 **Date:** 2026-11-30  
 **For:** Researcher decision on proposed D-005 through D-015  
-**Specification:** \`proposal/agent_decision_models_v0.2.1.md\`  
-**ENG audit:** \`handoffs/ENG_FD001_feasibility_preflight.md\` on \`eng/fd001-empirical-preflight\`  
+**Specification:** `proposal/agent_decision_models_v0.2.1.md`  
+**ENG audit:** `handoffs/ENG_FD001_feasibility_preflight.md` on `eng/fd001-empirical-preflight`  
 **Status:** FOR RESEARCHER REVIEW — NO DECISIONS APPROVED BY RES
 
 ---
@@ -46,7 +46,7 @@ All are proposals in v0.2.1 and are absent from the current decision log.
 
 **RES position.** Keep D-013 **conditional, dormant and unapproved**. A failed or inconclusive gate returns to RES/researcher. It does not automatically activate D-013.
 
-<badge color="danger">FROZEN CHOICE AFFECTED if invoked</badge>
+**FROZEN CHOICE AFFECTED if invoked.**
 
 Explicit researcher approval is required before changing predictor fitting-engine allocation or refitting under that allocation. ENG and CDX cannot activate it independently.
 
@@ -129,7 +129,7 @@ where \(r\) is the actual fixed-age reference action at the exact monitor state/
 
 ## 6. Outstanding preregistration checklist
 
-The current \`experiments/PREREG.md\` still has blanks/placeholders for the alternative window, packet sizes, allowance grid, burst cap, profiles, decision costs, seeds and bootstrap repetitions. Complete the following before any \(D_{shift}\) inspection or final held-out run.
+The current `experiments/PREREG.md` still has blanks/placeholders for the alternative window, packet sizes, allowance grid, burst cap, profiles, decision costs, seeds and bootstrap repetitions. Complete the following before any \(D_{shift}\) inspection or final held-out run.
 
 ### Objective, outcomes and reference policy
 - [ ] Record researcher disposition for D-005–D-012 and D-015.
