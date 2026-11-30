@@ -273,7 +273,7 @@ For each development monitor state z_t, feasible action a, budget state b_t and 
 
 If a branch action is infeasible, it is not assigned a fictitious outcome value; it is masked from the decision set. For REQUEST, the future sensor trajectory is used only to supply the current-cycle reply and offline terminal label. The state key contains only information the monitor would actually observe at that decision time.
 
-The same continuation policy is used for all action branches. This makes q_y^mu(z,b,a) well-defined. It is a one-step policy-improvement/rollout estimator relative to mu_theta, not an exact solution of the partially observed optimal-control problem. The deployed decision-aware policy is evaluated by full held-out replay; no optimality guarantee is claimed.
+All branches follow mu_theta from the next cycle onward. The REQUEST branch additionally applies the defined one-time post-reply rule nu_theta in the current cycle. This makes q_y^mu(z,b,a) well-defined. It is a one-step policy-improvement/rollout estimator relative to mu_theta, not an exact solution of the partially observed optimal-control problem. The deployed decision-aware policy is evaluated by full held-out replay; no optimality guarantee is claimed.
 
 ### 4.7 Estimation procedure and engine weighting
 
@@ -282,10 +282,11 @@ Within each outer engine-level fold:
 1. Preserve the existing outer held-out engine set. No held-out engine enters predictor fitting, value-estimator fitting, bin selection, smoothing, threshold tuning or fallback selection.
 2. Split the outer development engines according to the existing inner fit/tune protocol.
 3. Generate monitor-observable histories using the frozen predictor and the preregistered reference/baseline policies.
-4. Generate WARN, WAIT and REQUEST counterfactual branches for supported states using the same engine trajectory and the fixed continuation mu_theta.
-5. Estimate the conditional four-outcome distribution from development branches.
-6. Select state bins, smoothing/backoff and support settings on tune engines only.
-7. Freeze the state abstraction and estimator for held-out replay.
+4. Generate WARN and WAIT counterfactual branches under mu_theta on the fit engines and estimate their four-outcome distributions.
+5. Use engine-grouped cross-fitting of the WARN/WAIT value tables to select nu_theta for each request/reply branch. Simulate the request, deliver the same-cycle p_t, apply nu_theta once, then follow mu_theta from the next cycle.
+6. Estimate the REQUEST four-outcome distribution from these direct counterfactual branches; do not fit a separate reply-distribution predictor.
+7. Use tune engines only to select state bins, smoothing/backoff, support settings, reference-policy parameters and uncertainty thresholds.
+8. Freeze the state abstraction, continuation, estimator and policies before held-out replay.
 
 For a state/action cell c,a, use engine-clustered weighting so a long trajectory does not count as many independent engines:
 
