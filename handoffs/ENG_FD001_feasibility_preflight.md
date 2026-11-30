@@ -1,251 +1,283 @@
-# [ENG] FD001 Empirical Feasibility Preflight — Access Blocked; No Empirical Claims
+# [ENG] FD001 Empirical Feasibility Preflight
 
 **Date:** 2026-11-30  
 **Repository:** \`bershaa0/thesis-agentic-semcom\`  
 **Specification:** \`proposal/agent_decision_models_v0.2.1.md\`  
-**User-reported data directory:** \`03_Data/Raw/\`  
-**Required deliverable:** \`handoffs/ENG_FD001_feasibility_preflight.md\`  
-**Status:** NOT EXECUTED — the reported Codespace directory is not accessible through the connected repository or execution environment used for this review.
+**User-reported source directory:** \`03_Data/Raw/\`  
+**Deliverable:** \`handoffs/ENG_FD001_feasibility_preflight.md\`  
+**Status:** RAW DATA VERIFIED; FOUR-ROLE DESIGN STRUCTURALLY POSSIBLE; POLICY-DEPENDENT EMPIRICAL GATES NOT YET EXECUTABLE.
 
 ---
 
-## 1. Executive conclusion
+## 1. Executive result
 
-**Empirical FD001 feasibility is NOT YET ESTABLISHED.**
+The four supplied original FD001 files were made available as conversation attachments and inspected from read-only working copies. The raw files themselves were not modified.
 
-The user reports that the four original NASA C-MAPSS FD001 files are present in the live Codespace at \`03_Data/Raw/\`. The current review environment has GitHub repository access but no live Codespace filesystem/terminal connector. The reported directory and files are not present in any repository ref inspected, and they are not mounted in the local execution environment.
+The two central training-data requirements are confirmed from the actual file:
 
-Accordingly, ENG did **not** read, hash, parse, copy, modify or otherwise inspect the raw dataset. No empirical dataset count, action-support count, occupancy statistic, backoff rate, fallback rate, Brier score or bootstrap result is claimed in this report.
+- **100 unique training engines**;
+- **20,631 training observations**.
 
-This is an access limitation, not evidence that the files are absent from the user's Codespace.
+The training file parses cleanly as 20,631 rows by 26 numeric columns. There are no missing/non-finite cells, duplicate engine-cycle keys, duplicate full rows, non-consecutive cycles or engines that fail to start at cycle 1.
 
-The methodology remains mathematically specified and structurally plausible, but empirical feasibility is **unverified**. CDX remains blocked.
+The existing five-fold, seed-42, 0.25 tuning-fraction split is reproducible and yields, in every outer fold, 20 outer-test engines, 20 tuning engines and a residual 60-engine pool. The four-role design is therefore arithmetically possible, but the residual pool must be split between \(D_{pred}\) and \(D_{shift}\). **No split is selected in this report.**
 
-## 2. Access and file inventory verification
+The raw dataset does not, by itself, determine monitor states, feasible actions, actual reference actions, comparison support, lookup/backoff usage or fallback rates. Those require a frozen predictor, risk streams, reference-policy parameters, action/budget semantics, state bins, support threshold and replay. The repository currently has placeholders for the predictor, replay, policies and monitor agent, while the preregistration still leaves essential settings blank/placeholders. Accordingly, action-support, joint-occupancy, backoff/fallback, independent four-outcome validation and empirical bootstrap-gate results remain **not calculable** without inventing research choices.
 
-### 2.1 User-reported inventory
+**Overall conclusion:** The data and four-role count structure are suitable for proceeding to a researcher decision on the allocation, but the full empirical methodology is **not yet demonstrated**. CDX remains blocked.
 
-| File | User-reported location | Review status |
-|---|---|---|
-| \`train_FD001.txt\` | \`03_Data/Raw/\` | Not accessible; not inspected |
-| \`test_FD001.txt\` | \`03_Data/Raw/\` | Not accessible; not inspected |
-| \`RUL_FD001.txt\` | \`03_Data/Raw/\` | Not accessible; not inspected |
-| \`readme.txt\` | \`03_Data/Raw/\` | Not accessible; not inspected |
+## 2. Files inspected and provenance
 
-No file sizes, hashes, line counts, column counts, engine IDs, cycle ranges or schema checks are available from the actual files.
+All four user-supplied files were materialised as read-only working copies under \`/mnt/data/fd001_preflight/\`. The source attachments and raw file contents were not edited.
 
-### 2.2 Repository and runtime checks
-
-The following repository refs were checked for \`03_Data/Raw/\` and the FD001 filenames:
-
-- \`main\`
-- \`res/agent-decision-models-v0.2-reconciliation\`
-- \`eng/v0.2.1-final-review\`
-
-No matching paths were present in those committed trees. The local execution container also did not contain the reported directory.
-
-The repository's \`data/README.md\` documents the canonical FD001 training-file sanity values as 100 engines and 20,631 rows. These are repository metadata/documentation values, **not independently verified raw-file results in this preflight**.
-
-### 2.3 Access required to resume
-
-Make the exact files available through one of these supported routes:
-1. Upload \`03_Data/Raw/\` as a ZIP attachment in this conversation; or
-2. Commit/push the data directory to an accessible repository branch, then provide the exact branch/ref.
-
-Do not alter the source files to prepare them. If repository policy requires keeping raw data uncommitted, use the ZIP attachment route.
-
-## 3. Dataset integrity checks — pending
-
-The following checks must be run against the actual \`train_FD001.txt\` before its integrity can be certified:
-
-| Check | Required result / procedure | Current status |
-|---|---|---|
-| File identity | Confirm exact filename and readable text format | Not run |
-| Row count | Count parsed observations, excluding no valid records | Not run |
-| Unique engines | Count distinct unit IDs | Not run |
-| Expected training shape | Verify 100 units and 20,631 observations | Not verified |
-| Per-engine trajectory | Check cycle ordering, duplicates, gaps and final observed cycle | Not run |
-| Sensor schema | Verify 26 columns: unit, cycle, 3 operational settings, 21 sensors | Not run |
-| Missing/invalid values | Check parse failures, missing values and non-finite numeric values | Not run |
-| Cycle consistency | Verify each unit's cycles are ordered and inspect start/end cycle counts | Not run |
-| Test/RUL alignment | Check 20 test engines and one RUL value per test engine | Not run |
-| Readme consistency | Compare local readme with expected file format/metadata | Not run |
-
-No raw file should be edited or normalised in place. Any parsing or derived analysis must operate read-only and write outputs elsewhere.
-
-## 4. Four-role engine partition feasibility
-
-The repository configuration inspected at \`configs/default.yaml\` specifies:
-- five outer folds;
-- \`tune_fraction: 0.25\`;
-- seed 42.
-
-The existing \`src/thesis_lab/data.py\` implements a three-role grouped split (\`train/tune/test\`), not the proposed four-role split.
-
-Using the repository-documented 100-engine cohort, the **conditional structural arithmetic** is:
-
-| Role/pool per outer fold | Engines | Basis |
+| File | Bytes | SHA-256 |
 |---|---:|---|
-| Full training cohort | 100 | Repository metadata; raw file not verified |
-| Outer test \(D_{test}\) | 20 | 100 / 5 equal folds |
-| Outer development pool | 80 | 100 − 20 |
-| Tune \(D_{tune}\) | 20 | 0.25 × 80 |
-| Remaining pool | 60 | 80 − 20 |
-| \(D_{pred}\) | Not selected | Researcher approval required |
-| \(D_{shift}\) | Not selected | Researcher approval required |
+| \`train_FD001.txt\` | 3,515,356 | \`963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8\` |
+| \`test_FD001.txt\` | 2,228,855 | \`3cda7109ce17bafb5443f2ac926cfcf88154b941b8c4cf95eb55d1ddd6f52851\` |
+| \`RUL_FD001.txt\` | 429 | \`a19c8ec94931949d0485bdc35118206e9c81c4547b422efb9cf86f4ceddbceca\` |
+| \`readme.txt\` | 2,442 | \`4f5270554b775c67e73aff383c5436fd329d6e4cc3d3a116913276fae511269b\` |
 
-Thus, conditional on the documented cohort and current split settings:
+The supplied README describes FD001 as 100 training trajectories and 100 test trajectories, one operating condition (sea level) and one fault mode (HPC degradation). It specifies 26 columns: unit ID, cycle, three operational settings and 21 sensor measurements.
+
+The README's 100 test trajectories refer to the separate NASA test file. They are distinct from the 20-engine outer test fold generated by five-fold cross-validation on the 100 training engines. The external test file was integrity-checked only; it was not used for model fitting, tuning, role allocation or the training-cohort feasibility calculations.
+
+## 3. Raw-file integrity audit
+
+### 3.1 Training file
+
+| Check | Observed result | Assessment |
+|---|---:|---|
+| Physical data lines | 20,631 | Pass |
+| Parsed shape | 20,631 × 26 | Pass |
+| Token count per line | Exactly 26 on all lines | Pass |
+| Unique unit IDs | 100 | Pass |
+| Unit ID range | 1–100, contiguous | Pass |
+| Missing cells | 0 | Pass |
+| Non-finite numeric cells | 0 | Pass |
+| Duplicate (unit, cycle) keys | 0 | Pass |
+| Duplicate full rows | 0 | Pass |
+| Engines starting at cycle 1 | 100/100 | Pass |
+| Cycle gaps / duplicate cycles | 0 | Pass |
+| Per-engine trajectory lengths | 128–362 cycles | Descriptive |
+
+All training trajectories are in unit order and cycle order. Within each engine, cycles are consecutive. The mean trajectory length is 206.31 cycles and the median is 199 cycles.
+
+### 3.2 Test and RUL files
+
+| Check | Observed result |
+|---|---:|
+| Test-file rows and columns | 13,096 × 26 |
+| Test unit IDs | 100, exactly 1–100 |
+| Test trajectory lengths | 31–303 cycles |
+| Test cycle starts/gaps | All start at 1; no gaps |
+| Test missing/non-finite cells | 0 |
+| Test duplicate unit-cycle keys | 0 |
+| RUL records | 100 |
+| RUL tokens per line | Exactly one |
+| RUL values | Integer, range 7–145 |
+| Missing/non-positive RUL values | 0 |
+
+The test file has one trajectory for each unit ID 1–100, in unit order, and the RUL vector has 100 corresponding entries. This is a shape/order consistency check; it does not turn the NASA test cohort into part of the training or validation split.
+
+### 3.3 Target-label support available directly from run-to-failure training data
+
+Under the v0.2.1 target definition \(P(R_{e,t}\leq30\mid X_{e,\leq t})\), with offline training RUL calculated as the engine's final observed cycle minus the current cycle:
+
+- 3,100 rows have target \(R\leq30\);
+- 17,531 rows have target \(R>30\);
+- every training engine contributes exactly 31 positive-target rows and at least 97 negative-target rows.
+
+This is predictor-target class support, **not** action support, monitor-state support or evidence that the predictor is calibrated. It does not replace engine-level splitting; the 100 engines remain the independent sampling units.
+
+## 4. Reproduction of current outer split
+
+The repository configuration specifies seed 42, five outer folds and \`tune_fraction: 0.25\`. The repository's current \`engine_folds\` routine was reproduced without changing it. Engine IDs were split before any feature/window construction.
+
+For each fold:
 
 \[
-|D_{pred,k}|+|D_{shift,k}|=60,\quad
-|D_{tune,k}|=20,\quad
-|D_{test,k}|=20.
+|D_{test}|=20,\qquad |D_{tune}|=20,\qquad
+|D_{remaining}|=60.
 \]
 
-This establishes only arithmetic compatibility. It does **not** establish adequate independent validation power, sufficient action support, or a viable allocation. No numerical \(D_{pred}/D_{shift}\) allocation is proposed or selected here.
+The exact row totals in the deterministic three-role split are:
 
-Before allocation approval, the raw-data-based manifest must list exact engine IDs for all four roles in every outer fold and verify:
-- no within-fold role overlap;
-- each engine is outer-test exactly once;
-- the same deterministic role manifest is used for all policy comparisons within a fold;
-- persistent engine IDs are retained for cross-fold clustering;
-- each OOF predictor's training-engine IDs exclude its scored engine.
+| Fold | \(D_{test}\): engines / rows | \(D_{tune}\): engines / rows | Residual pool: engines / rows |
+|---:|---:|---:|---:|
+| 1 | 20 / 3,852 | 20 / 4,304 | 60 / 12,475 |
+| 2 | 20 / 3,864 | 20 / 4,136 | 60 / 12,631 |
+| 3 | 20 / 4,594 | 20 / 4,276 | 60 / 11,761 |
+| 4 | 20 / 4,217 | 20 / 4,143 | 60 / 12,271 |
+| 5 | 20 / 4,104 | 20 / 4,398 | 60 / 12,129 |
 
-## 5. Action support and finite comparison family
+Checks:
+- every one of the 100 engines appears in \(D_{test}\) exactly once across the five outer folds;
+- \(D_{test}\), \(D_{tune}\) and the residual pool are mutually exclusive within every fold;
+- the role counts are exactly 20/20/60 in each fold;
+- repeated outer CV rotates engines through development roles; pooled inference must cluster by persistent engine ID, not count fold-role appearances as new independent engines.
 
-**Status: NOT CALCULABLE from the accessible evidence.**
+The split routine was reproduced using NumPy 2.3.5 and the repository's seed-42 generator. No new seed or split rule was selected.
 
-The required support table is indexed by:
+## 5. Four-role partition feasibility
+
+The v0.2.1 design requires four mutually exclusive roles per outer fold:
+
+- \(D_{pred}\): fit the frozen sensor predictor and generate engine-level OOF predictions/branch targets for decision-value estimation;
+- \(D_{tune}\): tune bins, backoff, thresholds and other declared settings;
+- \(D_{shift}\): independent predictor/state-shift and four-outcome validation;
+- \(D_{test}\): untouched outer evaluation.
+
+The existing configuration already fixes the per-fold \(D_{test}\) and \(D_{tune}\) counts at 20 each, leaving:
 
 \[
-\iota=(k,\theta,c,r,a),
+|D_{pred,k}|+|D_{shift,k}|=60.
 \]
 
-where \(k\) is outer fold, \(\theta\) is urgency profile, \(c\) is exact cell or generated parent, \(r\) is the actual row-specific reference action, and \(a\) is a feasible candidate action.
+The design is structurally feasible only in the limited arithmetic sense that the 60-engine pool can be divided into two non-empty disjoint roles. If both roles are non-empty, neither role can contain more than 59 engines. The actual predictor-fit and validation counts, and the OOF predictor training counts, depend on the still-unselected allocation and inner OOF fold assignment.
 
-No actual state rows, branch outcomes, four-role manifest, approved state-bin values or replay outputs were accessible. Therefore the following quantities are unknown:
+**No \(D_{pred}/D_{shift}\) allocation is recommended or selected.** The choice must be made by the researcher after reviewing support requirements and the consequences for predictor training size and independent validation precision. A role manifest must then be frozen and reused across policies within each fold.
 
-- unique-engine support \(n_{eng}(k,\theta,c,r,a)\);
-- matched row counts and contributing engine IDs;
-- number of comparisons meeting the approved \(n_{min}\);
-- finite family size \(|\mathcal J|\);
-- proportion of comparisons excluded for insufficient support;
-- support by WARN/WAIT/REQUEST reference-action stratum;
-- support by candidate action and exact feasible-action signature;
-- support after each deterministic parent/backoff level.
+## 6. Unique-engine counts and action support
 
-No zero, positive or approximate support values are imputed.
+### 6.1 What is known
 
-The support preflight must use engine counts as independent units. Cycle rows must not be treated as independent engines.
+- The training cohort contains 100 independent engine IDs.
+- Every outer fold has 20 outer-test, 20 tuning and 60 residual-pool engines.
+- The number of independent engines available to any single fold's \(D_{pred}\)-based comparison cannot exceed the eventual \(D_{pred}\) allocation; it is bounded above by 59 if \(D_{shift}\) is also non-empty.
+- The number of independent validation engines in a fold cannot exceed the eventual \(D_{shift}\) allocation; it is also bounded above by 59 if \(D_{pred}\) is non-empty.
+- Each engine contributes many cycle rows, but cycle rows are not independent engine clusters.
 
-## 6. Joint state occupancy, backoff and fallback
+### 6.2 What cannot yet be calculated
 
-**Status: NOT CALCULABLE.**
+The specification's comparison index is \((k,\theta,c,r,a)\), with:
+- outer fold \(k\);
+- urgency profile \(\theta\);
+- exact cell or unique generated parent \(c\);
+- actual row-specific reference action \(r\);
+- feasible candidate action \(a\).
 
-The v0.2.1 specification requires paired replays of \(p^{cf}\) and \(p^{full}\) on the same \(D_{shift}\) sensor trajectories, separately for each frozen policy/profile.
+No empirical \(n_{eng}(k,\theta,c,r,a)\), matched row count, support distribution, supported-comparison count or family size \(|\mathcal J|\) can be calculated from the raw sensor file alone.
 
-The required empirical outputs remain unavailable:
+The following inputs are not yet frozen or executable in the repository:
 
-| Required metric | Status |
+1. The actual \(D_{pred}/D_{shift}\) engine allocation and inner OOF fold assignment.
+2. The implemented frozen predictor and its generated \(p^{full}\) and \(p^{cf}\) streams.
+3. The monitor's state-bin boundaries and full finite state grid.
+4. The warning thresholds, request-age threshold, sender settings and fixed-age reference-policy parameters needed to determine the actual reference action \(r\).
+5. Fully specified message/budget semantics and resulting exact feasible-action signatures.
+6. The unique-engine support threshold \(n_{min}\).
+7. The complete deterministic parent-generation configuration and frozen backoff parameters.
+
+The v0.2.1 document specifies the *order* of parent expansion and requires exact reference-action/feasibility stratification, but the concrete grid, bins and support settings are not yet preregistered. Reporting zero action support would be incorrect; the relevant quantities are **undefined/not yet generated**, not empirically zero.
+
+## 7. Joint state occupancy, backoff and fallback
+
+**Not calculable in this preflight.**
+
+The specification requires paired replay of \(p^{cf}\) and \(p^{full}\) on the same \(D_{shift}\) sensor trajectories for each required policy/profile. It then requires per-engine occupancy vectors over the complete finite state grid, paired total-variation and maximum-cell distances, aggregate occupancy distances, marginal-risk/threshold-crossing shifts, and mutually exclusive lookup/fallback statuses.
+
+No risk streams or monitor decision traces exist in the repository. The relevant code is still placeholder:
+- \`src/thesis_lab/predictor.py\`: \`build_features\` and \`fit_frozen_predictor\` raise \`NotImplementedError\`;
+- \`src/thesis_lab/replay.py\`: \`replay_engine\` is not implemented;
+- \`src/thesis_lab/policies.py\`: policy classes are interface placeholders;
+- \`src/thesis_lab/agent.py\`: \`MonitorAgent.decide\` is not implemented.
+
+In addition, the state bins, action-feasibility settings, support threshold and acceptance tolerances are not locked. Consequently, no empirical values are claimed for:
+- joint-cell occupancy, \(d^{TV}\), \(d^{max}\), aggregate \(TV/D^{max}\);
+- marginal risk and warning-threshold-crossing shifts;
+- exact-cell and each parent/backoff-level lookup shares;
+- exact-deviation, pooled-deviation, reference-no-improvement, unsupported-reference-fallback or no-feasible-deviation rates;
+- overall or eligible-state fallback rates;
+- zero-decision-point or zero-support engine counts.
+
+These are not safely estimable by inventing a risk predictor, selecting bins or choosing policy thresholds during a feasibility audit.
+
+## 8. Four-outcome validation
+
+The actual training file supports offline construction of the frozen \(R\leq30\) binary predictor target, as quantified in Section 3.3. It does not provide the four-outcome action-branch forecasts required for the value estimator.
+
+Independent four-outcome validation requires:
+- an approved \(D_{pred}/D_{shift}\) split;
+- OOF predictions on \(D_{pred}\);
+- frozen state and action definitions;
+- counterfactual WARN/WAIT/REQUEST branch outcomes using the fixed continuation and post-reply rule;
+- a fitted/frozen four-class value estimator;
+- a frozen \(D_{pred}\)-only action/profile climatology baseline;
+- preregistered reliability bins and unique-engine minimums.
+
+None of these full inputs is available. Therefore no multiclass Brier score, paired Brier difference, classwise calibration-in-the-large, reliability gap, supported-bin mass or independent validation confidence bound has been calculated.
+
+The test-file RUL vector was not used to fill any of these gaps.
+
+## 9. Bootstrap feasibility
+
+### 9.1 Computational and structural assessment
+
+A positive-weight engine-cluster multiplier bootstrap is computationally implementable in principle. There are 100 persistent engine IDs in the training cohort, and the five outer folds can be paired while reusing the same multiplier for a persistent engine wherever it contributes.
+
+However, the within-fold action-value family is built from \(D_{pred}\) OOF rows, and independent validation uses \(D_{shift}\). Each of those per-fold engine counts is below 60 once both roles are non-empty. The raw cohort size therefore places a real upper bound on independent cluster information; 20,631 cycle rows do not create 20,631 independent bootstrap units.
+
+### 9.2 Empirical inferential feasibility
+
+**Not established.** The following are not yet specified in the preregistration:
+- \(n_{min}\) and the minimum independent \(D_{shift}\) engine count;
+- \(B_{boot}\), \(\alpha\), RNG algorithm/version and seed convention for the multiplier bootstrap;
+- validation metric family, standard-error and quantile conventions;
+- numerical acceptance tolerances and inconclusive-gate rule.
+
+The finite family \(\mathcal J\) cannot be constructed without the actual state grid, reference actions, feasible-action signatures, backoff parents and \(n_{min}\). Its size may be zero or small; no claim is made either way. Bootstrap standard errors, simultaneous quantiles and invalid-replicate behaviour have not been observed.
+
+**Assessment:** computational bootstrap mechanics are feasible in principle; inferential adequacy and empirical gate feasibility are unknown until the family and engine roles are frozen and actual traces exist. The method's stated coverage is asymptotic and conditional on frozen fitted objects, not an exact finite-sample guarantee.
+
+## 10. Preregistration and frozen-choice audit
+
+The following current repository items were inspected:
+
+- \`configs/default.yaml\`: seed 42, horizon 30, primary warning window [5, 30], five outer folds and tune fraction 0.25; the alternative window and budget grid are explicitly marked placeholder. The byte sizes are also identified as placeholders in the decision log.
+- \`experiments/PREREG.md\`: still contains blank fields for alternative window, byte sizes, allowance grid, urgency profiles, decision costs, seeds and bootstrap repetitions.
+- \`context/02_DECISIONS.md\`: D-001 through D-004 only. Proposed D-005–D-015 in v0.2.1 have not been approved/added.
+
+In particular, the preregistration does not yet lock the four-outcome loss weights, fixed-age warning/request parameters, state bins, inner OOF folds, \(D_{pred}/D_{shift}\) manifest, support minimum, calibration bins, validation tolerances, bootstrap family/repetitions/confidence level or fallback/backoff acceptance limits.
+
+This report does not choose or fill these values. No configuration, source code, decision log or preregistration was changed.
+
+## 11. Empirical limitations
+
+1. **Small independent cohort:** 100 training engines total; after the existing outer-test and tune roles, only 60 engines per fold remain for predictor fitting plus independent shift validation.
+2. **Limited domain:** FD001 represents one operating condition and one fault mode (HPC degradation) in a simulated run-to-failure setting. It does not establish performance across the other C-MAPSS subsets, real industrial assets or multiple operating regimes.
+3. **Repeated-CV dependence:** an engine may appear in different roles across outer folds. Any pooled bootstrap must cluster by persistent engine ID.
+4. **Predictor uncertainty:** the v0.2.1 bootstrap is conditional on frozen predictor/OOF artifacts and does not capture full predictor refitting or retuning uncertainty.
+5. **No physical network effects:** the methodology retains its zero-latency, reliable in-process request/reply assumption; packet loss, latency, scheduling and energy are not empirically validated by FD001.
+6. **No causal intervention on degradation:** counterfactual communication replay assumes communication does not alter the physical degradation trajectory.
+7. **No calibration evidence yet:** clean raw sensor files and a calculable binary training target do not establish predictor calibration or decision-value calibration.
+
+## 12. Final ENG assessment
+
+| Component | Assessment |
 |---|---|
-| Per-engine joint-cell occupancy vectors | Not calculated |
-| Per-engine paired total-variation distance | Not calculated |
-| Per-engine maximum-cell distance | Not calculated |
-| Equal-engine aggregate occupancy distances | Not calculated |
-| Marginal risk and threshold-crossing shifts | Not calculated |
-| Exact-cell lookup share | Not calculated |
-| Each parent/backoff-level share | Not calculated |
-| Exact-deviation rate | Not calculated |
-| Pooled-deviation rate | Not calculated |
-| Reference-no-improvement rate | Not calculated |
-| Unsupported-reference-fallback rate | Not calculated |
-| No-feasible-deviation rate | Not calculated |
-| Zero-decision-point / zero-support engines | Not identified |
+| Actual raw file access and integrity | **PASS** |
+| 100 training engines / 20,631 rows | **PASS** |
+| Test/RUL file shape and alignment | **PASS** |
+| Existing five-fold / tune split reproduction | **PASS** |
+| Four-role count arithmetic | **FEASIBLE, allocation unselected** |
+| Predictor-fit and OOF training adequacy | **NOT ESTABLISHED** |
+| Action support and \(|\mathcal J|\) | **NOT CALCULABLE YET** |
+| Joint state occupancy and predictor-shift gate | **NOT CALCULABLE YET** |
+| Backoff and fallback rates | **NOT CALCULABLE YET** |
+| Independent four-outcome validation | **NOT CALCULABLE YET** |
+| Bootstrap computation | **FEASIBLE IN PRINCIPLE** |
+| Bootstrap inferential adequacy / gate pass | **NOT ESTABLISHED** |
 
-These quantities require both actual FD001-derived states and frozen state/action/policy definitions. They cannot be recovered from row totals alone.
+**Empirical methodology verdict: PARTIALLY FEASIBLE, NOT YET DEMONSTRATED.**
 
-## 7. Four-outcome validation and bootstrap feasibility
+The dataset itself is valid and the current outer split leaves a structurally usable 60-engine residual pool per fold. The four-role methodology cannot yet be certified as empirically feasible because the predictor/OOF outputs, researcher-approved \(D_{pred}/D_{shift}\) allocation, state/action grid, support threshold, replay traces and preregistered validation/bootstrap criteria are absent.
 
-### 7.1 Four-outcome validation
+### Required next decisions/actions
 
-No independent \(D_{shift}\) engine set or counterfactual branch outcomes were available. Therefore no empirical Brier score, climatology comparison, classwise calibration-in-the-large, reliability gap, supported calibration-bin mass or validation precision can be reported.
+1. Researcher reviews the verified 20/20/60 split arithmetic and approves or rejects a \(D_{pred}/D_{shift}\) allocation; ENG does not select it.
+2. Researcher locks the outstanding state/action, support, predictor/OOF, validation and bootstrap parameters in the preregistration before \(D_{shift}\) is opened.
+3. Only after those decisions may the predictor/OOF and replay pipeline generate the required support, occupancy, backoff/fallback and four-outcome validation evidence.
+4. If the independent gate fails or is inconclusive, return to RES/researcher. Do not relax thresholds, reassign roles post hoc, merge \(D_{shift}\) with \(D_{tune}\), or count cycle rows as independent engines.
+5. D-013 remains conditional, unapproved and frozen-choice-affecting if invoked. D-014/D-015 and all other proposed decisions remain unapproved.
 
-The v0.2.1 scoring definitions are mathematically implementable, but the actual four-class validation is not demonstrated.
-
-### 7.2 Bootstrap
-
-The positive-weight engine-cluster multiplier bootstrap is mathematically specified in v0.2.1. Its empirical feasibility is not established.
-
-Unknown items include:
-- number of independent engines contributing to each comparison;
-- whether the approved \(n_{min}\) can be met;
-- whether the fixed family \(\mathcal J\) is empty or sufficiently populated;
-- whether every primary validation metric is defined;
-- whether bootstrap standard errors are nonzero;
-- whether the simultaneous validation family can be evaluated without invalid replicates.
-
-No bootstrap was run. Cycle-level resampling is not an acceptable substitute.
-
-## 8. Implementation-readiness constraints
-
-The current repository code inspected during the review still contains unimplemented components:
-- \`src/thesis_lab/predictor.py\`: feature builder and frozen predictor fitting are placeholders;
-- \`src/thesis_lab/replay.py\`: replay function is \`NotImplemented\`;
-- \`src/thesis_lab/agent.py\`: monitor decision function is \`NotImplemented\`;
-- \`src/thesis_lab/policies.py\`: policy classes are interface placeholders.
-
-This report does not implement these components. The user explicitly prohibited agent implementation.
-
-Additionally, \`configs/default.yaml\` and \`experiments/PREREG.md\` contain placeholder or not-yet-locked research parameters, including sensitivity window, byte/budget settings and decision costs. The v0.2.1 state bins, support thresholds, bootstrap conventions and shift/calibration/fallback acceptance tolerances also require researcher approval before empirical gate results can be interpreted.
-
-The configured repository data path is \`data/raw/train_FD001.txt\`, whereas the user-reported Codespace path is \`03_Data/Raw/train_FD001.txt\`. This path difference is recorded only; no path or configuration was changed.
-
-## 9. Empirical limitations and researcher decisions
-
-### A — Blocking
-
-**A1. Actual data not accessible to this review.** The reported Codespace directory is not exposed through the available repository or execution tools. Raw file integrity and expected counts cannot be independently verified.
-
-**A2. Four-role allocation not selected.** The 60-engine residual pool is known only conditionally from repository metadata and current configuration. The \(D_{pred}/D_{shift}\) split and OOF fold convention require researcher approval.
-
-**A3. Action support and shift/fallback evidence unavailable.** The actual state/action comparison family, joint occupancy, backoff and fallback rates, and four-outcome independent validation cannot be calculated without the data and frozen/approved replay settings.
-
-**A4. Bootstrap feasibility unverified.** The number of contributing independent engines and the validity of all primary metrics are unknown.
-
-### B — Non-blocking / already acknowledged
-
-- The state abstraction is not guaranteed Markov-sufficient.
-- The multiplier-bootstrap guarantee is asymptotic and conditional on frozen fitted objects.
-- Same-cycle request/reply remains a zero-latency reliable in-process simulation assumption.
-- Counterfactual replay assumes communication does not alter the physical degradation trajectory.
-
-These are not reopened by this preflight.
-
-### Required researcher decisions
-
-- Approve or reject the proposed four-role design and the eventual \(D_{pred}/D_{shift}\) allocation after inspecting actual support.
-- Approve \(n_{min}\), bins, backoff parameters, bootstrap repetitions, \(\alpha\), RNG conventions and validation tolerances before opening \(D_{shift}\).
-- Approve D-005–D-012 and D-014/D-015 and lock the preregistration.
-- Keep D-013 conditional and unapproved unless its specified gate-failure condition is met and the researcher explicitly authorises the frozen-choice change.
-
-No decision-log or preregistration change is made by this report.
-
-## 10. Final ENG assessment
-
-**Mathematical methodology:** FEASIBLE IN PRINCIPLE under the v0.2.1 definitions.
-
-**Dataset integrity and expected FD001 counts:** NOT VERIFIED in this execution because the raw files could not be accessed.
-
-**Four-role structural arithmetic:** CONDITIONALLY CONSISTENT with the repository-documented 100-engine cohort, five folds and 0.25 tuning fraction; not empirically verified.
-
-**Action support, occupancy, backoff, fallback, four-outcome validation and bootstrap feasibility:** NOT ESTABLISHED.
-
-**Overall empirical methodology feasibility:** NOT YET DEMONSTRATED. This is not a finding that the design is infeasible; the required empirical evidence is unavailable.
-
-**Final status: NOT READY — SUBSTANTIVE BLOCKER REMAINS.**
-
-### Next action
-
-Make the exact \`03_Data/Raw/\` files accessible to the review environment (ZIP attachment or pushed repository branch). Then perform read-only dataset integrity checks. The researcher must approve the four-role allocation and all relevant preregistration parameters before the support/shift/fallback gate is run. Do not choose arbitrary partition sizes or thresholds.
-
-**CDX remains blocked pending empirical evidence and researcher approval.**
+**No agents were implemented. No raw data, frozen choices, \`context/02_DECISIONS.md\` or \`experiments/PREREG.md\` were modified. CDX remains blocked pending researcher approval and successful empirical gates.**
