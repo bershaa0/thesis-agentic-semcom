@@ -1,18 +1,14 @@
 # STATE — live project status
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
-**Phase:** Restricted Phase 2 development implemented and tested with synthetic fixtures. ENG technical review and Phase 2 exit sign-off pending.
-**Branch:** `cdx/phase-2-development`, based on `main` at `1d570d72ef4ba9dc4ad4a653dde1940949a6473f`.
-**Normative research input:** RES `f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30`, v0.2.4 plus v0.2.5 erratum. **ENG input:** `a6d2a9ec8079de8d5e8203efafec25832bf61dad`, final verification and restricted researcher authorisation.
+**Phase:** S0 synthetic implementation complete. Independent ENG implementation verification pending.
+**Branch:** `cdx/s0-synthetic-implementation` from accepted Phase 2 `6a7261ba168e8114d3c5ce92a3225ccca96fac95`.
+**Code and tests:** `353269299cc4580dd21e15d478b31fc22f1300ba`.
+**Inputs:** Normative RES v0.3.0 at `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`, ENG contract at `8f264c4944f6c8710f947867c9412a67dfae5761`, RES traceability PASS at `cdbe6bd1380092dc5afe4054e8ded68b61b5e549` and the explicit S0 researcher authorisation.
 
-## Delivered
+## Handoff
 
-- FD001 schema checks, frozen outer partitions, explicit four-role manifests and engine-disjoint OOF lineage.
-- Causal gradient-boosted predictor, common packet codec, exact shared budget, deterministic fixed-age replay, and four-outcome branch targets.
-- Matched support diagnostics and corrected D-015 inference for offline tests.
-- Dataset files at `data/{train,test,RUL}_FD001.txt` readable. Metadata checked and fixtures used for modelling and replay. 26 pytest cases passed.
-
-## Gates and next owner
-
-ENG reviews the implementation and test evidence in `handoffs/CDX_phase_2_development_report.md`. D-014 allocation and numerical preregistration remain open. Keep ENG-003 gated before request-value implementation, ENG-004 before independent-validation acceptance, and ENG-005 before allocation/precision analysis. D-013 remains dormant. Keep `D_shift` and outer-test outcomes sealed. Phase 3 has not started.
+- T1–T7 implemented on generated inputs. See `handoffs/CDX_S0_implementation_report.md` for the acceptance mapping, reproducer, hashes and full results.
+- The active synthetic path uses exact A1/B1 rules, fixed-continuation replay, mandatory diagnostics and a one-use fixture release ledger.
+- Next owner: ENG independently verifies implementation and synthetic evidence. The logical fixture checks do not establish B2 operational isolation. No real-data access, empirical settings activation, actual allocation, PREREG lock, S1 or Phase 3B work occurred. D-013 remains dormant.
