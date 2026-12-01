@@ -21,8 +21,8 @@ This file aligns the preregistration with the researcher's approved methodologic
 | D-011 | Coalesce pending pushes; successful push/reply clears pending flag; send latest current risk when affordable. |
 | D-012 | Both urgency profiles are paired on every held-out engine; deterministic tie-breaking. |
 | D-013 | DORMANT / NOT APPROVED. No automatic activation. Separate researcher approval and FROZEN CHOICE AFFECTED assessment required for any future activation. |
-| D-014 | Distinct engine-disjoint D_shift; staged finite-cohort support/influence and actual direct-size evidence, immutable exact manifest confirmation, one-time all-five observed full-fit skill and structural/reporting acceptance under A1/C/D/F. Counts and settings require separate justification and approval. |
-| D-015 | Reference-action-stratified matched comparisons, original unique-engine support, complete fold-local family, strict W_i<0 eligibility, mean ranking, deterministic ties and feasible reference fallback under B1/F. No deployed statistical familywise inference or cross-fold outcome-derived threshold. |
+| D-014 | Distinct engine-disjoint D_shift; staged finite-cohort support/influence and actual direct-size evidence, immutable exact manifest confirmation, one-time all-five observed full-fit skill and structural/reporting acceptance under normative v0.3.0 Sections 4.7.6 and 14. Counts and settings require separate justification and approval. |
+| D-015 | Reference-action-stratified matched comparisons, original unique-engine support, complete fold-local family, strict W_i<0 eligibility, mean ranking, deterministic ties and feasible reference fallback under normative v0.3.0 Section 4.8. No deployed statistical familywise inference or cross-fold outcome-derived threshold. |
 
 ## 2. Inherited frozen choices — do not reopen
 
