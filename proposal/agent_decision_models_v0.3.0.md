@@ -229,7 +229,7 @@ where:
 
 A missing risk estimate is represented by \(m_t=1\) and an explicit \(\bot\) value. It is never represented as risk zero. If fewer than two semantic estimates have been delivered, \(\Delta r_t=\bot\).
 
-**Engine-time convention:** \(t\) is the integer observed cycle index and is retained as a replay coordinate for event ordering, message-age calculation and offline lead-time scoring. The primary value-estimator state does **not** include absolute engine cycle \(t\), engine ID, total engine length, failure cycle, \(t/F_e\), percentage of lifetime elapsed, or any estimate of remaining lifetime. The only time-derived state feature is the monitor-observable information age \(a_t\). Thus the estimator cannot exploit a cycle-count-only lifetime prior. Engine ID is used only to cluster samples, pair counterfactual branches and bootstrap uncertainty; it is not a model feature.
+**Engine-time convention:** \(t\) is the integer observed cycle index and is retained as a replay coordinate for event ordering, message-age calculation and offline lead-time scoring. The primary value-estimator state does **not** include absolute engine cycle \(t\), engine ID, total engine length, failure cycle, \(t/F_e\), percentage of lifetime elapsed, or any estimate of remaining lifetime. The only time-derived state feature is the monitor-observable information age \(a_t\). Thus the estimator cannot exploit a cycle-count-only lifetime prior. Engine ID is used only for grouping, equal-engine scoring, pairing counterfactual branches and separately justified optional interval clustering; it is not a model feature.
 
 The bins \(b_r,b_a,b_\Delta,b_B\) and their boundaries are fixed using development/tune engines only. The no-message flag, profile, last-delivery type and action-feasibility class are never merged away during backoff. No raw sensor, untransmitted edge risk, true RUL, future sensor value or held-out outcome enters \(z_{e,t}\).
 
@@ -334,7 +334,7 @@ The current repository configuration has 100 FD001 training engines, five outer 
 |D_{test,k}|=20.
 \]
 
-D-014 approves the distinct, engine-disjoint \(D_{shift}\) validation principle only. No allocation between \(D_{pred}\) and \(D_{shift}\) is selected or approved in this specification. The numerical allocation must be evidence-derived using the development-only procedures in Sections 4.9 and 14, then returned for researcher confirmation before preregistration is locked. Do not reduce \(D_{shift}\), merge it into \(D_{tune}\), or relabel reused tuning engines as independent validation merely to make the gate pass.
+D-014 as amended adopts staged finite-cohort support and the distinct, engine-disjoint \(D_{shift}\) validation role; no allocation is approved. No allocation between \(D_{pred}\) and \(D_{shift}\) is selected or approved in this specification. The allocation must follow A1a/A1b/S_plan and D in Sections 4.7.2, 4.9 and 14, with irreversible researcher confirmation before final fitting or shift access. Do not reduce \(D_{shift}\), merge it into \(D_{tune}\), or relabel reused tuning engines as independent validation merely to make the gate pass.
 
 #### 4.7.2 Predictor fitting, direct-size evidence and OOF value-estimator training
 
@@ -541,6 +541,101 @@ Reference-only boundary: if the complete fold-local B1 family is legitimately em
 ### D — protected flow and irreversible order
 Each fold artifact, local candidate order/selection, manifest inputs, fits, comparator, state tuning, supported family, eligibility, hashes and replay decisions must be functions only of its authorized local streams and precommitted outcome-free constants. No foreign summaries/counts/thresholds/PASS bits or human-mediated feedback, even if hidden behind custodian. Seal role-specific access, reserve membership, local evidence and one-way terminal release; record lineage, permissions, immutable hashes and audit logs. Terminal aggregate stop only suppresses study, never alters any local fit/count/decision or permits retry. No global selection based on foreign outcomes. Distinguish local independence of access from probabilistic independence.
 After J4 adoption, the remaining sequence is: separate settings/technical authority; ENG synthetic-only verification and operational custodian audit; separate lawful development-pilot release; A1a/S_plan evidence; ENG verification; researcher immutable exact manifest confirmation; separately authorized final fit on D_pred, OOF branch construction and permitted D_tune calibration; freeze all artifacts/comparators/policies/estimator/rules/settings/reporting family; ENG clearance and separate PREREG lock; one authorized D_shift opening; valid essential/structural PASS plus separate ENG/researcher D_test clearance; frozen paired final evaluation. Invalid accessed run or failed/inconclusive essential/structural gate stops before test; no refit/retune/rebin/reallocation/alternative search/reopening/retry/scope/support/tolerance changes or validation tuning. Final outcomes four categories, loss and bytes for every prespecified baseline/learned policy, both profiles and budgets, equality and unfavorable results; one held-out contribution per persistent ID per configuration. No cherry-picked best profile/budget.
+
+### 4.8 Sparse states, reference-action-stratified fold-local empirical robustness and fallback
+
+#### 4.8.1 Exact reference-action and feasibility stratum
+
+Let \(x^M_{e,t}\) be the exact, unbinned monitor-observable state, \(g(x^M_{e,t})\) its exact finite cell key, and:
+
+\[
+r_{e,t}=a_\mu(x^M_{e,t},B_{e,t})
+\]
+
+the actual row-specific reference action evaluated on the exact state and exact balance.
+
+The cell's action-feasibility component \(\mathcal F(c)\) is the exact feasible-action signature. Every backoff parent must preserve that signature. This ensures that candidate actions compared within a cell/parent are feasible on the same decision-row population.
+
+Define the reference-action stratum \(s=(k,\theta,c,r)\), where \(k\) is outer fold, \(\theta\) urgency profile, \(c\) exact cell or unique generated parent, and \(r\in\{WARN,WAIT,REQUEST\}\) is the actual reference action. A candidate \(a\) must satisfy \(a\in\mathcal F(c)\setminus\{r\}\). The complete comparison identifier is \(\iota=(s,a)=(k,\theta,c,r,a)\).
+
+For each engine and reference-action stratum, define the common matched row set:
+
+\[
+T_{e,s}=
+\left\{t:
+g(x^M_{e,t})\in c,\;
+r_{e,t}=r,\;
+\mathcal F_{e,t}=\mathcal F(c)
+\right\}.
+\]
+
+All candidate actions \(a\in\mathcal F(c)\setminus\{r\}\) in the same stratum \(s\) use this same row set. If the feasibility signature is not constant in a proposed cell/parent, that cell/parent must be split by exact feasible-action signature before family construction; do not compare candidates on different row populations.
+
+Let \(N_{e,s}=|T_{e,s}|\) and \(E_s=\{e:N_{e,s}>0\}\). Because the exact feasible-action signature is part of \(c\), \(E_s\) and the matched row set are common to every feasible candidate \(a\ne r\) in this reference-action stratum. Define the per-engine paired loss difference for \(\iota=(s,a)\):
+
+\[
+D_{e,\iota}=
+\frac{1}{N_{e,s}}
+\sum_{t\in T_{e,s}}
+\left[
+\ell_\theta(Y^{a,\pi^{post}_\theta,\mu_\theta}_{e,t})
+-\ell_\theta(Y^{r,\pi^{post}_\theta,\mu_\theta}_{e,t})
+\right].
+\]
+
+Both potential branches begin at the same row/state. The reference branch is the actual row-specific reference action \(r\), not a pooled or representative cell action. REQUEST uses the same fixed post-reply rule \(\pi^{post}_\theta\) in training and deployment. Equal-engine weighting gives:
+
+\[
+\widehat\Delta_\iota
+=\frac{1}{|E_s|}\sum_{e\in E_s}D_{e,\iota}.
+\]
+
+Thus all candidate deviations in a given stratum \(s=(k,\theta,c,r)\) are compared with the same reference action on the same matched engine/row population. Different reference actions are never pooled into one candidate estimate. Report the number of state rows in each reference-action stratum and all same-as-reference/other-stratum rows excluded from that comparison.
+
+#### 4.8.2 Complete finite family
+
+Use only the development \(D_{pred}\) OOF branch rows to construct the paired comparison family. \(D_{tune}\) is for tuning; \(D_{shift}\) is reserved for independent validation; \(D_{test}\) is untouched until final evaluation.
+
+Before evaluating eligibility:
+
+1. Include every exact cell in the preregistered finite Cartesian grid.
+2. For every exact cell, generate every intermediate parent under the deterministic backoff hierarchy: remove received-risk-change first; then add adjacent information-age bins one at a time (nearest first, lower-index first on ties); then adjacent received-risk bins using the same rule; then adjacent budget bins one at a time, only within the same exact feasible-action signature.
+3. Preserve urgency profile, no-message indicator, last-delivery type and exact feasible-action signature in every parent.
+4. Deduplicate identical parent sets by their sorted exact-cell IDs. Create one matched comparison per unique parent set, while retaining each root cell's ordered lookup path to that shared parent.
+5. Within the local outer fold k, for every profile, exact cell/unique parent and reference action \(r\), include every candidate \(a\in\mathcal F(c)\setminus\{r\}\) with at least one matched row and at least \(n_{\min}\) unique contributing engines.
+
+The complete fold-local finite family is:
+
+\[
+\mathcal J_k=
+\left\{\iota=(k,\theta,c,r,a):
+|E_s|\geq n_{\min},
+\ T_{e,s}\neq\varnothing
+\text{ for at least one }e
+\right\},
+\quad s=(k,\theta,c,r).
+\]
+
+Family membership depends only on the preregistered grid/backoff hierarchy, observed \(D_{pred}\) state rows, actual reference actions, exact feasible-action signatures and original-sample unique-engine support. Family membership must not depend on observed loss differences, candidate ranking or eligibility results. Comparisons with no matched rows or fewer than \(n_{\min}\) unique engines are unsupported and are not inserted into \(\mathcal J_k\). If \(\mathcal J_k\) is empty, no learned deviation is supported and the monitor uses \(a_\mu\) throughout.
+
+The union of J_k across folds is reporting scope only, never a deployment input. D_tune,k is limited to permitted calibration; no foreign outcomes or family summaries.
+
+#### 4.8.3 Strict observed-engine eligibility (B1)
+
+For each i in J_k, W_i=max_{e in E_s} D_e,i. Eligible iff W_i<0. Since sup over nonnegative weights summing to one of sum_e w_e D_e,i equals max_e D_e,i (attained by point mass on maximizing engine), eligibility implies strictly lower matched engine-average branch loss under every reweighting of these observed contributing engines. This holds arithmetically for all eligible comparisons, even after selection, with no sampling law, statistical familywise guarantee, or claim for unseen engines, cycles, refitted artifacts or closed-loop outcomes. Not equivalent to previous UCB; no inclusion relation asserted. Remove deployed multiplier draws, global/local critical values, confidence/error budgets, quantiles and inferential eligibility parameters. Historical v0.2.5 mathematical correction remains valid for old procedure, not operative for B1 after adoption.
+All finite per-engine contrasts required; zero (including signed zero) or positive for any contributing engine vetoes candidate, even if mean negative. No rounding/tie tolerance may turn zero/nonnegative into improvement; exact mathematical strict sign, predeclared reproducible arithmetic required, unresolved numerical sign cannot qualify and invalid required arithmetic stops. No deleted outlier/engine or loss-dependent family membership. Unsupported comparison is not assigned W=0, infinity or invented loss; no eligible candidate from unsupported cell. Broken matching, missing required feasible branch/engine, invalid loss, malformed family or signature => structural stop, never unsupported label.
+#### 4.8.4 Selection within the same reference-action stratum
+
+At each runtime state compute the actual reference action, exact cell and frozen deterministic parent path; consider only feasible candidates with the same stratum and exact signature.
+
+At the first qualifying lookup level require W_i<0. Among eligible alternatives sharing stratum/matched rows at that level select most negative DeltaHat_i, existing immediate-byte/action-priority ties (ranking tolerance only, never sign). No cross-parent or reference-stratum ranking. If none qualifies traverse frozen parent path then feasible actual reference (including REQUEST where feasible). Distinguish no-feasible-deviation, unsupported-reference-fallback (no supported feasible alternative anywhere), reference-no-improvement (supported alternatives but none eligible). Retain five lookup statuses including exact/pooled deviation. Report family/support counts, matched/omitted rows, parent identity, actual r, candidate, DeltaHat_i, W_i, negative/zero/positive engine counts, eligibility, selected action and fallback reason; no obsolete UCB. Legitimately empty family or no eligible deviation is valid reference-only construction, not automatic scientific PASS; report equality/null where applicable. No forced deviations, no smoothing support. Invalid construction stops.
+
+
+### 4.9 FD001 partition and action-support feasibility preflight
+
+### A1b — R1/D-014 prospective support and allocation
+Preserve five outer folds, fixed 20 test/20 tune/60 residual per fold, persistent IDs, mutually exclusive roles within fold, exact reserve/exclusion ledger and protected IDs. Predeclare fold-local reserve, legal candidate manifests/schedules and deterministic order/stop before pilot access. All inspected development engines must remain on the authorized predictor side of the final manifest; no inspected validation engine. Require actual training sizes, nonempty inner groups, feasible fits, class/branch support and A1a for every required size; derive necessary predictor count from these, not simply a scalar p>=minimum. For each required pilot evaluation cohort and each final shift cohort require prospective meaningful coverage and bounded single-engine influence. With m distinct complete paired scores, each has weight 1/m; replacing one score by any other in [-1,1] changes the mean by at most 2/m. Predeclare and independently justify an acceptable replacement sensitivity eta in (0,2), separately where scientific purposes differ; require 2/m<=eta, hence m>=ceil(2/eta). This is a fixed-score arithmetic sensitivity, NOT sensitivity to refitting/OOF regeneration, a CI, power, or required observed margin. Justify eta by the maximum change in reported Brier contrast interpretable for this benchmark, not available capacity or desired pass; document cohort coverage (distinct trajectories, eligible rows and target/class representation needed for meaningful comparison), fit/branch/diagnostic applicability and original unique-engine support requirements. No one-engine cohort or arbitrary numerical threshold. Actual coverage checks and definitions predeclared before access; prospective plan must justify achievable support without assuming favorable counts. For D-015 retain original n_min, justify it prospectively by meaningful distinct-engine representation of matched state/branch strata, single-engine weight 1/n and vulnerability to accidental unanimity; may use independently justified maximum equal-engine weight to derive a necessary count, not a population guarantee or a substitute for matching. No numerical eta, n_min or coverage thresholds chosen here. No post-outcome relaxation. Mandatory diagnostics need an applicability/measurement/support plan, not guaranteed every diagnostic value.
+Replace P_plan population precision by S_plan: PASS iff all prospective cohort influence/coverage requirements justified and met in planned counts, actual A1a pilot evidence and fit feasibility established, original support rules and diagnostic plan specified, legal reserve/roles and fold-local B1 construction path verified. p_k+m_k=60; necessary minima alone insufficient. For common untouched holdout H, q nonempty inner groups and smallest g, if largest required fit p-g must be evidenced inside reserve<=p, H<=g<=floor(p/q); qH+m<=60 necessary for that schedule only. Repeats do not increase H. No direct full-fit evidence before allocation; do not impute it. Select first admissible candidate in precommitted order independently per fold, no global empirical ranking; a terminal aggregate stop may prevent experiment, never cause reassignment. Restricted search failure/missing rationale => INCONCLUSIVE; INFEASIBLE only if necessary contradiction or certified exclusion of all lawful candidates under justified requirements. ENG verifies evidence; researcher confirms exact counts/IDs/hash irreversibly before final fitting and any shift access; no actual allocation here. Confirmation provisional regarding skill, not permission to change manifest.
 
 The existing repository structure remains five engine-grouped outer folds. Per fold retain 20 \(D_{test}\), 20 \(D_{tune}\), and 60 residual engines for \(D_{pred}+D_{shift}\). No allocation or engine IDs are selected here. The raw-data integrity audit (100 engines, 20,631 rows) establishes structural cohort counts only; it does not establish policy-dependent support, occupancy, fallback, validation success or an admissible split.
 
