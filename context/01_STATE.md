@@ -2,13 +2,17 @@
 
 Updated: 2026-12-02
 
-**Phase:** S0 synthetic implementation complete. Independent ENG implementation verification pending.
-**Branch:** `cdx/s0-synthetic-implementation` from accepted Phase 2 `6a7261ba168e8114d3c5ce92a3225ccca96fac95`.
-**Code and tests:** `353269299cc4580dd21e15d478b31fc22f1300ba`.
-**Inputs:** Normative RES v0.3.0 at `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`, ENG contract at `8f264c4944f6c8710f947867c9412a67dfae5761`, RES traceability PASS at `cdbe6bd1380092dc5afe4054e8ded68b61b5e549` and the explicit S0 researcher authorisation.
+**Phase:** S0 independent implementation verification — FAIL; targeted CDX correction required.
+**Reviewed CDX commit:** 05f7da91e2e144f88855c613ec969674d38c18f0
+**Accepted Phase 2 base:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95
+**Normative:** adopted A1+B1 v0.3.0 at 09f81a6b2ad320ec99b3a8c07246a579554eb4c7.
+**Contract:** 8f264c4944f6c8710f947867c9412a67dfae5761; RES traceability PASS cdbe6bd1380092dc5afe4054e8ded68b61b5e549.
+**ENG report:** handoffs/ENG_S0_independent_implementation_verification.md
+**B5:** acceptance withheld. **B2:** logical partial; operational unverified. Empirical readiness INCONCLUSIVE.
+**Next owner:** PLANNER for targeted CDX corrections within authorized synthetic scope.
 
-## Handoff
+Critical: C-01 acceptance/registry assertions not bound to evidence; C-02 incomplete full-fit cohort and unbound schedule; C-03 missing OOF branch provenance/completeness; C-04 release verdict not bound to actual run result.
+Major: A1b prospective evidence, R3 diagnostic-budget integration, R4 required-cohort labeling, mandatory reporting, logical isolation/frozen artifact binding, exact-commit reproduction evidence. Reuse sound exact arithmetic, hierarchy, predictor and budget/replay mechanics.
+CDX transcript 77 passed/4 deselected/0 protected access attempts belongs to earlier 3532692; two fixture/test files changed at requested pin. Independent execution unavailable (GitHub DNS failure; no verified executable allowlisted export). No independently reproduced pytest/pip results claimed.
 
-- T1–T7 implemented on generated inputs. See `handoffs/CDX_S0_implementation_report.md` for the acceptance mapping, reproducer, hashes and full results.
-- The active synthetic path uses exact A1/B1 rules, fixed-continuation replay, mandatory diagnostics and a one-use fixture release ledger.
-- Next owner: ENG independently verifies implementation and synthetic evidence. The logical fixture checks do not establish B2 operational isolation. No real-data access, empirical settings activation, actual allocation, PREREG lock, S1 or Phase 3B work occurred. D-013 remains dormant.
+S0 closure withheld. No new methodology changes or implementation by ENG. No real-data access, empirical settings activation, actual allocation, pilot/S1 release, PREREG lock, merges or Phase 3B authorization. PREREG unlocked; D-013 dormant. ENG STOP.
