@@ -30,9 +30,9 @@ def manifest(fold=0):
     return LocalManifest(roles, (fit[0],), (), configuration())
 
 
-def subset(local, role, *, perturb=0):
+def subset(local, role, *, perturb=0, endpoint_adjustment=0):
     engines = local.ids(role)
-    ends = {engine: 35 + (engine % 10) for engine in engines}
+    ends = {engine: 35 + (engine % 10) + endpoint_adjustment for engine in engines}
     rows = [
         (engine, cycle, 0, 0, 0, *(cycle + (engine % 10) + perturb + i for i in range(21)))
         for engine, last in ends.items() for cycle in range(1, last + 1)

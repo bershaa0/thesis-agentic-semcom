@@ -6,7 +6,10 @@ import pytest
 from s0_fixtures import LOSS, manifest, observation, plan, risks, subset
 from test_s0_a1 import real_fixture_fit
 from test_s0_b1_replay import family, row
-from thesis_lab.a1 import AssignedPredictors, FitInstance, evaluate_instance, fit_instance, predict_instance
+from thesis_lab.a1 import (
+    AssignedPredictors, Candidate, FitInstance, evaluate_instance, first_admissible, fit_instance,
+    predict_instance,
+)
 from thesis_lab.access import Release, StageEvidence, SyntheticLedger, digest, terminal_summary
 from thesis_lab.agent import Action
 from thesis_lab.policies import FixedAge
@@ -188,16 +191,25 @@ def test_X01_paired_worlds_perturb_foreign_outcomes_counts_and_terminal_bits(emp
     snapshot = ("only-local", local.fingerprint, data.fingerprint)
 
     def local_artifacts(local_data):
-        fit, score = real_fixture_fit(local, local_data)
+        fit, predictions = real_fixture_fit(local, local_data)
+        score = evaluate_instance(fit, local, local_data, predictions)
+        selection = first_admissible((
+            Candidate("unsupported", 56, 4, "0.5", True, False, True, True, "PASS", (2, 3, 10)),
+            Candidate("first-local", 56, 4, "0.5", True, True, True, True, "PASS", (2, 3, 10)),
+        ), residual_capacity=60, exhaustive=False)
         items = () if empty else (row(1, request=T), row(2, request=P))
         table = family(items, local=local)
         lookup = table.choose(observation(), rank_tolerance="1.50000000000000000001",
                               costs={W: 0, A: 2, R: 9})
         replay = plan(local).run(risks(local, [.1, .6, .1], artifact=fit.fingerprint))
-        return snapshot, fit.fingerprint, score.fingerprint, fit.climatology, table.fingerprint, lookup, replay
+        worst_engine = tuple((key, contrast.worst) for key, contrast in table.comparisons.items())
+        return (snapshot, selection, fit.fingerprint, predictions.fingerprint, score, fit.climatology,
+                table.fingerprint, worst_engine, lookup, replay)
 
-    foreign_one, foreign_two = subset(foreign, "test"), subset(foreign, "test", perturb=30)
+    foreign_one = subset(foreign, "test")
+    foreign_two = subset(foreign, "test", perturb=30, endpoint_adjustment=2)
     assert foreign_one.fingerprint != foreign_two.fingerprint
+    assert len(foreign_one.records) != len(foreign_two.records)
     first = local_artifacts(data)
     assert terminal_summary([evidence(foreign, "changed", "FAIL")]) == "STOP"
     second = local_artifacts(data)
