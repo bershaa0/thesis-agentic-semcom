@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from hashlib import sha256
@@ -51,6 +52,25 @@ def digest(value) -> str:
         raise TypeError(f"unsupported fingerprint value {type(item).__name__}")
     raw = json.dumps(value, default=encode, sort_keys=True, allow_nan=False, separators=(",", ":"))
     return sha256(raw.encode()).hexdigest()
+
+
+def evidence_digest(value) -> str:
+    """Canonical identity for typed execution evidence with non-string keys."""
+    def canonical(item):
+        if is_dataclass(item):
+            return (type(item).__name__, [(field.name, canonical(getattr(item, field.name)))
+                                         for field in fields(item)])
+        if isinstance(item, Mapping):
+            entries = [(canonical(key), canonical(val)) for key, val in item.items()]
+            return ("mapping", sorted(entries, key=lambda pair: digest(pair[0])))
+        if isinstance(item, (set, frozenset)):
+            return ("set", sorted(map(canonical, item), key=digest))
+        if isinstance(item, (tuple, list)):
+            return tuple(map(canonical, item))
+        if isinstance(item, bytes):
+            return ("bytes", item.hex())
+        return item
+    return digest(canonical(value))
 
 
 def losses(values):
@@ -195,12 +215,38 @@ class StageEvidence:
         return self.essential == self.structural == self.reporting == "PASS" and self.valid_b1 is True
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class ReleasedSubset:
     """A synthetic custodian-to-worker handoff after committing a protected read."""
     _data: CertifiedSubset
     release: Release
-    _active: bool = True
+    _active: bool
+
+    @classmethod
+    def _issue(cls, data, release):
+        view = object.__new__(cls)
+        for field, value in (("_data", data), ("release", release), ("_active", True)):
+            object.__setattr__(view, field, value)
+        return view
+
+    def _check_active(self):
+        if not self._active:
+            raise PermissionError("protected read window has closed")
+
+    @property
+    def records(self):
+        self._check_active()
+        return self._data.records
+
+    @property
+    def endpoints(self):
+        self._check_active()
+        return self._data.endpoints
+
+    @property
+    def fingerprint(self):
+        self._check_active()
+        return self._data.fingerprint
 
     def verified(self, manifest: LocalManifest, role: str):
         if (
@@ -210,7 +256,7 @@ class ReleasedSubset:
         ):
             raise PermissionError("released subset does not match the authorised role and data")
         self._data.verify(manifest, role)
-        return self._data
+        return self
 
     def _close(self):
         object.__setattr__(self, "_active", False)
@@ -311,7 +357,7 @@ class SyntheticLedger:
             and events.get(release.role + "_authorized") == approval,
             audit=release.approval_hash,
         )
-        view = ReleasedSubset(subset, release)
+        view = ReleasedSubset._issue(subset, release)
         try:
             subset.verify(manifest, release.role)
             result = read(view)
@@ -324,8 +370,25 @@ class SyntheticLedger:
                      release.fingerprint, lambda events: events.get(release.role) == release.fingerprint)
         return result
 
-    def finish_shift(self, release: Release, manifest: LocalManifest, evidence: StageEvidence):
-        if release.role != "shift" or evidence.manifest_hash != manifest.fingerprint or (
+    def run_shift(self, release, fold, subset, *, eng_clearance, prereg_lock):
+        from .s0_workflow import FrozenFold, execute_shift
+
+        if type(fold) is not FrozenFold or release.role != "shift" or (
+            release.artifact_hash != fold.fingerprint
+        ):
+            raise PermissionError("shift requires the complete frozen local workflow")
+        result = self.consume(release, fold.plan.manifest, subset, lambda view: execute_shift(fold, view),
+                              eng_clearance=eng_clearance, prereg_lock=prereg_lock)
+        self._append(release.study, release.fold, "shift_result", result.fingerprint,
+                     lambda events: events.get("shift_read_complete") == release.fingerprint)
+        return result
+
+    def finish_shift(self, release: Release, manifest: LocalManifest, evidence):
+        from .s0_workflow import ShiftResult
+
+        if type(evidence) is not ShiftResult or release.role != "shift" or (
+            evidence.release_hash != release.fingerprint or evidence.manifest_hash != manifest.fingerprint
+        ) or (
             evidence.manifest_hash, evidence.artifact_hash
         ) != (release.manifest_hash, release.artifact_hash):
             raise PermissionError("gate evidence does not bind to the accessed shift run")
@@ -334,6 +397,7 @@ class SyntheticLedger:
             release.study, release.fold, "shift_pass" if evidence.passes else "terminal_stop", frozen,
             lambda events: events.get("shift") == release.fingerprint
             and events.get("shift_read_complete") == release.fingerprint
+            and events.get("shift_result") == evidence.fingerprint
             and "shift_pass" not in events,
         )
 

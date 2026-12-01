@@ -128,15 +128,21 @@ def fit_instance(manifest: LocalManifest, data: CertifiedSubset, instance: FitIn
     if not set(instance.evaluation) <= set(manifest.ids(instance.evaluation_role)):
         raise PermissionError("evaluation cohort falls outside the declared local role")
     if instance.inner_fold is None:
-        if set(instance.training) != set(manifest.roles.pred) or instance.evaluation_role != "shift":
+        if (
+            set(instance.training) != set(manifest.roles.pred) or instance.evaluation_role != "shift"
+            or set(instance.evaluation) != set(manifest.roles.shift)
+        ):
             raise ValueError("full artifact requires all local D_pred and unseen D_shift scoring")
     else:
         inner = manifest.roles.inner_validation
         if not 0 <= instance.inner_fold < len(inner):
             raise ValueError("unknown inner model")
         held_out = set(inner[instance.inner_fold])
-        if set(instance.training) != set(manifest.roles.pred) - held_out or (
-            instance.evaluation_role == "pred" and not set(instance.evaluation) <= held_out
+        actual_inner_training = set(manifest.roles.pred) - held_out
+        # A direct-size attempt may have a common untouched development holdout.
+        # The retained inner artifact used on shift must be the actual OOF fit.
+        if instance.actual_count != len(actual_inner_training) or (
+            instance.evaluation_role == "shift" and set(instance.training) != actual_inner_training
         ):
             raise ValueError("inner artifact must use actual assigned training size and unseen evaluation")
     training = data.training(manifest, instance.training)
@@ -228,6 +234,7 @@ class Score:
     average_precision: float | None
     log_loss: float | None
     unavailable: tuple[str, ...]
+    class_counts: tuple[tuple[int, int], ...]
 
     @property
     def difference(self):
@@ -279,6 +286,7 @@ def paired_brier(keys, labels, probabilities, climatology) -> Score:
         float(average_precision_score(truth, risk, sample_weight=weights)) if any(truth) else None,
         -math.fsum(logs) / len(grouped) if "infinite_log_loss" not in unavailable else None,
         tuple(sorted(unavailable)),
+        ((0, len(truth) - sum(truth)), (1, sum(truth))),
     )
 
 
@@ -287,6 +295,8 @@ def evaluate_instance(artifact, manifest, data, predictions) -> Score:
     if artifact.manifest_hash != manifest.fingerprint:
         raise PermissionError("evaluation artifact must be fold-local")
     data = _evaluation_data(data, manifest, instance.evaluation_role, artifact.fingerprint)
+    if predictions != _predict_instance(artifact, manifest, data):
+        raise ValueError("predictions do not match frozen artifact and its actual outputs")
     return _evaluate_instance(artifact, data, predictions)
 
 
@@ -325,7 +335,8 @@ class Attempt:
         return "PASS" if self.score.difference < 0 else "FAIL"
 
 
-def evaluate_schedule(required, attempts, *, full_folds: tuple[int, ...] | None = None):
+def summarize_example_scores(required, attempts, *, full_folds: tuple[int, ...] | None = None):
+    """Arithmetic over descriptive fixture scores. This issues no run evidence."""
     required, attempts = tuple(required), tuple(attempts)
     if not required or len(set(required)) != len(required):
         raise ValueError("schedule requires distinct predeclared instances")
@@ -380,7 +391,8 @@ def candidate_status(candidate: Candidate, *, residual_capacity: int) -> str:
     return "PASS"
 
 
-def first_admissible(candidates, *, residual_capacity: int, exhaustive: bool):
+def screen_candidate_examples(candidates, *, residual_capacity: int, exhaustive: bool):
+    """Capacity arithmetic for examples only. Use typed candidate evidence in S0."""
     attempted = []
     candidates = tuple(candidates)
     if len({item.identifier for item in candidates}) != len(candidates):

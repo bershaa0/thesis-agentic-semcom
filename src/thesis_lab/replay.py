@@ -92,7 +92,8 @@ def _risk_stream(risks):
     return values
 
 
-def _replay(engine_id, risks, settings, intervention=None, *, execution=None, free_cycle=None):
+def _replay(engine_id, risks, settings, intervention=None, *, execution=None, free_cycle=None,
+            diagnostic_debit=False):
     budget = SharedBudgetManager(engine_id, settings.codec, settings.rate, settings.cap)
     edge = EdgeAgent(settings.sender)
     monitor = MonitorAgent(settings.profile)
@@ -146,8 +147,20 @@ def _replay(engine_id, risks, settings, intervention=None, *, execution=None, fr
         )
         if request_enabled and not fresh_push and budget.can_request():
             feasible.add(Action.REQUEST)
+        if diagnostic_debit and intervention and cycle == intervention[0]:
+            if Action.REQUEST not in feasible or intervention[1] is Action.REQUEST:
+                raise ValueError("diagnostic fork needs an affordable request and a no-request action")
+            # Charge the counterfactual cost, retaining pre-reply observations.
+            # This fork is never used as a deployment trace.
+            budget.commit_request_reply(risk)
+            feasible = {Action.WAIT}
+            if budget.can_commit_packet("alarm"):
+                feasible.add(Action.WARN)
         state = monitor.observe(cycle, budget.balance, frozenset(feasible))
-        decision = execution.monitor.step(state) if execution and execution.monitor else policy.step(state)
+        monitor_policy = execution and execution.monitor and (
+            intervention is None or cycle < intervention[0]
+        )
+        decision = execution.monitor.step(state) if monitor_policy else policy.step(state)
         if intervention is not None and cycle == intervention[0]:
             decision = Decision(intervention[1], "one-step counterfactual action")
             intervention_applied = True

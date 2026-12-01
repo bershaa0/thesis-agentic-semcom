@@ -246,7 +246,8 @@ class Family:
         return partial
 
 
-def build_family(manifest, grid, rows, *, references, profile_losses, min_engines, required_rows):
+def summarize_branch_rows(manifest, grid, rows, *, references, profile_losses, min_engines, required_rows):
+    """Matched arithmetic. Caller-selected rows alone cannot issue OOF run evidence."""
     if (
         type(min_engines) is not int or min_engines < 1
         or set(references) != set(grid.profiles) or set(profile_losses) != set(grid.profiles)
@@ -334,3 +335,18 @@ class DecisionAware:
         result = self.family.choose(state, rank_tolerance=self.ranking_tolerance,
                                     costs=self.immediate_costs)
         return Decision(result.action, result.status)
+
+
+def build_family(manifest, grid, evidence, *, plans, profile_losses, min_engines, diagnostic=False):
+    """Build only from complete certified OOF evidence and its frozen reference plans."""
+    from .s0_replay import CertifiedBranches
+
+    if type(evidence) is not CertifiedBranches:
+        raise TypeError("B1 requires complete certified OOF branch evidence")
+    evidence.verify(manifest, plans)
+    rows = evidence.diagnostic_rows if diagnostic else evidence.rows
+    return summarize_branch_rows(
+        manifest, grid, rows, references={profile: plan.settings.reference for profile, plan in plans.items()},
+        profile_losses=profile_losses, min_engines=min_engines,
+        required_rows=tuple((row.engine, row.cycle, row.state.profile) for row in rows),
+    )

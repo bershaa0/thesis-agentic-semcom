@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from .access import StageEvidence, exact, losses, mean
+from .access import exact, losses, mean
 from .agent import Action
 from .b1 import PRIORITY
 from .scoring import Outcome
@@ -50,32 +50,11 @@ class MetricKey:
 
 
 def validate_registry(required, reports):
-    required, reports = tuple(required), tuple(reports)
-    if {key.metric for key in required} != MANDATORY or len(set(required)) != len(required):
-        raise ValueError("predeclared register must include all mandatory interfaces")
-    recorded = dict(reports)
-    if (
-        len(recorded) != len(reports) or set(recorded) != set(required)
-        or any(not isinstance(value, Diagnostic) or value.reason == "missing_instrumentation"
-               for value in recorded.values())
-    ):
-        raise ValueError("missing, duplicate or unscoped mandatory instrumentation")
-    return recorded
+    raise TypeError("validation requires reports from the frozen synthetic workflow")
 
 
-def structural_evidence(manifest, artifact_hash, essential, valid_b1, checks, required, reports):
-    if set(checks) != STRUCTURAL or any(type(result) is not bool for result in checks.values()):
-        raise ValueError("explicit structural checks required")
-    if essential not in {"PASS", "FAIL", "INCONCLUSIVE"} or type(valid_b1) is not bool:
-        raise ValueError("invalid gate result")
-    try:
-        validate_registry(required, reports)
-    except ValueError:
-        reporting = "FAIL"
-    else:
-        reporting = "PASS"
-    return StageEvidence(manifest.fingerprint, artifact_hash, essential,
-                         "PASS" if all(checks.values()) else "FAIL", reporting, valid_b1)
+def structural_evidence(*_args, **_kwargs):
+    raise TypeError("caller assertions cannot supply structural evidence")
 
 
 def a1_metrics(attempts, fit_support):
@@ -145,6 +124,7 @@ def lookup_metrics(policy, replays, *, required):
         "status_mean": {status: mean(item["status_rates"][status] for item in per_engine.values())
                         for status in statuses},
         "fallback_overall": mean(item["fallback_overall"] for item in per_engine.values()),
+        "fallback_overall_max": max(item["fallback_overall"] for item in per_engine.values()),
         "fallback_eligible_only": Diagnostic(mean(conditional)) if conditional
         else Diagnostic(None, "no_feasible_deviation"),
         "fallback_eligible_max": Diagnostic(max(conditional)) if conditional
@@ -170,6 +150,31 @@ def distribution_pair(left, right, thresholds):
         count_a += ca[point]
         count_b += cb[point]
         gaps.append(Fraction(abs(count_a - count_b), len(a)))
+    engines = {}
+    for engine, cycle in left:
+        engines.setdefault(engine, []).append((engine, cycle))
+    weighted_a, weighted_b = Counter(), Counter()
+    for keys in engines.values():
+        weight = Fraction(1, len(engines) * len(keys))
+        for key in keys:
+            weighted_a[left[key]] += weight
+            weighted_b[right[key]] += weight
+    weighted_delta, weighted_gaps = Fraction(), []
+    for point in points:
+        weighted_delta += weighted_a[point] - weighted_b[point]
+        weighted_gaps.append(abs(weighted_delta))
+    per_engine = {
+        engine: {
+            "marginals": tuple((min(values[key] for key in keys), mean(values[key] for key in keys),
+                                max(values[key] for key in keys)) for values in (left, right)),
+            "mean_absolute_difference": mean(abs(left[key] - right[key]) for key in keys),
+            "crossings": tuple(
+                (t, mean(int(left[key] >= t) for key in keys), mean(int(right[key] >= t) for key in keys),
+                 mean(int((left[key] >= t) != (right[key] >= t)) for key in keys))
+                for t in thresholds
+            ),
+        } for engine, keys in engines.items()
+    }
     return {
         "marginals": ((min(a), mean(a), max(a)), (min(b), mean(b), max(b))),
         "ks": max(gaps),
@@ -178,6 +183,19 @@ def distribution_pair(left, right, thresholds):
         "threshold_counts": tuple((t, sum(v >= t for v in a), sum(v >= t for v in b),
                                    sum((left[key] >= t) != (right[key] >= t) for key in left))
                                   for t in thresholds),
+        "by_engine": per_engine,
+        "equal_engine_marginals": tuple(tuple(mean(item["marginals"][side][stat]
+                                                  for item in per_engine.values())
+                                              for stat in range(3)) for side in range(2)),
+        "equal_engine_mean_absolute_difference": mean(item["mean_absolute_difference"]
+                                                       for item in per_engine.values()),
+        "equal_engine_ks": max(weighted_gaps),
+        "equal_engine_wasserstein": sum(gap * (end - start)
+                                       for gap, start, end in zip(weighted_gaps, points, points[1:])),
+        "equal_engine_thresholds": tuple(
+            (t, *(mean(item["crossings"][index][column] for item in per_engine.values())
+                   for column in range(1, 4))) for index, t in enumerate(thresholds)
+        ),
     }
 
 
@@ -293,6 +311,11 @@ def value_validation(*, required, decisions, rows, zero_reasons, bins, min_bin_e
     scored_only = mean(Fraction(supported_entries[engine], scored[engine])
                        for engine in scores) if scores else None
     model_mean, base_mean = tuple(map(mean, zip(*scores.values()))) if scores else (None, None)
+    brier_scored = (Diagnostic((model_mean, base_mean, model_mean - base_mean))
+                    if scores else Diagnostic(None, "empty_scored_cohort"))
+    cil_scored = (Diagnostic({outcome: abs(mean(vals[outcome] for vals in engine_cil.values()))
+                             for outcome in Outcome})
+                  if scores else Diagnostic(None, "empty_scored_cohort"))
     return {
         "E_req": required, "E_score": tuple(sorted(scores)), "E_zero": tuple(sorted(zero)),
         "coverage": Fraction(len(scores), len(required)), "zero_reasons": dict(zero_reasons),
@@ -301,10 +324,9 @@ def value_validation(*, required, decisions, rows, zero_reasons, bins, min_bin_e
         "C_mass_scored": Diagnostic(scored_only) if scores else Diagnostic(None, "empty_scored_cohort"),
         "C_mass": Diagnostic(scored_only) if not zero else Diagnostic(None, "zero_required_scored_entries"),
         "unsupported_mass": Diagnostic(1 - scored_only) if not zero else Diagnostic(None, "zero_required_scored_entries"),
-        "brier": Diagnostic((model_mean, base_mean, model_mean - base_mean))
-        if scores else Diagnostic(None, "empty_scored_cohort"),
-        "cil": Diagnostic({outcome: abs(mean(vals[outcome] for vals in engine_cil.values()))
-                            for outcome in Outcome}) if scores else Diagnostic(None, "empty_scored_cohort"),
+        "brier": brier_scored if not zero else Diagnostic(None, "zero_required_scored_entries"),
+        "cil": cil_scored if not zero else Diagnostic(None, "zero_required_scored_entries"),
+        "brier_scored": brier_scored, "cil_scored": cil_scored,
     }
 
 
@@ -369,9 +391,10 @@ def no_request_value(feasible, estimates):
 
 
 def request_values(feasible, no_request, *, paid=None, free=None):
-    if Action.REQUEST not in feasible:
-        return {key: Diagnostic(None, "infeasible_request") for key in ("V0", "IB", "OC", "NV")}
     result, subset = no_request_value(feasible, no_request)
+    if Action.REQUEST not in feasible:
+        return {"V0": result, "subset_minimum": Diagnostic(subset) if subset else Diagnostic(None, "not_partial"),
+                **{key: Diagnostic(None, "infeasible_request") for key in ("IB", "OC", "NV")}}
     v0 = result.value
 
     def contrast(left, right):
@@ -441,14 +464,16 @@ def request_effect(completed, observations):
 def replay_metrics(run, profile_losses):
     warnings = int(run.outcome is Outcome.TIMELY)
     kinds = run.budget.by_kind
+    delivered = [exact(event.packet.risk) for event in run.budget.messages
+                 if event.packet.kind in {"risk_packet", "reply"}]
     return {
         "outcome": run.outcome, "loss": losses(profile_losses)[run.outcome], "timely": warnings,
         "bytes": run.budget.total, "bytes_per_100": Fraction(100 * run.budget.total, run.observed_cycles),
         "by_kind": kinds, "by_direction": run.budget.by_direction,
         "startup": sum(len(event.encoded) for event in run.budget.messages if event.subtype == "bootstrap"),
         "deliveries": Counter(event.delivery for event in run.edge_decisions if event.delivery),
-        "received_risk_changes": tuple(event.observation.risk_change for event in run.decisions
-                                       if event.observation.risk_change is not None),
+        "received_risk_changes": tuple(current - previous
+                                       for previous, current in zip(delivered, delivered[1:])),
     }
 
 

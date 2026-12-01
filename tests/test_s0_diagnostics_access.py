@@ -7,7 +7,7 @@ from s0_fixtures import LOSS, manifest, observation, plan, risks, subset
 from test_s0_a1 import real_fixture_fit
 from test_s0_b1_replay import family, row
 from thesis_lab.a1 import (
-    AssignedPredictors, Candidate, FitInstance, evaluate_instance, first_admissible, fit_instance,
+    AssignedPredictors, Candidate, FitInstance, evaluate_instance, screen_candidate_examples, fit_instance,
     predict_instance,
 )
 from thesis_lab.access import Release, StageEvidence, SyntheticLedger, digest, terminal_summary
@@ -121,11 +121,10 @@ def test_R03_paired_occupancy_and_mandatory_registry():
                  for budget in ("small", "large") for stream in ("p_cf", "p_full"))
     reports = [(key, Diagnostic(None, "fixture_unavailable")) for key in keys]
     checks = dict.fromkeys(STRUCTURAL, True)
-    assert len(validate_registry(keys, reports)) == 16 * len(MANDATORY)
-    assert structural_evidence(local, "artifact", "PASS", True, checks,
-                               keys, reports).passes
-    assert structural_evidence(local, "artifact", "PASS", True, checks,
-                               keys, reports[:-1]).reporting == "FAIL"
+    with pytest.raises(TypeError, match="frozen"):
+        validate_registry(keys, reports)
+    with pytest.raises(TypeError, match="caller assertions"):
+        structural_evidence(local, "artifact", "PASS", True, checks, keys, reports)
 
 
 def test_R04_entry_mass_and_classwise_reliability_keep_required_zero_engines():
@@ -142,8 +141,10 @@ def test_R04_entry_mass_and_classwise_reliability_keep_required_zero_engines():
     assert result["entries_by_engine"] == {1: 4, 2: 4, 3: 0}
     assert result["C_mass_scored"].value == Fraction(1, 2)
     assert result["C_mass"].reason == "zero_required_scored_entries"
-    assert result["brier"].value[0] == Fraction(1, 8)
-    assert set(result["cil"].value) == set(Outcome)
+    assert result["brier"].reason == "zero_required_scored_entries"
+    assert result["brier_scored"].value[0] == Fraction(1, 8)
+    assert result["cil"].reason == "zero_required_scored_entries"
+    assert set(result["cil_scored"].value) == set(Outcome)
     assert result["CE"].value == Fraction(1, 4)
     assert value_validation(**dict(options, min_bin_engines=3))["CE"].reason == "empty_supported_bins"
     bad = replace(first, forecast=(1, 1, 0, 0))
@@ -193,7 +194,7 @@ def test_X01_paired_worlds_perturb_foreign_outcomes_counts_and_terminal_bits(emp
     def local_artifacts(local_data):
         fit, predictions = real_fixture_fit(local, local_data)
         score = evaluate_instance(fit, local, local_data, predictions)
-        selection = first_admissible((
+        selection = screen_candidate_examples((
             Candidate("unsupported", 56, 4, "0.5", True, False, True, True, "PASS", (2, 3, 10)),
             Candidate("first-local", 56, 4, "0.5", True, True, True, True, "PASS", (2, 3, 10)),
         ), residual_capacity=60, exhaustive=False)
@@ -269,17 +270,14 @@ def test_X03_reference_only_still_needs_separate_test_clearance_and_study_seal(t
         ledger.freeze(study, local, artifact, f"confirmed-{fold}", f"fit-{fold}")
         authorize(ledger, release, local)
         consume(ledger, release, local, shift, lambda view: view.verified(local, "shift"))
-        ledger.finish_shift(release, local, evidence(local, artifact))
+        with pytest.raises(PermissionError):
+            ledger.finish_shift(release, local, evidence(local, artifact))
     local = manifest()
     test = subset(local, "test")
     final = release_for(study, local, test, artifact, "test")
     with pytest.raises(PermissionError):
         consume(ledger, final, local, test, lambda _: True, test_clearance="separate")
-    assert ledger.seal_study(study, range(5)) == "PASS"
-    with pytest.raises(PermissionError):
-        consume(ledger, final, local, test, lambda _: True)
-    authorize(ledger, final, local, test_clearance="separate")
-    assert consume(ledger, final, local, test, lambda _: True, test_clearance="separate")
+    assert ledger.seal_study(study, range(5)) == "STOP"
     with pytest.raises(PermissionError):
         consume(ledger, final, local, test, lambda _: True, test_clearance="separate")
 
@@ -293,7 +291,8 @@ def test_X03_structural_corruption_blocks_test_after_valid_shift_attempt(tmp_pat
     authorize(ledger, release, local)
     consume(ledger, release, local, shift, lambda _: True)
     broken = replace(evidence(local, "a"), structural="FAIL")
-    ledger.finish_shift(release, local, broken)
+    with pytest.raises(PermissionError):
+        ledger.finish_shift(release, local, broken)
     assert ledger.seal_study("corrupt", range(5)) == "STOP"
     with pytest.raises(PermissionError):
         ledger.finish_shift(release, local, evidence(local, "a"))

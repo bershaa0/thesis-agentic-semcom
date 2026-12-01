@@ -7,8 +7,8 @@ import pytest
 
 from s0_fixtures import CONFIG, manifest, subset
 from thesis_lab.a1 import (
-    Attempt, Candidate, FitInstance, evaluate_instance, evaluate_schedule, fit_instance,
-    first_admissible, paired_brier, predict_instance,
+    Attempt, Candidate, FitInstance, evaluate_instance, summarize_example_scores, fit_instance,
+    screen_candidate_examples, paired_brier, predict_instance,
 )
 from thesis_lab.access import SyntheticConfig
 from thesis_lab.data import COLS
@@ -99,7 +99,7 @@ def test_A02_lineage_comparator_and_attempt_completeness():
         replace(fit.instance, actual_count=1)
     with pytest.raises(ValueError, match="incomplete"):
         replace(fit.instance, evaluation_keys=())
-    status, attempts = evaluate_schedule((fit.instance,), ())
+    status, attempts = summarize_example_scores((fit.instance,), ())
     assert status == "INCONCLUSIVE" and len(attempts) == 1 and attempts[0].reason
     missing = a1_metrics(attempts, {fit.instance: {"class_counts": fit.class_counts, "branches": 0}})
     assert missing["attempts"][0]["unavailable"] == ("required attempt missing",)
@@ -114,31 +114,31 @@ def test_A03_strict_sign_for_every_direct_size_and_full_fold(probability, verdic
     required = (instance(name="actual-two"), replace(instance(name="actual-one"),
                                                       training=(1,), actual_count=1))
     attempted = (Attempt(required[0], scores(3, "0.75")), Attempt(required[1], scores(3, probability)))
-    assert evaluate_schedule(required, attempted)[0] == verdict
+    assert summarize_example_scores(required, attempted)[0] == verdict
     folds = tuple(range(5))
     full = tuple(instance(fold, engine=fold + 10, full=True) for fold in folds)
     evidence = tuple(Attempt(spec, scores(spec.evaluation[0], probability if spec.fold == 4 else "1"))
                      for spec in full)
-    assert evaluate_schedule(full, evidence, full_folds=folds)[0] == verdict
-    assert evaluate_schedule(full, evidence[:-1], full_folds=folds)[0] == "INCONCLUSIVE"
+    assert summarize_example_scores(full, evidence, full_folds=folds)[0] == verdict
+    assert summarize_example_scores(full, evidence[:-1], full_folds=folds)[0] == "INCONCLUSIVE"
     with pytest.raises(ValueError, match="duplicate"):
-        evaluate_schedule(full, (*evidence, evidence[0]), full_folds=folds)
+        summarize_example_scores(full, (*evidence, evidence[0]), full_folds=folds)
     with pytest.raises(ValueError, match="five distinct"):
-        evaluate_schedule(full[:-1], evidence[:-1], full_folds=folds)
+        summarize_example_scores(full[:-1], evidence[:-1], full_folds=folds)
 
 
 def test_A04_influence_capacity_rationale_and_first_admissible():
     candidate = Candidate("first", 56, 4, "0.5", True, True, True, True, "PASS", (2, 3, 10))
     missing = replace(candidate, identifier="missing", coverage=False)
     impossible = replace(candidate, identifier="capacity", common_holdout=(30, 2, 30))
-    assert first_admissible((missing, candidate), residual_capacity=60, exhaustive=False)[:2] == ("PASS", "first")
-    assert first_admissible((missing,), residual_capacity=60, exhaustive=True)[0] == "INCONCLUSIVE"
-    assert first_admissible((impossible,), residual_capacity=60, exhaustive=False)[0] == "INCONCLUSIVE"
-    assert first_admissible((impossible,), residual_capacity=60, exhaustive=True)[0] == "INFEASIBLE"
+    assert screen_candidate_examples((missing, candidate), residual_capacity=60, exhaustive=False)[:2] == ("PASS", "first")
+    assert screen_candidate_examples((missing,), residual_capacity=60, exhaustive=True)[0] == "INCONCLUSIVE"
+    assert screen_candidate_examples((impossible,), residual_capacity=60, exhaustive=False)[0] == "INCONCLUSIVE"
+    assert screen_candidate_examples((impossible,), residual_capacity=60, exhaustive=True)[0] == "INFEASIBLE"
     one = replace(candidate, predictors=59, shift=1, common_holdout=None)
-    assert first_admissible((one,), residual_capacity=60, exhaustive=True)[0] == "INFEASIBLE"
+    assert screen_candidate_examples((one,), residual_capacity=60, exhaustive=True)[0] == "INFEASIBLE"
     with pytest.raises(ValueError, match="prospective"):
-        first_admissible((replace(candidate, eta="2"),), residual_capacity=60, exhaustive=True)
+        screen_candidate_examples((replace(candidate, eta="2"),), residual_capacity=60, exhaustive=True)
 
 
 def test_T1_empirical_paths_and_foreign_subsets_fail_closed():

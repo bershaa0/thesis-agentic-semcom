@@ -8,6 +8,7 @@ SUITES = (
     "tests/test_budget.py", "tests/test_scoring.py", "tests/test_splits.py",
     "tests/test_phase2_data.py", "tests/test_phase2_diagnostics.py", "tests/test_phase2_replay.py",
     "tests/test_s0_a1.py", "tests/test_s0_b1_replay.py", "tests/test_s0_diagnostics_access.py",
+    "tests/test_s0_corrections.py",
 )
 
 # The first two invoke the canonical-loader API even with synthetic fixtures.

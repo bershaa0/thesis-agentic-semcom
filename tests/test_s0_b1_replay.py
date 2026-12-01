@@ -6,7 +6,7 @@ import pytest
 from s0_fixtures import FULL, LOSS, codec, manifest, observation, plan, risks
 from thesis_lab.access import exact
 from thesis_lab.agent import Action
-from thesis_lab.b1 import BranchRow, DecisionAware, Grid, Hierarchy, build_family
+from thesis_lab.b1 import BranchRow, DecisionAware, Grid, Hierarchy, summarize_branch_rows
 from thesis_lab.messages import Packet, SharedBudgetManager
 from thesis_lab.policies import FixedAge
 from thesis_lab.s0_diagnostics import lookup_metrics, replay_cohort
@@ -33,7 +33,7 @@ def family(rows, *, local=None, bins=None, min_engines=2, lex=None, rules=None):
     local = local or manifest()
     bins = bins or grid()
     rules = rules or {profile: FixedAge(.9, 10) for profile in bins.profiles}
-    return build_family(local, bins, rows, references=rules,
+    return summarize_branch_rows(local, bins, rows, references=rules,
                         profile_losses={profile: lex or LOSS for profile in bins.profiles},
                         min_engines=min_engines,
                         required_rows=[(item.engine, item.cycle, item.state.profile) for item in rows])
@@ -80,7 +80,7 @@ def test_B02_counts_unique_engines_and_stratifies_actual_reference_and_feasibili
     with pytest.raises(ValueError, match="corrupt"):
         family((replace(rows[0], reference=R),))
     with pytest.raises(ValueError, match="does not cover"):
-        build_family(manifest(), grid(), (), references={"A": FixedAge(.9, 10)},
+        summarize_branch_rows(manifest(), grid(), (), references={"A": FixedAge(.9, 10)},
                      profile_losses={"A": LOSS}, min_engines=2, required_rows=((1, 1, "A"),))
 
 

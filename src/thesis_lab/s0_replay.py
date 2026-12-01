@@ -147,3 +147,123 @@ def request_branches(risks: RiskInput, reference: ReplayPlan, cycle: int):
     paid = _replay(risks.engine, risks.values, reference.settings, **arguments)
     free = _replay(risks.engine, risks.values, reference.settings, free_cycle=cycle, **arguments)
     return paid, free
+
+
+@dataclass(frozen=True, init=False)
+class CertifiedBranches:
+    """Complete outcomes derived from actual certified local OOF risk artifacts."""
+    manifest_hash: str
+    pred_hash: str
+    fit_hash: str
+    scope: tuple
+    engines: tuple[int, ...]
+    rows: tuple[BranchRow, ...]
+    diagnostic_rows: tuple[BranchRow, ...]
+    paid_free: tuple
+    fingerprint: str
+
+    def verify(self, manifest, references):
+        from .access import evidence_digest
+
+        scope = tuple(sorted((profile, plan.pair_fingerprint) for profile, plan in references.items()))
+        if (
+            self.manifest_hash != manifest.fingerprint or self.scope != scope
+            or self.engines != manifest.roles.pred
+            or self.fingerprint != evidence_digest((
+                self.manifest_hash, self.pred_hash, self.fit_hash, self.scope, self.engines,
+                self.rows, self.diagnostic_rows, self.paid_free,
+            ))
+        ):
+            raise ValueError("OOF branch evidence is incomplete, substituted or out of scope")
+
+
+def compile_branches(fits, pred, references) -> CertifiedBranches:
+    """Run each declared fixed reference over every actual D_pred OOF stream."""
+    from .access import evidence_digest
+    from .predictor import oof_risks
+    from .s0_training import BoundFits
+
+    if type(fits) is not BoundFits or pred.fingerprint != fits.pred_hash:
+        raise PermissionError("branches require the actual local predictor fit and source")
+    schedule = fits.schedule
+    manifest = schedule.manifest
+    if not references or any(
+        plan.baseline != "fixed_age" or plan.config != manifest.config or plan.settings.profile != profile
+        for profile, plan in references.items()
+    ):
+        raise ValueError("freeze the exact local fixed-reference replay scope")
+    oof = oof_risks(pred.training(manifest, manifest.roles.pred), manifest.roles,
+                    window=schedule.window, model_params=dict(schedule.model_params))
+    models = {model.instance.inner_fold: model.predictor.lineage.artifact_hash
+              for model in fits.assigned.inner}
+    rows, diagnostic, paid_free = [], [], []
+    for engine in manifest.roles.pred:
+        source = oof.verified_stream(engine, manifest.roles)
+        if source.lineage.artifact_hash != models[source.lineage.inner_fold]:
+            raise ValueError("OOF output does not match the retained actual inner fit")
+        risks = oof_input(manifest, oof, engine)
+        for profile, plan in sorted(references.items()):
+            engine_rows = tuple(branch_rows(risks, plan))
+            if not engine_rows:
+                raise ValueError("required OOF trace has no decisions")
+            rows.extend(engine_rows)
+            for row in engine_rows:
+                if Action.REQUEST not in row.state.feasible:
+                    continue
+                paid, free = request_branches(risks, plan, row.cycle)
+                if dict(row.outcomes)[Action.REQUEST] is not paid.outcome:
+                    raise ValueError("paid replay does not match the reference branch")
+                paid_free.append(((profile, engine, row.cycle), (paid.outcome, free.outcome)))
+                state = diagnostic_state(row.state, plan)
+                targets = tuple((action, _replay(
+                    engine, risks.values, plan.settings, intervention=(row.cycle, action),
+                    execution=plan, diagnostic_debit=True,
+                ).outcome) for action in Action if action in state.feasible)
+                diagnostic.append(BranchRow(engine, row.cycle, state, plan.settings.reference.step(state).action,
+                                            targets, manifest.fingerprint, risks.fingerprint))
+    values = (manifest.fingerprint, pred.fingerprint, fits.fingerprint,
+              tuple(sorted((k, v.pair_fingerprint) for k, v in references.items())),
+              manifest.roles.pred, tuple(rows), tuple(diagnostic), tuple(paid_free))
+    obj = object.__new__(CertifiedBranches)
+    for field, value in zip(CertifiedBranches.__dataclass_fields__, (*values, evidence_digest(values))):
+        object.__setattr__(obj, field, value)
+    return obj
+
+
+def diagnostic_state(pre_reply, plan):
+    from dataclasses import replace
+
+    if Action.REQUEST not in pre_reply.feasible or pre_reply.balance < plan.costs[Action.REQUEST]:
+        raise ValueError("post-debit diagnostic state needs a feasible paid request")
+    balance = pre_reply.balance - plan.costs[Action.REQUEST]
+    feasible = {Action.WAIT}
+    if balance >= plan.costs[Action.WARN]:
+        feasible.add(Action.WARN)
+    return replace(pre_reply, balance=balance, feasible=frozenset(feasible))
+
+
+def completed_transactions(run):
+    """Match both wire events to the pre/post decisions of the same actual cycle."""
+    pairs = {}
+    for packet in run.budget.messages:
+        if packet.packet.kind in {"request", "reply"}:
+            if not packet.transaction_id:
+                raise ValueError("missing request transaction identity")
+            pairs.setdefault(packet.transaction_id, []).append(packet)
+    events = {(event.cycle, event.stage): event for event in run.decisions}
+    result = []
+    for identity, pair in pairs.items():
+        names = [event.packet.kind for event in pair]
+        if names != ["request", "reply"] or pair[0].packet.cycle != pair[1].packet.cycle:
+            raise ValueError("unmatched wire transaction")
+        cycle = pair[0].packet.cycle
+        before, post = events.get((cycle, "monitor")), events.get((cycle, "post_reply"))
+        if (
+            before is None or before.decision.action is not Action.REQUEST or post is None
+            or post.observation.risk != pair[1].packet.risk or post.observation.balance != pair[1].balance_after
+        ):
+            raise ValueError("transaction is missing its actual pre/post decision")
+        result.append((identity, before, post))
+    if len(result) != sum(event.stage == "post_reply" for event in run.decisions):
+        raise ValueError("unmatched post-reply decision trace")
+    return tuple(result)
