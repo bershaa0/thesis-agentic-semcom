@@ -2,17 +2,16 @@
 
 Updated: 2026-12-01
 
-**Phase:** Phase 3A design complete, conditional. Targeted RES B1/B3/B4 investigation completed; ENG verification pending. Phase 3B NOT AUTHORISED.
-**Normative:** v0.2.4 + v0.2.5 erratum. Accepted CDX 6a7261ba168e8114d3c5ce92a3225ccca96fac95. Phase 2 exit approved with disclosed independent execution limitation.
-**ENG technical design:** 7f8d95024b1f6d8cdee67f9358e80e1a6fe26aa8.
+**Phase:** 3A conditional. Bounded RES R1–R5 revision documented; ENG changed-clause verification pending. Phase 3B NOT AUTHORISED.
+**Normative:** v0.2.4 + v0.2.5 erratum + approved R3–R5 clauses of v0.2.6 erratum (verification pending). R2 limited planning screen; R1 draft NOT ADOPTED.
+**Accepted CDX:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95; Phase 2 exit approved with disclosed independent execution limitation.
 
 ## Current gate
-- A–D approved; S1–S4 provisional only. Exact new researcher scope: handoffs/researcher_phase3a_blocker_investigation_authorisation.md.
-- B1 INCONCLUSIVE: no justified full-fit bridge. Optional staged conditional allocation requires separate scientific revision approval; not adopted.
-- B3 CONDITIONAL: directional predictor skill proposal only; practical criteria/precision and inference validity unresolved.
-- B4 CONDITIONAL: ENG-003/004 targeted proposals; Section 4.7.6 sign repair proposed, joint regularity/coverage conditional. No normative adoption.
-- Disposition: proposal/phase3a_scientific_blocker_disposition_B1_B3_B4_v0.1.md.
-- Next ENG: handoffs/RES_to_ENG_targeted_B1_B3_B4_verification_v0.1.md; verify only proposals and return consolidated R1–R5 decision sheet. B2/B5 outside scope and remain blocked.
+- Exact authority: handoffs/researcher_R1_R5_bounded_revision_authorisation.md. A–D approved; S1–S4 provisional only.
+- Revision: proposal/agent_decision_models_v0.2.6_erratum.md. Matrix/draft decision-log and PREREG patches: proposal/phase3a_R1_R5_amendment_matrix_v0.1.md. Original log/PREREG unchanged.
+- B1 INCONCLUSIVE under current design; staged R1 proposed, requires exact separate adoption. B3 CONDITIONAL: directional skill only, practical criteria/precision and validity unresolved.
+- R3/R4 approved clarifications; R5 sign/fixed scales/stops approved, joint coverage conditional. Strict zero-score/zero-scale may stop gate; no complete P(M). B2/B5 remain blocked.
+- Next ENG: handoffs/RES_to_ENG_R1_R5_changed_clause_verification_v0.1.md; verify only changed clauses, then return R1 adoption and remaining requirements to researcher.
 
 ## Boundaries
-ENG-001/002 and original ENG-005 ambiguity closed. D-014 allocation deferred; D-013 dormant; PREREG unlocked. No activated settings, code, experiments, real-data access, allocation, decision/spec amendments, held-out evaluation or PR merges. No 3B approval. Stop pending ENG and researcher.
+ENG-001/002/005 closed. D-014 original allocation requirements remain; no R1 adoption or allocation. D-013 dormant; PREREG unlocked. No activated settings, code/tests/experiments, data access, held-out evaluation or PR merges. No feasibility or implementation clearance; no 3B approval.
