@@ -16,7 +16,7 @@ Updated: 2026-12-02
 - Authoritative specification: proposal/agent_decision_models_v0.3.0.md. It integrates A1a–c, B1, C, D, corrected E–G and adopted R3–R5 consequences; supersedes conflicting prior operative inference/precision/bootstrap references.
 - ENG final A1+B1 specification verification: branch eng/a1-b1-final-specification-verification, report blob af4f187fc99f5bea05c3e50b5b195686ae540b1f. Core mathematics PASS; eight documentary findings closed before adoption. No additional ENG verification or technical readiness is implied by J4.
 - Append-only approved amendments recorded in context/02_DECISIONS.md: R2-A1a, J1/J3-A1c, J2-C, D-014-A1B1, D-015-B1, R3-R5-C and J4-AUTH.
-- PREREG aligned to v0.3.0; remains UNLOCKED.
+- PREREG aligned to v0.3.0; D-014/D-015 table rows point to operative v0.3.0 sections; remains UNLOCKED.
 - ROADMAP.md updated; pre-J4 roadmap preserved at handoffs/ROADMAP_pre_J4_historical_2026-12-01.md.
 - context/00_CONTEXT.md compressed summary aligned to v0.3.0, finite-benchmark claims and current execution restrictions.
 - Consolidated staged settings register: proposal/phase3a_A1_B1_outstanding_settings_register_v0.1.md.
