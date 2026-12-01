@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from thesis_lab.agent import Action, Decision, Observation
-from thesis_lab.diagnostics import BranchEvidence, ReferenceStatus, matched_support
+from thesis_lab.diagnostics import BranchEvidence, Comparison, ReferenceStatus, matched_support
 from thesis_lab.replay import BranchTargets, DecisionEvent
 from thesis_lab.scoring import Outcome
 from thesis_lab.stats import simultaneous_upper_bounds
@@ -61,3 +61,41 @@ def test_simultaneous_bounds_reuse_engine_weights_and_use_erratum_sign():
     assert bounds.critical_value == pytest.approx(sorted(expected)[rank])
     assert bounds.critical_value != pytest.approx(sorted(reversed_max)[rank])
     assert bounds.upper["fold0"] == pytest.approx(2 + bounds.critical_value)
+
+
+def test_request_targets_are_retained_but_request_contrasts_and_eligibility_are_gated():
+    base = evidence(1, 1, Outcome.TIMELY)
+    event = base.targets.reference
+    observation = replace(event.observation, feasible=frozenset(Action))
+    outcomes = base.targets.outcomes + ((Action.REQUEST, Outcome.TIMELY),)
+    mixed = replace(base, targets=BranchTargets(replace(event, observation=observation), outcomes))
+    request_ref = replace(mixed, cell="request_ref", targets=replace(
+        mixed.targets, reference=replace(mixed.targets.reference, decision=Decision(Action.REQUEST, "fixture"))
+    ))
+    request_alone = replace(mixed, cell="request_alone", targets=BranchTargets(
+        replace(event, observation=replace(observation, feasible=frozenset({Action.WAIT, Action.REQUEST}))),
+        ((Action.WAIT, Outcome.MISSED), (Action.REQUEST, Outcome.TIMELY)),
+    ))
+    costs = {"fixture": {Outcome.TIMELY: 0, Outcome.MISSED: 6,
+                         Outcome.PREMATURE: 2, Outcome.LATE: 4}}
+    report = matched_support([mixed, request_ref, request_alone], costs, min_engines=1)
+    allowed = Comparison(mixed.stratum, Action.WARN)
+    assert set(report.family) == {allowed}
+    assert dict(mixed.targets.outcomes)[Action.REQUEST] is Outcome.TIMELY
+    bounds = simultaneous_upper_bounds(report.family, repetitions=9, alpha=0.2, seed=7)
+    assert bounds.eligible == {allowed}
+    for row in (request_ref, request_alone):
+        assert report.reference_status(row.stratum, bounds) is ReferenceStatus.REQUEST_COMPARISON_GATED
+    with pytest.raises(ValueError, match="ENG-003"):
+        Comparison(mixed.stratum, Action.REQUEST)
+    with pytest.raises(ValueError, match="ENG-003"):
+        Comparison(request_ref.stratum, Action.WAIT)
+
+
+@pytest.mark.parametrize("family", [
+    {}, {"empty": {}}, {"unkeyed": [1.0]}, {"bad_id": {"1": 0.1}},
+    {"bad_value": {1: "0.1"}}, {"nan": {1: float("nan")}}, {"inf": {1: float("inf")}},
+])
+def test_invalid_bootstrap_families_fail_before_resampling(family):
+    with pytest.raises(ValueError):
+        simultaneous_upper_bounds(family, repetitions=9, alpha=0.2, seed=7)

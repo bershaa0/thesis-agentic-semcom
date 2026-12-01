@@ -33,14 +33,19 @@ class EdgeAgent:
     reference_risk: float | None = None
     reference_cycle: int | None = None
 
-    def wants_push(self, cycle: int, risk: float) -> bool:
-        self.pending = (
-            self.pending
-            or self.reference_risk is None
-            or abs(risk - self.reference_risk) >= self.settings.delta
-            or cycle - self.reference_cycle >= self.settings.max_silence
-        )
-        return self.pending
+    def push_triggers(self, cycle: int, risk: float) -> tuple[str, ...]:
+        reasons = []
+        if self.pending:
+            reasons.append("already_pending")
+        if self.reference_risk is None:
+            reasons.append("initial_report")
+        else:
+            if abs(risk - self.reference_risk) >= self.settings.delta:
+                reasons.append("risk_change")
+            if cycle - self.reference_cycle >= self.settings.max_silence:
+                reasons.append("maximum_silence")
+        self.pending = bool(reasons)
+        return tuple(reasons)
 
     def delivered(self, cycle: int, risk: float) -> None:
         self.reference_cycle = cycle

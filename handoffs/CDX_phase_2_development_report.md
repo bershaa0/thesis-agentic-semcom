@@ -48,7 +48,7 @@ done
 | `data/test_FD001.txt` | Yes | 2,228,855 bytes |
 | `data/RUL_FD001.txt` | Yes | 429 bytes |
 
-`configs/default.yaml` still references `data/raw/train_FD001.txt`. For subsequently authorised input, pass the actual training path explicitly. This phase verified access with metadata only and used artificial rows, assignments and packet layouts for tests. Real outcomes and empirical feasibility remain untested.
+This initial delivery verified access with metadata only and used artificial rows, assignments and packet layouts for tests. Real outcomes and empirical feasibility remain untested. See the [correction report](CDX_phase_2_correction_report.md) for the updated default data path and verification command.
 
 ## Review boundaries
 

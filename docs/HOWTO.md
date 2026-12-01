@@ -22,7 +22,7 @@ git remote add origin https://github.com/<you>/thesis-agentic-semcom.git
 git push -u origin main
 # or with GitHub CLI:  gh repo create thesis-agentic-semcom --private --source=. --push
 ```
-Keep it private until your university allows publishing. Data is gitignored (`data/raw/`). Put `train_FD001.txt` there from the NASA Open Data Portal.
+Keep the repository private until your university allows publishing. The canonical training file is checked in at `data/train_FD001.txt`. Verify its configured path and identity as described in `data/README.md`.
 
 Python: `python -m venv .venv`, activate, `pip install -e ".[dev]"`, `pytest`.
 

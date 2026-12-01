@@ -1,16 +1,16 @@
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from fractions import Fraction
 
 import pandas as pd
 import pytest
 
 from thesis_lab.agent import Action, SenderSettings
-from thesis_lab.data import SENSORS, OuterFold, RoleManifest
-from thesis_lab.messages import PacketCodec, PacketSchema, SharedBudgetManager
+from thesis_lab.data import COLS, SENSORS, OuterFold, RoleManifest, RunToFailureData
+from thesis_lab.messages import Packet, PacketCodec, PacketSchema, SharedBudgetManager
 from thesis_lab.policies import FixedAge
-from thesis_lab.predictor import fit_frozen_predictor, oof_risks
+from thesis_lab.predictor import OOFRisks, fit_frozen_predictor, oof_risks
 from thesis_lab.replay import (
-    ReplaySettings, counterfactual_targets, development_branch_targets, replay_engine,
+    ReplaySettings, counterfactual_targets, development_branch_targets, paired_replay, replay_engine,
 )
 from thesis_lab.scoring import Outcome
 
@@ -114,6 +114,16 @@ def test_pending_pushes_coalesce_and_send_latest_risk_when_affordable():
     assert [event.pending_push for event in run.decisions] == [False, True, True, False]
     pushes = [event.packet for event in run.budget.messages]
     assert [(packet.cycle, packet.risk) for packet in pushes] == [(1, 0.1), (4, 0.2)]
+    initial, deferred, repeated, sent = run.edge_decisions
+    assert initial.triggers == ("initial_report",) and initial.delivery == "push"
+    assert initial.reference_risk is None and initial.push_affordable is True
+    assert deferred.triggers == ("risk_change",)
+    assert not deferred.pending_before and deferred.pending_after_push and deferred.pending_after
+    assert deferred.push_affordable is False and deferred.delivery is None
+    assert (deferred.reference_risk, deferred.reference_cycle) == (0.1, 1)
+    assert repeated.triggers == ("already_pending", "risk_change")
+    assert sent.triggers == ("already_pending",) and sent.delivery == "push"
+    assert sent.risk == 0.2 and not sent.pending_after_push and not sent.pending_after
 
 
 def test_reply_clears_pending_push_and_updates_the_sender_reference():
@@ -124,6 +134,9 @@ def test_reply_clears_pending_push_and_updates_the_sender_reference():
     assert run.decisions[-2].decision.action is Action.REQUEST
     assert not run.decisions[-1].pending_push
     assert run.budget.by_kind["risk_packet"] == 15
+    assert run.edge_decisions[-1].push_affordable is False
+    assert run.edge_decisions[-1].pending_after_push
+    assert run.edge_decisions[-1].delivery == "reply" and not run.edge_decisions[-1].pending_after
 
     later = replay_engine(1, [0.1, 0.7, 0.72, 0.74, 0.75, 0.77], settings(
         delta=0.4, threshold=1, age=1, cap=24, rate=400, push_layout="!d7x"
@@ -135,19 +148,83 @@ def test_reply_clears_pending_push_and_updates_the_sender_reference():
 
 def test_oof_lineage_connects_to_development_branch_targets():
     rows = pd.DataFrame([
-        {"unit": engine, "cycle": cycle, **{sensor: 2 * engine + cycle for sensor in SENSORS}}
+        [engine, cycle, 0, 0, 0] + [10 * engine + cycle for _ in SENSORS]
         for engine in (1, 2)
         for cycle in range(1, 41)
-    ])
+    ], columns=COLS)
+    data = RunToFailureData.from_synthetic(rows, failure_endpoints={1: 40, 2: 40})
     manifest = RoleManifest(OuterFold(0, (1, 2, 3), (4,), (5,)), (1, 2), (3,), ((1,), (2,)))
     params = {"window": 3, "model_params": {"random_state": 1, "n_estimators": 3}}
-    risks, (first, second) = oof_risks(rows, manifest, **params)
+    oof = oof_risks(data, manifest, **params)
+    first, second = oof.streams
     replay = settings(threshold=1, age=100)
-    targets = development_branch_targets(1, 1, risks, first, manifest, replay)
-    assert targets.reference.observation.risk == risks.loc[(1, 1)]
+    targets = development_branch_targets(1, 1, oof, manifest, replay)
+    assert targets.reference.observation.risk == first.risks[0]
     assert dict(targets.outcomes) == {Action.WAIT: Outcome.MISSED, Action.WARN: Outcome.PREMATURE}
     with pytest.raises(ValueError, match="exclude"):
-        development_branch_targets(1, 1, risks, second, manifest, replay)
-    full = fit_frozen_predictor(rows, manifest, **params)
+        development_branch_targets(1, 1, OOFRisks((replace(first, lineage=second.lineage),)),
+                                   manifest, replay)
+    full = fit_frozen_predictor(data, manifest, **params)
     with pytest.raises(ValueError, match="inner-fold"):
-        development_branch_targets(1, 1, risks, full.lineage, manifest, replay)
+        development_branch_targets(1, 1, OOFRisks((replace(first, lineage=full.lineage),)),
+                                   manifest, replay)
+    full_risks = full.predict_risk(rows)
+    assert tuple(full_risks.xs(1, level="unit")) != first.risks
+    with pytest.raises(TypeError, match="bound OOF risk result"):
+        development_branch_targets(1, 1, full_risks, manifest, replay)
+    substituted = replace(first, risks=tuple(full_risks.xs(1, level="unit")))
+    with pytest.raises(ValueError, match="fingerprint"):
+        development_branch_targets(1, 1, OOFRisks((substituted, second)), manifest, replay)
+
+
+@pytest.mark.parametrize("kind,risk,payload", [
+    ("risk_packet", 0.1, None), ("request", None, None), ("reply", 0.8, None),
+    ("alarm", None, None), ("config", None, b"ok"),
+])
+def test_packet_round_trip_for_each_kind(kind, risk, payload):
+    schema = codec()
+    packet = Packet(kind, 1, 3, risk, payload)
+    encoded = schema.encode(packet)
+    assert schema.decode(kind, encoded, engine_id=1, cycle=3) == packet
+    assert len(encoded) == schema.size(kind)
+    if kind == "request":
+        with pytest.raises(ValueError, match="replay envelope"):
+            schema.decode(kind, encoded, engine_id=2, cycle=3)
+
+
+def test_paired_replay_requires_same_schema_even_with_equal_byte_counts():
+    left = settings()
+    right = settings(push_layout=">d")
+    one, two = paired_replay(1, iter([0.1, 0.6]), left, right)
+    assert one == two
+    assert one.schema_fingerprint == left.codec.fingerprint == right.codec.fingerprint
+    incompatible = settings(push_layout="<d")
+    assert left.codec.size("risk_packet") == incompatible.codec.size("risk_packet")
+    with pytest.raises(ValueError, match="identical wire schema fingerprints"):
+        paired_replay(1, [0.1, 0.6], left, incompatible)
+
+
+def test_maximum_silence_reason_is_traced():
+    setup = replace(settings(threshold=1, age=100), sender=SenderSettings(0.9, 2))
+    run = replay_engine(1, [0.1] * 3, setup)
+    assert run.edge_decisions[1].triggers == () and run.edge_decisions[1].push_affordable is None
+    assert run.edge_decisions[2].triggers == ("maximum_silence",)
+    assert run.edge_decisions[2].delivery == "push"
+
+
+def test_budget_managers_isolate_engines_and_reject_inactive_events():
+    left = SharedBudgetManager(1, codec(), 25, 10)
+    right = SharedBudgetManager(2, codec(), 25, 10)
+    with pytest.raises(RuntimeError, match="active cycle"):
+        left.commit_push(0.4)
+    with pytest.raises(ValueError, match="in order"):
+        right.begin_cycle(2)
+    left.begin_cycle(1)
+    left.commit_push(0.4)
+    assert right.snapshot().messages == () and right.balance == 10
+    right.begin_cycle(1)
+    right.commit_push(0.5)
+    assert left.finalize_engine().messages[0].packet.engine_id == 1
+    assert right.snapshot().messages[0].packet.engine_id == 2
+    with pytest.raises(RuntimeError, match="active cycle"):
+        left.commit_alarm("monitor")

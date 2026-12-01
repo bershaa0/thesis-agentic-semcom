@@ -4,7 +4,10 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from hashlib import sha256
+import json
 from struct import Struct
+from types import MappingProxyType
 
 KINDS = ("risk_packet", "request", "reply", "alarm", "config")
 
@@ -58,7 +61,7 @@ class TokenBucket:
 
 @dataclass(frozen=True)
 class PacketSchema:
-    """Explicit wire layout. Field names exclude simulation IDs and timestamps."""
+    """Explicit wire layout. Internal event and transaction IDs stay off the wire."""
     layout: str
     fields: tuple[str, ...]
 
@@ -88,9 +91,16 @@ class PacketSchema:
             raise ValueError("wire layout would change packet values")
         return encoded
 
+    def decode_fields(self, encoded: bytes) -> dict:
+        return dict(zip(self.fields, self._struct.unpack(encoded)))
+
 
 class PacketCodec:
-    """One caller-supplied set of schemas shared across policies."""
+    """Common wire contract: risks on updates/replies, payload on configuration.
+
+    Engine and cycle may be carried by the caller's layout or supplied by the
+    replay envelope. No other fields or sizes are assumed.
+    """
     def __init__(self, schemas: Mapping[str, PacketSchema]):
         if set(schemas) != set(KINDS):
             raise ValueError("provide a wire schema for every packet kind")
@@ -99,7 +109,16 @@ class PacketCodec:
                 raise ValueError("only updates and replies must encode a risk value")
             if ("payload" in schema.fields) != (kind == "config"):
                 raise ValueError("only the config schema must encode a config payload")
-        self._schemas = dict(schemas)
+        self._schemas = MappingProxyType(dict(schemas))
+
+    @property
+    def fingerprint(self) -> str:
+        layouts = {
+            kind: (">" + schema.layout[1:] if schema.layout.startswith("!") else schema.layout,
+                   schema.fields)
+            for kind, schema in self._schemas.items()
+        }
+        return sha256(json.dumps(layouts, sort_keys=True).encode()).hexdigest()
 
     def size(self, kind: str) -> int:
         return self._schemas[kind].size
@@ -109,6 +128,15 @@ class PacketCodec:
             if packet.risk is None or not 0 <= packet.risk <= 1:
                 raise ValueError("semantic packets require a probability")
         return self._schemas[packet.kind].encode(packet)
+
+    def decode(self, kind: str, encoded: bytes, *, engine_id: int, cycle: int) -> Packet:
+        fields = self._schemas[kind].decode_fields(encoded)
+        if fields.pop("engine_id", engine_id) != engine_id or fields.pop("cycle", cycle) != cycle:
+            raise ValueError("wire coordinates do not match the replay envelope")
+        packet = Packet(kind, engine_id, cycle, **fields)
+        if self.encode(packet) != encoded:
+            raise ValueError("packet bytes do not round-trip through the wire schema")
+        return packet
 
 
 @dataclass(frozen=True)
@@ -195,18 +223,20 @@ class SharedBudgetManager:
         return bool(self._cycle and not self._finished and not self._warned
                     and self._codec.size("request") + self._codec.size("reply") <= self._balance)
 
-    def commit_push(self, risk: float) -> None:
-        self._commit(((f"{self._cycle}:push", "risk_packet", "edge->monitor", risk, None),))
+    def commit_push(self, risk: float) -> Packet:
+        events = self._commit(((f"{self._cycle}:push", "risk_packet", "edge->monitor", risk, None),))
+        return events[0].packet
 
     def commit_config(self, event_id: str, payload: bytes) -> None:
         self._commit(((event_id, "config", "monitor->edge", None, payload),))
 
-    def commit_request_reply(self, risk: float) -> None:
+    def commit_request_reply(self, risk: float) -> Packet:
         transaction_id = f"{self._cycle}:request"
-        self._commit((
+        events = self._commit((
             (transaction_id, "request", "monitor->edge", None, None),
             (f"{self._cycle}:reply", "reply", "edge->monitor", risk, None),
         ), transaction_id)
+        return events[-1].packet
 
     def commit_alarm(self, origin: str) -> None:
         if origin not in {"edge", "monitor"}:
@@ -214,7 +244,7 @@ class SharedBudgetManager:
         self._commit(((f"{self._cycle}:alarm", "alarm", f"{origin}->warning_sink", None, None),))
         self._warned = True
 
-    def _commit(self, proposals, transaction_id=None) -> None:
+    def _commit(self, proposals, transaction_id=None) -> list[PacketEvent]:
         if not self._cycle or self._finished or self._warned:
             raise RuntimeError("packet commitment requires an active cycle")
         new_balance = self._balance
@@ -224,8 +254,9 @@ class SharedBudgetManager:
                 raise RuntimeError(f"duplicate packet event {event_id}")
             packet = Packet(kind, self._engine_id, self._cycle, risk, payload)
             encoded = self._codec.encode(packet)
+            delivered = self._codec.decode(kind, encoded, engine_id=self._engine_id, cycle=self._cycle)
             remaining = new_balance - len(encoded)
-            events.append(PacketEvent(event_id, packet, direction, encoded, new_balance, remaining,
+            events.append(PacketEvent(event_id, delivered, direction, encoded, new_balance, remaining,
                                       transaction_id))
             new_balance = remaining
         if new_balance < 0:
@@ -233,6 +264,7 @@ class SharedBudgetManager:
         self._messages.extend(events)
         self._event_ids.update(event.event_id for event in events)
         self._balance = new_balance
+        return events
 
     def snapshot(self) -> BudgetTrace:
         return BudgetTrace(self._cap, self._balance, tuple(self._refills), tuple(self._messages))

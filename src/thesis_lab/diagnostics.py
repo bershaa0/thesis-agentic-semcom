@@ -28,6 +28,10 @@ class Comparison:
     stratum: Stratum
     candidate: Action
 
+    def __post_init__(self):
+        if Action.REQUEST in (self.stratum.reference, self.candidate):
+            raise ValueError("ENG-003 gates REQUEST loss comparisons")
+
 
 @dataclass(frozen=True)
 class BranchEvidence:
@@ -49,6 +53,13 @@ class ReferenceStatus(str, Enum):
     SUPPORTED_NOT_EVALUATED = "supported_not_evaluated"
     REFERENCE_NO_IMPROVEMENT = "reference_no_improvement"
     ELIGIBLE_DEVIATION_OFFLINE = "eligible_deviation_offline"
+    REQUEST_COMPARISON_GATED = "request_comparison_gated"
+
+
+def _permitted_candidates(stratum: Stratum) -> frozenset[Action]:
+    if stratum.reference is Action.REQUEST:
+        return frozenset()
+    return stratum.feasible - {stratum.reference, Action.REQUEST}
 
 
 @dataclass(frozen=True)
@@ -61,6 +72,8 @@ class SupportReport:
         """Describe offline support without activating a learned policy."""
         if stratum.feasible == {stratum.reference}:
             return ReferenceStatus.NO_FEASIBLE_DEVIATION
+        if not _permitted_candidates(stratum):
+            return ReferenceStatus.REQUEST_COMPARISON_GATED
         supported = {key for key in self.family if key.stratum == stratum}
         if not supported:
             return ReferenceStatus.UNSUPPORTED_REFERENCE_FALLBACK
@@ -105,7 +118,7 @@ def matched_support(
 
     family = {}
     for stratum, engines in grouped.items():
-        candidates = stratum.feasible - {stratum.reference}
+        candidates = _permitted_candidates(stratum)
         if not candidates or len(engines) < min_engines:
             continue
         weights = losses[stratum.profile]

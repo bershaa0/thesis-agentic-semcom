@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from hashlib import sha256
+import json
 import pickle
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier
 
-from .data import RoleManifest, SENSORS, failure_cycles
+from .data import RoleManifest, RunToFailureData, SENSORS
 
 HORIZON = 30
 
@@ -80,18 +81,63 @@ class FrozenPredictor:
         return pd.Series(self._model.predict_proba(features)[:, 1], index=features.index, name="risk")
 
 
-def _development_rows(rows, manifest):
+def _stream_fingerprint(engine, risks, lineage):
+    payload = (engine, risks, asdict(lineage))
+    return sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class OOFEngineStream:
+    engine: int
+    risks: tuple[float, ...]  # Verified protocol uses consecutive cycles beginning at one.
+    lineage: PredictorLineage
+    fingerprint: str
+
+
+@dataclass(frozen=True)
+class OOFRisks:
+    """Immutable OOF model outputs with a per-engine identity and value fingerprint."""
+
+    streams: tuple[OOFEngineStream, ...]
+
+    def verified_stream(self, engine: int, manifest: RoleManifest) -> OOFEngineStream:
+        matches = [stream for stream in self.streams if stream.engine == engine]
+        if len(matches) != 1:
+            raise ValueError("expected exactly one bound OOF stream for the requested engine")
+        stream = matches[0]
+        lineage = stream.lineage
+        if (
+            lineage.manifest_hash != manifest.fingerprint
+            or lineage.outer_fold != manifest.outer.fold_id
+            or lineage.inner_fold is None
+            or not 0 <= lineage.inner_fold < len(manifest.inner_validation)
+        ):
+            raise ValueError("an inner-fold predictor with matching manifest lineage is required")
+        held_out = manifest.inner_validation[lineage.inner_fold]
+        training = tuple(member for member in manifest.pred if member not in held_out)
+        if engine not in held_out or lineage.predicted_engines != held_out or lineage.training_engines != training:
+            raise ValueError("the OOF predictor must exclude the requested development engine")
+        if stream.fingerprint != _stream_fingerprint(engine, stream.risks, lineage):
+            raise ValueError("OOF risk values do not match their artifact and lineage fingerprint")
+        return stream
+
+
+def _development_rows(data, manifest):
+    if not isinstance(data, RunToFailureData):
+        raise TypeError("predictor labels require verified run-to-failure training data")
+    rows, endpoints = data.training_rows()
     if set(rows["unit"]) != set(manifest.pred):
         raise ValueError("predictor training input must contain exactly the manifest D_pred engines")
+    return rows, endpoints
 
 
-def _fit(rows, manifest, inner_fold, predicted, window, model_params):
+def _fit(rows, endpoints, manifest, inner_fold, predicted, window, model_params):
     if type(model_params.get("random_state")) is not int:
         raise ValueError("supply an explicit integer random_state for reproducible fitting")
     features = build_features(rows, window)
     engines = features.index.get_level_values("unit")
     cycles = features.index.get_level_values("cycle")
-    y = (failure_cycles(rows).reindex(engines).to_numpy() - cycles <= HORIZON).astype(int)
+    y = (endpoints.reindex(engines).to_numpy() - cycles <= HORIZON).astype(int)
     if len(np.unique(y)) != 2:
         raise ValueError("training rows must contain both 30-cycle label classes")
     model = GradientBoostingClassifier(**model_params)
@@ -105,22 +151,26 @@ def _fit(rows, manifest, inner_fold, predicted, window, model_params):
 
 
 def fit_frozen_predictor(
-    pred_rows: pd.DataFrame, manifest: RoleManifest, *, window: int, model_params: Mapping
+    data: RunToFailureData, manifest: RoleManifest, *, window: int, model_params: Mapping
 ) -> FrozenPredictor:
     """Fit the full per-fold artifact from explicitly assigned D_pred rows only."""
-    _development_rows(pred_rows, manifest)
-    return _fit(pred_rows, manifest, None, (), window, model_params)
+    rows, endpoints = _development_rows(data, manifest)
+    return _fit(rows, endpoints, manifest, None, (), window, model_params)
 
 
 def oof_risks(
-    pred_rows: pd.DataFrame, manifest: RoleManifest, *, window: int, model_params: Mapping
-) -> tuple[pd.Series, tuple[PredictorLineage, ...]]:
+    data: RunToFailureData, manifest: RoleManifest, *, window: int, model_params: Mapping
+) -> OOFRisks:
     """Predict every D_pred engine using only the other inner folds for training."""
-    _development_rows(pred_rows, manifest)
-    predictions, lineage = [], []
+    rows, endpoints = _development_rows(data, manifest)
+    streams = []
     for index, held_out in enumerate(manifest.inner_validation):
-        held_out_rows = pred_rows["unit"].isin(held_out)
-        model = _fit(pred_rows.loc[~held_out_rows], manifest, index, held_out, window, model_params)
-        predictions.append(model.predict_risk(pred_rows.loc[held_out_rows]))
-        lineage.append(model.lineage)
-    return pd.concat(predictions).sort_index(), tuple(lineage)
+        mask = rows["unit"].isin(held_out)
+        model = _fit(rows.loc[~mask], endpoints, manifest, index, held_out, window, model_params)
+        predictions = model.predict_risk(rows.loc[mask])
+        for engine in held_out:
+            risks = tuple(map(float, predictions.xs(engine, level="unit")))
+            streams.append(OOFEngineStream(
+                engine, risks, model.lineage, _stream_fingerprint(engine, risks, model.lineage)
+            ))
+    return OOFRisks(tuple(sorted(streams, key=lambda stream: stream.engine)))

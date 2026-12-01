@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Hashable, Mapping
 from dataclasses import dataclass
 import math
+from numbers import Integral, Real
 
 import numpy as np
 
@@ -34,12 +35,23 @@ def simultaneous_upper_bounds(
     family: Mapping[Hashable, Mapping[int, float]], *, repetitions: int, alpha: float, seed: int
 ) -> SimultaneousBounds:
     """D-015 bounds for a pre-enumerated, fixed family of paired engine contrasts."""
-    if not family or type(repetitions) is not int or repetitions < 1 or not 0 < alpha < 1:
+    if (
+        not isinstance(family, Mapping) or not family
+        or type(repetitions) is not int or repetitions < 1
+        or not isinstance(alpha, Real) or not 0 < alpha < 1
+    ):
         raise ValueError("supply a nonempty family and explicit valid bootstrap settings")
     if type(seed) is not int:
         raise ValueError("supply an explicit integer bootstrap seed")
-    if any(not effects for effects in family.values()):
+    if any(not isinstance(effects, Mapping) or not effects for effects in family.values()):
         raise ValueError("unsupported comparisons do not enter the bootstrap family")
+    if any(
+        not isinstance(engine, Integral) or isinstance(engine, bool) or engine < 1
+        or not isinstance(effect, Real) or isinstance(effect, bool) or not math.isfinite(effect)
+        for effects in family.values()
+        for engine, effect in effects.items()
+    ):
+        raise ValueError("paired contrasts require positive engine IDs and finite numeric effects")
     engines = sorted({engine for effects in family.values() for engine in effects})
     positions = {engine: position for position, engine in enumerate(engines)}
     indices, values, estimates = {}, {}, {}

@@ -10,13 +10,11 @@ from typing import TYPE_CHECKING
 from .agent import Action, Decision, EdgeAgent, MonitorAgent, Observation, SenderSettings
 from .messages import BudgetTrace, PacketCodec, SharedBudgetManager
 from .policies import FixedAge
+from .predictor import OOFRisks
 from .scoring import Outcome, classify
 
 if TYPE_CHECKING:
-    import pandas as pd
-
     from .data import RoleManifest
-    from .predictor import PredictorLineage
 
 
 @dataclass(frozen=True)
@@ -39,6 +37,20 @@ class DecisionEvent:
 
 
 @dataclass(frozen=True)
+class EdgeDecisionEvent:
+    cycle: int
+    risk: float
+    reference_risk: float | None
+    reference_cycle: int | None
+    triggers: tuple[str, ...]
+    pending_before: bool
+    push_affordable: bool | None
+    pending_after_push: bool
+    delivery: str | None
+    pending_after: bool
+
+
+@dataclass(frozen=True)
 class ReplayResult:
     first_warning_cycle: int | None
     outcome: Outcome
@@ -46,6 +58,8 @@ class ReplayResult:
     trajectory_cycles: int
     decisions: tuple[DecisionEvent, ...]
     budget: BudgetTrace
+    edge_decisions: tuple[EdgeDecisionEvent, ...]
+    schema_fingerprint: str
 
 
 def replay_engine(
@@ -57,6 +71,16 @@ def replay_engine(
     active cycle. Policies receive only the monitor observation.
     """
     return _replay(engine_id, _risk_stream(risks), settings)
+
+
+def paired_replay(
+    engine_id: int, risks: Iterable[float], left: ReplaySettings, right: ReplaySettings
+) -> tuple[ReplayResult, ReplayResult]:
+    """Run a pair on identical input and refuse different packet layouts up front."""
+    if left.codec.fingerprint != right.codec.fingerprint:
+        raise ValueError("paired policies require identical wire schema fingerprints")
+    values = _risk_stream(risks)
+    return _replay(engine_id, values, left), _replay(engine_id, values, right)
 
 
 def _risk_stream(risks):
@@ -72,17 +96,26 @@ def _replay(engine_id, risks, settings, intervention=None):
     monitor = MonitorAgent(settings.profile)
     policy = settings.reference
     decisions = []
+    edge_decisions = []
     warning = None
     intervention_applied = False
     for cycle, risk in enumerate(risks, 1):
         budget.begin_cycle(cycle)
-        fresh_push = edge.wants_push(cycle, risk) and budget.can_commit_packet("risk_packet")
+        reference_risk, reference_cycle, pending_before = (
+            edge.reference_risk, edge.reference_cycle, edge.pending
+        )
+        triggers = edge.push_triggers(cycle, risk)
+        affordable = budget.can_commit_packet("risk_packet") if triggers else None
+        fresh_push = affordable is True
+        delivery = None
         if fresh_push:
-            budget.commit_push(risk)
-            edge.delivered(cycle, risk)
-            monitor.delivered(cycle, risk, "push")
+            delivered = budget.commit_push(risk)
+            edge.delivered(delivered.cycle, delivered.risk)
+            monitor.delivered(delivered.cycle, delivered.risk, "push")
+            delivery = "push"
         elif cycle == 1:
             raise ValueError("budget cannot fund the mandatory first semantic update")
+        pending_after_push = edge.pending
 
         feasible = {Action.WAIT}
         if budget.can_commit_packet("alarm"):
@@ -99,9 +132,10 @@ def _replay(engine_id, risks, settings, intervention=None):
         decisions.append(DecisionEvent(cycle, "monitor", state, decision, edge.pending))
 
         if decision.action is Action.REQUEST:
-            budget.commit_request_reply(risk)
-            edge.delivered(cycle, risk)
-            monitor.delivered(cycle, risk, "reply")
+            delivered = budget.commit_request_reply(risk)
+            edge.delivered(delivered.cycle, delivered.risk)
+            monitor.delivered(delivered.cycle, delivered.risk, "reply")
+            delivery = "reply"
             feasible = {Action.WAIT}
             if budget.can_commit_packet("alarm"):
                 feasible.add(Action.WARN)
@@ -111,6 +145,10 @@ def _replay(engine_id, risks, settings, intervention=None):
                 raise ValueError("post-reply action must be feasible WARN or WAIT")
             decisions.append(DecisionEvent(cycle, "post_reply", state, decision, edge.pending))
 
+        edge_decisions.append(EdgeDecisionEvent(
+            cycle, risk, reference_risk, reference_cycle, triggers, pending_before,
+            affordable, pending_after_push, delivery, edge.pending,
+        ))
         if decision.action is Action.WARN:
             budget.commit_alarm("monitor")
             warning = cycle
@@ -120,7 +158,7 @@ def _replay(engine_id, risks, settings, intervention=None):
         raise ValueError("branch cycle is outside the reference decision trace")
     return ReplayResult(
         warning, classify(warning, len(risks)), cycle, len(risks),
-        tuple(decisions), budget.finalize_engine(),
+        tuple(decisions), budget.finalize_engine(), tuple(edge_decisions), settings.codec.fingerprint,
     )
 
 
@@ -158,34 +196,12 @@ def counterfactual_targets(
 def development_branch_targets(
     engine_id: int,
     cycle: int,
-    risks: pd.Series,
-    lineage: PredictorLineage,
+    oof: OOFRisks,
     manifest: RoleManifest,
     settings: ReplaySettings,
 ) -> BranchTargets:
-    """Connect an engine-keyed OOF stream to the development branch pipeline."""
-    if (
-        lineage.manifest_hash != manifest.fingerprint
-        or lineage.outer_fold != manifest.outer.fold_id
-        or lineage.inner_fold is None
-        or not 0 <= lineage.inner_fold < len(manifest.inner_validation)
-    ):
-        raise ValueError("an inner-fold predictor with matching manifest lineage is required")
-    held_out = manifest.inner_validation[lineage.inner_fold]
-    training = tuple(engine for engine in manifest.pred if engine not in held_out)
-    if (
-        engine_id not in held_out
-        or lineage.predicted_engines != held_out
-        or lineage.training_engines != training
-    ):
-        raise ValueError("the OOF predictor must exclude the requested development engine")
-    if (
-        list(risks.index.names) != ["unit", "cycle"]
-        or not set(risks.index.get_level_values("unit")) <= set(manifest.pred)
-        or engine_id not in risks.index.get_level_values("unit")
-    ):
-        raise ValueError("expected engine-keyed D_pred risk rows")
-    engine_risks = risks.xs(engine_id, level="unit").sort_index()
-    if list(engine_risks.index) != list(range(1, len(engine_risks) + 1)):
-        raise ValueError("OOF risk rows must have consecutive engine cycles")
-    return counterfactual_targets(engine_id, engine_risks, settings, cycle)
+    """Replay the verified risk values belonging to an inner-fold model output."""
+    if not isinstance(oof, OOFRisks):
+        raise TypeError("development branch targets require a bound OOF risk result")
+    stream = oof.verified_stream(engine_id, manifest)
+    return counterfactual_targets(engine_id, stream.risks, settings, cycle)

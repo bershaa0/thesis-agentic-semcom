@@ -1,7 +1,7 @@
 # Single source of truth for frozen choices. Change only via context/02_DECISIONS.md entry.
 seed: 42
 dataset: FD001
-data_path: data/raw/train_FD001.txt
+data_path: data/train_FD001.txt
 horizon_cycles: 30          # predictor target: failure within N cycles
 window:
   primary:   [5, 30]        # timely lead-time window (cycles)
