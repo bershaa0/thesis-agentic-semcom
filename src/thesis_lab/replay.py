@@ -8,7 +8,7 @@ import math
 from typing import TYPE_CHECKING
 
 from .agent import Action, Decision, EdgeAgent, MonitorAgent, Observation, SenderSettings
-from .messages import BudgetTrace, PacketCodec, SharedBudgetManager
+from .messages import BudgetTrace, Packet, PacketCodec, SharedBudgetManager
 from .policies import FixedAge
 from .predictor import OOFRisks
 from .scoring import Outcome, classify
@@ -48,6 +48,8 @@ class EdgeDecisionEvent:
     pending_after_push: bool
     delivery: str | None
     pending_after: bool
+    last_push_cycle: int | None = None
+    last_reply_cycle: int | None = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +92,7 @@ def _risk_stream(risks):
     return values
 
 
-def _replay(engine_id, risks, settings, intervention=None):
+def _replay(engine_id, risks, settings, intervention=None, *, execution=None, free_cycle=None):
     budget = SharedBudgetManager(engine_id, settings.codec, settings.rate, settings.cap)
     edge = EdgeAgent(settings.sender)
     monitor = MonitorAgent(settings.profile)
@@ -104,26 +106,48 @@ def _replay(engine_id, risks, settings, intervention=None):
         reference_risk, reference_cycle, pending_before = (
             edge.reference_risk, edge.reference_cycle, edge.pending
         )
-        triggers = edge.push_triggers(cycle, risk)
+        if execution and execution.baseline == "edge_alarm":
+            decision = Action.WARN if (
+                risk >= execution.edge_threshold and budget.can_commit_packet("alarm")
+            ) else Action.WAIT
+            edge_decisions.append(EdgeDecisionEvent(
+                cycle, risk, None, None, ("edge_warn" if decision is Action.WARN else "edge_wait",),
+                False, None, False, None, False,
+            ))
+            if decision is Action.WARN:
+                budget.commit_alarm("edge")
+                warning = cycle
+                break
+            continue
+        if execution and execution.baseline in {"full", "periodic"}:
+            triggers = ("scheduled",) if (cycle - 1) % execution.period == 0 else ()
+        else:
+            triggers = edge.push_triggers(cycle, risk, exact=execution is not None)
         affordable = budget.can_commit_packet("risk_packet") if triggers else None
         fresh_push = affordable is True
         delivery = None
         if fresh_push:
-            delivered = budget.commit_push(risk)
+            bootstrap = execution is not None and cycle == 1
+            delivered = budget.commit_push(risk, bootstrap=bootstrap)
             edge.delivered(delivered.cycle, delivered.risk)
-            monitor.delivered(delivered.cycle, delivered.risk, "push")
-            delivery = "push"
+            delivery = "bootstrap" if bootstrap else "push"
+            monitor.delivered(delivered.cycle, delivered.risk, delivery, exact=execution is not None)
         elif cycle == 1:
             raise ValueError("budget cannot fund the mandatory first semantic update")
+        elif execution and execution.baseline == "full":
+            raise ValueError("full-reporting reference requires affordable reporting every cycle")
         pending_after_push = edge.pending
 
         feasible = {Action.WAIT}
         if budget.can_commit_packet("alarm"):
             feasible.add(Action.WARN)
-        if not fresh_push and budget.can_request():
+        request_enabled = execution is None or (
+            execution.baseline in {"fixed_age", "decision_aware"} and cycle != len(risks)
+        )
+        if request_enabled and not fresh_push and budget.can_request():
             feasible.add(Action.REQUEST)
         state = monitor.observe(cycle, budget.balance, frozenset(feasible))
-        decision = policy.step(state)
+        decision = execution.monitor.step(state) if execution and execution.monitor else policy.step(state)
         if intervention is not None and cycle == intervention[0]:
             decision = Decision(intervention[1], "one-step counterfactual action")
             intervention_applied = True
@@ -132,9 +156,13 @@ def _replay(engine_id, risks, settings, intervention=None):
         decisions.append(DecisionEvent(cycle, "monitor", state, decision, edge.pending))
 
         if decision.action is Action.REQUEST:
-            delivered = budget.commit_request_reply(risk)
-            edge.delivered(delivered.cycle, delivered.risk)
-            monitor.delivered(delivered.cycle, delivered.risk, "reply")
+            if cycle == free_cycle:
+                encoded = settings.codec.encode(Packet("reply", engine_id, cycle, risk))
+                delivered = settings.codec.decode("reply", encoded, engine_id=engine_id, cycle=cycle)
+            else:
+                delivered = budget.commit_request_reply(risk)
+            edge.delivered(delivered.cycle, delivered.risk, "reply")
+            monitor.delivered(delivered.cycle, delivered.risk, "reply", exact=execution is not None)
             delivery = "reply"
             feasible = {Action.WAIT}
             if budget.can_commit_packet("alarm"):
@@ -148,6 +176,7 @@ def _replay(engine_id, risks, settings, intervention=None):
         edge_decisions.append(EdgeDecisionEvent(
             cycle, risk, reference_risk, reference_cycle, triggers, pending_before,
             affordable, pending_after_push, delivery, edge.pending,
+            edge.last_push_cycle, edge.last_reply_cycle,
         ))
         if decision.action is Action.WARN:
             budget.commit_alarm("monitor")

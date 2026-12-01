@@ -148,6 +148,7 @@ class PacketEvent:
     balance_before: Fraction
     balance_after: Fraction
     transaction_id: str | None
+    subtype: str | None = None
 
 
 @dataclass(frozen=True)
@@ -223,8 +224,9 @@ class SharedBudgetManager:
         return bool(self._cycle and not self._finished and not self._warned
                     and self._codec.size("request") + self._codec.size("reply") <= self._balance)
 
-    def commit_push(self, risk: float) -> Packet:
-        events = self._commit(((f"{self._cycle}:push", "risk_packet", "edge->monitor", risk, None),))
+    def commit_push(self, risk: float, *, bootstrap: bool = False) -> Packet:
+        events = self._commit(((f"{self._cycle}:push", "risk_packet", "edge->monitor", risk, None),),
+                              subtype="bootstrap" if bootstrap else None)
         return events[0].packet
 
     def commit_config(self, event_id: str, payload: bytes) -> None:
@@ -244,7 +246,7 @@ class SharedBudgetManager:
         self._commit(((f"{self._cycle}:alarm", "alarm", f"{origin}->warning_sink", None, None),))
         self._warned = True
 
-    def _commit(self, proposals, transaction_id=None) -> list[PacketEvent]:
+    def _commit(self, proposals, transaction_id=None, subtype=None) -> list[PacketEvent]:
         if not self._cycle or self._finished or self._warned:
             raise RuntimeError("packet commitment requires an active cycle")
         new_balance = self._balance
@@ -257,7 +259,7 @@ class SharedBudgetManager:
             delivered = self._codec.decode(kind, encoded, engine_id=self._engine_id, cycle=self._cycle)
             remaining = new_balance - len(encoded)
             events.append(PacketEvent(event_id, delivered, direction, encoded, new_balance, remaining,
-                                      transaction_id))
+                                      transaction_id, subtype))
             new_balance = remaining
         if new_balance < 0:
             raise RuntimeError("insufficient shared budget")
