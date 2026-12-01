@@ -2,16 +2,16 @@
 
 Updated: 2026-12-01
 
-**Phase:** Phase 2 exit approved; ENG-005 methodological proposal prepared; Phase 3 NOT AUTHORISED.
-**Normative specification:** v0.2.4 + v0.2.5 erratum, RES f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30.
-**Accepted implementation:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95.
-**Phase 2 evidence:** ENG final-verification branch ad6eab44ff2bb6b6912cb8c313b9f514f5182596, handoffs/ENG_phase_2_final_verification.md and handoffs/researcher_phase2_exit_approval.md. CDX reported 46 passing tests; ENG static PASS, independent execution unavailable; researcher accepted limitation.
+**Phase:** Phase 2 exit approved; Phase 3A design-only authorised. RES scientific design complete; ENG technical design pending. Phase 3B NOT AUTHORISED.
+**Normative specification:** v0.2.4 + v0.2.5 erratum (RES f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30).
+**Accepted implementation:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95; Phase 2 approval on ENG ad6eab44ff2bb6b6912cb8c313b9f514f5182596. CDX reported 46 tests; ENG static PASS, independent execution unavailable, limitation accepted.
 
-## Next gate
-- ENG-005: RES proposes per-fold minima plus joint manifest-level simultaneous precision; independent ENG review and researcher approval pending.
-- Contract: proposal/phase3_methodological_contract_ENG005_v0.1.md.
-- Handoff: handoffs/RES_to_ENG_ENG005_phase3_methodology_v0.1.md.
-- ENG reviews only ENG-005, including leakage-safe pilot isolation and dependence across repeated fold occurrences. No execution. Researcher must approve planning design and scoped Phase 3 authorisation separately from eventual allocation confirmation.
+## Current gate
+- Original ENG-005 ambiguity PASS (ENG 57c29c9364e25c9bd813785f35df2979e4fdb9d2); researcher approved A–D and design-only scope. Exact approval: handoffs/researcher_phase3a_design_authorisation.md.
+- Scientific contract: proposal/phase3a_scientific_design_contract_v0.1.md.
+- Inactive proposed settings: proposal/phase3a_planning_settings_v0.1.md.
+- Next ENG: handoffs/RES_to_ENG_phase3a_technical_design_v0.1.md. Design only; resolve technical access/result-flow and full-fit pilot evidence limitations, complete metric-family/precision planning and gate map; consolidated approval sheet. No automatic 3B.
+- Detailed settings and 3B require separate researcher approval. Full-fit pilot evidence gap and cross-fold leakage-safe release remain unresolved; complete precision also depends on separate gates.
 
 ## Boundaries
-ENG-001/002 closed. ENG-003/004 and Section 4.7.6 remain separate gates. D-014 principle-only; numerical allocation deferred. D-013 dormant. PREREG unlocked. No code, experiment, engine allocation, numerical parameters, held-out access, PR merges or decision-log changes. Specialist roadmap/exit approval supersede stale branch status; no roadmap rewritten.
+ENG-001/002 closed; ENG-003/004 and Section 4.7.6 separate gates. D-014 numeric allocation deferred; D-013 dormant. PREREG unlocked. No code, experiments, real sensor/outcome pilot access, actual allocation, activated settings, decision-log change, held-out evaluation or PR merges. Specialist roadmap/exit approval supersede stale branch status; no roadmap rewritten.
