@@ -6,7 +6,7 @@
 
 **Accepted base** `6a7261ba168e8114d3c5ce92a3225ccca96fac95`
 
-**Exact code and test commit** `353269299cc4580dd21e15d478b31fc22f1300ba`
+**Exact code and test commit** `05f7da91e2e144f88855c613ec969674d38c18f0`
 
 **Disposition** COMPLETE for the authorised synthetic implementation. Independent ENG implementation verification is pending.
 
@@ -54,7 +54,7 @@ All cases below passed in the full recorded run. Test names are shown by their u
 | R03 | `test_R03_paired_occupancy_and_mandatory_registry` plus learned replay/reporting integration. Per-engine versus aggregate occupancy including absent cells, zero-decision stop, distance summaries and complete scoped registry enforcement. |
 | R04 | `test_R04_entry_mass_and_classwise_reliability_keep_required_zero_engines`. Valid four-class vectors, paired Brier and frozen climatology, CIL, class/bin original support, four entries per vector, CE absence and required/scored-only mass. |
 | R05 | `test_R05_optional_intervals_disabled_and_fail_without_altering_point`. Inactive intervals, zero scale and invalid replicate leave the valid point intact with an explicit reason. |
-| X01 | `test_X01_paired_worlds_perturb_foreign_outcomes_counts_and_terminal_bits` (supported and empty variants) and `test_T1_empirical_paths_and_foreign_subsets_fail_closed`. Frozen local identities, scores, comparator, family and replay under foreign perturbation and terminal changes. |
+| X01 | `test_X01_paired_worlds_perturb_foreign_outcomes_counts_and_terminal_bits` (supported and empty variants) and `test_T1_empirical_paths_and_foreign_subsets_fail_closed`. Frozen local candidate selection, model/output hashes, scores, comparator, family, worst-engine signs and replay under foreign row-count, trajectory and terminal-result changes. |
 | X02 | `test_X02_release_is_bound_and_consumed_before_read_abort_across_restart` and `test_T2_frozen_full_fit_can_score_only_a_consumed_generated_shift_subset`. Unauthorised role/hash/approval rejection, consume-before-read, artifact-specific scoring, no restart/abort retry, and expired view checks. |
 | X03 | `test_X03_reference_only_still_needs_separate_test_clearance_and_study_seal` and `test_X03_structural_corruption_blocks_test_after_valid_shift_attempt`. Reference-only validity alone grants no release. Corruption produces a terminal stop. |
 
@@ -70,7 +70,7 @@ From the repository root with Python 3.12.14 and Bash:
 
 ```bash
 set -euo pipefail
-code=353269299cc4580dd21e15d478b31fc22f1300ba
+code=05f7da91e2e144f88855c613ec969674d38c18f0
 verification=$(mktemp -d)
 mkdir "$verification/source"
 git archive "$code" -- pyproject.toml configs/s0_synthetic_fixture.json src tests \
@@ -89,7 +89,7 @@ python tools/run_s0_checks.py
 ## Verification transcript
 
 ```text
-Code/test commit 353269299cc4580dd21e15d478b31fc22f1300ba
+Code/test commit 05f7da91e2e144f88855c613ec969674d38c18f0
 Linux 6.18.64 x86_64
 glibc 2.41
 Debian GNU/Linux 13 (trixie)
@@ -127,10 +127,10 @@ No broken requirements found.
 
 $ sha256sum (fixture and constraints paths only)
 1c90698e98990b18c85f679ee3dfb75df666b04710e159de241fb4ba88bf96d7  configs/s0_synthetic_fixture.json
-a54810fa542d831fda1fb19a6ac78c0a31295e19131b4dce77c381b7d9cd438c  tests/s0_fixtures.py
+625fce29cb2da258f4f1ef9e8105a120ae0aa242c70c01fc6a2519377cb5f120  tests/s0_fixtures.py
 1cb4ed20ece8116f724deb178c4150bc997f26d7971d01c9fc5c77f4af58c141  tests/test_s0_a1.py
 1256c960659e97fff20da6e1b9a153437ac945cf554a01743991191e852b5355  tests/test_s0_b1_replay.py
-cd0ce3750323abc48989db2de2a07de223dca1f8887cda7d2b204d0eaa288bdc  tests/test_s0_diagnostics_access.py
+fa218c5d0b5771b06c56571bdbda1806f531674949036503811396e6d68989b4  tests/test_s0_diagnostics_access.py
 e38d7a75bf9c502a5bc3ae06cdac49488dbdd502fb3a9adc8e289cdfe3f1f0af  tools/run_s0_checks.py
 23f8081d312f48a36d69290bfc6ee7174e1b33e4d4c36b42c45af1c912838894  handoffs/CDX_phase_2_correction_constraints.txt
 Canonical S0 config: 143f0fb6fba0be43bf54a8d67f99ee17994b369e57367b3b8c8760298e60edbb
@@ -221,5 +221,5 @@ tests/test_s0_diagnostics_access.py::test_X03_structural_corruption_blocks_test_
 tests/test_s0_diagnostics_access.py::test_T2_frozen_full_fit_can_score_only_a_consumed_generated_shift_subset PASSED [100%]
 
 S0 guard: 0 protected access attempts
-======================= 77 passed, 4 deselected in 2.67s =======================
+======================= 77 passed, 4 deselected in 2.82s =======================
 ```
