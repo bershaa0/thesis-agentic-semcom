@@ -1,26 +1,18 @@
-# STATE (keep under ~400 tokens; rewrite, don't append. Updated at every handoff)
-Updated: 2026-11-30
+# STATE — live project status
 
-**Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
-**Branch:** main
+Updated: 2026-12-01
 
-## Phase checklist
-- [x] Workspace scaffold; scoring.py, messages.py (ledger+bucket), stats.py, splits + tests (8 previously reported; not rerun here)
-- [x] Supervisor clarified Agentic AI means autonomous multi-agent systems; LLM planner not required
-- [x] Multi-agent system specification v0.1 committed
-- [x] [RES] Agent Decision Models v0.1 drafted and handed off to [ENG] for feasibility review
-- [ ] [ENG] review and implementation contract
-- [ ] Researcher approval of mathematical model and proposed decisions
-- [ ] [CDX] implementation after approval
-- [ ] Phase 1: load FD001, verify 100 engines, cycle-count sanity check
-- [ ] Phase 2: frozen predictor + full-reporting reference
-- [ ] Phases 3-6: baselines, agents, preregistered comparisons, analysis and writing
+**Phase:** Restricted Phase 2 development implemented and tested with synthetic fixtures. ENG technical review and Phase 2 exit sign-off pending.
+**Branch:** `cdx/phase-2-development`, based on `main` at `1d570d72ef4ba9dc4ad4a653dde1940949a6473f`.
+**Normative research input:** RES `f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30`, v0.2.4 plus v0.2.5 erratum. **ENG input:** `a6d2a9ec8079de8d5e8203efafec25832bf61dad`, final verification and restricted researcher authorisation.
 
-## Open questions
-- Decision-value estimator, loss weights, urgency profiles and sender thresholds.
-- Packet sizes, budget grid, burst cap, initial bucket and refill/event ordering.
-- Alarm semantics and failure-cycle decision ordering.
-- PREREG.md remains unlocked; no final held-out experiments authorised.
+## Delivered
 
-## Next action
-[ENG] review proposal/agent_decision_models_v0.1.md and return feasibility findings plus implementation contract. No code changes until researcher approval.
+- FD001 schema checks, frozen outer partitions, explicit four-role manifests and engine-disjoint OOF lineage.
+- Causal gradient-boosted predictor, common packet codec, exact shared budget, deterministic fixed-age replay, and four-outcome branch targets.
+- Matched support diagnostics and corrected D-015 inference for offline tests.
+- Dataset files at `data/{train,test,RUL}_FD001.txt` readable. Metadata checked and fixtures used for modelling and replay. 26 pytest cases passed.
+
+## Gates and next owner
+
+ENG reviews the implementation and test evidence in `handoffs/CDX_phase_2_development_report.md`. D-014 allocation and numerical preregistration remain open. Keep ENG-003 gated before request-value implementation, ENG-004 before independent-validation acceptance, and ENG-005 before allocation/precision analysis. D-013 remains dormant. Keep `D_shift` and outer-test outcomes sealed. Phase 3 has not started.
