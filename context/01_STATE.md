@@ -2,16 +2,14 @@
 
 Updated: 2026-12-01
 
-**Phase:** Phase 2 exit approved; Phase 3A design-only authorised. RES scientific design complete; ENG technical design pending. Phase 3B NOT AUTHORISED.
-**Normative specification:** v0.2.4 + v0.2.5 erratum (RES f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30).
-**Accepted implementation:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95; Phase 2 approval on ENG ad6eab44ff2bb6b6912cb8c313b9f514f5182596. CDX reported 46 tests; ENG static PASS, independent execution unavailable, limitation accepted.
+**Phase:** Phase 3A design complete — CONDITIONAL; researcher S1–S4 review pending. Phase 3B NOT AUTHORISED.
+**Inputs:** RES 3f95aa6f4ec0b853caa1700f22344266b2190a09; accepted CDX 6a7261ba168e8114d3c5ce92a3225ccca96fac95. Normative v0.2.4 + v0.2.5 erratum. Phase 2 exit approved; CDX-reported 46 tests, ENG static PASS, independent execution unavailable.
 
 ## Current gate
-- Original ENG-005 ambiguity PASS (ENG 57c29c9364e25c9bd813785f35df2979e4fdb9d2); researcher approved A–D and design-only scope. Exact approval: handoffs/researcher_phase3a_design_authorisation.md.
-- Scientific contract: proposal/phase3a_scientific_design_contract_v0.1.md.
-- Inactive proposed settings: proposal/phase3a_planning_settings_v0.1.md.
-- Next ENG: handoffs/RES_to_ENG_phase3a_technical_design_v0.1.md. Design only; resolve technical access/result-flow and full-fit pilot evidence limitations, complete metric-family/precision planning and gate map; consolidated approval sheet. No automatic 3B.
-- Detailed settings and 3B require separate researcher approval. Full-fit pilot evidence gap and cross-fold leakage-safe release remain unresolved; complete precision also depends on separate gates.
+- A–D and 3A design-only approved; no reapproval required. ENG-005 ambiguity resolved.
+- ENG technical design and consolidated S1–S4 package: handoffs/ENG_phase3a_technical_design_contract_v0.1.md at 7f8d95024b1f6d8cdee67f9358e80e1a6fe26aa8.
+- Blockers: full-fit evidence gap (no approved bridge), real pilot isolation and safe outcome-derived release, practical adequacy/precision criteria and uncertainty justification, complete G_plan dependencies, missing implementation/tests. No full P(M) PASS.
+- Next: researcher accept/revise/defer S1–S4 and determine later separately authorised synthetic-only scope; RES resolves necessary scientific dependencies. ENG verifies implementation/access before any real pilot release. Separate final allocation confirmation.
 
 ## Boundaries
-ENG-001/002 closed; ENG-003/004 and Section 4.7.6 separate gates. D-014 numeric allocation deferred; D-013 dormant. PREREG unlocked. No code, experiments, real sensor/outcome pilot access, actual allocation, activated settings, decision-log change, held-out evaluation or PR merges. Specialist roadmap/exit approval supersede stale branch status; no roadmap rewritten.
+ENG-001/002 closed; ENG-003/004 and Section 4.7.6 gated. D-014 allocation deferred; D-013 dormant; PREREG unlocked. No activated numerical settings, code, tests, experiment, real sensor/outcome access, actual allocation, frozen-choice change, held-out evaluation or PR merge. No Phase 3B authorisation.
