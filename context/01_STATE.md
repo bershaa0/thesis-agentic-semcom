@@ -20,7 +20,9 @@ Updated: 2026-12-02
 - ROADMAP.md updated; pre-J4 roadmap preserved at handoffs/ROADMAP_pre_J4_historical_2026-12-01.md.
 - context/00_CONTEXT.md compressed summary aligned to v0.3.0, finite-benchmark claims and current execution restrictions.
 - Consolidated staged settings register: proposal/phase3a_A1_B1_outstanding_settings_register_v0.1.md.
-- J4 handoff/traceability: handoffs/RES_J4_normative_integration_handoff.md.
+- J4 handoff/traceability: handoffs/RES_J4_normative_integration_handoff.md; final handoff commit 890028f8c12c889e129580eb26c7d3c63e930665.
+- Final v0.3.0 normative-spec commit: 643e3510291447f8a10a58984b7a7314e46999b2.
+- Final PREREG alignment commit: 691f2fd8e6ad047cfbc1630fec793b026898e83b.
 
 ## Adopted methodology
 - A1a: strict negative observed paired equal-engine binary Brier difference at every required actual inner-OOF size and fit/evaluation instance; no population inference or UCB.
