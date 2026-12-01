@@ -2,16 +2,17 @@
 
 Updated: 2026-12-01
 
-**Phase:** Phase 2 exit approved; Phase 3A design-only authorised. RES scientific design complete; ENG technical design pending. Phase 3B NOT AUTHORISED.
-**Normative specification:** v0.2.4 + v0.2.5 erratum (RES f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30).
-**Accepted implementation:** 6a7261ba168e8114d3c5ce92a3225ccca96fac95; Phase 2 approval on ENG ad6eab44ff2bb6b6912cb8c313b9f514f5182596. CDX reported 46 tests; ENG static PASS, independent execution unavailable, limitation accepted.
+**Phase:** Phase 3A design complete, conditional. Targeted RES B1/B3/B4 investigation completed; ENG verification pending. Phase 3B NOT AUTHORISED.
+**Normative:** v0.2.4 + v0.2.5 erratum. Accepted CDX 6a7261ba168e8114d3c5ce92a3225ccca96fac95. Phase 2 exit approved with disclosed independent execution limitation.
+**ENG technical design:** 7f8d95024b1f6d8cdee67f9358e80e1a6fe26aa8.
 
 ## Current gate
-- Original ENG-005 ambiguity PASS (ENG 57c29c9364e25c9bd813785f35df2979e4fdb9d2); researcher approved A–D and design-only scope. Exact approval: handoffs/researcher_phase3a_design_authorisation.md.
-- Scientific contract: proposal/phase3a_scientific_design_contract_v0.1.md.
-- Inactive proposed settings: proposal/phase3a_planning_settings_v0.1.md.
-- Next ENG: handoffs/RES_to_ENG_phase3a_technical_design_v0.1.md. Design only; resolve technical access/result-flow and full-fit pilot evidence limitations, complete metric-family/precision planning and gate map; consolidated approval sheet. No automatic 3B.
-- Detailed settings and 3B require separate researcher approval. Full-fit pilot evidence gap and cross-fold leakage-safe release remain unresolved; complete precision also depends on separate gates.
+- A–D approved; S1–S4 provisional only. Exact new researcher scope: handoffs/researcher_phase3a_blocker_investigation_authorisation.md.
+- B1 INCONCLUSIVE: no justified full-fit bridge. Optional staged conditional allocation requires separate scientific revision approval; not adopted.
+- B3 CONDITIONAL: directional predictor skill proposal only; practical criteria/precision and inference validity unresolved.
+- B4 CONDITIONAL: ENG-003/004 targeted proposals; Section 4.7.6 sign repair proposed, joint regularity/coverage conditional. No normative adoption.
+- Disposition: proposal/phase3a_scientific_blocker_disposition_B1_B3_B4_v0.1.md.
+- Next ENG: handoffs/RES_to_ENG_targeted_B1_B3_B4_verification_v0.1.md; verify only proposals and return consolidated R1–R5 decision sheet. B2/B5 outside scope and remain blocked.
 
 ## Boundaries
-ENG-001/002 closed; ENG-003/004 and Section 4.7.6 separate gates. D-014 numeric allocation deferred; D-013 dormant. PREREG unlocked. No code, experiments, real sensor/outcome pilot access, actual allocation, activated settings, decision-log change, held-out evaluation or PR merges. Specialist roadmap/exit approval supersede stale branch status; no roadmap rewritten.
+ENG-001/002 and original ENG-005 ambiguity closed. D-014 allocation deferred; D-013 dormant; PREREG unlocked. No activated settings, code, experiments, real-data access, allocation, decision/spec amendments, held-out evaluation or PR merges. No 3B approval. Stop pending ENG and researcher.
