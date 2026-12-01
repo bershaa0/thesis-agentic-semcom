@@ -1,7 +1,7 @@
 # Preregistration — UNLOCKED WORKING DRAFT
 
-**Specification:** \`proposal/agent_decision_models_v0.2.3.md\`  
-**Status:** PRINCIPLES APPROVED; NUMERICAL CALIBRATION OPEN; NOT LOCKED  
+**Specification:** proposal/agent_decision_models_v0.3.0.md  
+**Status:** A1+B1 ADOPTED; NUMERICAL SETTINGS OPEN; UNLOCKED; EXECUTION NOT AUTHORIZED  
 **Lock date:** ____________________  
 **Lock commit/hash:** ____________________  
 **Preregistration tag:** NOT CREATED
@@ -21,8 +21,8 @@ This file aligns the preregistration with the researcher's approved methodologic
 | D-011 | Coalesce pending pushes; successful push/reply clears pending flag; send latest current risk when affordable. |
 | D-012 | Both urgency profiles are paired on every held-out engine; deterministic tie-breaking. |
 | D-013 | DORMANT / NOT APPROVED. No automatic activation. Separate researcher approval and FROZEN CHOICE AFFECTED assessment required for any future activation. |
-| D-014 | Distinct engine-disjoint \(D_{shift}\) validation principle approved; exact allocation and minima deferred pending development-only evidence. |
-| D-015 | Reference-action-stratified paired comparisons and simultaneous engine-clustered inference approved. Numerical inference settings remain open. |
+| D-014 | Adopted A1a–A1b finite-cohort support/influence, S_plan, immutable manifest and one-time five-fold validation; no population precision. Counts and settings remain open. |
+| D-015 | Adopted B1 fold-local family, original support/matching, strict \\(W_i<0\\), equal-engine mean ranking, deterministic ties and feasible reference fallback; no deployed bootstrap/familywise guarantee. |
 
 ## 2. Inherited frozen choices — do not reopen
 
@@ -81,91 +81,77 @@ A successful reply resets the last-semantic-delivery reference and clears the pe
 ### 4.4 Fixed continuation and branch generation
 
 - Fixed-age continuation \(\mu_\theta\): warning threshold, request-age threshold and post-reply rule: **TBD — unlocked**.
-- Counterfactual branch generation for WARN, WAIT and REQUEST: follow v0.2.3; infeasible branches are masked, not assigned fictitious outcomes.
+- Counterfactual branch generation for WARN, WAIT and REQUEST: follow normative v0.3.0; infeasible branches are masked, not assigned fictitious outcomes.
 - The request-effect diagnostic uses the same post-transaction budget and the predeclared completed-transaction denominator.
+- Apply R3 support-aware V0 and term-specific IB/OC/NV availability in normative Sections 6 and 13. Deployment follows B1; no extra NV gate.
 
-## 5. Engine roles and D-014 allocation principle
+## 5. Engine roles and D-014 staged finite-benchmark allocation
 
-Within each outer fold, preserve:
-
+Within each outer fold preserve:
 \[
-|D_{test}|=20,\quad |D_{tune}|=20,\quad
-|D_{pred}|+|D_{shift}|=60.
+|D_{test}|=20,\quad |D_{tune}|=20,\quad |D_{pred}|+|D_{shift}|=60.
 \]
+Roles are engine-disjoint within fold; persistent IDs are retained. The test file remains sealed/secondary and is never scored as missed.
 
-- \(D_{pred}\): fit the frozen predictor and generate engine-level OOF predictions/branch targets for decision-value-estimator training.
-- \(D_{shift}\): distinct engine-disjoint set used once for independent predictor/state-occupancy and four-outcome value-estimator validation. It is not used for fitting, tuning, bin/backoff selection, threshold selection or tolerance selection.
-- Exact engine IDs, \(D_{pred}\) count, \(D_{shift}\) count and inner OOF fold assignment: **TBD — not approved**.
+### 5.1 A1a — direct-size development evidence
 
-### 5.1 Derive the predictor minimum — development-only learning curves
+For every predeclared actual required inner-OOF training size in every fold/candidate schedule and every required fit/evaluation instance, score the corresponding fitted predictor on its authorized unseen development cohort. Use identical eligible rows and the frozen split-training-only equal-engine binary event-frequency climatology. Target \(y_{e,t}=1\{F_e-t\leq30\}\); compute per-engine Brier difference \(D_e=B_e-B_{0,e}\) and its equal-engine mean. Require complete valid pairing and a strictly negative observed mean at every required actual size/instance. Zero or positive fails that screen. No missing-engine deletion, interpolation, extrapolation, monotone-size assumption or inference from repeated fits/cycles. Report every attempted size/instance, counts, support, absolute Brier/comparator, paired engine dispersion, stability, log loss, signed/absolute CIL, weighted AP/prevalence, missingness and failures. This evidence is provisional and makes no population, practical-adequacy or full-fit claim. No simultaneous UCB or population precision requirement.
 
-Determine \(n_{pred,min}\) using development-only learning-curve evidence for the unchanged frozen sensor predictor:
+### 5.2 A1b — prospective cohort support and influence
 
-1. Use engine-grouped development-only resampling/subsampling at candidate training-engine counts; do not split rows/windows from one engine across training and evaluation.
-2. Evaluate predictor performance and stability with the existing target/features and development-only held-out/OOF engines.
-3. Record the learning curve, uncertainty, OOF training sizes and implications for branch/action support.
-4. Define the predictor-adequacy criterion and its tolerance before using the result to select a minimum.
-5. Do not use outer \(D_{test}\) outcomes or alter the frozen predictor to improve the curve.
+For every required pilot cohort and final D_shift cohort, predeclare meaningful coverage and bounded single-engine influence. With \(m\) distinct complete paired engine scores in \([-1,1]\), replacing one score changes the equal-engine mean by at most \(2/m\). Justify a cohort-purpose-specific \(\eta\in(0,2)\) and require \(2/m\leq\eta\), hence \(m\geq\lceil2/\eta\rceil\). This is fixed-score arithmetic sensitivity, not a CI, power, refit/OOF stability or observed margin. Justify \(\eta\) by the maximum change in Brier contrast interpretable for this benchmark, not available capacity or desired pass. Define cohort coverage using distinct trajectories, eligible rows, target/class representation, fit/branch support and diagnostic applicability. No arbitrary minima or one-engine cohort.
 
-Candidate counts, resampling repetitions, predictor-adequacy criteria and uncertainty settings: **TBD — unlocked**.
+For D-015 retain original \(n_{min}\), prospectively justified by meaningful distinct-engine representation of matched state/branch strata, single-engine weight and vulnerability to accidental unanimity. Preserve exact reference-action matching and feasibility signatures. No numerical \(\eta\), \(n_{min}\), coverage threshold or allocation is activated.
 
-### 5.2 Derive the independent-validation minimum — precision analysis
+### 5.3 S_plan and allocation admissibility
 
-Determine \(n_{shift,min}\) by a justified design-stage precision analysis for the independent validation metrics and simultaneous acceptance gate:
+S_plan is PASS only if prospective cohort influence/coverage requirements are justified and met in planned counts; actual A1a pilot evidence and fit feasibility are established; original support rules and diagnostic plan are specified; legal reserve/roles and fold-local B1 construction path are verified. Preserve exact 20/20/60 roles, persistent IDs, mutually exclusive within-fold roles, reserve/exclusion ledger and protected IDs. Predeclare fold-local reserve, legal candidate manifests/schedules and deterministic order/stop before pilot access. All inspected development engines must remain on the authorized predictor side of the final manifest; no validation engine may be inspected.
 
-1. Specify the validation metric family and the intended precision/confidence requirements before opening the final \(D_{shift}\) data.
-2. Account for independent engine clusters, dependence among metrics and the size of the simultaneous family.
-3. Use development-only pilot variance/covariance evidence from cross-fitting or conservative design-based bounds. Do not use final \(D_{shift}\) outcomes or \(D_{test}\) outcomes to choose the minimum.
-4. Show how the proposed number of independent validation engines supports the required uncertainty/precision for joint occupancy, predictor shift, Brier/calibration and fallback/backoff gates.
-5. Record assumptions, uncertainty and sensitivity of the resulting minimum. If precision cannot be justified, state that the minimum is unresolved; do not invent one.
+For each fold \(p_k+m_k=60\). Necessary minima alone do not establish admissibility. For a common untouched holdout \(H\), \(q\) nonempty inner groups and smallest group \(g\), where largest required fit \(p-g\) must be evidenced inside reserve \(\leq p\), require \(H\leq g\leq\lfloor p/q\rfloor\); \(qH+m\leq60\) is necessary for that schedule only. Repeats do not increase independent support. Select the first admissible candidate in precommitted order independently per fold; no global empirical ranking. A terminal aggregate stop may prevent the study but never cause reassignment. Restricted search failure/missing rationale is INCONCLUSIVE. INFEASIBLE only for a necessary contradiction or certified exclusion of all lawful candidates under justified requirements.
 
-Precision targets, confidence levels, pilot estimates, calculation method and resulting \(n_{shift,min}\): **TBD — unlocked**.
+ENG verifies evidence; the researcher confirms exact counts, IDs, reserve/exclusions and manifest hash irreversibly before final fitting or any D_shift access. No allocation or IDs are selected here. No post-outcome relaxation or reassignment.
 
-### 5.3 Allocation admissibility rule
+## 6. A1c independent validation, J2 structural gates and mandatory diagnostics
 
-Only after both minima are justified may an allocation be proposed:
+The one-time D_shift essential skill family consists of exactly five distinct fold predictor contrasts, one for each \(k=1,\ldots,5\), not duplicated by policy/profile. For every manifest D_shift engine, score the actual frozen full-fit predictor and the D_pred-only frozen equal-engine binary climatology on identical eligible rows for \(y_{e,t}=1\{F_e-t\leq30\}\). Use complete finite valid probabilities and nonzero denominators. Let \(\widehat\Delta_k\) be the equal-engine mean of paired per-engine Brier differences. PASS requires every one of the five \(\widehat\Delta_k<0\), plus all structural and mandatory-reporting requirements. Any valid zero or positive mean fails directional skill; no significance test, tolerance or minimum practical margin. Missing/invalid essential score, pairing, support or artifact means no PASS (structural FAIL or INCONCLUSIVE as appropriate). Report all five means/signs, magnitudes, cohort counts, absolute scores, engine dispersion and comparator. Small negative may pass. No population inference or pooled substitute. D_test remains sealed.
 
+### J2 structural checks
+
+Predeclare every required replay, policy/profile/stream/configuration, engine cohort and component applicability before access. No metric, denominator, cohort, bin, support or gate scope changes after outcomes. Structural checks are mandatory: exact approved immutable manifest and protected role isolation; lawful fold-local access/release and no feedback; provenance/hash binding of data, causal feature/target definitions, fit/OOF/full artifacts, frozen comparator and configurations; complete aligned required streams and finite valid essential scores; nonzero decision points in every required replay; correct branch/estimator/instrumentation, fixed continuation and post-reply rule; valid feasible signatures and matched rows, complete supported B1 family and valid B1 construction/deployment/fallback; deterministic event order, four-outcome scorer, shared application-byte encoding/accounting, exact budget and feasible actions; mandatory measurement attempts and truthful availability/support reporting; immutable one-time access/run ledger. Missing essential instrumentation, malformed/corrupt data, leakage, failed required replay, invalid predictor/comparator/essential score, incorrect bytes/feasibility or invalid B1 execution are structural failures/unresolved validity, not legitimate diagnostic missingness. Stop before final evaluation; no reference-only bypass. Not every state/branch must be supported and at least one B1 deviation need not pass.
+
+### Mandatory descriptive measurements and R4/R5 consequences
+
+Retain all original Section 4.7.3–4.7.5 measurements/applicability: per-engine paired TV/max-cell and aggregate TV/max; designated marginal-risk and warning-threshold differences; KS/Wasserstein/received-risk-change; four-outcome paired/absolute Brier; four classwise CIL; CE and supported-bin mass; overall/eligible-only unsupported fallback; exact/pooled/backoff/five statuses; maximum-engine summaries; support/counts/rows/reasons; R3 IB/OC/NV and decision-change diagnostics; paired p_cf/p_full lineage; original reporting strata; all warning outcomes/loss/bytes. No hard tolerance applies to these demoted quantities or optional maximum backoff/fallback gate. Report valid values even if unfavorable. Point estimates, counts and honest availability are mandatory. Optional intervals only under separately justified target/scope/multiplicity; they are not an essential simultaneous family. A constant valid statistic may have no interval.
+
+R4: retain E_req/E_score/E_zero, original-sample class-bin unique-engine support and entry counting, no support reclassification, CE undefined when supported family is empty, zero-score reasons and no fabricated ratio. A genuinely infeasible required branch or unsupported forecast with zero scored entries makes that diagnostic unavailable/inconclusive; report scored-only mass descriptively if defined, plus counts/coverage/reason. Empty scored cohort is undefined. No silent deletion or invented scores. This diagnostic unavailability does not independently fail the essential gate if structural integrity and mandatory reporting pass. Broken instrumentation, corrupt/invalid forecasts/data, leakage or failed required replay remains a structural stop.
+
+R5: a legitimately undefined score/denominator, inadequate support, zero/undefined scale, invalid replicate or unjustified uncertainty law makes optional diagnostic uncertainty unavailable/inconclusive; retain valid point value and report reason/coverage. No dropping components/replicates, clipping, fabricated intervals or epsilon scale. A valid descriptive constant score need not receive an interval. Optional R5 intervals require separate justification and retain the adopted fixed-scale/original-minus-replicate sign and all validity stops. No population/familywise claim is created.
+
+Reference-only boundary: a legitimately empty/unsupported B1 family or no eligible deviation may use the existing feasible actual reference action and be reported as a valid reference-only/null policy. It may proceed to final paired evaluation only after A1c essential and structural PASS and separate ENG/researcher final clearance. No forced deviation or learned-agent advantage claim. Failed/invalid B1 construction, missing required family or unresolved structural validity is not a legitimate empty family. Failed/inconclusive A1c or structural gate cannot be bypassed.
+
+## 7. D-015 — B1 fold-local empirical robustness
+
+For each fold \(k\), construct the complete supported family \(\mathcal J_k\) from \(D_{pred,k}\) OOF branch rows only. \(D_{tune,k}\) is for permitted calibration/tuning only; \(D_{shift,k}\) is reserved for one-time independent validation; \(D_{test,k}\) remains sealed until separate final clearance.
+
+Include every exact grid cell and every intermediate parent under the deterministic backoff hierarchy: remove received-risk-change first; then adjacent information-age bins one at a time (nearest first, lower-index first on ties); then adjacent received-risk bins; then adjacent budget bins, only within the same exact feasible-action signature. Preserve urgency profile, no-message indicator, last-delivery type and exact feasible-action signature in every parent. Deduplicate identical parent sets by sorted exact-cell IDs while retaining each root's ordered lookup path. For each fold/profile/cell-or-parent/actual reference action \(r\), include every feasible alternative \(a\in\mathcal F(c)\setminus\{r\}\) with matched rows and at least original \(n_{min}\) unique contributing engines.
+
+Family membership depends only on the preregistered grid/backoff hierarchy, local D_pred state rows, actual reference actions, exact feasible-action signatures and original-sample unique-engine support. It must not depend on observed loss differences, candidate ranking or eligibility. Unsupported comparisons are not inserted. The union across folds is reporting scope only, never a deployment input. A legitimately empty \(\mathcal J_k\) means no learned deviation is supported and the feasible actual reference is used; this is valid reference-only operation, not a structural failure.
+
+For each supported matched comparison \(i\in\mathcal J_k\):
 \[
-n_{pred,min}\leq |D_{pred}|\leq60-n_{shift,min},
-\qquad |D_{shift}|=60-|D_{pred}|.
+W_i=\max_{e\in E_i}D_{e,i}.
 \]
-
-No allocation is currently selected. Return an evidence-based allocation proposal and exact engine-role manifest for researcher confirmation. If no integer allocation exists within the 60-engine pool, report **infeasibility**. Do not invent a split, weaken tolerances, borrow tune/test engines or count cycles as independent units.
-
-## 6. Independent validation and acceptance criteria
-
-The one-time \(D_{shift}\) validation must follow v0.2.3 and include:
-
-- Paired \(p^{cf}\) versus \(p^{full}\) predictor-output comparisons on identical sensor rows.
-- Marginal risk, KS/Wasserstein, threshold-crossing and received-risk-change summaries.
-- Full joint state-cell occupancy comparison, per-engine and aggregate TV and \(D^{max}\).
-- Exact feasible-action signatures retained in cells and parent/backoff paths.
-- Four-outcome multiclass Brier score against the frozen action/profile climatology baseline.
-- Classwise calibration-in-the-large, fixed-bin reliability, supported-bin coverage and supported-bin mass.
-- Unique-engine support by exact cell, parent, reference action and candidate action.
-- Exact/pooled/backoff usage and unsupported-reference-fallback, reference-no-improvement and no-feasible-deviation rates.
-- Explicit handling of zero-decision-point engines, empty/under-supported bins and undefined metrics; no invented scores and no discarding invalid validation replicates.
-
-Validation metrics, tolerances, reliability bins, minimum support and maximum fallback/backoff rates: **TBD — unlocked**. Set and justify these before \(D_{shift}\) is opened. Do not retune or relax them after seeing validation results.
-
-## 7. D-015 — paired simultaneous inference
-
-Use reference-action-stratified comparisons indexed by:
-
+A learned deviation is eligible iff:
 \[
-(k,\theta,c,r,a),
+\boxed{W_i<0.}
 \]
+Because the supremum of \(\sum_e w_eD_{e,i}\) over all nonnegative weights summing to one equals \(\max_eD_{e,i}\), this guarantees a strictly negative matched branch-loss difference under every reweighting of the observed contributing engines. This is an exact arithmetic property of observed contrasts. It is not a confidence bound, bootstrap, statistical familywise guarantee, or claim about unseen engines/cycles, refitted artifacts or closed-loop outcomes; it is not equivalent to the former UCB rule.
 
-where \(r\) is the actual row-specific reference action and \(a\) is a feasible candidate action. Preserve exact feasible-action signatures and compare candidates on the same matched rows and engines. Enumerate the finite family across folds, profiles, cells/parents, reference actions and candidate actions. Use shared positive engine-cluster multipliers by persistent engine ID and a simultaneous max-statistic upper bound.
+Every contributing engine's finite paired contrast is required. Any positive, zero or signed-zero value vetoes the deviation, even if its equal-engine mean is negative. No rounding/ranking tolerance may turn a nonnegative or unresolved sign into an improvement. Arithmetic must be reproducible; unresolved sign cannot qualify and invalid required arithmetic is a structural stop. Do not delete outliers/engines or make family membership loss-dependent. Unsupported comparisons are not assigned W=0, infinity or invented loss. Broken matching, missing required feasible branch/engine, invalid loss, malformed family/signature is structural invalidity.
 
-- Unique-engine support \(n_{min}\): **TBD — unlocked**.
-- Finite family \(\mathcal J\) and parent/deduplication rules: **TBD — unlocked**.
-- Bootstrap repetitions \(B_{boot}\): **TBD — unlocked**.
-- Confidence level / \(\alpha\): **TBD — unlocked**.
-- RNG algorithm/version and bootstrap seed: **TBD — unlocked**.
-- Multiplier-generation, inverse-ECDF quantile, numerical precision and invalid-replicate rules: **TBD — unlocked**.
+At runtime use the exact actual reference action, exact cell and deterministic parent path. Consider only comparisons in the same actual reference-action stratum, same matched rows and exact feasibility signature. At the first lookup level with eligible candidates, choose the most negative equal-engine mean \(\widehat\Delta_i\), not the smallest \(W_i\). Apply existing immediate-byte/action-priority deterministic ranking ties; ranking tolerance never affects strict sign eligibility. Do not rank across parents or reference strata. If no candidate qualifies at exact cell, follow the frozen parent sequence. If no exact/parent candidate qualifies, execute the feasible actual reference, including REQUEST where it is the feasible reference.
 
-Inference is conditional on frozen predictor/OOF artifacts, state grid, tuning, continuation and fixed comparison family; it is not full-pipeline predictor-refitting/retuning uncertainty.
+Distinguish no-feasible-deviation, unsupported-reference-fallback and reference-no-improvement. Retain the five mutually exclusive lookup statuses including exact-deviation and pooled-deviation with parent level. Report family/support counts, matched/omitted rows, parent identity, actual reference, candidate, mean, W, negative/zero/positive engine counts, eligibility, selected action and fallback reason. No deployed bootstrap weights, alpha, quantiles, critical values or inferential eligibility parameters. No smoothing creates support.
 
 ## 8. Communication accounting and budget — D-009/D-010
 
@@ -209,8 +195,8 @@ D-013 is **DORMANT / NOT APPROVED**. It is not activated by a failed or inconclu
 - Record exact engine IDs and role membership for every outer fold.
 - Record all predictor/OOF training-engine counts and fold mappings.
 - Record the complete state grid, feasible-action signatures, lookup/backoff hierarchy and comparison-family manifest.
-- Record all seeds and software/RNG versions relevant to the final runs; the bootstrap seed remains open.
-- Record all metric definitions, tolerances, confidence/precision targets and invalid-run rules.
+- Record all seeds/software versions relevant to final runs and deterministic B1 sign arithmetic/ranking conventions. No deployed D-015 bootstrap seed is required. If a separately justified optional interval is used, record its RNG/seed and reproducibility metadata.
+- Record all metric definitions, applicability, cohort coverage/influence, original support, structural/essential acceptance and invalid-run rules. No population precision or demoted diagnostic acceptance tolerances are required. Optional interval target/law/multiplicity/confidence/scale/quantile/replicate validity settings are recorded only if used.
 - Record every post-lock deviation with reason, impact and version history.
 
-**This file remains UNLOCKED.** Do not fill the lock date/hash, create the \`prereg-locked\` tag, inspect final \(D_{shift}\) for tuning, run final held-out evaluation, or authorise implementation until the numerical parameters are justified, the D-014 allocation is confirmed (or infeasibility is documented), ENG has verified consistency, and the researcher explicitly approves the final preregistration.
+**This file remains UNLOCKED.** No lock date/hash or preregistration tag may be filled/created. Before a separate lock approval: justify and approve all required settings; establish A1a/S_plan evidence; obtain ENG verification; obtain researcher confirmation of the exact immutable manifest; freeze all artifacts, comparators, policy, estimator, bins, families, reporting and invalid-run rules; complete the access/noninterference audit. Only after separate researcher lock approval and ENG clearance may D_shift be opened once. D_shift must never be used for tuning, retry, refitting, reallocation or tolerance changes. D_test remains sealed until A1c/structural PASS and separate ENG/researcher final clearance. This document does not authorize implementation, data access, allocation or execution.
