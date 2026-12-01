@@ -18,6 +18,7 @@ Updated: 2026-12-02
 - Append-only approved amendments recorded in context/02_DECISIONS.md: R2-A1a, J1/J3-A1c, J2-C, D-014-A1B1, D-015-B1, R3-R5-C and J4-AUTH.
 - PREREG aligned to v0.3.0; remains UNLOCKED.
 - ROADMAP.md updated; pre-J4 roadmap preserved at handoffs/ROADMAP_pre_J4_historical_2026-12-01.md.
+- context/00_CONTEXT.md compressed summary aligned to v0.3.0, finite-benchmark claims and current execution restrictions.
 - Consolidated staged settings register: proposal/phase3a_A1_B1_outstanding_settings_register_v0.1.md.
 - J4 handoff/traceability: handoffs/RES_J4_normative_integration_handoff.md.
 
