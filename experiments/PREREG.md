@@ -184,7 +184,7 @@ Use a full initial balance \(B_0=K\) for each engine and exact fractional accrua
 - Profile A/B settings and warning thresholds: **TBD — unlocked**.
 - Numerical tie tolerance: **TBD — unlocked**. Retain the deterministic tie procedure in v0.2.3; no byte-price penalty is introduced.
 
-Both profiles must be evaluated on every held-out engine as paired replays. Preserve engine-level clustering for inference.
+Both profiles must be evaluated on every held-out engine as paired replays. Report paired per-engine finite-benchmark differences. Engine-clustered resampling is optional only for separately justified diagnostic intervals; it is not an essential A1/B1 inference procedure.
 
 ## 10. D-013 contingency
 
@@ -199,7 +199,7 @@ D-013 is **DORMANT / NOT APPROVED**. It is not activated by a failed or inconclu
 - Record all metric definitions, applicability, justified cohort support/influence and original support settings, structural/essential acceptance and invalid-run rules. No mandatory deployed bootstrap confidence/precision targets or demoted diagnostic acceptance tolerances. For optional separately justified intervals record target, law, multiplicity, confidence and applicable scale/quantile/replicate validity conventions as C.
 - Record every post-lock deviation with reason, impact and version history.
 
-**This file remains UNLOCKED.** Lock date/hash/tag remain blank. Record immutable manifest hash and approval, role ledger, fit/comparator/policy hashes, essential five contrasts, diagnostic register, B1 family/rules and all justified settings. Unresolved feasibility stops; no lock without separate authorization.
+**This file remains UNLOCKED.** Lock date/hash/tag remain blank. Before separate lock approval, justify/approve all required settings; establish A1a/S_plan evidence; obtain ENG verification; obtain researcher confirmation of exact immutable manifest counts/IDs/hash; freeze predictor/comparator/OOF, estimator, calibration, policy, state grid, B1 family, packet/budget, diagnostics, reporting and invalid-run rules; complete the access/noninterference audit. Only after separate researcher lock approval and ENG clearance may D_shift be opened once. D_shift must never be used for tuning, retry, refitting, reallocation, rebinning or tolerance/support changes. D_test remains sealed until A1c and structural/mandatory-reporting PASS and separate ENG/researcher final clearance. Record immutable manifest hash, approval, role ledger, fit/comparator/policy hashes, essential five contrasts, diagnostic register and all justified settings. No lock or release is authorized by this draft.
 
 ### D — protected flow and irreversible order
 Each fold artifact, local candidate order/selection, manifest inputs, fits, comparator, state tuning, supported family, eligibility, hashes and replay decisions must be functions only of its authorized local streams and precommitted outcome-free constants. No foreign summaries/counts/thresholds/PASS bits or human-mediated feedback, even if hidden behind custodian. Seal role-specific access, reserve membership, local evidence and one-way terminal release; record lineage, permissions, immutable hashes and audit logs. Terminal aggregate stop only suppresses study, never alters any local fit/count/decision or permits retry. No global selection based on foreign outcomes. Distinguish local independence of access from probabilistic independence.
