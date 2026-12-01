@@ -3,9 +3,9 @@
 Updated: 2026-12-02
 
 **Current methodology:** A1+B1 formally adopted by researcher; authoritative normative specification v0.3.0.
-**Current phase:** J4 bounded normative integration — COMPLETE (documentation only).
+**Current phase:** S0 technical contract — COMPLETE (documentation only); READY for researcher consideration of S0 authorization.
 **Execution readiness:** INCONCLUSIVE.
-**Next owner:** [PLANNER], for coordination of the next separately authorized prerequisite.
+**Next owner:** [PLANNER], for RES scientific traceability check and explicit researcher S0 authorization decision.
 **PREREG:** UNLOCKED.
 **CDX:** no new implementation/test/execution authorization.
 **Phase 3B:** NOT AUTHORIZED.
@@ -31,7 +31,7 @@ Updated: 2026-12-02
 - R3: support-aware V0 and term-specific IB/OC/NV; OC remains signed; no extra NV gate.
 
 ## Outstanding execution prerequisites
-1. ENG technical contract/B5 verification and separate researcher S0 authorization before any synthetic implementation.
+1. ENG S0 technical contract published; RES scientific traceability check and explicit researcher confirmation of contract/arithmetic/access model and S0 authorization pending. B5 synthetic implementation/acceptance evidence remains pending.
 2. B2 operational custodian/access/noninterference audit and separate development-pilot release.
 3. Justified A1a actual-size schedule, eta/cohort coverage, original n_min, class/bin support, legal reserve and S_plan evidence.
 4. ENG verification and irreversible researcher confirmation of exact manifest counts/IDs/hash.
@@ -40,7 +40,13 @@ Updated: 2026-12-02
 7. One-time D_shift release; A1c and structural/mandatory-reporting PASS.
 8. Separate ENG and researcher D_test clearance.
 
-No numerical values or allocation/engine IDs selected. No empirical PASS, feasibility, technical readiness or final clearance claimed.
+No numerical values or allocation/engine IDs selected. No empirical PASS, feasibility, implementation acceptance or final clearance claimed.
 
 ## Boundaries
 No code, tests, synthetic implementation, experiments, real-data access, allocation, final fit, D_shift/D_test opening, PREREG lock, merges or Phase 3B authorization occurred in J4. D-001–D-012, frozen architecture, support/matching, mandatory reporting, protected fold-local roles, immutable manifest, one-time validation, no retry and separate final clearance preserved. D-013 dormant.
+
+## S0 technical contract handoff
+- Normative pin: 09f81a6b2ad320ec99b3a8c07246a579554eb4c7; accepted Phase 2 code: 6a7261ba168e8114d3c5ce92a3225ccca96fac95.
+- Contract: handoffs/ENG_S0_final_technical_implementation_contract.md (commit 8f264c4944f6c8710f947867c9412a67dfae5761).
+- Handoff: handoffs/ENG_S0_final_handoff.md.
+- S0 design READY for researcher consideration; all 13 interface requirements mapped. B2 design only, operational audit pending; B5 implementation/verification pending. Execution INCONCLUSIVE. S0 implementation and Phase 3B NOT AUTHORIZED. No scientific redesign, code, tests, real-data access, settings activation, allocation, lock or merge. ENG STOP; return to PLANNER.
