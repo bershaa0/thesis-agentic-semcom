@@ -2,17 +2,16 @@
 
 Updated: 2026-12-01
 
-**Phase:** Restricted Phase 2 development implemented and tested with synthetic fixtures. ENG technical review and Phase 2 exit sign-off pending.
-**Branch:** `cdx/phase-2-development`, based on `main` at `1d570d72ef4ba9dc4ad4a653dde1940949a6473f`.
-**Normative research input:** RES `f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30`, v0.2.4 plus v0.2.5 erratum. **ENG input:** `a6d2a9ec8079de8d5e8203efafec25832bf61dad`, final verification and restricted researcher authorisation.
+**Phase:** Restricted Phase 2. CDX targeted corrections implemented. Independent ENG re-verification and Phase 2 exit sign-off pending.
+**Branch:** `cdx/phase-2-development`. Reviewed implementation `93f03a42947b2702f7553c2f4b05a3afb89586b0`. Corrected code and tests `6a7261ba168e8114d3c5ce92a3225ccca96fac95`.
+**Inputs:** RES `f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30`, v0.2.4 plus v0.2.5 erratum. ENG contract and authorisation `a6d2a9ec8079de8d5e8203efafec25832bf61dad`, targeted review `0b329a6499b08fedf5a15a9acc12d08aff3437a1`.
 
-## Delivered
+## Correction status
 
-- FD001 schema checks, frozen outer partitions, explicit four-role manifests and engine-disjoint OOF lineage.
-- Causal gradient-boosted predictor, common packet codec, exact shared budget, deterministic fixed-age replay, and four-outcome branch targets.
-- Matched support diagnostics and corrected D-015 inference for offline tests.
-- Dataset files at `data/{train,test,RUL}_FD001.txt` readable. Metadata checked and fixtures used for modelling and replay. 26 pytest cases passed.
+- B-01/B-02: bound OOF streams and verified run-to-failure source for fitting.
+- M-01–M-04: REQUEST contrast gate, paired wire-schema checks, edge decision events, and verified configured training path.
+- M-05: 46 tests passed and `pip check` passed in a fresh constrained virtual environment. See `handoffs/CDX_phase_2_correction_report.md` for the closure matrix, exact environment and complete output.
 
-## Gates and next owner
+## Next owner
 
-ENG reviews the implementation and test evidence in `handoffs/CDX_phase_2_development_report.md`. D-014 allocation and numerical preregistration remain open. Keep ENG-003 gated before request-value implementation, ENG-004 before independent-validation acceptance, and ENG-005 before allocation/precision analysis. D-013 remains dormant. Keep `D_shift` and outer-test outcomes sealed. Phase 3 has not started.
+ENG re-verifies the seven findings. ENG-003/004/005 and Section 4.7.6 retain their separate gates. D-013 remains dormant. D-014 allocation and numerical preregistration remain open. No real predictor fit, independent validation, outer-test evaluation or Phase 3 work was performed.
