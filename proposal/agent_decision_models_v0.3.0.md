@@ -349,7 +349,7 @@ Operational sequence for each fold:
 1. Preserve engine-level split-before-windowing and all protected roles.
 2. Conduct only separately authorized development-pilot work for A1a/S_plan; do not inspect \(D_{shift}\) or \(D_{test}\).
 3. ENG verifies the development evidence and proposed lawful fold-local allocation. The researcher confirms exact counts, IDs, reserve/exclusions and manifest hash irreversibly before final fitting or any \(D_{shift}\) access.
-4. Fit \(f^{full}\) only on the confirmed \(D_{pred}\); generate deterministic engine-level OOF predictions excluding each scored engine and all its rows/windows.
+4. Fit \(f^{full}\) only on the confirmed \(D_{pred}\); generate deterministic engine-level OOF predictions excluding each scored engine and all its rows/windows. Record exact OOF training-engine IDs/counts, fold assignments and artifact lineage. The fold-to-\(p^{cf}\) mapping on \(D_{shift}\) is deterministic and uses the same training-engine-count convention as OOF training predictions.
 5. Train the value estimator and branch targets from \(D_{pred}\) OOF data only. Use \(D_{tune}\) only for permitted calibration/tuning, then freeze predictor, comparator, estimator, state grid, continuation, post-reply rule, backoff, policy, settings and reporting family.
 6. Obtain separate ENG clearance and researcher authorization for one-time \(D_{shift}\) opening. Run once; do not refit, retune, rebin, reallocate, retry or use \(D_{shift}\) for selection.
 7. Only after A1c and all structural/mandatory-reporting requirements pass, obtain separate ENG and researcher \(D_{test}\) clearance and execute the frozen paired evaluation.
@@ -956,7 +956,7 @@ The action-value minimisation is deterministic. If estimates are equal within a 
 
 D-012 approves deterministic tie-breaking. The numerical tie tolerance remains an unlocked preregistration parameter. This tie-break does not add a continuous byte-price penalty; it operates only when estimated warning losses are tied.
 
-Both urgency profiles are evaluated on every held-out engine. Statistical resampling is by engine, preserving the paired profile and policy outcomes for each sampled engine.
+Both urgency profiles are evaluated on every held-out engine and reported as paired per-engine outcomes. No statistical resampling is required for the adopted A1/B1 essential claims. If a separately justified optional diagnostic interval is used, resampling must cluster persistent engines and preserve paired profile/policy outcomes; it does not alter B1 eligibility.
 
 ---
 
