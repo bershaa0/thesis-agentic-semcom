@@ -2,25 +2,21 @@
 
 Updated: 2026-12-01
 
-**Current phase:** Phase 1 critical-correction gate closed; researcher Phase 2 authorisation pending.
-**Current specification:** proposal/agent_decision_models_v0.2.4.md plus normative proposal/agent_decision_models_v0.2.5_erratum.md.
+**Current phase:** Phase 2 — restricted development pipeline AUTHORISED by researcher; execution pending CDX.
+**Normative specification:** proposal/agent_decision_models_v0.2.4.md plus proposal/agent_decision_models_v0.2.5_erratum.md.
 **Verified RES input:** f1d529ae8b603e0c5ae5e6d4a5c83d57eeff8e30
 **Review branch:** eng/agent-decision-models-v0.2.3-review
 **PR #2 and #8:** open and unmerged.
 
-## Critical verification
-- [x] ENG-001 PASS: v0.2.5 restores max(original estimate minus replicate), consistent with simultaneous upper coverage and unchanged quantile/UCB.
-- [x] ENG-002 retains prior PASS; not reopened.
-- Report: handoffs/ENG_verify_ENG001_v0.2.5.md
+## Completed gates
+- Phase 0: approved methodological decisions recorded.
+- Phase 1: ENG-001 PASS in v0.2.5; ENG-002 prior PASS retained.
+- Researcher explicitly authorised restricted Phase 2 on 2026-12-01.
+- Authorisation record: handoffs/researcher_phase2_authorisation.md
 
-## Next owner: researcher
-Explicitly authorise or decline restricted Phase 2 development scope. CDX remains blocked until that decision. No final evaluation authorised.
+## Next owner: CDX
+Implement only ROADMAP Phase 2 and the ENG provisional contract as superseded by the verified erratum and authorisation record. Use a dedicated branch and PR. Produce handoffs/CDX_development_pipeline_report.md; return to ENG for review. No execution has started through this handoff.
 
-## Deferred roadmap gates
-- ENG-003: support-aware V0 before request-value branch implementation.
-- ENG-004: zero-scored-engine C_mass before independent-validation lock/run.
-- ENG-005: persistent-engine clustering before Phase 3 allocation/precision analysis.
-Section 4.7.6 was outside this verification.
-
-## Preservation
-D-005–D-012 and D-015 approved; D-014 principle-only; D-013 dormant/unapproved. Historical specifications, decision log, frozen choices, numerical parameters and Python unchanged. PREREG unchanged and unlocked. No broad review or further revision initiated.
+## Deferred gates and boundaries
+ENG-003 gates request-value/V0 implementation; ENG-004 gates independent calibration-mass implementation/lock/run; ENG-005 gates Phase 3 allocation/precision analysis. Section 4.7.6 remains outside ENG-001 clearance.
+No D_pred/D_shift allocation, unapproved research parameters, D_shift inspection, outer-test selection/evaluation, D-013 activation or frozen-choice changes. PREREG remains unlocked. Phase 2 exit requires tests, auditable lineage/replay and ENG sign-off; later phases are not authorised.
