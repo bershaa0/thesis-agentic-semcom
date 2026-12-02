@@ -1,0 +1,9 @@
+# ENG S1 correction 1 — independent static assessment
+Reviewed implementation f7ead82ebe254944482f88f7ef5fd88d1eba0e51; original review c7c8f22689c6669c1ef0b2d8a20493cde6cba2c2; contract a2ae4bfe779318035faed7ec7b5be7a9956f9aef.
+Static closure of original findings (not execution acceptance):
+- C01 CLOSED: s1_pilot.py:88–104 passes bytes_per_100, not rate per cycle; unchanged manager divides by 100. test_s1_pilot.py:102 checks both profiles, refill, push/pull and cap.
+- C02 CLOSED for original reported paths: s1_control.py:350–455 process-local authorization, guarded stage abort and quarantine; tools/s1_controller.py:171–255 guards staging/launch and requires exact anchored stopped launch for cleanup. test_s1_control.py:76 and test_s1_noninterference.py:216,254,267,375 target preflight, restart, cleanup and uncertainty.
+- M01 CLOSED for original reported paths: s1_pilot.py:347 validates rebuilt report; s1_control.py:510 terminal seal binds validated result and durable pair; tools/s1_controller.py:257–290 validates actual harvest before seal. test_s1_pilot.py:139 and test_s1_noninterference.py:138,284,391 target fabricated payload and durability.
+- M02 CLOSED for original reported paths: s1_control.py:552–707 enforces original schedule/candidate binding, six ordered separately signed stages including PREREG, one-use shift receipt and signed completion, five-fold seal and separate ENG/researcher final signatures; s1_scope.py:280 original plan binder. test_s1_control.py:215,240,258 exercise mock authorization and substitution.
+- M03 CLOSED statically: test_s1_noninterference.py:326 earlier sealed fold-0 outcomes vary while target fold-1 scientific output is compared; aggregate STOP denial included.
+Independent runtime acceptance pending; no previous 42 tests credited. Physical O01–O16 NOT_RUN, operational B2 UNVERIFIED. No real data or deployment authorized.
