@@ -1,0 +1,7 @@
+Exact GitHub pin f7ead82ebe254944482f88f7ef5fd88d1eba0e51
+configs/s0_synthetic_fixture.json 69bc2ff9f37d8f78667a680a1e0d8551345c68b2
+configs/s1_prospective_settings.json c1c8b3edc67bf0de134756de31bfcad83cffb0bd
+handoffs/CDX_phase_2_correction_constraints.txt 32ae0ab879ef2af4a22934b973be68900dad7f70
+operational/s1/README.md be1146c4bc0aa116f779a5c56da07ccb11346d01
+operational/s1/build_guest_base.sh 80795d073d10dd3f3f530f345d45501c88c268a1
+All five match uploaded manifest; remaining 42 pending. Local archive identity checks previously reported, not repeated here.
