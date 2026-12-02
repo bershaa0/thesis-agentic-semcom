@@ -4,7 +4,7 @@ Updated: 2026-12-02
 
 **Current methodology:** A1+B1 formally adopted; authoritative v0.3.0 unchanged.
 **S0:** FORMALLY CLOSED by researcher, accepted code 5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f; all ten findings closed; B5 PASS; B2 synthetic logical PASS only.
-**Current phase:** S1 scientific settings preparation — proposal published; researcher decisions and ENG preparation pending. S1 release NOT AUTHORIZED.
+**Current phase:** S1 final scientific decision package — proposal and bounded addendum published; consolidated researcher approval pending; ENG operational preparation complete, actual audit pending. S1 release NOT AUTHORIZED.
 **Execution readiness:** INCONCLUSIVE.
 **PREREG:** UNLOCKED. **D-013:** DORMANT / UNAPPROVED. **Phase 3B:** NOT AUTHORIZED.
 
@@ -15,7 +15,7 @@ Updated: 2026-12-02
 - S1 proposal: proposal/phase3a_S1_scientific_settings_proposal_v0.1.md. Count templates and candidate settings are inactive recommendations only, not allocation or approval. No empirical evidence generated. Influence anchors require independent researcher interpretability judgment, not capacity-based approval.
 
 ## Next gate
-PLANNER coordinates consolidated researcher settings decision and ENG operational B2 audit preparation. Resolve real-pilot adapter/contract, sealed evaluation-key binding without protected metadata, prospective replay settings and coverage/arithmetic interface verification before separate release. No S1 data access authority follows from this proposal. Actual lawful reserve evidence, S_plan, immutable manifest, final fit, one-time shift validation and separate test clearance remain future gates.
+PLANNER coordinates consolidated researcher settings decision using proposal/phase3a_S1_final_scientific_decision_addendum_v0.1.md (dced803fc6dd2f601f7a0fa61272ef41685c43ed). Addendum proposes exact prospective replay, applicability, influence alternatives and reconciles overlapping pilot training subsets disjoint from common H; all inactive. ENG operational preparation at 3b57b8beb3ebe9cb859d48a3def830fafde2c3e7 complete; actual operational B2 UNVERIFIED. Resolve real-pilot adapter/contract, sealed evaluation-key binding without protected metadata, replay traceability and coverage/arithmetic interface verification, host/custodian approval and independent O01–O16 PASS before separate custody and S1 release. No S1 data access authority follows from this proposal. Actual lawful reserve evidence, S_plan, immutable manifest, final fit, one-time shift validation and separate test clearance remain future gates.
 
 ## Boundaries
 No code/test changes, real FD001 reads/hash/metadata inspection, actual allocation/IDs, empirical activation, experiments, pilot execution, PREREG lock or merges. No population skill certification, deployed bootstrap eligibility or statistical familywise protection. All historical records retained; no D-013 activation.
