@@ -1,0 +1,4 @@
+Exact pin f7ead82ebe254944482f88f7ef5fd88d1eba0e51
+tools/run_s1_pilot.py 457b76c7b48587fe6cfd6921cfd66e04714eee4a 457b76c7b48587fe6cfd6921cfd66e04714eee4a true
+tools/s1_controller.py aea7b9e00ec3d044f93777689b036522b677bed3 aea7b9e00ec3d044f93777689b036522b677bed3 true
+Cumulative 47/47 matched, zero mismatches; batches 01–10.
