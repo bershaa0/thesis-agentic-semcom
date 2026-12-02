@@ -1,0 +1,19 @@
+Independent guarded S0 batch 03; Python 3.13.5 pytest 9.2.0; exit 0.
+tests/test_phase2_replay.py::test_post_reply_masks_unaffordable_warning_and_terminal_cycle_is_observed PASSED
+tests/test_phase2_replay.py::test_pending_pushes_coalesce_and_send_latest_risk_when_affordable PASSED
+tests/test_phase2_replay.py::test_reply_clears_pending_push_and_updates_the_sender_reference PASSED
+tests/test_phase2_replay.py::test_oof_lineage_connects_to_development_branch_targets PASSED
+tests/test_phase2_replay.py::test_packet_round_trip_for_each_kind[risk_packet-0.1-None] PASSED
+tests/test_phase2_replay.py::test_packet_round_trip_for_each_kind[request-None-None] PASSED
+tests/test_phase2_replay.py::test_packet_round_trip_for_each_kind[reply-0.8-None] PASSED
+tests/test_phase2_replay.py::test_packet_round_trip_for_each_kind[alarm-None-None] PASSED
+tests/test_phase2_replay.py::test_packet_round_trip_for_each_kind[config-None-ok] PASSED
+tests/test_phase2_replay.py::test_paired_replay_requires_same_schema_even_with_equal_byte_counts PASSED
+tests/test_phase2_replay.py::test_maximum_silence_reason_is_traced PASSED
+tests/test_phase2_replay.py::test_budget_managers_isolate_engines_and_reject_inactive_events PASSED
+tests/test_s0_a1.py::test_A01_real_fixture_fit_uses_only_training_climatology_and_prefix_features PASSED
+tests/test_s0_a1.py::test_A01_paired_brier_weights_engines_before_rows PASSED
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[empty] PASSED
+S0 guard: 0 protected access attempts
+15 passed in 1.04s
+Cumulative exact ledger: S0 batches 01–03; 45/102 S0, 0/73 S1, 130 outstanding.
