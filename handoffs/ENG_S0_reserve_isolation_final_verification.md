@@ -6,7 +6,7 @@ Archive publication pin: 146e1b3ce977eea24087fbd0a29126b5aa0bc047
 Previous reviewed pin: 6fcd1fe6796e4db907c9dae79e4a1a98469bae53
 Previous ENG residual handoff: 808cc080024fbd520a32415778fb2836e98390ff.
 Normative v0.3.0: 09f81a6b2ad320ec99b3a8c07246a579554eb4c7; contract 8f264c4944f6c8710f947867c9412a67dfae5761; RES traceability PASS cdbe6bd1380092dc5afe4054e8ded68b61b5e549. Existing synthetic-only authorization and explicit researcher portable-archive transfer permission apply.
-VERDICT: CONDITIONAL. Archive integrity PASS, exact source/test identity PASS, R-01/M-01 reserve-isolation residual CLOSED by bounded independent source review, R-02 closure preserved. No substantive source defect remains identified within scope. Independent Python execution BLOCKED; B5 conditional recommendation, not independently executed acceptance. B2 synthetic logical PASS at source review, operational UNVERIFIED. S0 closure recommended subject to explicit disposition of independent execution limitation; empirical readiness INCONCLUSIVE. No empirical authorization.
+VERDICT: PASS — independent synthetic compatibility reproduction successful. Archive integrity PASS, exact source/test identity PASS (32/32), all ten original findings CLOSED, R-01/M-01 reserve isolation and R-02 fairness CLOSED. B5 PASS recommendation; B2 synthetic logical PASS, operational UNVERIFIED. S0 closure RECOMMENDED pending explicit researcher approval. Empirical readiness INCONCLUSIVE. No empirical authorization. Python 3.13.5 with pinned dependencies reproduces the suite; identical Python 3.12.14 environment reproduction not performed.
 
 ## T1 Archive integrity — PASS
 
@@ -54,8 +54,8 @@ All rows exact byte matches to pinned GitHub files.
 | tests/test_splits.py | e20aff568f352b52df2688093e5d5f21fbeff90e6a80cea83487544917ce38f5 |
 | tools/run_s0_checks.py | f161eb79a5f4bbf9decd7378f006acbeabdad30a5b5e8ac3d1ae63e7d0f5bbd5 |
 
-## T2 Environment and transfer — not equivalent; execution blocked
-Runtime probe transcript (environment-only, not project execution; no project source loaded):
+## T2 Historical environment and transfer blockers — resolved for compatibility reproduction
+Historical runtime probe transcript (environment-only, not project execution; no project source loaded):
 ```text
 Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
 pip 25.1.1 from /opt/pyvenv/lib/python3.13/site-packages/pip (python 3.13)
@@ -97,7 +97,7 @@ ERROR: Could not find a version that satisfies the requirement numpy==2.5.5 (fro
 ERROR: No matching distribution found for numpy==2.5.5
 offline install status=1
 ```
-Fresh temporary environment removed after probe. No source or tests modified. No established exact pinned environment. A compatibility environment may be possible using available installed packages if verified archive can be transferred into a separately isolated synthetic workspace; no such run occurred. No claim all installation routes impossible. No new dependency decisions.
+Fresh temporary environment removed after probe. No source or tests modified. At that earlier stage no pinned environment had been established and no compatibility run had occurred. The later uploaded CP313 bundle resolved the compatibility execution blocker as recorded in T3; exact CP312 reproduction remains unperformed. No claim all installation routes impossible. No new dependency decisions.
 
 Actual environment-only dependency check:
 ```text
@@ -106,22 +106,40 @@ WARNING: The directory '/home/oai/.cache/pip' or its parent directory is not own
 moviepy 2.2.1 has requirement pillow<12.0,>=9.2.0, but you have pillow 12.3.0.
 exit status 1
 ```
-This existing unrelated global environment conflict is not thesis dependency failure; the isolated project-specific check was not executed.
+This existing unrelated global environment conflict is not thesis dependency failure; the isolated project-specific check was not executed at that earlier stage; the later isolated check is clean.
 
-Boundary incident: initial general attachment-discovery command ls -la /mnt/data incidentally displayed filenames/sizes/timestamps of pre-existing FD001 files. This was an avoidable metadata exposure in conflict with the restriction; no individual protected file metadata command, contents, hashing, copying or use followed. Subsequent execution-environment probes were confined to /tmp. No project suite ran against that mount. Do not equate CDX zero guard attempts with an independent zero-access certification.
+Boundary incident: initial general attachment-discovery command ls -la /mnt/data incidentally displayed filenames/sizes/timestamps of pre-existing FD001 files. This was an avoidable metadata exposure in conflict with the restriction; no individual protected file metadata command, contents, hashing, copying or use followed. Subsequent execution-environment probes were confined to /tmp. No project suite ran against that mount. This historical metadata incident is separate from the later successful isolated execution, which recorded zero protected access attempts during the audited suite. That guard result is not operational OS-level B2 certification.
 
-## T3 Independent execution — BLOCKED
-Audited exact tools/run_s0_checks.py, unchanged digest, ten explicit test modules, four intentional historical deselections (two parametrizations of canonical-loader truncated-trajectory test, canonical reader, real training-file identity). Named-file open audit and canonical loader block retained; not OS security boundary. Inspected changed tests and inherited entrypoint restrictions; generated fixtures only in selected scope.
-No direct byte-transfer mechanism into Python runtime succeeded. Do not manually reconstruct unverified source or execute from raw project mounts. Verified archive contents were decompressed in connector memory only, not extracted to Python workspace. No actual project-specific pytest or pip check, exact reproduction or compatibility execution. Full independent project runtime transcript unavailable because no execution occurred. CDX's exact-commit transcript reports:
+## T3 Independent execution — PASS (compatibility reproduction)
+The researcher supplied the actual previously verified source ZIP and CP313 wheel ZIP as direct attachments after the earlier Git DNS and LFS binary-transfer failures. During the completed independent execution, source archive SHA-256 matched 0048dfba1a29c66d1273124c64aad5953a9cee016f7d514073feaf6b5a55391b and CP313 wheel archive SHA-256 matched the Git LFS object 8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105 at dcd92d3ca98776ab3fbb503028c7f664f81c7133. A fresh isolated virtual environment installed the supplied pinned dependencies offline. The original audited tools/run_s0_checks.py executed without source/test/settings changes. Ten explicitly allowed test modules; four intentional historical deselections (two parametrizations of canonical-loader truncated-trajectory test, canonical reader, real training-file identity). Named-file open audit and canonical loader block retained; not OS security boundary.
+
+Full original execution and environment transcripts published verbatim:
+- [ENG_S0_cp313_execution.txt](artifacts/ENG_S0_cp313_execution.txt), SHA-256 58cfc148c46fe43bf950de767d8dcae34b27e34b960a09df75f71435b2877277, Git blob 76aa8bf9b38b460a18856bcb9d210b58dc8a4b3c.
+- [ENG_S0_cp313_environment.txt](artifacts/ENG_S0_cp313_environment.txt), SHA-256 3b44cac7e019789d9c71a16a2e6afacba184a779e608775c2c0ab2957e094d20, Git blob a35376c9e1f8380f0ac73a59dc89808581715af8.
+Both local transcript files were reopened for this publication-only assignment; Git blob identities computed directly from the saved originals match the committed evidence.
+
 | Measure | CDX report | ENG independent |
-|---|---:|---|
-| Collected | 106 | Not executed |
-| Passed | 102 | Not executed |
-| Deselected | 4 | Not executed |
-| Failed | 0 | Not executed |
-| Protected attempts | 0 | Not measured |
-| Project pip check | clean | Not executed |
-Archive SHA and source identity verification independently established, not runtime provenance. To resolve execution limitation, a directly materializable ZIP upload into a separate synthetic-only runtime is needed, plus an available compatible Python/dependency environment or explicit compatibility-test label. No additional source correction requested.
+|---|---:|---:|
+| Collected | 106 | 106 |
+| Passed | 102 | 102 |
+| Deselected | 4 | 4 |
+| Failed | 0 | 0 |
+| Protected attempts | 0 | 0 |
+| Project pip check | clean | clean |
+| Runner exit status | successful | 0 |
+
+Actual recorded result:
+```text
+$ python -m pip check
+No broken requirements found.
+collected 106 items / 4 deselected / 102 selected
+S0 guard: 0 protected access attempts
+====================== 102 passed, 4 deselected in 32.14s ======================
+Runner exit status: 0
+Post-execution verification: 32/32 original files unchanged.
+```
+Environment: Linux 6.18.64 x86_64, glibc 2.41, Python 3.13.5 (GCC 14.2.0), pip 25.0.1, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, pytest 9.2.0, scipy 1.18.1, matplotlib 3.11.2, PyYAML 6.0.4. Full installed package inventory in the environment transcript. Pinned dependencies matched; interpreter differs from CDX Python 3.12.14. Successful independent compatibility reproduction, NOT identical-environment reproduction. Source import path and post-run 32/32 unchanged verification recorded in environment transcript.
+The two distinct-partition reserve-isolation regressions, five-fold acceptance integration, failed prerequisite/coverage regressions and all R-02 fairness regressions passed. The earlier transfer and dependency blockers are resolved for this synthetic compatibility execution. No new test, source review or environment investigation was repeated during this publication assignment.
 
 ## T4 Narrow reserve-isolation review — CLOSED (static)
 Compared prior pin 6fcd1fe6 to exact pin 5fbc74a: five source files and one test file modified, prior report/state documentation also changed. Read prior ENG residual report, CDX correction report and normative §4.9 lines 637–638, contract lines 45–46 and recorded authorization. No unrelated closed finding reopened.
@@ -131,10 +149,10 @@ Compared prior pin 6fcd1fe6 to exact pin 5fbc74a: five source files and one test
 4. s0_workflow.py:148–164 and 218–246: final predictor/tune headers only before fit authorization; actual final fit and tune verification after immutable confirmation and recorded separate approval. s0_training.py:140–158 verifies final pred reserve projection matches precommitted reserve fingerprint before fitting. s0_replay.py:180–210 requires BoundFits and retained inner lineage for full candidate OOF. Full final OOF and B1 matching/ranking preserved.
 5. tests/test_s0_corrections.py:554–585 negative regression genuinely uses distinct candidate partitions, reserve strict subset, moved inspected engine and substituted reserve. Instruments records/endpoints to fail if invalid search reads anything, checks no ledger events. 588 onward positive strict-reserve test instruments reads and ledger order, first candidate INCONCLUSIVE, later PASS; only reserve IDs read during prospective stage, no previously excluded engine 7 accessed, full final selected pred including engine 8 accessed only after manifest confirmation and fit authorization. Rejects reordered/expanded search and wrong manifest. Directly closes previous counterexample without imposing reserve=pred.
 6. Existing five-fold acceptance test at 334 onward, failed prerequisite, negative Brier/coverage tests and R-02 cases remain in suite; actual source path ShiftResult.passes still requires coverage AND strict negative score, separate clearance and ledger result binding preserved. Budget-matched allowance checks and labelled information_reference preserved. No directly affected substantive regression identified.
-R-01 and R-02 CLOSED at static verification. Test assertions inspected, CDX results corroborative, not independently executed. No new methodology, allocation or empirical settings. Logical fixture-level controls do not establish OS or human operational security.
+R-01 and R-02 were CLOSED at the prior static verification; the subsequent independent compatibility suite recorded PASS for the corresponding regressions. No new methodology, allocation or empirical settings. Logical fixture-level controls do not establish OS or human operational security.
 
-## T5 Original findings and final recommendation
-| Finding | Final static disposition |
+## T5 Original findings and final acceptance recommendation
+| Finding | Final disposition |
 |---|---|
 | C-01 | CLOSED |
 | C-02 | CLOSED |
@@ -145,8 +163,8 @@ R-01 and R-02 CLOSED at static verification. Test assertions inspected, CDX resu
 | M-03 | CLOSED |
 | M-04 | CLOSED |
 | M-05 | CLOSED — synthetic logical scope only |
-| M-06 | CLOSED documentary/archive identity; independent runtime remains blocked |
-All ten original findings closed in bounded source review. No further CDX correction or broad review recommended. Archive integrity PASS. B5 CONDITIONAL acceptance recommendation because independent execution not reproduced; S0 closure recommended subject to explicit disposition of execution limitation; do not claim unconditional acceptance. B2 logical PASS within synthetic source review, operational UNVERIFIED; separate custody/process/filesystem/network/human noninterference audit remains mandatory before real-data release. Empirical readiness INCONCLUSIVE.
-Missing execution deliverables: actual independent project runtime results and full runtime transcript. Recovery attempts and boundary incident disclosed above. This handoff supersedes earlier ZIP-unavailable report on same branch. Branch creation returned HTTP 422 Reference already exists; recovered by comparing existing branch (same exact code/test ancestor, two documentation-only commits), reopening and updating the existing designated report/state rather than creating duplicate or replacing branch.
-No source modifications, real FD001 reads/hash, empirical activation, actual allocation, S1 release, PREREG lock, merges or Phase 3B authorization. PREREG unlocked; D-013 dormant.
-Permanent ENG completion protocol: commit required documentation, independently reopen files and verify exact branch SHA, disclose missing execution deliverables, return PLANNER. ENG STOP after verified publication.
+| M-06 | CLOSED — documentary/archive identity and independent compatibility execution verified |
+All ten original findings CLOSED with prior bounded static review and completed independent synthetic compatibility reproduction. Archive integrity PASS; 32/32 exact member identities and 32/32 original files unchanged after execution. B5 PASS recommendation. B2 synthetic logical PASS; operational UNVERIFIED. Separate custody/process/filesystem/network/human noninterference audit remains mandatory before real-data release. S0 closure RECOMMENDED pending researcher approval; this handoff is not approval itself. Empirical readiness INCONCLUSIVE. No further CDX correction or broad review recommended.
+Historical blockers and attachment-discovery metadata incident remain documented in T2. Successful isolated suite guard count is zero, distinct from the earlier incident; no protected contents, hashes, copying or use followed that incident. Identical Python 3.12.14 environment reproduction remains unperformed. No missing independent compatibility transcript deliverable remains. Earlier branch-creation conflict (HTTP 422 Reference already exists) was resolved by updating existing documentation; this publication continues on the designated branch.
+Publication-only assignment: full saved evidence and updated report/state committed and independently verified; no repeated tests, static review, environment investigation, source modifications, methodology changes, real FD001 access, empirical activation, actual allocation, S1 release, PREREG lock, merges or Phase 3B authorization. PREREG unlocked; D-013 dormant.
+Permanent ENG completion protocol: commit required documentation/evidence, verify exact branch SHA and committed files, disclose limitations, return PLANNER. ENG STOP after verified publication.
