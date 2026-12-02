@@ -1,15 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import replace
-from pathlib import Path
 import shutil
 
 import pytest
 
-from thesis_lab.s1_control import ExternalAnchor, Ledger, mock_later_clearance, verify_receipt
-from thesis_lab.s1_scope import identity, parse
+from thesis_lab.s1_control import ExternalAnchor, Ledger, MOCK_STAGES, MockLaterStages, verify_receipt
+from thesis_lab.s1_scope import identity, parse, sha
 
-from test_s1_scope import (approvals_for, fixture_scope, generated_rows, ledger_for, open_fixture,
+from test_s1_scope import (approvals_for, fixture_scope, generated_rows, generated_science, ledger_for, open_fixture,
                            request_for, signing)
 
 
@@ -67,10 +66,10 @@ def test_O10_concurrency_consumes_only_once_and_anchor_precedes_launch(tmp_path,
         ledger.launch_once(receipts[0], {"fold": 0}, seal)
     with pytest.raises(PermissionError):
         ledger.record_terminal(request, "SEALED", "a"*64)
-    ledger.start_harvest(request)
-    ledger.record_terminal(request, "SEALED", "a"*64)
+    ledger.start_harvest(receipts[0])
+    ledger.record_terminal(request, "STOP")
     with pytest.raises(PermissionError):
-        ledger.start_harvest(request)
+        ledger.start_harvest(receipts[0])
 
 
 @pytest.mark.parametrize("step", ["before-consume", "after-consume", "after-launch", "after-harvest"])
@@ -86,16 +85,20 @@ def test_O11_restart_irreversible_stop_no_replacement_or_foreign_feedback(tmp_pa
         seal = seal_generated_input(ledger, receipt, {"fold": 0})
         ledger.launch_once(receipt, {"fold": 0}, seal)
     if step == "after-harvest":
-        ledger.start_harvest(first)
+        ledger.start_harvest(receipt)
     restart = Ledger(ledger.path, ledger.anchor, trust, signers["custodian"])
     # Restart exposes only locally reconcileable scopes, never a new guest grant.
     assert bool(restart.reconcile()) == bool(receipt)
     if receipt is not None:
         with pytest.raises(PermissionError):
             restart.launch_once(receipt, {"fold": 0}, {})
-    with pytest.raises(PermissionError):
-        restart.start_harvest(first)
-    restart.record_terminal(first, "STOP")
+    if step == "before-consume":
+        with pytest.raises(PermissionError):
+            restart.consume_once(first, approvals)
+    else:
+        with pytest.raises(PermissionError):
+            restart.start_harvest(receipt)
+        restart.record_terminal(first, "STOP")
     assert restart.seal_study()["status"] == "STOP"
     with pytest.raises(PermissionError):
         restart.consume_once(first, approvals)
@@ -139,61 +142,133 @@ def test_O10_missing_independent_anchor_reply_prevents_release(tmp_path, signing
         ledger.reconcile()
 
 
-def mock_chain():
-    return {"manifest": "a"*64, "fit": "b"*64, "artifact": "c"*64, "prereg": "d"*64, "test": "e"*64,
-            "shift": [{"fold": fold, "mean": {"numerator": -1, "denominator": 10}, "coverage": True,
-                       "report": True, "b1": "valid-reference-only"} for fold in range(5)]}
+@pytest.fixture(scope="module")
+def sealed_mock_study(tmp_path_factory):
+    from thesis_lab.s1_control import OfflineAnchor
+
+    directory = tmp_path_factory.mktemp("mock-chain")
+    keys = signing.__wrapped__(directory)
+    targets = []
+    for fold in range(5):
+        config, schedule = fixture_scope(fold)
+        rows, ends = generated_rows(schedule.reserve)
+        targets.append((config, schedule, rows, ends, request_for(config, schedule, rows, ends)))
+    ledger = ledger_for(directory / "auth", *keys, [t[-1] for t in targets])
+    for fold, target in enumerate(targets):
+        assert generated_science(directory / f"fold-{fold}", ledger, keys, target)["science"]["selected"] == 40
+    return ledger, keys, targets
 
 
-def mock_approvals(chain, signers):
-    return [signers[role].sign(purpose, identity(chain)) for role, purpose in (
-        ("researcher", "manifest-confirmation"), ("researcher", "fit-approval"),
-        ("eng", "shift-clearance"), ("researcher", "shift-release"), ("researcher", "test-clearance"),
-    )]
+@pytest.fixture
+def mock_study(tmp_path, sealed_mock_study):
+    from thesis_lab.s1_control import OfflineAnchor
+
+    original, keys, targets = sealed_mock_study
+    path = tmp_path / "host.sqlite"
+    anchor = OfflineAnchor(tmp_path / "independent", keys[0]["anchor"], keys[1])
+    shutil.copyfile(original.path, path)
+    path.chmod(0o600)
+    shutil.copyfile(original.anchor.path, anchor.path)
+    ledger = Ledger(path, anchor, keys[1], keys[0]["custodian"])
+    return MockLaterStages(ledger), keys[0], targets
+
+
+def step(stages, signers, request, name, value):
+    role = dict(MOCK_STAGES)[name]
+    payload = stages.approval_payload(request, name, value)
+    envelope = signers[role].sign(f"mock-{name}", payload)
+    return stages.authorize(request, name, value, envelope)
+
+
+def begin_mock(stages, signers, target, *, omit=None):
+    config, schedule, _, _, request = target
+    plan = schedule.candidates[0].shift
+    manifest = stages.bind_plan(request, config, schedule, plan)
+    rows, ends = generated_rows(plan.engines)
+    release = identity([sha(rows), sha(ends)])
+    values = (manifest, "b"*64, "c"*64, "d"*64, "e"*64, release)
+    for (name, _), value in zip(MOCK_STAGES, values):
+        if name == omit:
+            return request
+        step(stages, signers, request, name, value)
+    return request, config, schedule, plan, rows, ends
+
+
+def complete_mock(stages, signers, scope, **changes):
+    ticket = stages.consume_shift(scope[0])
+    with pytest.raises(PermissionError):
+        stages.consume_shift(scope[0])
+    observed = {"mean": {"numerator": -1, "denominator": 10}, "coverage": True,
+                "report": True, "b1": "valid-reference-only"} | changes
+    request, *inputs = scope
+    evidence = stages.shift_evidence(request, ticket, *inputs, **observed)
+    envelope = signers["custodian"].sign("mock-shift-result", evidence)
+    with pytest.raises(PermissionError):
+        stages.complete_shift(request, "f"*64, *inputs, envelope, **observed)
+    stages.complete_shift(request, ticket, *inputs, envelope, **observed)
+    with pytest.raises(PermissionError):
+        stages.complete_shift(request, ticket, *inputs, envelope, **observed)
 
 
 @pytest.mark.parametrize("failure", ["manifest", "fit", "prereg", "short", "mean", "coverage", "report",
                                      "b1", "test-clearance", "empirical"])
-def test_O14_mock_later_gate_has_no_empirical_route(signing, failure):
-    signers, trust = signing
-    chain = mock_chain()
-    assert mock_later_clearance("synthetic-audit", chain, mock_approvals(chain, signers), trust) == identity(chain)
-    mode = "synthetic-audit"
-    if failure in ("manifest", "fit", "prereg"):
-        del chain[failure]
-    elif failure == "short":
-        chain["shift"].pop()
-    elif failure == "mean":
-        chain["shift"][0]["mean"] = {"numerator": 0, "denominator": 1}
-    elif failure == "b1":
-        chain["shift"][0]["b1"] = "invalid"
-    elif failure == "empirical":
-        mode = "empirical-pilot"
-    elif failure != "test-clearance":
-        chain["shift"][0][failure] = False
-    approvals = mock_approvals(chain, signers)
-    with pytest.raises(PermissionError):
-        mock_later_clearance(mode, chain, approvals[:-1] if failure == "test-clearance" else approvals, trust)
+def test_O14_mock_later_gate_has_no_empirical_route(mock_study, failure):
+    stages, signers, targets = mock_study
+    if failure == "empirical":
+        stages.ledger.signer = replace(stages.ledger.signer, mode="empirical-pilot")
+        with pytest.raises(PermissionError):
+            MockLaterStages(stages.ledger)
+    elif failure in {"manifest", "fit", "prereg"}:
+        request = begin_mock(stages, signers, targets[0], omit=failure)
+        with pytest.raises(PermissionError):
+            step(stages, signers, request, "shift-release", "a"*64)
+        with pytest.raises(PermissionError):
+            stages.consume_shift(request)
+    elif failure == "test-clearance":
+        # A researcher envelope cannot stand in for the independent ENG envelope.
+        sign = signers["researcher"].sign("mock-test-clearance", {"seal": "a"*64})
+        with pytest.raises(PermissionError):
+            stages.consume_test("a"*64, sign, sign)
+    else:
+        change = {"mean": {"numerator": 0, "denominator": 1}, "b1": "invalid"}.get(failure, False)
+        complete_mock(stages, signers, begin_mock(stages, signers, targets[0]),
+                      **({failure: change} if failure != "short" else {}))
+        with pytest.raises(PermissionError):
+            stages.seal()
 
 
-def test_O14_five_complete_generated_runs_permit_one_mock_test(tmp_path, signing):
-    signers, trust = signing
-    requests = requests_for()
-    ledger = ledger_for(tmp_path / "host", signers, trust, requests)
-    chain = mock_chain()
-    approvals = mock_approvals(chain, signers)
+def test_O14_five_complete_generated_runs_permit_one_mock_test(mock_study):
+    stages, signers, targets = mock_study
+    for target in targets:
+        complete_mock(stages, signers, begin_mock(stages, signers, target))
+    seal = stages.seal()
+    eng = signers["eng"].sign("mock-test-clearance", {"seal": seal})
+    researcher = signers["researcher"].sign("mock-test-clearance", {"seal": seal})
     with pytest.raises(PermissionError):
-        ledger.consume_mock_test(chain, approvals)
-    for k, request in enumerate(requests):
-        release = approvals_for(request, signers)
-        ledger.authorize(request, release)
-        receipt = ledger.consume_once(request, release)
-        descriptor = {"fold": k}
-        seal = seal_generated_input(ledger, receipt, descriptor)
-        ledger.launch_once(receipt, descriptor, seal)
-        ledger.start_harvest(request)
-        ledger.record_terminal(request, "SEALED", identity({"generated": k}))
-    assert ledger.seal_study()["status"] == "REPORT_ONLY"
-    assert ledger.consume_mock_test(chain, approvals) == identity(chain)
+        stages.consume_test("a"*64, eng, researcher)
     with pytest.raises(PermissionError):
-        ledger.consume_mock_test(chain, approvals)
+        stages.consume_test(seal, eng, eng)
+    with pytest.raises(PermissionError):
+        stages.seal()
+    assert stages.consume_test(seal, eng, researcher) == seal
+    with pytest.raises(PermissionError):
+        stages.consume_test(seal, eng, researcher)
+
+
+def test_M02_reject_substituted_original_plan_and_stale_fit(mock_study):
+    stages, signers, targets = mock_study
+    config, schedule, _, _, request = targets[0]
+    plan = schedule.candidates[0].shift
+    with pytest.raises(PermissionError):
+        stages.bind_plan(request, config, schedule, schedule.candidates[1].shift)
+    different = replace(plan, engines=tuple(reversed(plan.engines)))
+    with pytest.raises(PermissionError):
+        stages.bind_plan(request, config, schedule, different)
+    manifest = stages.bind_plan(request, config, schedule, plan)
+    stale = stages.approval_payload(request, "fit", "b"*64)
+    step(stages, signers, request, "manifest", manifest)
+    with pytest.raises(PermissionError):
+        stages.authorize(request, "fit", "b"*64, signers["researcher"].sign("mock-fit", stale))
+    step(stages, signers, request, "fit", "b"*64)
+    with pytest.raises(PermissionError):
+        step(stages, signers, request, "fit", "b"*64)

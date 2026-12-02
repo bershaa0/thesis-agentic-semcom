@@ -277,10 +277,14 @@ class CertifiedReservePackage:
         return validate_rows(self.rows_bytes, self.endpoints_bytes, schedule.reserve)
 
 
-def protected_mock_bind(plan, row_bytes, endpoints_bytes, config):
+def protected_mock_bind(plan, row_bytes, endpoints_bytes, config, *, schedule):
     """Generated future-stage interface demonstration with no empirical implementation."""
     if config.mode != "synthetic-audit" or type(plan) is not ProtectedEvalPlan:
         raise PermissionError("future protected binding is synthetic only")
+    verify_schedule(config, schedule)
+    original = next((candidate.shift for candidate in schedule.candidates if candidate.size == plan.candidate), None)
+    if plan != original:
+        raise PermissionError("protected plan differs from the original schedule")
     if (plan.role != "shift" or plan.eligibility != ELIGIBILITY
             or plan.minimum_engines != 16 or plan.class_breadth != "ceil(m/2)"
             or len(integer_ids(plan.engines)) != 60 - plan.candidate

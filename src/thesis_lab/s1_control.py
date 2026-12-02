@@ -231,6 +231,39 @@ class ExternalAnchor:
         return acknowledgment
 
 
+def _sync_result_pair(directory, result_digest, manifest_bytes):
+    """Match and synchronize immutable result files and their directory before the ledger."""
+    from hashlib import file_digest
+    import stat
+
+    root = Path(directory)
+    if root.resolve() != root.absolute():
+        raise PermissionError("sealed directory may not use a symlink")
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        if os.fstat(fd).st_mode & 0o077:
+            raise PermissionError("sealed directory must be private")
+        for name, check in (
+            ("result.json", lambda stream: file_digest(stream, "sha256").hexdigest() == result_digest),
+            ("sealed.json", lambda stream: stream.read() == manifest_bytes),
+        ):
+            with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd), "rb") as stream:
+                info = os.fstat(stream.fileno())
+                if (not stat.S_ISREG(info.st_mode) or info.st_mode & 0o277 or info.st_nlink != 1
+                        or not check(stream)):
+                    raise PermissionError(f"unsealed or substituted output {name}")
+                os.fsync(stream.fileno())
+        os.fsync(fd)
+        # Persist creation of the sealed directory itself.
+        parent = os.open(root.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent)
+        finally:
+            os.close(parent)
+    finally:
+        os.close(fd)
+
+
 class Ledger:
     """Host-private append-only event chain. An anchor mismatch is an irreversible stop."""
 
@@ -240,7 +273,8 @@ class Ledger:
         self.path, self.anchor, self.trust, self.signer = Path(path), anchor, trust, custodian
         if custodian.mode == "empirical-pilot" and type(anchor) is not ExternalAnchor:
             raise PermissionError("empirical custody requires independent external anchor exchange")
-        self._live_consumed, self._live_launches = set(), set()
+        self._live_authorized, self._live_consumed, self._live_launches = set(), set(), set()
+        self.quarantine_path = self.path.with_suffix(".quarantine")
         self.path.touch(mode=0o600, exist_ok=True)
         if self.path.is_symlink() or self.path.stat().st_mode & 0o077:
             raise PermissionError("host ledger must be private")
@@ -283,6 +317,8 @@ class Ledger:
         with os.fdopen(os.open(self.path.with_suffix(".lock"), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
                                0o600), "r+b") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            if self.quarantine_path.exists():
+                raise PermissionError("ledger is quarantined")
             with self._transaction() as db:
                 events, previous = self._events(db)
                 check(events)
@@ -323,21 +359,99 @@ class Ledger:
                     or any(e.get("scope") == request.scope for e in events[1:])):
                 raise PermissionError("uncommitted, altered or already authorized run")
         self._act({"event": "authorize", "scope": request.scope, "approvals": identity(approvals)}, check)
+        self._live_authorized.add(request.scope)
 
     def consume_once(self, request, approvals):
         verify_approvals(request, approvals, self.trust)
         def check(events):
             local = [e for e in events if e.get("scope") == request.scope]
             terminal = [e for e in events if e["event"] == "terminal"]
-            if (local != [{"event": "authorize", "scope": request.scope, "approvals": identity(approvals)}]
+            if (request.scope not in self._live_authorized
+                    or local != [{"event": "authorize", "scope": request.scope, "approvals": identity(approvals)}]
                     or [e["fold"] for e in terminal] != list(range(request.fold))
                     or any(e["status"] == "STOP" for e in terminal)):
                 raise PermissionError("consume denied for replay, stop, or wrong fold order")
-        ack = self._act({"event": "consume", "scope": request.scope}, check, consume_scope=request.scope)
-        payload = {"scope": request.scope, "anchor": identity(ack), "approvals": identity(approvals)}
+        try:
+            ack = self._act({"event": "consume", "scope": request.scope}, check, consume_scope=request.scope)
+        except BaseException as error:
+            self._recover_failed_consume(request, error)
+            raise
+        self._live_authorized.discard(request.scope)
+        try:
+            payload = {"scope": request.scope, "anchor": identity(ack), "approvals": identity(approvals)}
+            receipt = {"request": asdict(request), "approvals": approvals, "anchor": ack,
+                       "consumed": self.signer.sign("S1-consumed", payload)}
+        except BaseException as error:
+            self.abort(request, error)
+            raise
         self._live_consumed.add(request.scope)
-        return {"request": asdict(request), "approvals": approvals, "anchor": ack,
-                "consumed": self.signer.sign("S1-consumed", payload)}
+        return receipt
+
+    def _local_events(self, request):
+        with self._transaction() as db:
+            events, _ = self._events(db)
+        if not events or events[0]["requests"][request.fold] != asdict(request):
+            raise PermissionError("unknown precommitted run")
+        return [event for event in events if event.get("scope") == request.scope]
+
+    def _recover_failed_consume(self, request, error):
+        try:
+            local = self._local_events(request)
+        except BaseException as problem:
+            # Unknown receipts cannot close or change a valid ledger. An
+            # uncertain anchor/transaction for a known live authorization can.
+            if request.scope in self._live_authorized:
+                self.abort(request, error)
+            return
+        if [event["event"] for event in local] == ["authorize"] and request.scope not in self._live_authorized:
+            self.abort(request, error)
+
+    def abort(self, request, error=None):
+        self._live_authorized.discard(request.scope)
+        self._live_consumed.discard(request.scope)
+        self._live_launches.discard(request.scope)
+        try:
+            local = self._local_events(request)
+            if not any(event["event"] == "terminal" for event in local):
+                self.record_terminal(request, "STOP")
+        except BaseException as problem:
+            if error is not None:
+                error.add_note(f"Ledger closure uncertain; quarantine required: {problem}")
+            try:
+                fd = os.open(self.quarantine_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o400)
+            except FileExistsError:
+                return
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(canonical({"scope": request.scope, "status": "QUARANTINE"}))
+                stream.flush()
+                os.fsync(stream.fileno())
+            fd = os.open(self.quarantine_path.parent, os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+
+    @contextmanager
+    def consumed_stage(self, receipt):
+        request = verify_receipt(receipt, self.trust)
+        try:
+            self._local_events(request)
+            yield request
+        except BaseException as error:
+            self.abort(request, error)
+            raise
+
+    def stop_for_cleanup(self, request, descriptor):
+        local = self._local_events(request)
+        if (request.descriptor != identity(descriptor)
+                or not any(event["event"] == "launch" and event["descriptor"] == request.descriptor
+                           for event in local)
+                or any(event["event"] == "terminal" and event["status"] != "STOP" for event in local)):
+            raise PermissionError("cleanup requires the exact anchored failed launch")
+        self.abort(request)
+        if not any(event["event"] == "terminal" and event["status"] == "STOP"
+                   for event in self._local_events(request)):
+            raise PermissionError("cleanup requires an anchored terminal STOP")
 
     def _live_input(self, receipt, descriptor):
         request = verify_receipt(receipt, self.trust)
@@ -381,7 +495,8 @@ class Ledger:
         self._live_launches.add(request.scope)
         return payload["iso"]
 
-    def start_harvest(self, request):
+    def start_harvest(self, receipt):
+        request = verify_receipt(receipt, self.trust)
         if request.scope not in self._live_launches:
             raise PermissionError("harvest requires a live launch; restart requires quarantine")
         def check(events):
@@ -389,24 +504,37 @@ class Ledger:
                 "authorize", "consume", "prepare-input", "input-sealed", "launch",
             ]:
                 raise PermissionError("one-use harvest denied")
-        self._act({"event": "harvest", "scope": request.scope}, check)
+        self._act({"event": "harvest", "scope": request.scope, "receipt": identity(receipt)}, check)
         self._live_launches.discard(request.scope)
 
-    def record_terminal(self, request, status, result=None):
-        if status not in {"SEALED", "STOP"} or (status == "SEALED") != (result is not None):
+    def record_terminal(self, request, status, result=None, *, validated=None, directory=None):
+        from .s1_pilot import ValidatedPilotResult
+
+        if status == "SEALED":
+            if type(validated) is not ValidatedPilotResult or directory is None:
+                raise PermissionError("sealed terminal requires verified scientific result and files")
+            payload = {**validated.seal_payload, "descriptor": request.descriptor}
+            if ((validated.scope, validated.config, validated.schedule, validated.reserve) !=
+                    (request.scope, request.config, request.schedule, request.data)
+                    or self.trust.verify(result, "custodian", request.mode, "S1-sealed-output") != payload):
+                raise PermissionError("sealed result manifest does not bind this run and validated evidence")
+            _sync_result_pair(directory, validated.result, canonical(result))
+            result = identity(result)
+        elif status != "STOP" or any(item is not None for item in (result, validated, directory)):
             raise ValueError("invalid terminal result")
-        if result is not None:
-            require_hash(result)
         def check(events):
             if not events or events[0]["requests"][request.fold] != asdict(request):
                 raise PermissionError("unknown terminal scope")
-            local = [e["event"] for e in events if e.get("scope") == request.scope]
-            if ("terminal" in local or (status == "SEALED" and local != ["authorize", "consume", "prepare-input",
-                                                           "input-sealed", "launch", "harvest"])
+            local = [e for e in events if e.get("scope") == request.scope]
+            transitions = [e["event"] for e in local]
+            if ("terminal" in transitions or (status == "SEALED" and (
+                    transitions != ["authorize", "consume", "prepare-input", "input-sealed", "launch", "harvest"]
+                    or local[-1]["receipt"] != validated.receipt))
                     or any(e["event"] == "terminal" and e["status"] == "STOP" for e in events)):
                 raise PermissionError("terminal transition requires fresh authorized result, or irreversible stop")
         self._act({"event": "terminal", "scope": request.scope, "fold": request.fold,
-                   "status": status, "result": result}, check)
+                   "status": status, "result": result,
+                   "selected": validated.selected if status == "SEALED" else None}, check)
 
     def seal_study(self):
         with self._transaction() as db:
@@ -419,42 +547,161 @@ class Ledger:
         return {"status": "REPORT_ONLY", "results": [e["result"] for e in terminal]}
 
 
-    def consume_mock_test(self, chain, approvals):
-        if self.signer.mode != "synthetic-audit":
-            raise PermissionError("future-stage execution disabled")
-        gate = mock_later_clearance(self.signer.mode, chain, approvals, self.trust)
+# These stages exist only in the generated demonstration. They expose no
+# executable fit, disk admission, held-out read or empirical release path.
+MOCK_STAGES = (
+    ("manifest", "researcher"),
+    ("fit", "researcher"),
+    ("artifact", "custodian"),
+    ("validation", "eng"),
+    ("prereg", "researcher"),
+    ("shift-release", "researcher"),
+)
+
+
+class MockLaterStages:
+    """Immutable generated-only approvals, shift completion and five-fold test gate."""
+
+    def __init__(self, ledger):
+        if ledger.signer.mode != "synthetic-audit":
+            raise PermissionError("future-stage demonstrations require synthetic custody")
+        self.ledger = ledger
+
+    @staticmethod
+    def _fold(events, scope):
+        return [event for event in events if event.get("mock_scope") == scope]
+
+    def _snapshot(self):
+        with self.ledger._transaction() as db:
+            events, _ = self.ledger._events(db)
+        return events
+
+    def _append(self, event, check):
+        def guarded(events):
+            if any(e["event"] == "terminal" and e["status"] == "STOP" for e in events):
+                raise PermissionError("aggregate terminal STOP")
+            check(events)
+        self.ledger._act(event, guarded)
+
+    def bind_plan(self, request, config, schedule, plan):
+        from .s1_scope import verify_schedule
+
+        verify_schedule(config, schedule)
+        if (request.mode != "synthetic-audit" or request.config != config.fingerprint
+                or request.schedule != schedule.fingerprint or request.fold != schedule.outer.fold_id
+                or plan not in tuple(candidate.shift for candidate in schedule.candidates)):
+            raise PermissionError("mock binding requires the exact original precommitted plan")
+        candidate = next(item for item in schedule.candidates if item.shift == plan)
+        manifest = identity({"scope": request.scope, "schedule": schedule.fingerprint, "candidate": candidate})
+        payload = {"event": "mock-plan", "mock_scope": request.scope, "fold": request.fold,
+                   "plan": identity(plan), "candidate": plan.candidate, "manifest": manifest}
         def check(events):
-            terminal = [e for e in events if e["event"] == "terminal"]
-            if ([e["fold"] for e in terminal] != list(range(5))
-                    or any(e["status"] != "SEALED" for e in terminal)
-                    or any(e["event"] == "mock-test" for e in events)):
-                raise PermissionError("future mock test grant requires complete seal and no prior consume")
-        self._act({"event": "mock-test", "gate": gate}, check)
-        return gate
+            term = next((e for e in events if e["event"] == "terminal" and e.get("scope") == request.scope), None)
+            if (not events or events[0]["requests"][request.fold] != asdict(request)
+                    or term is None or term["status"] != "SEALED" or term["selected"] != plan.candidate
+                    or self._fold(events, request.scope)):
+                raise PermissionError("mock plan requires a sealed selected S1 candidate and unique binding")
+        self._append(payload, check)
+        return manifest
 
+    def approval_payload(self, request, stage, value):
+        local = self._fold(self._snapshot(), request.scope)
+        if not local:
+            raise PermissionError("mock plan is not bound")
+        return {"scope": request.scope, "previous": identity(local[-1]), "stage": stage,
+                "value": require_hash(value)}
 
-def mock_later_clearance(mode, chain, approvals, trust):
-    """Demonstrate signed future-stage prerequisites using generated evidence only."""
-    from .s1_scope import rational
+    def authorize(self, request, stage, value, envelope):
+        roles = dict(MOCK_STAGES)
+        if stage not in roles:
+            raise PermissionError("unknown mock approval")
+        approval = self.approval_payload(request, stage, value)
+        if self.ledger.trust.verify(envelope, roles[stage], request.mode, f"mock-{stage}") != approval:
+            raise PermissionError("stale or substituted mock approval")
+        event = {"event": f"mock-{stage}", "mock_scope": request.scope, "approval": approval,
+                 "envelope": identity(envelope)}
+        def check(events):
+            local = self._fold(events, request.scope)
+            index = len(local) - 1
+            if (not 0 <= index < len(MOCK_STAGES) or MOCK_STAGES[index][0] != stage
+                    or identity(local[-1]) != approval["previous"]
+                    or (stage == "manifest" and value != local[0]["manifest"])
+                    or (stage == "prereg" and any(e["approval"]["value"] != value
+                                                  for e in events if e["event"] == "mock-prereg"))):
+                raise PermissionError("missing, substituted or out-of-order mock authorization")
+        self._append(event, check)
+        return identity(event)
 
-    if mode != "synthetic-audit":
-        raise PermissionError("no empirical S2/S3 execution paths")
-    if set(chain) != {"manifest", "fit", "artifact", "prereg", "shift", "test"}:
-        raise PermissionError("missing mock stage prerequisite")
-    for key in ("manifest", "fit", "artifact", "prereg", "test"):
-        require_hash(chain[key])
-    shifts = chain["shift"]
-    if tuple(item["fold"] for item in shifts) != tuple(range(5)) or any(
-        rational(item["mean"]) >= 0 or item["coverage"] is not True or item["report"] is not True
-        or item["b1"] not in {"complete", "valid-reference-only"} for item in shifts
-    ):
-        raise PermissionError("mock five-fold validation did not pass")
-    purposes = (("researcher", "manifest-confirmation"), ("researcher", "fit-approval"),
-                ("eng", "shift-clearance"), ("researcher", "shift-release"),
-                ("researcher", "test-clearance"))
-    if len(approvals) != len(purposes):
-        raise PermissionError("separate mock approvals are mandatory")
-    for signature, (principal, purpose) in zip(approvals, purposes):
-        if trust.verify(signature, principal, mode, purpose) != identity(chain):
-            raise PermissionError("mutated mock chain")
-    return identity(chain)
+    def consume_shift(self, request):
+        events = self._fold(self._snapshot(), request.scope)
+        if [e["event"] for e in events] != ["mock-plan", *(f"mock-{name}" for name, _ in MOCK_STAGES)]:
+            raise PermissionError("shift requires every independent approval, once")
+        event = {"event": "mock-shift-consume", "mock_scope": request.scope,
+                 "release": identity(events[-1]), "plan": events[0]["plan"],
+                 "artifact": events[3]["approval"]["value"], "data": events[-1]["approval"]["value"]}
+        def check(current):
+            if self._fold(current, request.scope) != events:
+                raise PermissionError("shift already consumed or approvals changed")
+        self._append(event, check)
+        return identity(event)
+
+    def shift_evidence(self, request, ticket, config, schedule, plan, rows, ends, *, mean, coverage, report, b1):
+        from .s1_scope import protected_mock_bind, rational
+
+        local = self._fold(self._snapshot(), request.scope)
+        if (not local or local[-1]["event"] != "mock-shift-consume" or identity(local[-1]) != ticket
+                or identity(plan) != local[-1]["plan"] or request.schedule != schedule.fingerprint
+                or request.config != config.fingerprint):
+            raise PermissionError("mock shift evidence must use the consumed original plan")
+        bound = protected_mock_bind(plan, rows, ends, config, schedule=schedule)
+        if (bound["subset"] != local[-1]["data"] or type(coverage) is not bool or type(report) is not bool
+                or b1 not in {"complete", "valid-reference-only", "invalid"}):
+            raise PermissionError("substituted shift input or invalid generated evidence")
+        return {"schema": 1, "scope": request.scope, "fold": request.fold, "ticket": ticket,
+                "artifact": local[-1]["artifact"], "protected": identity(bound),
+                "mean": mean, "coverage": coverage, "report": report, "b1": b1,
+                "pass": rational(mean) < 0 and coverage and report and b1 != "invalid"}
+
+    def complete_shift(self, request, ticket, config, schedule, plan, rows, ends, envelope, **observed):
+        evidence = self.shift_evidence(request, ticket, config, schedule, plan, rows, ends, **observed)
+        if self.ledger.trust.verify(envelope, "custodian", request.mode, "mock-shift-result") != evidence:
+            raise PermissionError("missing or substituted authenticated shift evidence")
+        event = {"event": "mock-shift-result", "mock_scope": request.scope, "evidence": evidence,
+                 "envelope": identity(envelope)}
+        def check(events):
+            if identity(self._fold(events, request.scope)[-1]) != ticket:
+                raise PermissionError("stale or duplicate shift completion")
+        self._append(event, check)
+        return identity(event)
+
+    def seal(self):
+        def required(events):
+            if any(event["event"] == "mock-fivefold" for event in events):
+                raise PermissionError("five-fold mock seal already committed")
+            result = sorted((e for e in events if e["event"] == "mock-shift-result"),
+                            key=lambda e: e["evidence"]["fold"])
+            if ([e["evidence"]["fold"] for e in result] != list(range(5))
+                    or not all(e["evidence"]["pass"] for e in result)):
+                raise PermissionError("mock seal requires five complete passing fold results")
+            return [identity(e) for e in result]
+        results = required(self._snapshot())
+        event = {"event": "mock-fivefold", "results": results}
+        def check(events):
+            if required(events) != results:
+                raise PermissionError("mock fold evidence changed before seal")
+        self._append(event, check)
+        return identity(event)
+
+    def consume_test(self, seal, eng, researcher):
+        mode = "synthetic-audit"
+        for principal, envelope in (("eng", eng), ("researcher", researcher)):
+            if self.ledger.trust.verify(envelope, principal, mode, "mock-test-clearance") != {"seal": seal}:
+                raise PermissionError("final clearances must bind the exact immutable five-fold seal")
+        def check(events):
+            seals = [e for e in events if e["event"] == "mock-fivefold"]
+            if (len(seals) != 1 or identity(seals[0]) != seal
+                    or any(e["event"] == "mock-test-consume" for e in events)):
+                raise PermissionError("mock test clearance is stale or already consumed")
+        self._append({"event": "mock-test-consume", "seal": seal, "eng": identity(eng),
+                      "researcher": identity(researcher)}, check)
+        return seal

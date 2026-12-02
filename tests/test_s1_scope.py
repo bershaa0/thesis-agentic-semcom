@@ -141,13 +141,13 @@ def test_O08_protected_keys_bind_exact_generated_subset_only():
     plan = s.candidates[0].shift
     raw, ends = generated_rows(plan.engines)
     before = canonical(plan)
-    binding = protected_mock_bind(plan, raw, ends, config)
+    binding = protected_mock_bind(plan, raw, ends, config, schedule=s)
     assert len(binding["keys"]) == 20*34
     assert canonical(plan) == before
     with pytest.raises(PermissionError):
-        protected_mock_bind(plan, raw, ends, replace(config, mode="empirical-pilot"))
+        protected_mock_bind(plan, raw, ends, replace(config, mode="empirical-pilot"), schedule=s)
     with pytest.raises(PermissionError):
-        protected_mock_bind(plan, *generated_rows(s.reserve), config)
+        protected_mock_bind(plan, *generated_rows(s.reserve), config, schedule=s)
 
 
 @pytest.mark.parametrize("alter", ["extra", "modified", "symlink", "unsigned", "wrong-role", "wrong-receipt"])
@@ -198,3 +198,34 @@ def test_O06_complete_canonical_trajectory_negative_cases(alter):
         ends = canonical([[1001, 33], [1002, 34]])
     with pytest.raises(ValueError):
         validate_rows(b"".join(lines), ends, ids)
+
+
+def generated_science(root, ledger, keys, target):
+    """Complete an actual generated pilot through the same scientific seal boundary."""
+    from thesis_lab.s1_pilot import run_pilot, validate_pilot_result
+    from thesis_lab.s1_scope import parse
+
+    signers, trust = keys
+    config, schedule, rows, ends, request = target
+    approvals = approvals_for(request, signers)
+    ledger.authorize(request, approvals)
+    receipt = ledger.consume_once(request, approvals)
+    descriptor = {"fold": request.fold}
+    ledger.start_input(receipt, descriptor)
+    iso = ledger.seal_input(receipt, descriptor, "a"*64)
+    ledger.launch_once(receipt, descriptor, iso)
+    root.mkdir(mode=0o700)
+    path = package_at(root / "certified", signers, *target)
+    reserve = CertifiedReservePackage.open(path, config, schedule, receipt, trust)
+    raw = run_pilot(config, schedule, reserve, receipt, trust)
+    validated = validate_pilot_result(raw, config, schedule, reserve, receipt, trust)
+    manifest = ledger.signer.sign("S1-sealed-output", {**validated.seal_payload,
+                                   "descriptor": request.descriptor})
+    sealed = root / "sealed"
+    sealed.mkdir(mode=0o700)
+    for name, blob in (("result.json", raw), ("sealed.json", canonical(manifest))):
+        (sealed / name).write_bytes(blob)
+        (sealed / name).chmod(0o400)
+    ledger.start_harvest(receipt)
+    ledger.record_terminal(request, "SEALED", manifest, validated=validated, directory=sealed)
+    return parse(raw)

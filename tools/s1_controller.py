@@ -15,6 +15,7 @@ from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
 from thesis_lab.s1_control import verify_receipt
+from thesis_lab.s1_pilot import validate_pilot_result
 from thesis_lab.s1_scope import (CertifiedReservePackage, canonical, identity, parse,
                                  regular_file, require_hash, sha)
 
@@ -170,14 +171,13 @@ def render_domain(template, descriptor):
 
 def prepare_input_iso(ledger, receipt, descriptor, root, tools, package, config, schedule):
     """Build the final exact ISO only after durable consume; receipt is on the ISO."""
-    request = verify_receipt(receipt, ledger.trust)
-    if request.descriptor != identity(descriptor) or descriptor["input_hash"] != request.data:
-        raise PermissionError("unauthorized certified input destination")
-    image = safe_path(root, descriptor["input"], exists=False)
-    if image.exists():
-        raise PermissionError("refuse existing input image")
-    ledger.start_input(receipt, descriptor)
-    try:
+    with ledger.consumed_stage(receipt) as request:
+        if request.descriptor != identity(descriptor) or descriptor["input_hash"] != request.data:
+            raise PermissionError("unauthorized certified input destination")
+        image = safe_path(root, descriptor["input"], exists=False)
+        if image.exists():
+            raise PermissionError("refuse existing input image")
+        ledger.start_input(receipt, descriptor)
         reserve = CertifiedReservePackage.open(package, config, schedule, receipt, ledger.trust)
         with TemporaryDirectory(dir=root) as work:
             staging = Path(work)
@@ -198,31 +198,28 @@ def prepare_input_iso(ledger, receipt, descriptor, root, tools, package, config,
                        "-file-mode", "0444", "-dir-mode", "0555", "-o", image, staging)
         image.chmod(0o400)
         return ledger.seal_input(receipt, descriptor, file_hash(image))
-    except BaseException:
-        ledger.record_terminal(request, "STOP")
-        raise
+
 
 
 def launch_once(ledger, receipt, descriptor, base_manifest, root, template, tools, *, iso_seal,
                 domain_file, verify_platform=verify_offline):
-    request = verify_receipt(receipt, ledger.trust)
-    validate_launch_descriptor(descriptor, root, request, base_manifest)
-    domain_file = safe_path(root, domain_file, exists=False)
-    verify_platform()
-    if tools.vm("list", "--name").strip():
-        raise PermissionError("only one active domain is allowed")
-    for key in ("base", "overlay", "output"):
-        if file_hash(descriptor[key]) != descriptor[f"{key}_hash"]:
-            raise PermissionError("disk differs from approved launch")
-    chain = json.loads(tools.call("qemu_img", "info", "--output=json", "--backing-chain", descriptor["overlay"]))
-    if [(item["filename"], item["format"]) for item in chain] != [
-        (descriptor["overlay"], "qcow2"), (descriptor["base"], "qcow2"),
-    ]:
-        raise PermissionError("unexpected overlay backing chain")
-    xml = render_domain(template, descriptor)
-    # Persist one-use launch state before reading the ISO or creating/attaching the domain.
-    bound_iso = ledger.launch_once(receipt, descriptor, iso_seal)
-    try:
+    with ledger.consumed_stage(receipt) as request:
+        validate_launch_descriptor(descriptor, root, request, base_manifest)
+        domain_file = safe_path(root, domain_file, exists=False)
+        verify_platform()
+        if tools.vm("list", "--name").strip():
+            raise PermissionError("only one active domain is allowed")
+        for key in ("base", "overlay", "output"):
+            if file_hash(descriptor[key]) != descriptor[f"{key}_hash"]:
+                raise PermissionError("disk differs from approved launch")
+        chain = json.loads(tools.call("qemu_img", "info", "--output=json", "--backing-chain", descriptor["overlay"]))
+        if [(item["filename"], item["format"]) for item in chain] != [
+            (descriptor["overlay"], "qcow2"), (descriptor["base"], "qcow2"),
+        ]:
+            raise PermissionError("unexpected overlay backing chain")
+        xml = render_domain(template, descriptor)
+        # Persist one-use launch state before reading the ISO or creating/attaching the domain.
+        bound_iso = ledger.launch_once(receipt, descriptor, iso_seal)
         if file_hash(descriptor["input"]) != bound_iso:
             raise PermissionError("input ISO differs from signed descriptor")
         with domain_file.open("x", encoding="utf-8") as file:
@@ -234,9 +231,6 @@ def launch_once(ledger, receipt, descriptor, base_manifest, root, template, tool
         tools.vm("create", domain_file)
         if descriptor["name"].encode() not in tools.vm("list", "--name").splitlines():
             raise PermissionError("unwitnessed domain launch")
-    except BaseException:
-        ledger.record_terminal(request, "STOP")
-        raise
 
 
 def verify_shutdown(descriptor, tools, seconds=0):
@@ -252,29 +246,25 @@ def verify_shutdown(descriptor, tools, seconds=0):
 def shutdown_stopped_run(ledger, receipt, descriptor, tools):
     """Stop an exact witnessed failed transient VM and burn its run."""
     request = verify_receipt(receipt, ledger.trust)
-    if request.descriptor != identity(descriptor) or request.scope not in ledger.reconcile():
-        raise PermissionError("shutdown requires an exact incomplete consumed run")
-    try:
-        if descriptor["name"].encode() in tools.vm("list", "--name").splitlines():
-            if tools.vm("domuuid", descriptor["name"]).strip() != descriptor["uuid"].encode():
-                raise PermissionError("active domain identity is unexpected")
-            tools.vm("destroy", descriptor["uuid"])
-        verify_shutdown(descriptor, tools)
-    finally:
-        ledger.record_terminal(request, "STOP")
-
-def harvest_sealed_output(ledger, receipt, descriptor, root, tools, sealed_dir):
-    request = verify_receipt(receipt, ledger.trust)
-    if request.descriptor != identity(descriptor):
-        raise PermissionError("harvest descriptor does not match the consumed run")
+    ledger.stop_for_cleanup(request, descriptor)
+    if descriptor["name"].encode() in tools.vm("list", "--name").splitlines():
+        if tools.vm("domuuid", descriptor["name"]).strip() != descriptor["uuid"].encode():
+            raise PermissionError("active domain identity is unexpected")
+        tools.vm("destroy", descriptor["uuid"])
     verify_shutdown(descriptor, tools)
-    disk = safe_path(root, descriptor["output"])
-    if Path(sealed_dir).stat().st_mode & 0o077:
-        raise PermissionError("sealed result location must be private")
-    output = safe_path(root, Path(sealed_dir) / "result.json", exists=False)
-    guestfish = ("--ro", "--format=raw", "-a", disk, "-m", "/dev/sda")
-    ledger.start_harvest(request)
-    try:
+
+
+def harvest_sealed_output(ledger, receipt, descriptor, root, tools, sealed_dir, *, config, schedule, reserve):
+    with ledger.consumed_stage(receipt) as request:
+        if request.descriptor != identity(descriptor):
+            raise PermissionError("harvest descriptor does not match the consumed run")
+        verify_shutdown(descriptor, tools)
+        disk = safe_path(root, descriptor["output"])
+        if Path(sealed_dir).stat().st_mode & 0o077:
+            raise PermissionError("sealed result location must be private")
+        output = safe_path(root, Path(sealed_dir) / "result.json", exists=False)
+        guestfish = ("--ro", "--format=raw", "-a", disk, "-m", "/dev/sda")
+        ledger.start_harvest(receipt)
         if set(tools.call("guestfish", *guestfish, "ls", "/").splitlines()) != {b"result.json", b"lost+found"}:
             raise PermissionError("unexpected guest output inventory")
         if tools.call("guestfish", *guestfish, "ls", "/lost+found").strip():
@@ -285,24 +275,15 @@ def harvest_sealed_output(ledger, receipt, descriptor, root, tools, sealed_dir):
             raise PermissionError("unsafe sealed output member")
         tools.call("guestfish", *guestfish, "download", "/result.json", output)
         output.chmod(0o400)
-        raw = output.read_bytes()
-        result = parse(raw)
-        if (set(result) != {"schema", "scope", "receipt", "scientific_hash", "science"}
-                or result["schema"] != 1 or result["scope"] != request.scope
-                or result["receipt"] != identity(receipt) or result["scientific_hash"] != identity(result["science"])):
-            raise PermissionError("result seal or pilot lineage is invalid")
-        manifest = ledger.signer.sign("S1-sealed-output", {"scope": request.scope,
-                    "descriptor": request.descriptor, "result": sha(raw), "scientific": result["scientific_hash"]})
+        raw = regular_file(output.parent, output.name)
+        validated = validate_pilot_result(raw, config, schedule, reserve, receipt, ledger.trust)
+        manifest = ledger.signer.sign("S1-sealed-output", {**validated.seal_payload,
+                                      "descriptor": request.descriptor})
         path = safe_path(root, output.with_name("sealed.json"), exists=False)
-        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o400), "wb") as file:
+        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o400), "wb") as file:
             file.write(canonical(manifest))
-            file.flush()
-            os.fsync(file.fileno())
-        ledger.record_terminal(request, "SEALED", identity(manifest))
+        ledger.record_terminal(request, "SEALED", manifest, validated=validated, directory=output.parent)
         return manifest
-    except BaseException:
-        ledger.record_terminal(request, "STOP")
-        raise
 
 
 # Fixed code-side XML schema. An independently edited template cannot expand it.
