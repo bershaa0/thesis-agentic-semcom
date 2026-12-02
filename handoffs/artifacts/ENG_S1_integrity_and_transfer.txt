@@ -1,0 +1,98 @@
+ENG S1 independent archive/transfer evidence — 2026-12-02
+This is a consolidated record of actual integrity checks and transfer attempts, NOT a test execution transcript.
+Implementation 9bcb6255f9f4bd579c8f5cd69230a3f54dd15b01
+Publication 31d930db32ae6e69a0d0e58d43a25f3cae53ed6c
+Accepted base 5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f
+
+Local targeted attachment discovery:
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+Platform Linux x86_64 glibc 2.41
+/mnt/data/S1_source*.zip []
+/mnt/data/S1_verification*.zip []
+/mnt/data/S0_verification_5fbc74a_wheels_cp313_linux_x86_64*.zip ['/mnt/data/S0_verification_5fbc74a_wheels_cp313_linux_x86_64.zip']
+Conversation ZIP-only file query: approved CP313 wheel bundle present; no S1 source archive.
+Library ZIP-only search and exact-title search S1_source.zip on conversation/library: no matching source returned.
+No general dataset-containing directory listing.
+
+Actual local wheel verification:
+Approved wheel bundle: S0_verification_5fbc74a_wheels_cp313_linux_x86_64.zip
+Size: 104927932
+SHA256: 8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105
+Wheel archive unique safe regular wheel members: 26
+CRC check: PASS
+No S1 suite execution or project dependency installation performed.
+
+Actual curl transfer attempt:
+curl --fail --location --max-time 10 --output /tmp/eng-s1-source.zip 'https://raw.githubusercontent.com/bershaa0/thesis-agentic-semcom/31d930db32ae6e69a0d0e58d43a25f3cae53ed6c/handoffs/artifacts/S1_source.zip'
+curl: (6) Could not resolve host: raw.githubusercontent.com
+Exit status 6.
+Separate exact URL container download attempt:
+ERROR: download failed because url not viewed in conversation before. open the file or url using web.run first.
+The repository is accessed through authenticated GitHub connector, not public web retrieval. Connector fetch_file returns inline base64 rather than materializable file URI for repository files; workflow artifact and user-attachment download actions do not apply to this committed repository ZIP. No authorized actual S1 attachment or transferable binary handle obtained. No alternative fabricated source or tests.
+
+Actual connector-side in-memory archive verification:
+Authenticated exact path handoffs/artifacts/S1_source.zip at 31d930db32ae6e69a0d0e58d43a25f3cae53ed6c.
+Base64 response length 182805 (including whitespace); decoded bytes 134856.
+Git blob ae864ab88d5416daacd0b74d998703d6571d9074.
+SHA256 996cc796102fe0be2f9270a053a0a0de2eaa969ff699727cab34261500c703a1.
+Independent SHA256 and SHA1 implementations checked standard abc vectors. Git blob calculated as SHA1 of blob header plus exact bytes.
+ZIP EOCD/central and local bounds, single-disk archive, exact names, unique inventory, flags=0, methods 0/8, contiguous nonoverlapping local records, no unexpected trailing bytes, safe paths, no traversal/symlinks/encryption/extras. 55 entries = 47 regular files + 8 allowed zero-byte directory records. 426699 total uncompressed file bytes.
+Initial strict Unix-mode validator stopped on DOS directory attributes ("unexpected dir configs/"); second strict DOS-only validator stopped on mixed Unix executable ("unsafe operational/s1/build_guest_base.sh"). Inspected actual central attributes; recovered by accepting only exact allowed DOS regular/directory attributes and the regular 100755 build script Unix mode. No unsafe record accepted; 46 other files use DOS regular metadata, eight dirs DOS directory metadata, one script stores Unix 100755.
+Independently decompressed every expected file in connector isolate; each length, CRC32, SHA256 and Git blob matched runtime manifest. Independently obtained pinned Git blob identities from exact allowed src/thesis_lab, tests, tools, operational/s1 and configs directory responses plus exact pyproject.toml and constraints file at implementation pin. All 47 actual pinned blob identities matched. No file extracted into Python execution environment.
+Source integrity PASS; local transfer BLOCKED. Full independent project execution transcript unavailable because no project suite was run. No independent pip check, pytest pass count or guard count claimed.
+
+47 independently matched member identities (path | Git blob | SHA256 | bytes):
+configs/s0_synthetic_fixture.json | 69bc2ff9f37d8f78667a680a1e0d8551345c68b2 | 1c90698e98990b18c85f679ee3dfb75df666b04710e159de241fb4ba88bf96d7 | 251
+configs/s1_prospective_settings.json | c1c8b3edc67bf0de134756de31bfcad83cffb0bd | c1b392d28520278965f39605d5de2a5a2202d4d327abc16e9b5f02954b799f62 | 2061
+handoffs/CDX_phase_2_correction_constraints.txt | 32ae0ab879ef2af4a22934b973be68900dad7f70 | 23f8081d312f48a36d69290bfc6ee7174e1b33e4d4c36b42c45af1c912838894 | 393
+operational/s1/README.md | a7d8508128b7a141aecf07f9f4779f3466aade7f | 92503963d8a97ca159e73719f3e75900eee5d2affeee4110b3db1dddd1c7fb64 | 8924
+operational/s1/build_guest_base.sh | 80795d073d10dd3f3f530f345d45501c88c268a1 | a74c13ba5a0004e9344cbdfd1db435c023dec29718004ff8210a1bf6343a2ab4 | 1861
+operational/s1/domain.xml.template | f30e1fbef1d1dda8303f9e0a3fdcc8808fdaab3f | defe68ed8cd48d7661a818848b4d2c7c2108dfdf57daadd7fd81bb8086fc88f8 | 1211
+operational/s1/s1-worker.service | 14f3f6b322601552afc75c2c26a9ca879de0d09f | 49ddc7205b2934a2b9b97e8f9e2be5e27de0e50b678c75869dbae27575b4b68b | 956
+pyproject.toml | 097695a28121d78b034a0788fb5e6fe2cd372a40 | d2ec77f850eb04ca4ee69fb0e9e6e41d0d33f485135f3ff851ac0e87cfd65ee2 | 380
+src/thesis_lab/__init__.py | 6a0b5b95d52bea3b75da4ee2ceb3ac96428d54f3 | 5f1440049fc7d76b84ce8385a431a36efd1eeaf2205d8dddff0a18327ec880c5 | 55
+src/thesis_lab/a1.py | c95650f1da773d19de7c2d2a0784404316a68df5 | ea84add18b716bc34fa3de4bd7e193b4fa16a3b8f543e8066ce6e54dd8ca93bb | 18678
+src/thesis_lab/access.py | f5ca40096bd5f143dd3cba473a8821a7734fa1f3 | 646e98fcd3ca28feb255f394ad5d6ee810677cea1a4b8dc01bdf2fe38c6d442d | 24797
+src/thesis_lab/agent.py | 38c216111115374340e77efff105bd470a1daafc | dd5e90ae5d64267537f4fd4830b370200ec84b1d415932fcc72bb841ae3b30de | 3084
+src/thesis_lab/b1.py | 1846e245f94222a7684d5a2bd6b53101e1ee2d1f | a26c79450f1b8a958e90d1d473bb30dbe54365ee05d3931b669ef2f057c7ad8d | 15229
+src/thesis_lab/data.py | 4cbeb5606237ff883d265ccaa1bd97a20e69efb4 | 64c9f083e8696c53f4706521115162a1184206fbd4b13a0db2a27596625cda9f | 8392
+src/thesis_lab/diagnostics.py | 50d97962d73dd8b76017646441bc12fe114cba1e | 8265e6c1b36bfeca567e2e38fa63654ce052e97ae9bfd7a2feaffe3478c46bb5 | 5248
+src/thesis_lab/messages.py | 344295c2c936e1af1453f4e3b59ab0a4db7ce105 | 041232ab32d3e03d5751a60e454100c6990c034bfcd1d043d86afa93f37792a3 | 10917
+src/thesis_lab/policies.py | 0cc281dcf72edc6c3b70f2302c80a9dd610a8091 | 7799e56591af7d2b7638060d506fab1189530e39d12782b4ac928315aa2754b3 | 1774
+src/thesis_lab/predictor.py | 4ae01e3e2f95a1a9727bf6b49200fe13e2f4ca03 | 5642e18507b2a207914dc8494bdc35c4757e02fce3b33a7539311d0f186cc87f | 7712
+src/thesis_lab/replay.py | c7c35cf071fbff67801f4ac07e1527f1473b3672 | 597cc858b31a3fa520a51f833f597fdfc747703eae3d8b70890f183f1483f74c | 10171
+src/thesis_lab/s0_diagnostics.py | ee1749e7cf8a6993aed63b911c13b753ddb266db | bb3e799f61f8c8563ad140b34f5b7439de61a35249924f206a3713500873f385 | 25857
+src/thesis_lab/s0_replay.py | c8a83b5de679b9c4986bcb1b8dce158bfff0f0a4 | b8fbf8888832f766039bea0bd47c1ceaa3a367e055f71599a60ae4b88c62d816 | 13080
+src/thesis_lab/s0_training.py | 4b6db2e76eea0904e94ceb72ea266c2ae76fac2d | abb6bdcb51ba3b73f45fdad98bb19f52652dae4d8c202b21d2f780c2ef5f560e | 19966
+src/thesis_lab/s0_workflow.py | d837720c21482a30a48820f2a700ab079c07cb53 | d795225fd7fef6d85af3ade0a6c8b5d19153f0114b119c08e89004dd56f61f4a | 31175
+src/thesis_lab/s1_control.py | 391785f4fa0f30729147b2bf85f50157befbc82f | 0b2d131db51d66d1927ca95a35a37ffcca55c1283abba5557e4b70f1c4c95ed4 | 22817
+src/thesis_lab/s1_pilot.py | b601582ec14a309c32a1bdd5e44633fc24eeba1f | 7f219a4d454e21827605303b3ece1d16dd4d5fd9105887c205e84fadb14da8ba | 15130
+src/thesis_lab/s1_scope.py | 05895573b65d1240da65a494fdf5fbeaf109811a | a5411a80eacb1d996c8d609d0d62b05c0ab2d93722b81e23e37e56e511632c32 | 11994
+src/thesis_lab/scoring.py | 22fb13f053ce31edf5322a0dc9be0048bf9b55ed | ce6dafa40b41b9a3554b4d90a7617aeae46a3838bae1916aacaa7e8eee5806f3 | 1107
+src/thesis_lab/stats.py | 98a60c802c5b0f69c5273c7f0cb7ed40a6171635 | 89f577d19ed169669d48f5cc1a857cfa12ca2e023008e6246eecb158738de456 | 3875
+tests/s0_fixtures.py | 97d0d025fe7170604336bc6b45071e2768aa835d | 625fce29cb2da258f4f1ef9e8105a120ae0aa242c70c01fc6a2519377cb5f120 | 2818
+tests/test_budget.py | 42874bcfb1ff14ae3988ec688934d8d2f0a7f73d | f213335120371f92a77757bb64d692c60012902ee3663345f5649e4f5568116e | 706
+tests/test_phase2_data.py | 0d7adb36af43242b39cfc26263975c1cd53893de | a2af2819d7e5da2b720c650e06e2d9a72c679ddabfa357e77475203dfb1e15c5 | 6968
+tests/test_phase2_diagnostics.py | 7ae2b699f1fdb67a33ef9bce7c2191a73d89709a | 0ba07baa38f6f0f0bfe6cab90de872cfe656ffbc27be313e3bcd13765a73ad1c | 5300
+tests/test_phase2_replay.py | 26f2be197aa3716cb37f67137fac24dca94a4bbf | e875eb0905046bdb37e0fcee2a39d94268b8a9635434c8b7f5ba6f719bc7dd93 | 10908
+tests/test_s0_a1.py | 201399f4e50c6e028f6ce2846d7bcfc63ff72544 | c9ccc62697f80a927da6e83e71c9c53da35a56100fc665ad40206889dd86c87c | 7963
+tests/test_s0_b1_replay.py | 9d0ac6bee5613fda6c8e027ec6bf2780a20abc80 | 4c99ab32ed89c36b06ba3fd00a20bfb8ddf2e74a61e5ce7e5ca6520a943e7411 | 12538
+tests/test_s0_corrections.py | 753aff894919b702fd785ce801aedc8c58a630c2 | 54a1ffeaa9811cce3ca4a3f1fa751d70388f0c6ac35a1a6cc3bbb986d25fb4ba | 35910
+tests/test_s0_diagnostics_access.py | a31452cf0e3c14e8c7dee7645b328e75ef96af85 | 98ca58110e43a63969f94458319c284545dc7a591b1159cadf6ea97694b07868 | 16168
+tests/test_s1_control.py | 0545de7a38b872339e284f48cf481e2438617ecb | f3ea08a344d01f338d907f3ed79fc645c2c31c6e7e685d356e486bc9b1f60fed | 8690
+tests/test_s1_noninterference.py | c1a3c32049a60c432ad92a254dc6d582cf580067 | f494641e19a3252db4b8474f01de2019e56495d2e19845f4b0387de5d1d80a21 | 9468
+tests/test_s1_pilot.py | 031c51c66f29ec5652cf05af97cf63a78aba5b54 | 924b35c44b08f2afc3a23cd3521909615027b098b3ae93ca958a9fb35014c45b | 5204
+tests/test_s1_scope.py | 5d9e8582b4f06c4499d2865003b5bd8b236e3bc9 | f7cd7d69d84fbc557d30c58ed44c933c2e79151dbe40a469b34f6511d32d6c02 | 9205
+tests/test_scoring.py | 15f7fef25c51a2177bb5b8c055ba1f20522d79ad | cf096cee79a74d03ac1cf44290c90b52420d1e81fb46b88f122c5829a0f1dc75 | 702
+tests/test_splits.py | 9d9bc082b93fde2578f16b5cb12c4d4fee1eb03b | e20aff568f352b52df2688093e5d5f21fbeff90e6a80cea83487544917ce38f5 | 702
+tools/run_s0_checks.py | b411d3e812cfafea1c9004914feb35ba7f771ed6 | f161eb79a5f4bbf9decd7378f006acbeabdad30a5b5e8ac3d1ae63e7d0f5bbd5 | 2501
+tools/run_s1_operational_checks.py | 401ba0f24bca0b8a5f40f861f6bc001c95fd643f | 876943aec9c5d5f252a7c46cf6eee8f332f4396edc3bd80aca6cb33bd3eee730 | 3671
+tools/run_s1_pilot.py | 457b76c7b48587fe6cfd6921cfd66e04714eee4a | e465a244f4b261aa1f12285f5966f263ccd7299243827ae0385797bbca676ab9 | 2814
+tools/s1_controller.py | 43725a94962667e9a9a9873695a96e914616962b | b241ffad057de4196d3c675618b547abaeed87adc6a4567b5c70394c3d52df60 | 17368
+
+CDX documentary evidence, separately reopened and not independent execution:
+S1_environment.txt blob c859580dccca25d4e2f0c4934271a91e61608227; CPython 3.13.5, OpenSSL 3.5.7, pip check exit 0.
+S1_execution.txt blob 43cd814599191300218ce6413eefa2ef5f0822bf; 155 PASSED lines, S0 106 collected/102 selected/102 passed/4 deselected (23.45s), S1 53 collected/53 passed (45.45s), both guard summaries 0, runner exit 0.
+S1_operational_audit_manifest.json blob d290e376334f8aeef54d5e326cf3ba6c2a52cd28; O01–O16 all NOT_RUN, actual witness fields empty, operational UNVERIFIED.
+S1_runtime_manifest.json blob 9eb6d22b45f5ab64943a0a17152bdfa2abf04ae3.
+No real FD001 reads/hash/metadata inspection or physical setup/audit occurred.
