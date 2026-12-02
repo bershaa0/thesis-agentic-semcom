@@ -1,0 +1,19 @@
+Independent guarded S0 batch 04; Python 3.13.5 pytest 9.2.0; exit 0.
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[duplicate] PASSED
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[missing] PASSED
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[nan] PASSED
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[outside] PASSED
+tests/test_s0_a1.py::test_A02_invalid_scoring_is_structural[target] PASSED
+tests/test_s0_a1.py::test_A02_lineage_comparator_and_attempt_completeness PASSED
+tests/test_s0_a1.py::test_A03_strict_sign_for_every_direct_size_and_full_fold[0.75-PASS] PASSED
+tests/test_s0_a1.py::test_A03_strict_sign_for_every_direct_size_and_full_fold[0.5-FAIL] PASSED
+tests/test_s0_a1.py::test_A03_strict_sign_for_every_direct_size_and_full_fold[0.25-FAIL] PASSED
+tests/test_s0_a1.py::test_A04_influence_capacity_rationale_and_first_admissible PASSED
+tests/test_s0_a1.py::test_T1_empirical_paths_and_foreign_subsets_fail_closed PASSED
+tests/test_s0_b1_replay.py::test_B01_eligibility_checks_every_engine_before_ranking PASSED
+tests/test_s0_b1_replay.py::test_B02_counts_unique_engines_and_stratifies_actual_reference_and_feasibility PASSED
+tests/test_s0_b1_replay.py::test_B03_full_grid_ordered_parents_and_dedup_without_merging_protected_axes PASSED
+tests/test_s0_b1_replay.py::test_B04_lookup_status_rank_mean_tie_priority_and_first_level PASSED
+S0 guard: 0 protected access attempts
+15 passed in 1.44s
+Cumulative exact ledger: S0 batches 01–04; 60/102 S0, 0/73 S1, 115 outstanding.
