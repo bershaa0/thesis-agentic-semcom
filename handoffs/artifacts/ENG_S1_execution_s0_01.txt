@@ -1,0 +1,19 @@
+Independent ENG execution batch S0-01; CPython 3.13.5 pytest 9.2.0; original SyntheticOnly guard, exact authorized node IDs; exit 0.
+tests/test_budget.py::test_ledger_counts_both_directions PASSED
+tests/test_budget.py::test_bucket_accrues_by_observed_cycles_and_caps PASSED
+tests/test_budget.py::test_overspend_raises PASSED
+tests/test_scoring.py::test_boundaries PASSED
+tests/test_scoring.py::test_warning_after_failure_rejected PASSED
+tests/test_scoring.py::test_summary_counts_sum_to_n PASSED
+tests/test_splits.py::test_each_engine_tested_once_and_no_overlap PASSED
+tests/test_splits.py::test_deterministic PASSED
+tests/test_phase2_data.py::test_loader_preserves_keys_and_orders_shuffled_rows PASSED
+tests/test_phase2_data.py::test_loader_rejects_invalid_schema_and_keys[short] PASSED
+tests/test_phase2_data.py::test_loader_rejects_invalid_schema_and_keys[nan] PASSED
+tests/test_phase2_data.py::test_loader_rejects_invalid_schema_and_keys[fractional] PASSED
+tests/test_phase2_data.py::test_loader_rejects_invalid_schema_and_keys[gap] PASSED
+tests/test_phase2_data.py::test_loader_rejects_invalid_schema_and_keys[duplicate] PASSED
+tests/test_phase2_data.py::test_outer_partition_and_explicit_role_manifest PASSED
+S0 guard: 0 protected access attempts
+15 passed in 0.83s
+Cumulative S0 15/102, S1 0/73; 160 outstanding.
