@@ -9,7 +9,7 @@ tests/test_budget.py::test_bucket_accrues_by_observed_cycles_and_caps PASSED [  
 tests/test_budget.py::test_overspend_raises PASSED                       [  2%]
 tests/test_scoring.py::test_boundaries PASSED                            [  3%]
 tests/test_scoring.py::test_warning_after_failure_rejected PASSED        [  4%]
-tests/test_scoring.py::test_summary_counts_sum_to_n PASSED                [  5%]
+tests/test_scoring.py::test_summary_counts_sum_to_n PASSED               [  5%]
 tests/test_splits.py::test_each_engine_tested_once_and_no_overlap PASSED [  6%]
 tests/test_splits.py::test_deterministic PASSED                          [  7%]
 tests/test_phase2_data.py::test_loader_preserves_keys_and_orders_shuffled_rows PASSED [  8%]
