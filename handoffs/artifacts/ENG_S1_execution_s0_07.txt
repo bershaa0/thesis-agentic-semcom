@@ -1,0 +1,16 @@
+Independent guarded S0 batch 07; Python 3.13.5 pytest 9.2.0; exit 0.
+tests/test_s0_corrections.py::test_R01_manifest_selection_and_prerequisite_bindings_are_mandatory PASSED
+tests/test_s0_corrections.py::test_R01_negative_brier_does_not_rescue_unmet_actual_shift_coverage PASSED
+tests/test_s0_corrections.py::test_R01_precommitted_order_and_final_fit_after_confirmation PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change0-periodic] PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change0-event] PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change0-edge_alarm] PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change1-periodic] PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change1-event] PASSED
+tests/test_s0_corrections.py::test_R02_reject_budget_matched_baseline_allowance_mismatch[change1-edge_alarm] PASSED
+tests/test_s0_corrections.py::test_R02_full_reporting_remains_a_separate_information_reference PASSED
+tests/test_s0_corrections.py::test_R01_cross_candidate_reserve_violation_rejected_before_access PASSED
+tests/test_s0_corrections.py::test_R01_strict_reserve_search_preserves_later_candidate_and_final_oof PASSED
+S0 guard: 0 protected access attempts
+12 passed in 6.56s
+Cumulative exact ledger: S0 batches 01–07; 102/102 S0, 0/73 S1, 73 outstanding.
