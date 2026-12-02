@@ -2,14 +2,13 @@
 
 Updated: 2026-12-02
 
-**Phase:** R-01/R-02 synthetic corrections complete. PLANNER routes the package for bounded independent ENG verification. S0 acceptance is pending.
+**Phase:** CDX completed the synthetic R-01 reserve-isolation correction. PLANNER routes the package for narrow independent ENG verification. S0 acceptance and B5 sign-off remain pending.
 **Branch:** `cdx/s0-synthetic-implementation`.
-**Exact corrected code and tests:** `6fcd1fe6796e4db907c9dae79e4a1a98469bae53`.
-**Review:** ENG final verification `ebf51f16f2f14e3c88c913573968ab2979b532e9` against `49d667b4cd0494bda140cdd843ba5f01a02e456c`. The existing normative RES v0.3.0 pin, ENG contract, RES traceability result and S0 authorisation still govern.
+**Exact corrected code and tests:** `5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f`.
+**Review:** ENG residual verification `808cc080024fbd520a32415778fb2836e98390ff` against `6fcd1fe6796e4db907c9dae79e4a1a98469bae53`. The existing RES v0.3.0 pin, ENG contract, RES traceability result and S0 authorisation govern.
 
 ## Handoff
 
-- The frozen workflow and release ledger require actual successful prospective evidence, immutable manifest confirmation and separate approval for final fitting. Actual essential coverage gates shift passage alongside the strict negative Brier contrast.
-- All budget-matched baseline rates and bursts agree. Full reporting retains its separate information-reference label.
-- Exact synthetic export: 104 collected, 100 passed, zero failed, four intentionally deselected, zero protected-access attempts. `pip check` found no broken requirements. See `handoffs/CDX_S0_final_residual_correction_report.md` for evidence.
-- Operational B2 verification remains a separate future audit. No real data, actual allocation, pilot, S1 or Phase 3B work was authorised or performed. PREREG remains unlocked and D-013 dormant.
+- The ledger precommits one certified inspected reserve and candidate order before prospective data access. Every inspected engine stays on the predictor side of every candidate. Direct-size fits and prospective branch checks stay inside that reserve. The workflow reads the full selected predictor cohort and compiles final OOF only after immutable confirmation and separate fit authorisation.
+- The complete authorised synthetic export collected 106 tests, passed 102, failed zero and intentionally deselected four. The guard recorded zero protected-access attempts. `pip check` found no broken requirements. The five-fold positive integration and R-02 baseline fairness tests passed. See [the correction report](../handoffs/CDX_S0_reserve_isolation_correction_report.md).
+- Operational B2 remains subject to a separate audit. Real data, actual allocation, pilot, S1 and Phase 3B remain outside the authorisation. PREREG remains unlocked and D-013 dormant.
