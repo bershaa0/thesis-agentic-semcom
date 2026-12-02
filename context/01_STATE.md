@@ -2,14 +2,16 @@
 
 Updated: 2026-12-02
 
-**Phase:** R-01/R-02 synthetic corrections complete. PLANNER routes the package for bounded independent ENG verification. S0 acceptance is pending.
-**Branch:** `cdx/s0-synthetic-implementation`.
-**Exact corrected code and tests:** `6fcd1fe6796e4db907c9dae79e4a1a98469bae53`.
-**Review:** ENG final verification `ebf51f16f2f14e3c88c913573968ab2979b532e9` against `49d667b4cd0494bda140cdd843ba5f01a02e456c`. The existing normative RES v0.3.0 pin, ENG contract, RES traceability result and S0 authorisation still govern.
+**Phase:** Bounded S1 E1–E4 software and generated verification package ready for PLANNER and independent ENG review. Physical operational B2 and O01–O16 remain UNVERIFIED.
+
+**Branch:** `cdx/s1-operational-implementation`.
+
+**Exact software and tests:** `9bcb6255f9f4bd579c8f5cd69230a3f54dd15b01`, directly based on accepted S0 commit `5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f`.
+
+**Governing approval:** Final ENG offline VM contract `a2ae4bfe779318035faed7ec7b5be7a9956f9aef`, RES prospective settings `5c3c0111bc9f7f826cff660151eba4dcbbce5622` and normative v0.3.0 `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`.
 
 ## Handoff
 
-- The frozen workflow and release ledger require actual successful prospective evidence, immutable manifest confirmation and separate approval for final fitting. Actual essential coverage gates shift passage alongside the strict negative Brier contrast.
-- All budget-matched baseline rates and bursts agree. Full reporting retains its separate information-reference label.
-- Exact synthetic export: 104 collected, 100 passed, zero failed, four intentionally deselected, zero protected-access attempts. `pip check` found no broken requirements. See `handoffs/CDX_S0_final_residual_correction_report.md` for evidence.
-- Operational B2 verification remains a separate future audit. No real data, actual allocation, pilot, S1 or Phase 3B work was authorised or performed. PREREG remains unlocked and D-013 dormant.
+- The certified reserve pilot, detached approvals and host ledger, offline VM scripts/templates and generated audit runner are available. The approved empirical settings remain inactive.
+- Exact offline CP313 verification passed 102 original and 53 S1 tests with four historical deselections, zero failures, zero protected-access attempts and a clean dependency check. The [S1 handoff](../handoffs/CDX_S1_operational_implementation_report.md) links the archive, manifest and full transcripts.
+- Host and custodian appointment, physical setup, capacity and isolation tests, independent O01–O16 sign-off, custody and exact S1 reserve release each await their separate approvals. No actual allocation or pilot has occurred. PREREG remains unlocked and D-013 dormant.
