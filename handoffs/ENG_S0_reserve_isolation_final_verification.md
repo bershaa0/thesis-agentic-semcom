@@ -1,46 +1,137 @@
-# [ENG] S0 reserve-isolation final verification
+# [ENG] Independent portable S0 execution and reserve-isolation final verification
+
 Date: 2026-12-02
 Exact reviewed code/test pin: 5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f
+Archive publication pin: 146e1b3ce977eea24087fbd0a29126b5aa0bc047
 Previous reviewed pin: 6fcd1fe6796e4db907c9dae79e4a1a98469bae53
 Previous ENG residual handoff: 808cc080024fbd520a32415778fb2836e98390ff.
-Normative v0.3.0: 09f81a6b2ad320ec99b3a8c07246a579554eb4c7; contract 8f264c4944f6c8710f947867c9412a67dfae5761; RES traceability cdbe6bd1380092dc5afe4054e8ded68b61b5e549. Existing synthetic-only authorization and portable transfer permission apply.
-VERDICT: CONDITIONAL — reserve-isolation residual CLOSED by independent static review; portable archive and independent execution BLOCKED because ZIP bytes were not accessible. No remaining substantive source defect identified within bounded review. B5 recommend conditional acceptance, S0 closure subject to explicit researcher/PLANNER disposition of independent execution limitation. B2 logical PASS within synthetic source-review scope, operational UNVERIFIED. Empirical readiness INCONCLUSIVE.
+Normative v0.3.0: 09f81a6b2ad320ec99b3a8c07246a579554eb4c7; contract 8f264c4944f6c8710f947867c9412a67dfae5761; RES traceability PASS cdbe6bd1380092dc5afe4054e8ded68b61b5e549. Existing synthetic-only authorization and explicit researcher portable-archive transfer permission apply.
+VERDICT: CONDITIONAL. Archive integrity PASS, exact source/test identity PASS, R-01/M-01 reserve-isolation residual CLOSED by bounded independent source review, R-02 closure preserved. No substantive source defect remains identified within scope. Independent Python execution BLOCKED; B5 conditional recommendation, not independently executed acceptance. B2 synthetic logical PASS at source review, operational UNVERIFIED. S0 closure recommended subject to explicit disposition of independent execution limitation; empirical readiness INCONCLUSIVE. No empirical authorization.
 
-## T1 Archive integrity — BLOCKED
-User supplied /workspace/S0_verification_5fbc74a/S0_verification_5fbc74a.zip. Exact path check returned "ls: cannot access '/workspace/S0_verification_5fbc74a/S0_verification_5fbc74a.zip': No such file or directory". No ZIP was visible in /mnt/data. Conversation file listing filtered to ZIP returned zero; exact filename and shortened title searches across conversation/library returned no results. No file identifier available for materialization. A local path in another workspace is not an attached byte stream. No extraction, ZIP SHA-256, path traversal/member/allowlist validation or archive-to-GitHub comparison was possible. Archive integrity NOT VERIFIED, not a finding of corruption. Directory listing for archive discovery incidentally displayed names/sizes of earlier mounted files; no protected FD001 file was opened, hashed, or individually inspected, and none was copied into a verification workspace. Do not treat source hashes below as ZIP integrity proof.
+## T1 Archive integrity — PASS
 
-Independent connector verification: compared previous pin to exact reviewed pin; five source files and one test file changed plus prior report/state documentation. CDX live branch one commit ahead of reviewed pin; only new correction report and state changed. Read CDX_S0_reserve_isolation_correction_report.md (blob e6aad02d7c5e3fb45fab9be060148c3aeeaca51b), actual pinned affected sources and tests. Independently recomputed SHA-256 on exact pinned connector UTF-8 content; all 13 CDX-reported file digests matched, standard abc hash vector checked. This establishes reported file identity, not all archive bytes or runtime provenance.
+Archive source: handoffs/artifacts/S0_verification_5fbc74a.zip at 146e1b3ce977eea24087fbd0a29126b5aa0bc047. Git blob 628eaa1a5844d3b50f58ed941dce566a53720c1d. Archive publication commit is two commits ahead of exact code/test pin; comparison shows only correction report, state, ZIP and checksum added/changed. No source/test changes after the pin.
+Direct URL transfer failed but authenticated GitHub fetch_file with base64 encoding returned the actual archive bytes. This supersedes the earlier ENG handoff's archive-unavailable finding on this same branch.
+Independently decoded bytes: 90,807. Independently computed SHA-256: 0048dfba1a29c66d1273124c64aad5953a9cee016f7d514073feaf6b5a55391b; matches separate committed checksum. SHA-256 implementation self-tested against standard abc vector.
+Before decompression, inspected complete central-directory entry list: 32 unique explicitly allowlisted regular files, Unix mode 100644, flags zero, DEFLATE method 8. No absolute/traversal paths, symlinks, directory escapes, duplicate paths, encrypted entries, unexpected file types or dataset files. Verified EOCD, central directory bounds, corresponding local header names, method, flags, declared sizes, CRC fields, nonoverlapping contiguous member offsets, no unaccounted local data or trailing archive bytes. Independently decompressed every member in memory with declared-size bounds and checked CRC32 of all 32; total uncompressed bytes 305,325. No disk extraction was performed in this connector runtime.
+Independently fetched all corresponding pinned GitHub files as base64 byte content, decoded and compared byte-for-byte, not merely against CDX manifest. All 32/32 exact matches. Independently listed pinned src and tests directories: complete 17 source files and 11 test/fixture files included, plus pyproject, one synthetic configuration, audited runner and constraints. No default empirical config or data directory present. All 13 reported SHA-256 values match, plus canonical synthetic configuration digest independently recomputed in Python from the verified mapping: 143f0fb6fba0be43bf54a8d67f99ee17994b369e57367b3b8c8760298e60edbb. Initial connector batch exceeded tool-call limit after 16 comparisons; recovered with second batch against same archive SHA and verified all remaining 16. No unresolved integrity issue.
+
+### Full independent archive member SHA-256 inventory
+
+All rows exact byte matches to pinned GitHub files.
 | Path | SHA-256 |
 |---|---|
 | configs/s0_synthetic_fixture.json | 1c90698e98990b18c85f679ee3dfb75df666b04710e159de241fb4ba88bf96d7 |
+| handoffs/CDX_phase_2_correction_constraints.txt | 23f8081d312f48a36d69290bfc6ee7174e1b33e4d4c36b42c45af1c912838894 |
+| pyproject.toml | d2ec77f850eb04ca4ee69fb0e9e6e41d0d33f485135f3ff851ac0e87cfd65ee2 |
+| src/thesis_lab/__init__.py | 5f1440049fc7d76b84ce8385a431a36efd1eeaf2205d8dddff0a18327ec880c5 |
+| src/thesis_lab/a1.py | ea84add18b716bc34fa3de4bd7e193b4fa16a3b8f543e8066ce6e54dd8ca93bb |
+| src/thesis_lab/access.py | 646e98fcd3ca28feb255f394ad5d6ee810677cea1a4b8dc01bdf2fe38c6d442d |
+| src/thesis_lab/agent.py | dd5e90ae5d64267537f4fd4830b370200ec84b1d415932fcc72bb841ae3b30de |
+| src/thesis_lab/b1.py | a26c79450f1b8a958e90d1d473bb30dbe54365ee05d3931b669ef2f057c7ad8d |
+| src/thesis_lab/data.py | 64c9f083e8696c53f4706521115162a1184206fbd4b13a0db2a27596625cda9f |
+| src/thesis_lab/diagnostics.py | 8265e6c1b36bfeca567e2e38fa63654ce052e97ae9bfd7a2feaffe3478c46bb5 |
+| src/thesis_lab/messages.py | 041232ab32d3e03d5751a60e454100c6990c034bfcd1d043d86afa93f37792a3 |
+| src/thesis_lab/policies.py | 7799e56591af7d2b7638060d506fab1189530e39d12782b4ac928315aa2754b3 |
+| src/thesis_lab/predictor.py | 5642e18507b2a207914dc8494bdc35c4757e02fce3b33a7539311d0f186cc87f |
+| src/thesis_lab/replay.py | 597cc858b31a3fa520a51f833f597fdfc747703eae3d8b70890f183f1483f74c |
+| src/thesis_lab/s0_diagnostics.py | bb3e799f61f8c8563ad140b34f5b7439de61a35249924f206a3713500873f385 |
+| src/thesis_lab/s0_replay.py | b8fbf8888832f766039bea0bd47c1ceaa3a367e055f71599a60ae4b88c62d816 |
+| src/thesis_lab/s0_training.py | abb6bdcb51ba3b73f45fdad98bb19f52652dae4d8c202b21d2f780c2ef5f560e |
+| src/thesis_lab/s0_workflow.py | d795225fd7fef6d85af3ade0a6c8b5d19153f0114b119c08e89004dd56f61f4a |
+| src/thesis_lab/scoring.py | ce6dafa40b41b9a3554b4d90a7617aeae1916aacaa7e8eee5806f3 |
+| src/thesis_lab/stats.py | 89f577d19ed169669d48f5cc1a857cfa12ca2e023008e6246eecb158738de456 |
 | tests/s0_fixtures.py | 625fce29cb2da258f4f1ef9e8105a120ae0aa242c70c01fc6a2519377cb5f120 |
+| tests/test_budget.py | f213335120371f92a77757bb64d692c60012902ee3663345f5649e4f5568116e |
+| tests/test_phase2_data.py | a2af2819d7e5da2b720c650e06e2d9a72c679ddabfa357e77475203dfb1e15c5 |
+| tests/test_phase2_diagnostics.py | 0ba07baa38f6f0f0bfe6cab90de872cfe656ffbc27be313e3bcd13765a73ad1c |
+| tests/test_phase2_replay.py | e875eb0905046bdb37e0fcee2a39d94268b8a9635434c8b7f5ba6f719bc7dd93 |
 | tests/test_s0_a1.py | c9ccc62697f80a927da6e83e71c9c53da35a56100fc665ad40206889dd86c87c |
 | tests/test_s0_b1_replay.py | 4c99ab32ed89c36b06ba3fd00a20bfb8ddf2e74a61e5ce7e5ca6520a943e7411 |
 | tests/test_s0_corrections.py | 54a1ffeaa9811cce3ca4a3f1fa751d70388f0c6ac35a1a6cc3bbb986d25fb4ba |
 | tests/test_s0_diagnostics_access.py | 98ca58110e43a63969f94458319c284545dc7a591b1159cadf6ea97694b07868 |
+| tests/test_scoring.py | cf096cee79a74d03ac1cf44290c90b52420d1e81fb46b88f122c5829a0f1dc75 |
+| tests/test_splits.py | e20aff568f352b52df2688093e5d5f21fbeff90e6a80cea83487544917ce38f5 |
 | tools/run_s0_checks.py | f161eb79a5f4bbf9decd7378f006acbeabdad30a5b5e8ac3d1ae63e7d0f5bbd5 |
-| handoffs/CDX_phase_2_correction_constraints.txt | 23f8081d312f48a36d69290bfc6ee7174e1b33e4d4c36b42c45af1c912838894 |
-| src/thesis_lab/a1.py | ea84add18b716bc34fa3de4bd7e193b4fa16a3b8f543e8066ce6e54dd8ca93bb |
-| src/thesis_lab/access.py | 646e98fcd3ca28feb255f394ad5d6ee810677cea1a4b8dc01bdf2fe38c6d442d |
-| src/thesis_lab/s0_replay.py | b8fbf8888832f766039bea0bd47c1ceaa3a367e055f71599a60ae4b88c62d816 |
-| src/thesis_lab/s0_training.py | abb6bdcb51ba3b73f45fdad98bb19f52652dae4d8c202b21d2f780c2ef5f560e |
-| src/thesis_lab/s0_workflow.py | d795225fd7fef6d85af3ade0a6c8b5d19153f0114b119c08e89004dd56f61f4a |
 
-## T2/T3 Environment and independent execution — BLOCKED
-Actual environment probe: Python 3.13.5 (GCC 14.2.0), numpy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, scipy 1.17.0, pytest 9.0.2, PyYAML 6.0.3, pip 25.1.1 at /opt/pyvenv/lib/python3.13/site-packages/pip; uv executable /opt/pyvenv/bin/uv. python3.12 not on PATH. CDX reports Python 3.12.14, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, scipy 1.18.1, pytest 9.2.0, PyYAML 6.0.4 and pip 25.0.1. Not exact-environment equivalent. Package installer available; compatible isolated environment not established or tested because the verified executable source is unavailable. No claim installation impossible.
-Recovery probe: GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/bershaa0/thesis-agentic-semcom.git refs/heads/cdx/s0-synthetic-implementation returned exit 128:
-fatal: unable to access 'https://github.com/bershaa0/thesis-agentic-semcom.git/': Could not resolve host: github.com
-No full clone or dataset retrieval attempted. No verified export, no extraction, no independent pytest or project-specific pip check, no actual compatibility run. Full execution transcript unavailable because no execution occurred. Prior runner audit remains applicable: runner digest unchanged, ten explicitly allowed test modules, four intentional historical deselections (two parametrized canonical-loader cases, canonical reader, real training-file identity). New changed test entrypoints reviewed; generated fixtures only. Do not execute from raw project mounts or silently substitute unverified files.
-CDX transcript at exact pin: 106 collected, 102 passed, 4 intentionally deselected, 0 failed, zero protected access attempts, pip check clean. These are CDX-reported, not ENG execution results. No independent protected-attempt count is available.
+## T2 Environment and transfer — not equivalent; execution blocked
+Runtime probe transcript (environment-only, not project execution; no project source loaded):
+```text
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+pip 25.1.1 from /opt/pyvenv/lib/python3.13/site-packages/pip (python 3.13)
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+pytest==9.0.2
+PyYAML==6.0.3
+matplotlib==3.10.8
+scipy==1.17.0
+joblib==1.5.3
+setuptools==82.0.1
+pip==25.1.1
+threadpoolctl==3.6.0
+cloudpickle==3.1.2
+```
+CDX reports Python 3.12.14, pip 25.0.1, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, pytest 9.2.0, PyYAML 6.0.4, matplotlib 3.11.2, scipy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, cloudpickle 3.1.3. Exact versions differ. CDX full transcript and constraints are at archive publication pin, CDX_S0_reserve_isolation_correction_report.md.
+
+Transfer/recovery probes:
+```text
+curl -IL --max-time 10 [exact raw.githubusercontent.com archive URL]
+curl: (6) Could not resolve host: raw.githubusercontent.com
+Direct container download of same exact URL:
+ERROR: download failed
+Conversation file listing, ZIP filter, exact filename: no matching file reference.
+Authenticated connector fetch_file(base64): actual 90,807 ZIP bytes accessible within connector execution; no transferable runtime file handle provided.
+uv python list --only-installed --offline
+cpython-3.13.5-linux-x86_64-gnu /usr/bin/python3.13
+cpython-3.13.5-linux-x86_64-gnu /usr/bin/python3 -> python3.13
+cpython-3.13.5-linux-x86_64-gnu /usr/bin/python -> python3
+uv python find 3.12.14 --offline
+error: No interpreter found for Python 3.12.14 in virtual environments, managed installations, or search path
+python -m pip cache info
+WARNING: The directory '/home/oai/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled.
+ERROR: pip cache commands can not function since cache is disabled.
+Fresh isolated Python 3.13.5 venv:
+python -m pip --disable-pip-version-check install --no-index numpy==2.5.5 pandas==3.1.1 scikit-learn==1.9.1 pytest==9.2.0 PyYAML==6.0.4 matplotlib==3.11.2
+ERROR: Could not find a version that satisfies the requirement numpy==2.5.5 (from versions: none)
+ERROR: No matching distribution found for numpy==2.5.5
+offline install status=1
+```
+Fresh temporary environment removed after probe. No source or tests modified. No established exact pinned environment. A compatibility environment may be possible using available installed packages if verified archive can be transferred into a separately isolated synthetic workspace; no such run occurred. No claim all installation routes impossible. No new dependency decisions.
+
+Actual environment-only dependency check:
+```text
+$ python -m pip check
+WARNING: The directory '/home/oai/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled.
+moviepy 2.2.1 has requirement pillow<12.0,>=9.2.0, but you have pillow 12.3.0.
+exit status 1
+```
+This existing unrelated global environment conflict is not thesis dependency failure; the isolated project-specific check was not executed.
+
+Boundary incident: initial general attachment-discovery command ls -la /mnt/data incidentally displayed filenames/sizes/timestamps of pre-existing FD001 files. This was an avoidable metadata exposure in conflict with the restriction; no individual protected file metadata command, contents, hashing, copying or use followed. Subsequent execution-environment probes were confined to /tmp. No project suite ran against that mount. Do not equate CDX zero guard attempts with an independent zero-access certification.
+
+## T3 Independent execution — BLOCKED
+Audited exact tools/run_s0_checks.py, unchanged digest, ten explicit test modules, four intentional historical deselections (two parametrizations of canonical-loader truncated-trajectory test, canonical reader, real training-file identity). Named-file open audit and canonical loader block retained; not OS security boundary. Inspected changed tests and inherited entrypoint restrictions; generated fixtures only in selected scope.
+No direct byte-transfer mechanism into Python runtime succeeded. Do not manually reconstruct unverified source or execute from raw project mounts. Verified archive contents were decompressed in connector memory only, not extracted to Python workspace. No actual project-specific pytest or pip check, exact reproduction or compatibility execution. Full independent project runtime transcript unavailable because no execution occurred. CDX's exact-commit transcript reports:
+| Measure | CDX report | ENG independent |
+|---|---:|---|
+| Collected | 106 | Not executed |
+| Passed | 102 | Not executed |
+| Deselected | 4 | Not executed |
+| Failed | 0 | Not executed |
+| Protected attempts | 0 | Not measured |
+| Project pip check | clean | Not executed |
+Archive SHA and source identity verification independently established, not runtime provenance. To resolve execution limitation, a directly materializable ZIP upload into a separate synthetic-only runtime is needed, plus an available compatible Python/dependency environment or explicit compatibility-test label. No additional source correction requested.
 
 ## T4 Narrow reserve-isolation review — CLOSED (static)
-1. access.py:136–148: separate reserve role and common binding based on outer fold, reserve, exclusions and config, independent of candidate partition. 161–202: exact reserve IDs checked on records and endpoints, digest verified, fitting confined to role IDs.
-2. access.py:346–373: validates entire ordered search before any candidate row access. All candidates share outer roles, reserve, config and one reserve fingerprint; inspected IDs must remain predictor-side. Full pred role is rejected by header verification. Search identity persisted before assessment, immutable duplicate ledger key prevents order replacement. s0_training.py:425–449 actual first successful candidate selected and revalidated.
-3. a1.py:124–166, 189–217 and s0_training.py:106–132, 272–312: only reserve-authorized direct fit and evaluation IDs; actual direct-fit models replay unseen reserve evaluation engines; prospective branch evidence bound to fit, budget, engine, reference profile and trace digest. No full candidate OOF compilation during prospective search. ReserveBranchEvidence.verify at 260–269 checks exact expected trace scope. Prospective branch evidence is not deployed B1 evidence.
-4. s0_workflow.py:148–164 and 216–246: final predictor/tune headers only before fit authorization; actual final fit and tune verification after immutable confirmation and recorded separate approval. s0_training.py:135–158 verifies final pred reserve projection matches precommitted reserve fingerprint before fitting. s0_replay.py:179–210 requires BoundFits and retained inner lineage for full candidate OOF. Full final OOF and B1 matching/ranking preserved.
-5. tests/test_s0_corrections.py:554–585 negative regression genuinely uses distinct candidate partitions, reserve strict subset, moved inspected engine and substituted reserve. Instruments records/endpoints to fail if invalid search reads anything, checks no ledger events. 588 onward positive strict-reserve test instruments reads and ledger order, first candidate INCONCLUSIVE, later PASS; only reserve IDs read during prospective stage, no previously excluded engine 7 accessed, full final selected pred including engine 8 accessed only after manifest confirmation and fit authorization. Rejects reordered/expanded search and wrong manifest. This directly closes previous counterexample without imposing reserve=pred.
-6. Existing five-fold acceptance test at 334 onward, failed prerequisite, negative Brier/coverage tests and R-02 cases remain in suite; actual source path ShiftResult.passes at s0_workflow.py:295–296 still requires coverage AND strict negative score, separate clearance and ledger result binding preserved. Budget-matched allowance checks and labelled information_reference at line 363 preserved. No directly affected substantive regression identified.
-R-01 and R-02 CLOSED at static verification. Test assertions inspected, not independently executed. No new methodology, allocation or empirical settings. Logical fixture-level controls do not establish OS or human operational security.
+Compared prior pin 6fcd1fe6 to exact pin 5fbc74a: five source files and one test file modified, prior report/state documentation also changed. Read prior ENG residual report, CDX correction report and normative §4.9 lines 637–638, contract lines 45–46 and recorded authorization. No unrelated closed finding reopened.
+1. access.py:136–148: separate reserve role and common binding based on outer fold, reserve, exclusions and config, independent of candidate partition. 151–202: exact reserve IDs checked on records and endpoints, digest verified, fitting confined to role IDs.
+2. access.py:344–373: validates entire ordered search before any candidate row access. All candidates share outer roles, reserve, config and one reserve fingerprint; inspected IDs must remain predictor-side. Full pred role is rejected by header verification. Search identity persisted before assessment, immutable duplicate ledger key prevents order replacement. s0_training.py:425–449 actual first successful candidate selected and revalidated.
+3. a1.py:124–166, 189–217 and s0_training.py:112–137, 272–312: only reserve-authorized direct fit and evaluation IDs; actual direct-fit models replay unseen reserve evaluation engines; prospective branch evidence bound to fit, budget, engine, reference profile and trace digest. No full candidate OOF compilation during prospective search. ReserveBranchEvidence.verify at 260–269 checks exact expected trace scope. Prospective branch evidence is not deployed B1 evidence.
+4. s0_workflow.py:148–164 and 218–246: final predictor/tune headers only before fit authorization; actual final fit and tune verification after immutable confirmation and recorded separate approval. s0_training.py:140–158 verifies final pred reserve projection matches precommitted reserve fingerprint before fitting. s0_replay.py:180–210 requires BoundFits and retained inner lineage for full candidate OOF. Full final OOF and B1 matching/ranking preserved.
+5. tests/test_s0_corrections.py:554–585 negative regression genuinely uses distinct candidate partitions, reserve strict subset, moved inspected engine and substituted reserve. Instruments records/endpoints to fail if invalid search reads anything, checks no ledger events. 588 onward positive strict-reserve test instruments reads and ledger order, first candidate INCONCLUSIVE, later PASS; only reserve IDs read during prospective stage, no previously excluded engine 7 accessed, full final selected pred including engine 8 accessed only after manifest confirmation and fit authorization. Rejects reordered/expanded search and wrong manifest. Directly closes previous counterexample without imposing reserve=pred.
+6. Existing five-fold acceptance test at 334 onward, failed prerequisite, negative Brier/coverage tests and R-02 cases remain in suite; actual source path ShiftResult.passes still requires coverage AND strict negative score, separate clearance and ledger result binding preserved. Budget-matched allowance checks and labelled information_reference preserved. No directly affected substantive regression identified.
+R-01 and R-02 CLOSED at static verification. Test assertions inspected, CDX results corroborative, not independently executed. No new methodology, allocation or empirical settings. Logical fixture-level controls do not establish OS or human operational security.
 
 ## T5 Original findings and final recommendation
 | Finding | Final static disposition |
@@ -54,7 +145,8 @@ R-01 and R-02 CLOSED at static verification. Test assertions inspected, not inde
 | M-03 | CLOSED |
 | M-04 | CLOSED |
 | M-05 | CLOSED — synthetic logical scope only |
-| M-06 | CLOSED documentary identity/provenance; independent runtime remains blocked |
-All ten original findings closed in bounded source review. No further CDX correction or broad review recommended. B5 CONDITIONAL acceptance recommendation because independent execution/ZIP integrity not verified. S0 closure recommended subject to explicit disposition of execution limitation; do not claim unconditional acceptance. B2 logical PASS within synthetic source review, operational UNVERIFIED; separate custody/process/filesystem/network/human noninterference audit remains mandatory before real-data release. Empirical readiness INCONCLUSIVE.
-Missing deliverables: actual ZIP integrity verdict beyond NOT VERIFIED, independent runtime results and full runtime transcript. Recovery requires actual ZIP upload/accessible byte reference; no code modification required. Documented limitation per researcher instruction to continue static review and publish. Publication deliverables report and state must be committed and independently reopened at verified branch SHA before completion. No source modifications, real FD001 reads/hash, empirical activation, actual allocation, S1 release, PREREG lock, merges or Phase 3B authorization. PREREG unlocked; D-013 dormant.
-Next owner PLANNER. ENG STOP after verified publication.
+| M-06 | CLOSED documentary/archive identity; independent runtime remains blocked |
+All ten original findings closed in bounded source review. No further CDX correction or broad review recommended. Archive integrity PASS. B5 CONDITIONAL acceptance recommendation because independent execution not reproduced; S0 closure recommended subject to explicit disposition of execution limitation; do not claim unconditional acceptance. B2 logical PASS within synthetic source review, operational UNVERIFIED; separate custody/process/filesystem/network/human noninterference audit remains mandatory before real-data release. Empirical readiness INCONCLUSIVE.
+Missing execution deliverables: actual independent project runtime results and full runtime transcript. Recovery attempts and boundary incident disclosed above. This handoff supersedes earlier ZIP-unavailable report on same branch. Branch creation returned HTTP 422 Reference already exists; recovered by comparing existing branch (same exact code/test ancestor, two documentation-only commits), reopening and updating the existing designated report/state rather than creating duplicate or replacing branch.
+No source modifications, real FD001 reads/hash, empirical activation, actual allocation, S1 release, PREREG lock, merges or Phase 3B authorization. PREREG unlocked; D-013 dormant.
+Permanent ENG completion protocol: commit required documentation, independently reopen files and verify exact branch SHA, disclose missing execution deliverables, return PLANNER. ENG STOP after verified publication.
