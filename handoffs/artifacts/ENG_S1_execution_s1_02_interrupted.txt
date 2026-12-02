@@ -1,0 +1,17 @@
+Actual independent guarded S1 batch 02; Python 3.13.5 pytest 9.2.0; process interrupted by container command timeout at 200000 ms. No final guard summary or exit 0. No credit toward completed authorized inventory.
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[duplicate] PASSED (observed, provisional)
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[bad-schema] PASSED (observed, provisional)
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[nonfinite] PASSED (observed, provisional)
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[wrong-end] PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_S1_coverage_distinct_engine_breadth_and_influence_are_exact PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_S1_reference_codec_fractional_debit_and_paid_free PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_S1_actual_fit_first_admissible_and_complete_reporting PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_S1_restricted_exhaustion_missing_training_class_is_inconclusive PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_S1_actual_nonnegative_direct_contrast_cannot_pass PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_C01_actual_refill_push_pull_and_cap[A] PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_C01_actual_refill_push_pull_and_cap[B] PASSED (observed, provisional)
+tests/test_s1_pilot.py::test_M01_reject_self_consistent_outer_hash_with_fabricated_scientific_evidence INTERRUPTED
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[forged] NOT_RUN
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[wrong-signer] NOT_RUN
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[wrong-purpose] NOT_RUN
+Verified cumulative ledger: S0 102/102; S1 15/73; 58 outstanding. Resume using bounded subprocess sessions and final guard summaries; preserve this interrupted evidence.
