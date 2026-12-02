@@ -8,11 +8,13 @@ from itertools import combinations
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+import pandas as pd
+
 from .a1 import AssignedPredictors, Attempt, FitInstance, evaluate_instance, fit_instance, predict_instance
 from .access import CertifiedSubset, LocalManifest, digest, evidence_digest, exact
+from .data import COLS
 
 if TYPE_CHECKING:
-    from .s0_replay import CertifiedBranches
     from .s0_workflow import FoldPlan
 
 
@@ -83,20 +85,21 @@ class ProspectiveFits:
     schedule: FitSchedule
     direct: tuple[Attempt, ...]
     fit_support: tuple
-    pred_hash: str
+    reserve_hash: str
 
     @property
     def fingerprint(self):
-        return evidence_digest((self.schedule.fingerprint, self.direct, self.fit_support, self.pred_hash))
+        return evidence_digest((self.schedule.fingerprint, self.direct, self.fit_support, self.reserve_hash))
 
 
 @dataclass(frozen=True, init=False)
 class BoundFits(ProspectiveFits):
     assigned: AssignedPredictors
+    pred_hash: str
 
     @property
     def fingerprint(self):
-        return digest((super().fingerprint, self.assigned.fingerprint))
+        return digest((super().fingerprint, self.assigned.fingerprint, self.pred_hash))
 
 
 def _fit_declared(schedule, pred, spec):
@@ -106,21 +109,22 @@ def _fit_declared(schedule, pred, spec):
     return model, keys
 
 
-def _fit_prospective(schedule: FitSchedule, pred: CertifiedSubset) -> ProspectiveFits:
+def _fit_prospective(schedule: FitSchedule, reserve: CertifiedSubset):
     """Execute only the declared synthetic direct-size attempts before confirmation."""
-    if type(schedule) is not FitSchedule or type(pred) is not CertifiedSubset:
-        raise TypeError("expected approved synthetic fit schedule and certified predictor data")
+    if type(schedule) is not FitSchedule or type(reserve) is not CertifiedSubset:
+        raise TypeError("expected approved synthetic fit schedule and certified reserve data")
     m = schedule.manifest
-    pred.verify(m, "pred")
-    attempts, support = [], []
+    reserve.verify(m, "reserve")
+    attempts, support, models = [], [], []
     for spec in schedule.instances:
         if spec.evaluation_role != "pred":
             continue
-        model, keys = _fit_declared(schedule, pred, spec)
-        schedule.rule.verify(pred, spec)
-        predicted = predict_instance(model, m, pred)
-        score = evaluate_instance(model, m, pred, predicted)
+        model, keys = _fit_declared(schedule, reserve, spec)
+        schedule.rule.verify(reserve, spec)
+        predicted = predict_instance(model, m, reserve)
+        score = evaluate_instance(model, m, reserve, predicted)
         attempts.append(Attempt(spec, score))
+        models.append(model)
         support.append((spec, MappingProxyType({
             "training_rows": len(keys), "class_counts": model.class_counts,
             "model": model.fingerprint, "prediction": predicted.fingerprint,
@@ -128,16 +132,20 @@ def _fit_prospective(schedule: FitSchedule, pred: CertifiedSubset) -> Prospectiv
         })))
     bound = object.__new__(ProspectiveFits)
     for field, value in zip(ProspectiveFits.__dataclass_fields__,
-                            (schedule, tuple(attempts), tuple(support), pred.fingerprint)):
+                            (schedule, tuple(attempts), tuple(support), reserve.fingerprint)):
         object.__setattr__(bound, field, value)
-    return bound
+    return bound, tuple(models)
 
 
 def _fit_final(prospective: ProspectiveFits, pred: CertifiedSubset) -> BoundFits:
     schedule = prospective.schedule
-    pred.verify(schedule.manifest, "pred")
-    if prospective.pred_hash != pred.fingerprint:
-        raise PermissionError("final fit requires the confirmed predictor source")
+    manifest = schedule.manifest
+    pred.verify(manifest, "pred")
+    inspected = set(manifest.reserve)
+    rows = tuple(row for row in pred.records if row[0] in inspected)
+    ends = tuple(item for item in pred.endpoints if item[0] in inspected)
+    if prospective.reserve_hash != digest((manifest.subset_binding("reserve"), "reserve", rows, ends)):
+        raise PermissionError("final fit requires the confirmed inspected reserve data")
     inner, full = [], None
     for spec in schedule.instances:
         if spec.evaluation_role != "shift":
@@ -151,6 +159,7 @@ def _fit_final(prospective: ProspectiveFits, pred: CertifiedSubset) -> BoundFits
     for field in ProspectiveFits.__dataclass_fields__:
         object.__setattr__(bound, field, getattr(prospective, field))
     object.__setattr__(bound, "assigned", AssignedPredictors(full, tuple(inner), schedule.assignment))
+    object.__setattr__(bound, "pred_hash", pred.fingerprint)
     return bound
 
 
@@ -226,7 +235,7 @@ class CandidatePlan:
 class PreparedCandidate:
     plan: CandidatePlan
     fits: ProspectiveFits
-    branches: tuple[CertifiedBranches, ...]
+    branches: tuple[ReserveBranchEvidence, ...]
 
     @property
     def fingerprint(self):
@@ -234,18 +243,69 @@ class PreparedCandidate:
                                 tuple(branch.fingerprint for branch in self.branches)))
 
 
-def prepare_candidate(plan: CandidatePlan, pred: CertifiedSubset) -> PreparedCandidate:
-    from .s0_replay import compile_branches
+@dataclass(frozen=True)
+class ReserveBranchEvidence:
+    budget_hash: str
+    fits_hash: str
+    traces: tuple[tuple[str, int, str, str, str], ...]
 
+    @property
+    def fingerprint(self):
+        return evidence_digest(self)
+
+    @property
+    def engines(self):
+        return frozenset(engine for _, engine, _, _, _ in self.traces)
+
+    def verify(self, budget, fits):
+        expected = sorted((spec.instance, engine, reference.settings.profile, support["model"])
+                          for spec, support in fits.fit_support for engine in spec.evaluation
+                          for reference in budget.references)
+        if (
+            self.budget_hash != budget.fingerprint or self.fits_hash != fits.fingerprint
+            or [trace[:4] for trace in self.traces] != expected
+            or any(not trace[-1] for trace in self.traces)
+        ):
+            raise ValueError("prospective branch evidence is incomplete or out of reserve scope")
+
+
+def _reserve_branch_evidence(plan, reserve, fits, models):
+    from .s0_replay import RiskInput, branch_rows
+
+    manifest = plan.schedule.manifest
+    streams = []
+    for model in models:
+        # Reuse the actual direct-size models on their unseen reserve cohorts.
+        # These traces are prospective evidence, never the deployed OOF family.
+        rows = [row for row in reserve.records if row[0] in model.instance.evaluation]
+        risks = model.predictor.predict_risk(pd.DataFrame(rows, columns=COLS))
+        for engine in model.instance.evaluation:
+            stream = RiskInput.from_fixture(manifest.config, engine, risks.xs(engine, level="unit"),
+                                            artifact=model.fingerprint, manifest_hash=manifest.fingerprint)
+            streams.append((model.instance.instance, stream))
+    results = []
+    for budget in plan.reporting.budgets:
+        traces = []
+        for instance, stream in streams:
+            for reference in budget.references:
+                branches = tuple(branch_rows(stream, reference))
+                if not branches:
+                    raise ValueError("required prospective reference trace has no decisions")
+                traces.append((instance, stream.engine, reference.settings.profile, stream.artifact,
+                               evidence_digest((stream.fingerprint, branches))))
+        results.append(ReserveBranchEvidence(budget.fingerprint, fits.fingerprint, tuple(sorted(traces))))
+    return tuple(results)
+
+
+def prepare_candidate(plan: CandidatePlan, reserve: CertifiedSubset) -> PreparedCandidate:
     plan.reserve.verify(plan.schedule.manifest)
     if plan.reporting.schedule != plan.schedule or any(
         not set(spec.training + spec.evaluation) <= set(plan.reserve.inspected)
         for spec in plan.schedule.instances if spec.evaluation_role == "pred"
     ):
         raise PermissionError("prospective attempts require the declared schedule and inspected reserve")
-    fits = _fit_prospective(plan.schedule, pred)
-    branches = tuple(compile_branches(fits, pred, {item.settings.profile: item for item in budget.references})
-                     for budget in plan.reporting.budgets)
+    fits, models = _fit_prospective(plan.schedule, reserve)
+    branches = _reserve_branch_evidence(plan, reserve, fits, models)
     result = object.__new__(PreparedCandidate)
     for field, value in zip(PreparedCandidate.__dataclass_fields__, (plan, fits, branches)):
         object.__setattr__(result, field, value)
@@ -267,10 +327,7 @@ def candidate_evidence(plan: CandidatePlan, prepared: PreparedCandidate) -> str:
     ):
         raise ValueError("bind original branch support and prospective diagnostic scope")
     for budget, branches in zip(plan.reporting.budgets, prepared.branches):
-        references = {item.settings.profile: item for item in budget.references}
-        branches.verify(manifest, references)
-        if branches.pred_hash != fits.pred_hash or branches.fit_hash != fits.fingerprint:
-            raise ValueError("candidate branch scope does not bind to its actual fit")
+        branches.verify(budget, fits)
     attempts = {item.instance.instance: item for item in fits.direct}
     cohorts = {item.instance: item for item in plan.cohorts}
     if set(cohorts) != {*attempts, "shift"} or len(cohorts) != len(plan.cohorts):
@@ -369,8 +426,8 @@ class CandidateSelection:
     def _assess(cls, study, fold, search_hash, candidates):
         attempts = []
         winner = None
-        for plan, pred in candidates:
-            prepared = prepare_candidate(plan, pred)
+        for plan, reserve in candidates:
+            prepared = prepare_candidate(plan, reserve)
             status = candidate_evidence(plan, prepared)
             attempts.append((plan.identifier, status, prepared.fingerprint))
             if status == "PASS":

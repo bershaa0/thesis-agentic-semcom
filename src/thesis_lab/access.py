@@ -135,10 +135,17 @@ class LocalManifest:
 
     def ids(self, role):
         roles = {"pred": self.roles.pred, "shift": self.roles.shift,
-                 "tune": self.roles.outer.tune, "test": self.roles.outer.test}
+                 "tune": self.roles.outer.tune, "test": self.roles.outer.test,
+                 "reserve": self.reserve}
         if role not in roles:
             raise PermissionError("unknown fold-local role")
         return roles[role]
+
+    def subset_binding(self, role):
+        if role == "reserve":
+            # Every candidate in the same search uses one common reserve source.
+            return digest((vars(self.roles.outer), self.reserve, self.excluded, self.config.settings_hash))
+        return self.fingerprint
 
 
 @dataclass(frozen=True)
@@ -162,21 +169,32 @@ class CertifiedSubset:
         records = tuple(sorted(records, key=lambda row: row[:2]))
         RunToFailureData.from_synthetic(pd.DataFrame(records, columns=COLS),
                                        failure_endpoints=dict(endpoints))
-        return cls(manifest.fingerprint, manifest.roles.outer.fold_id, role, records, endpoints,
-                   digest((manifest.fingerprint, role, records, endpoints)))
+        binding = manifest.subset_binding(role)
+        return cls(binding, manifest.roles.outer.fold_id, role, records, endpoints,
+                   digest((binding, role, records, endpoints)))
+
+    def verify_header(self, manifest: LocalManifest, role: str):
+        if (
+            self.manifest_hash != manifest.subset_binding(role) or self.fold != manifest.roles.outer.fold_id
+            or self.role != role
+        ):
+            raise PermissionError(f"expected a certified local {role} subset")
 
     def verify(self, manifest: LocalManifest, role: str):
+        self.verify_header(manifest, role)
+        engines = set(manifest.ids(role))
         if (
-            self.manifest_hash != manifest.fingerprint or self.fold != manifest.roles.outer.fold_id
-            or self.role != role or {unit for unit, _ in self.endpoints} != set(manifest.ids(role))
+            {unit for unit, _ in self.endpoints} != engines
+            or (role == "reserve" and {row[0] for row in self.records} != engines)
             or self.fingerprint != digest((self.manifest_hash, self.role, self.records, self.endpoints))
         ):
             raise PermissionError("invalid local subset, role or provenance binding")
 
     def training(self, manifest: LocalManifest, engine_ids) -> RunToFailureData:
-        self.verify(manifest, "pred")
+        role = "reserve" if self.role == "reserve" else "pred"
+        self.verify(manifest, role)
         ids = set(engine_ids)
-        if not ids or not ids <= set(manifest.roles.pred):
+        if not ids or not ids <= set(manifest.ids(role)):
             raise PermissionError("fitting requires authorised predictor-side engines")
         endpoints = {unit: cycle for unit, cycle in self.endpoints if unit in ids}
         rows = [record for record in self.records if record[0] in ids]
@@ -328,7 +346,8 @@ class SyntheticLedger:
 
         candidates = tuple(candidates)
         if not study or not candidates or any(
-            type(plan) is not CandidatePlan or type(pred) is not CertifiedSubset for plan, pred in candidates
+            type(plan) is not CandidatePlan or type(reserve) is not CertifiedSubset
+            for plan, reserve in candidates
         ):
             raise PermissionError("precommit an ordered synthetic candidate search")
         first = candidates[0][0]
@@ -336,10 +355,17 @@ class SyntheticLedger:
         if len({plan.identifier for plan, _ in candidates}) != len(candidates) or any(
             plan.schedule.manifest.roles.outer != outer or plan.reserve != first.reserve
             or plan.schedule.manifest.config != first.schedule.manifest.config
+            or not set(first.reserve.inspected) <= set(plan.schedule.manifest.roles.pred)
             for plan, _ in candidates
         ):
             raise PermissionError("candidate order must preserve fold, reserve and protected roles")
-        search = digest(tuple((plan.fingerprint, pred.fingerprint) for plan, pred in candidates))
+        # Reject the entire search before fitting or inspecting any candidate rows.
+        for plan, reserve in candidates:
+            plan.reserve.verify(plan.schedule.manifest)
+            reserve.verify_header(plan.schedule.manifest, "reserve")
+        if len({reserve.fingerprint for _, reserve in candidates}) != 1:
+            raise PermissionError("candidate search requires one precommitted inspected reserve source")
+        search = digest(tuple((plan.fingerprint, reserve.fingerprint) for plan, reserve in candidates))
         self._append(study, outer.fold_id, "candidate_search", search, lambda _: True)
         selection = CandidateSelection._assess(study, outer.fold_id, search, candidates)
         self._append(study, outer.fold_id, "candidate_selected", selection.fingerprint,

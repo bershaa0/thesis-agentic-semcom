@@ -181,9 +181,9 @@ def compile_branches(fits, pred, references) -> CertifiedBranches:
     """Run each declared fixed reference over every actual D_pred OOF stream."""
     from .access import evidence_digest
     from .predictor import oof_risks
-    from .s0_training import BoundFits, ProspectiveFits
+    from .s0_training import BoundFits
 
-    if type(fits) not in {BoundFits, ProspectiveFits} or pred.fingerprint != fits.pred_hash:
+    if type(fits) is not BoundFits or pred.fingerprint != fits.pred_hash:
         raise PermissionError("branches require the actual local predictor fit and source")
     schedule = fits.schedule
     manifest = schedule.manifest
@@ -194,12 +194,12 @@ def compile_branches(fits, pred, references) -> CertifiedBranches:
         raise ValueError("freeze the exact local fixed-reference replay scope")
     oof = oof_risks(pred.training(manifest, manifest.roles.pred), manifest.roles,
                     window=schedule.window, model_params=dict(schedule.model_params))
-    models = ({model.instance.inner_fold: model.predictor.lineage.artifact_hash
-               for model in fits.assigned.inner} if type(fits) is BoundFits else None)
+    models = {model.instance.inner_fold: model.predictor.lineage.artifact_hash
+              for model in fits.assigned.inner}
     rows, diagnostic, paid_free = [], [], []
     for engine in manifest.roles.pred:
         source = oof.verified_stream(engine, manifest.roles)
-        if models is not None and source.lineage.artifact_hash != models[source.lineage.inner_fold]:
+        if source.lineage.artifact_hash != models[source.lineage.inner_fold]:
             raise ValueError("OOF output does not match the retained actual inner fit")
         risks = oof_input(manifest, oof, engine)
         for profile, plan in sorted(references.items()):

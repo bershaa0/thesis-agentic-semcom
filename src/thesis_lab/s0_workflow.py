@@ -159,8 +159,9 @@ class FixtureCustodian:
     def development(self, manifest):
         fold = manifest.roles.outer.fold_id
         pred, tune = (self._subsets[fold, role] for role in ("pred", "tune"))
-        pred.verify(manifest, "pred")
-        tune.verify(manifest, "tune")
+        # Route the final inputs without reading trajectories before fit approval.
+        pred.verify_header(manifest, "pred")
+        tune.verify_header(manifest, "tune")
         return LocalDevelopment(pred, tune)
 
 
@@ -222,12 +223,11 @@ def freeze_fold(ledger, selection, confirmation, development, *, fit_approval) -
     selected = selection.require_success()
     plan = selected.plan.reporting
     m = plan.manifest
-    development.pred.verify(m, "pred")
-    development.tune.verify(m, "tune")
-    if selected.fits.pred_hash != development.pred.fingerprint:
-        raise PermissionError("final fit requires the predictor source used in candidate assessment")
+    development.pred.verify_header(m, "pred")
+    development.tune.verify_header(m, "tune")
     fit_authorization = ledger._begin_final_fit(selection, confirmation, fit_approval)
     fits = _fit_final(selected.fits, development.pred)
+    development.tune.verify(m, "tune")
     tune = _risk_inputs(m, fits.assigned.full, development.tune, m.roles.outer.tune)
     budgets, calibration = [], []
     weights = {profile: plan.loss(profile) for profile in plan.grid.profiles}

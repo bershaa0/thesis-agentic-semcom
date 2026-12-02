@@ -123,6 +123,10 @@ class AssignedPredictors:
 
 def fit_instance(manifest: LocalManifest, data: CertifiedSubset, instance: FitInstance, *,
                  window: int, model_params, eligible_training_keys) -> FitArtifact:
+    if data.role == "reserve" and (
+        instance.evaluation_role != "pred" or not set(instance.training + instance.evaluation) <= set(manifest.reserve)
+    ):
+        raise PermissionError("reserve fits may use only prospective training and evaluation engines")
     if instance.fold != manifest.roles.outer.fold_id:
         raise PermissionError("fit instance belongs to a different fold")
     if not set(instance.evaluation) <= set(manifest.ids(instance.evaluation_role)):
@@ -190,7 +194,7 @@ def _evaluation_data(data, manifest, role, artifact_hash):
         return data.verified(manifest, role)
     if not isinstance(data, CertifiedSubset):
         raise PermissionError("expected certified local development data")
-    data.verify(manifest, role)
+    data.verify(manifest, "reserve" if role == "pred" and data.role == "reserve" else role)
     return data
 
 
@@ -203,6 +207,10 @@ def _predict_instance(artifact, manifest, data):
     instance = artifact.instance
     if artifact.manifest_hash != manifest.fingerprint:
         raise PermissionError("artifact belongs to a different local manifest")
+    if isinstance(data, CertifiedSubset) and data.role == "reserve" and (
+        not set(instance.evaluation) <= set(manifest.reserve)
+    ):
+        raise PermissionError("reserve predictions require an inspected evaluation engine")
     artifact.verify_model()
     rows = pd.DataFrame([row for row in data.records if row[0] in instance.evaluation], columns=COLS)
     p = artifact.predictor.predict_risk(rows)
