@@ -1,0 +1,19 @@
+Independent guarded S1 batch 01; Python 3.13.5 pytest 9.2.0; exit 0.
+tests/test_s1_scope.py::test_O07_exact_rational_encoding[bad0] PASSED
+tests/test_s1_scope.py::test_O07_exact_rational_encoding[bad1] PASSED
+tests/test_s1_scope.py::test_O07_exact_rational_encoding[bad2] PASSED
+tests/test_s1_scope.py::test_O07_exact_rational_encoding[0.125] PASSED
+tests/test_s1_scope.py::test_O07_exact_rational_encoding[2/15] PASSED
+tests/test_s1_scope.py::test_O07_nested_schedule_is_frozen_and_has_no_protected_keys PASSED
+tests/test_s1_scope.py::test_O08_protected_keys_bind_exact_generated_subset_only PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[extra] PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[modified] PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[symlink] PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[unsigned] PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[wrong-role] PASSED
+tests/test_s1_scope.py::test_O06_package_denies_unsafe_or_unbound_inputs[wrong-receipt] PASSED
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[truncated] PASSED
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[gap] PASSED
+S0 guard: 0 protected access attempts
+15 passed in 2.83s
+Cumulative exact ledger: S0 batches 01–07, S1 batch 01; S0 102/102, S1 15/73, 58 outstanding.
