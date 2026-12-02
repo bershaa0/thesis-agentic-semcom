@@ -2,14 +2,14 @@
 
 Updated: 2026-12-02
 
-**Phase:** R-01/R-02 synthetic corrections complete. PLANNER routes the package for bounded independent ENG verification. S0 acceptance is pending.
-**Branch:** `cdx/s0-synthetic-implementation`.
-**Exact corrected code and tests:** `6fcd1fe6796e4db907c9dae79e4a1a98469bae53`.
-**Review:** ENG final verification `ebf51f16f2f14e3c88c913573968ab2979b532e9` against `49d667b4cd0494bda140cdd843ba5f01a02e456c`. The existing normative RES v0.3.0 pin, ENG contract, RES traceability result and S0 authorisation still govern.
+**Phase:** Bounded S1 correction round 1 complete for generated software. PLANNER routes the replacement package for independent ENG verification and execution. All actual O01–O16 checks remain NOT_RUN. Operational B2 remains UNVERIFIED.
+
+**Branch:** `cdx/s1-bounded-correction-1`.
+
+**Exact correction code and tests:** `f7ead82ebe254944482f88f7ef5fd88d1eba0e51`, directly based on `9bcb6255f9f4bd579c8f5cd69230a3f54dd15b01`.
 
 ## Handoff
 
-- The frozen workflow and release ledger require actual successful prospective evidence, immutable manifest confirmation and separate approval for final fitting. Actual essential coverage gates shift passage alongside the strict negative Brier contrast.
-- All budget-matched baseline rates and bursts agree. Full reporting retains its separate information-reference label.
-- Exact synthetic export: 104 collected, 100 passed, zero failed, four intentionally deselected, zero protected-access attempts. `pip check` found no broken requirements. See `handoffs/CDX_S0_final_residual_correction_report.md` for evidence.
-- Operational B2 verification remains a separate future audit. No real data, actual allocation, pilot, S1 or Phase 3B work was authorised or performed. PREREG remains unlocked and D-013 dormant.
+- The bounded correction addresses C01, C02, M01, M02 and M03 from ENG review `c7c8f22689c6669c1ef0b2d8a20493cde6cba2c2`. Approved settings, adaptations A–E, acceptance requirements and accepted S0 stay in force.
+- The exact offline CP313 export passed 102 original S0 and 73 S1 tests with four historical deselections, zero failures, zero protected-access attempts and a clean dependency check. See [the correction report](../handoffs/CDX_S1_bounded_correction_1_report.md) and [the portable archive](../handoffs/artifacts/S1_source.zip).
+- Independent software acceptance, physical setup and audit, host and custodian appointment, and exact S1 reserve release are separate prerequisites. Empirical settings remain inactive. PREREG stays unlocked and D-013 stays dormant.

@@ -1,0 +1,100 @@
+Exact code/test commit f7ead82ebe254944482f88f7ef5fd88d1eba0e51
+Archive checksum
+72a2decf0f1592994e793770d2a3752d5cea5b526a24e06664f8ef1ff92fd537  S1_source.zip
+Python 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+Linux 6.18.64 x86_64
+glibc 2.41
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
+built on: Tue Sep 29 20:10:28 2026 UTC
+platform: debian-amd64
+options:  bn(64,64)
+compiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -fzero-call-used-regs=used-gpr -Wa,--noexecstack -g -O2 -Werror=implicit-function-declaration -ffile-prefix-map=/build/reproducible-path/openssl-3.5.7=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZSTD -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=2
+OPENSSLDIR: "/usr/lib/ssl"
+ENGINESDIR: "/usr/lib/x86_64-linux-gnu/engines-3"
+MODULESDIR: "/usr/lib/x86_64-linux-gnu/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_ia32cap=0xfffa3203078bffff:0x00405fc6f1bf07ab:0x0000002020000010:0x0000000000000000:0x0000000000000000
+acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549  /usr/bin/openssl
+
+$ python -m pip --no-cache-dir install --find-links WHEELHOUSE pip==25.0.1 setuptools==80.9.0 wheel==0.45.1
+Looking in links: /workspace/S1_correction_f7ead82/dependencies/wheels
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pip-25.0.1-py3-none-any.whl
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/setuptools-80.9.0-py3-none-any.whl
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/wheel-0.45.1-py3-none-any.whl
+Installing collected packages: wheel, setuptools, pip
+Successfully installed pip-25.0.1 setuptools-80.9.0 wheel-0.45.1
+
+$ python -m pip --no-cache-dir install --find-links WHEELHOUSE --no-build-isolation -c handoffs/CDX_phase_2_correction_constraints.txt -e .[dev]
+Looking in links: /workspace/S1_correction_f7ead82/dependencies/wheels
+Obtaining file:///workspace/S1_correction_f7ead82/source
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pandas-3.1.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/scikit_learn-1.9.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/matplotlib-3.11.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pytest-9.2.0-py3-none-any.whl (from thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/contourpy-1.4.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/cycler-0.12.1-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/kiwisolver-1.5.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/packaging-26.4-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pyparsing-3.3.3-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/python_dateutil-4.0.0-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/iniconfig-2.3.1-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pluggy-1.7.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/pygments-2.21.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/joblib-1.6.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/narwhals-2.29.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/threadpoolctl-3.8.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/cloudpickle-3.1.3-py3-none-any.whl (from joblib>=1.4.0->scikit-learn->thesis-lab==0.1.0)
+Processing /workspace/S1_correction_f7ead82/dependencies/wheels/tzdata-2026.6-py2.py3-none-any.whl (from python-dateutil>=2.7->matplotlib->thesis-lab==0.1.0)
+Building wheels for collected packages: thesis-lab
+  Building editable for thesis-lab (pyproject.toml): started
+  Building editable for thesis-lab (pyproject.toml): finished with status 'done'
+  Created wheel for thesis-lab: filename=thesis_lab-0.1.0-0.editable-py3-none-any.whl size=1359 sha256=c1c76047e639dfc3a0dbfe654d18eee4bd1f957465bb270a54fb012965ff7557
+  Stored in directory: /tmp/pip-ephem-wheel-cache-9p7nkk94/wheels/06/76/e1/43df3029c0e875086aa832359938969a5e16f82d9d305a3b44
+Successfully built thesis-lab
+Installing collected packages: tzdata, threadpoolctl, pyyaml, pyparsing, pygments, pluggy, pillow, packaging, numpy, narwhals, kiwisolver, iniconfig, fonttools, cycler, cloudpickle, scipy, python-dateutil, pytest, joblib, contourpy, scikit-learn, pandas, matplotlib, thesis-lab
+Successfully installed cloudpickle-3.1.3 contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 iniconfig-2.3.1 joblib-1.6.0 kiwisolver-1.5.1 matplotlib-3.11.2 narwhals-2.29.0 numpy-2.5.5 packaging-26.4 pandas-3.1.1 pillow-13.0.0 pluggy-1.7.0 pygments-2.21.0 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 pyyaml-6.0.4 scikit-learn-1.9.1 scipy-1.18.1 thesis-lab-0.1.0 threadpoolctl-3.8.0 tzdata-2026.6
+
+$ python -m pip --no-cache-dir list --format=freeze
+cloudpickle==3.1.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+iniconfig==2.3.1
+joblib==1.6.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+narwhals==2.29.0
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.1
+pillow==13.0.0
+pip==25.0.1
+pluggy==1.7.0
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scikit-learn==1.9.1
+scipy==1.18.1
+setuptools==80.9.0
+thesis-lab==0.1.0
+threadpoolctl==3.8.0
+tzdata==2026.6
+wheel==0.45.1
+
+$ python -m pip --no-cache-dir check
+No broken requirements found.
+pip check exit 0
+Verified package import from allowlisted source: /workspace/S1_correction_f7ead82/source/src/thesis_lab/__init__.py
