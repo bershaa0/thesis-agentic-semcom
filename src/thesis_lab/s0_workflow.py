@@ -8,7 +8,10 @@ from dataclasses import dataclass, replace
 import pandas as pd
 
 from .a1 import Score, _evaluate_instance, _predict_instance
-from .access import CertifiedSubset, ReleasedSubset, evidence_digest, exact, losses, mean
+from .access import (
+    CertifiedSubset, ManifestConfirmation, ReleasedSubset, SyntheticLedger, evidence_digest, exact, losses,
+    mean,
+)
 from .agent import Action
 from .b1 import DecisionAware, Grid, build_family
 from .data import COLS
@@ -22,7 +25,7 @@ from .s0_diagnostics import (
 from .s0_replay import (
     ReplayPlan, RiskInput, compile_branches, completed_transactions, diagnostic_state,
 )
-from .s0_training import FitSchedule, fit_schedule
+from .s0_training import CandidateSelection, CohortCoverage, FitSchedule, _fit_final
 
 BASELINES = frozenset({"edge_alarm", "event", "full", "periodic"})
 STREAMS = ("p_cf", "p_full")
@@ -50,6 +53,9 @@ class BudgetPlan:
             or len({item.edge_threshold for item in self.baselines if item.baseline == "edge_alarm"}) != 1
         ):
             raise ValueError("require the complete declared profiles and common baseline codec")
+        matched = (*self.references, *(item for item in self.baselines if item.baseline != "full"))
+        if len({(exact(item.settings.rate), item.settings.cap) for item in matched}) != 1:
+            raise ValueError("budget-matched policies require identical declared rate and burst allowances")
 
     @property
     def fingerprint(self):
@@ -179,11 +185,19 @@ class FrozenFold:
     fits: object
     calibration: tuple
     budgets: tuple[FrozenBudget, ...]
+    selection: CandidateSelection
+    confirmation: ManifestConfirmation
+    fit_authorization: str
+
+    @property
+    def prerequisites_hash(self):
+        return evidence_digest((self.selection.fingerprint, self.confirmation.fingerprint,
+                                self.fit_authorization))
 
     @property
     def fingerprint(self):
         return evidence_digest((self.plan.fingerprint, self.fits.fingerprint, self.calibration,
-                                [item.fingerprint for item in self.budgets]))
+                                [item.fingerprint for item in self.budgets], self.prerequisites_hash))
 
 
 def _risk_inputs(manifest, artifact, source, engines):
@@ -200,13 +214,20 @@ def _risk_inputs(manifest, artifact, source, engines):
     return result
 
 
-def freeze_fold(plan: FoldPlan, development: LocalDevelopment) -> FrozenFold:
-    if type(plan) is not FoldPlan or type(development) is not LocalDevelopment:
-        raise TypeError("expected predeclared fold plan and scoped development roles")
+def freeze_fold(ledger, selection, confirmation, development, *, fit_approval) -> FrozenFold:
+    if type(ledger) is not SyntheticLedger or type(selection) is not CandidateSelection:
+        raise PermissionError("frozen fold requires successful candidate evidence and a confirmed manifest")
+    if type(development) is not LocalDevelopment:
+        raise TypeError("expected scoped development roles")
+    selected = selection.require_success()
+    plan = selected.plan.reporting
     m = plan.manifest
     development.pred.verify(m, "pred")
     development.tune.verify(m, "tune")
-    fits = fit_schedule(plan.schedule, development.pred)
+    if selected.fits.pred_hash != development.pred.fingerprint:
+        raise PermissionError("final fit requires the predictor source used in candidate assessment")
+    fit_authorization = ledger._begin_final_fit(selection, confirmation, fit_approval)
+    fits = _fit_final(selected.fits, development.pred)
     tune = _risk_inputs(m, fits.assigned.full, development.tune, m.roles.outer.tune)
     budgets, calibration = [], []
     weights = {profile: plan.loss(profile) for profile in plan.grid.profiles}
@@ -229,8 +250,10 @@ def freeze_fold(plan: FoldPlan, development: LocalDevelopment) -> FrozenFold:
                                     evidence_digest(replay_metrics(measured, weights[item.settings.profile]))))
         budgets.append(FrozenBudget(scope, branches, family, debit_family, learned))
     fold = object.__new__(FrozenFold)
-    for field, value in zip(FrozenFold.__dataclass_fields__, (plan, fits, tuple(calibration), tuple(budgets))):
+    values = (plan, fits, tuple(calibration), tuple(budgets), selection, confirmation, fit_authorization)
+    for field, value in zip(FrozenFold.__dataclass_fields__, values):
         object.__setattr__(fold, field, value)
+    ledger._record_frozen(fold)
     return fold
 
 
@@ -258,20 +281,22 @@ class ShiftResult:
     release_hash: str
     manifest_hash: str
     artifact_hash: str
+    prerequisites_hash: str
     score: object
+    essential_coverage: CohortCoverage
     reports: tuple[tuple[MetricKey, ReportValue], ...]
 
     @property
     def fingerprint(self):
         return evidence_digest((self.release_hash, self.manifest_hash, self.artifact_hash,
-                                self.score, self.reports))
+                                self.prerequisites_hash, self.score, self.essential_coverage, self.reports))
 
     @property
     def passes(self):
-        return self.score.difference < 0
+        return self.essential_coverage.passes and self.score.difference < 0
 
 
-def _computed_reports(fold, view, score, streams):
+def _computed_reports(fold, view, score, coverage, streams):
     plan, m = fold.plan, fold.plan.manifest
     plan_hash = plan.fingerprint
     records = {}
@@ -298,7 +323,8 @@ def _computed_reports(fold, view, score, streams):
                                for item in attempts),
         A1_fit_class_branch_support=(tuple(item["support"] for item in attempts),
                                      tuple(budget.branches.fingerprint for budget in fold.budgets)),
-        A1c_five_fold={"fold_contribution": score, "required_engines": m.roles.shift})
+        A1c_five_fold={"fold_contribution": score, "required_engines": m.roles.shift,
+                       "essential_coverage": coverage})
     threshold_values = sorted({exact(item.settings.reference.warning_threshold) for budget in plan.budgets
                                for item in budget.references})
     risks = {stream: {(e, cycle): risk for e, item in per_engine.items()
@@ -432,6 +458,7 @@ def validate_report(plan: FoldPlan, records):
         if key.metric == "A1c_five_fold" and (
             type(report.measurement.get("fold_contribution")) is not Score
             or report.measurement.get("required_engines") != plan.manifest.roles.shift
+            or type(report.measurement.get("essential_coverage")) is not CohortCoverage
         ):
             raise ValueError("full-fit score must cover the exact shift cohort")
         verify_availability(report.measurement, allowed.get(key.metric, ()))
@@ -537,6 +564,7 @@ def _request_reports(budget, execution, runs, weight):
 def execute_shift(fold: FrozenFold, view: ReleasedSubset) -> ShiftResult:
     if type(fold) is not FrozenFold or type(view) is not ReleasedSubset or (
         view.release.artifact_hash != fold.fingerprint
+        or view.release.prerequisites_hash != fold.prerequisites_hash
     ):
         raise PermissionError("require frozen fit, calibration, family, replay, and reporting bindings")
     plan, models = fold.plan, fold.fits.assigned
@@ -546,13 +574,17 @@ def execute_shift(fold: FrozenFold, view: ReleasedSubset) -> ShiftResult:
         plan.schedule.rule.verify(view, artifact.instance)
     values = _predict_instance(models.full, m, view)
     score = _evaluate_instance(models.full, view, values)
+    selected = fold.selection.require_success()
+    shift_plan = next(cohort for cohort in selected.plan.cohorts if cohort.instance == "shift")
+    coverage = shift_plan.assess(score)
     streams = {
         "p_cf": {e: _risk_inputs(m, models.assigned(e), view, (e,))[e] for e in m.roles.shift},
         "p_full": _risk_inputs(m, models.full, view, m.roles.shift),
     }
-    reports = _computed_reports(fold, view, score, streams)
+    reports = _computed_reports(fold, view, score, coverage, streams)
     result = object.__new__(ShiftResult)
     for field, value in zip(ShiftResult.__dataclass_fields__,
-                            (view.release.fingerprint, m.fingerprint, fold.fingerprint, score, reports)):
+                            (view.release.fingerprint, m.fingerprint, fold.fingerprint,
+                             fold.prerequisites_hash, score, coverage, reports)):
         object.__setattr__(result, field, value)
     return result

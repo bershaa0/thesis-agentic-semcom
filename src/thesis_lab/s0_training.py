@@ -12,7 +12,8 @@ from .a1 import AssignedPredictors, Attempt, FitInstance, evaluate_instance, fit
 from .access import CertifiedSubset, LocalManifest, digest, evidence_digest, exact
 
 if TYPE_CHECKING:
-    from .s0_workflow import FoldPlan, FrozenFold
+    from .s0_replay import CertifiedBranches
+    from .s0_workflow import FoldPlan
 
 
 @dataclass(frozen=True)
@@ -78,47 +79,78 @@ class FitSchedule:
 
 
 @dataclass(frozen=True, init=False)
-class BoundFits:
+class ProspectiveFits:
     schedule: FitSchedule
-    assigned: AssignedPredictors
     direct: tuple[Attempt, ...]
     fit_support: tuple
     pred_hash: str
-    fingerprint: str
+
+    @property
+    def fingerprint(self):
+        return evidence_digest((self.schedule.fingerprint, self.direct, self.fit_support, self.pred_hash))
 
 
-def fit_schedule(schedule: FitSchedule, pred: CertifiedSubset) -> BoundFits:
-    """Execute every precommitted actual instance; caller scores have no input path."""
+@dataclass(frozen=True, init=False)
+class BoundFits(ProspectiveFits):
+    assigned: AssignedPredictors
+
+    @property
+    def fingerprint(self):
+        return digest((super().fingerprint, self.assigned.fingerprint))
+
+
+def _fit_declared(schedule, pred, spec):
+    keys = schedule.rule.keys(pred, spec.training)
+    model = fit_instance(schedule.manifest, pred, spec, window=schedule.window,
+                         model_params=dict(schedule.model_params), eligible_training_keys=keys)
+    return model, keys
+
+
+def _fit_prospective(schedule: FitSchedule, pred: CertifiedSubset) -> ProspectiveFits:
+    """Execute only the declared synthetic direct-size attempts before confirmation."""
     if type(schedule) is not FitSchedule or type(pred) is not CertifiedSubset:
         raise TypeError("expected approved synthetic fit schedule and certified predictor data")
     m = schedule.manifest
     pred.verify(m, "pred")
-    attempts, support, assigned, full = [], [], [], None
+    attempts, support = [], []
     for spec in schedule.instances:
-        keys = schedule.rule.keys(pred, spec.training)
-        model = fit_instance(m, pred, spec, window=schedule.window,
-                             model_params=dict(schedule.model_params), eligible_training_keys=keys)
-        if spec.evaluation_role == "pred":
-            schedule.rule.verify(pred, spec)
-            predicted = predict_instance(model, m, pred)
-            score = evaluate_instance(model, m, pred, predicted)
-            attempts.append(Attempt(spec, score))
-            support.append((spec, MappingProxyType({
-                "training_rows": len(keys), "class_counts": model.class_counts,
-                "model": model.fingerprint, "prediction": predicted.fingerprint,
-                "comparator": model.climatology,
-            })))
-        elif spec.inner_fold is None:
+        if spec.evaluation_role != "pred":
+            continue
+        model, keys = _fit_declared(schedule, pred, spec)
+        schedule.rule.verify(pred, spec)
+        predicted = predict_instance(model, m, pred)
+        score = evaluate_instance(model, m, pred, predicted)
+        attempts.append(Attempt(spec, score))
+        support.append((spec, MappingProxyType({
+            "training_rows": len(keys), "class_counts": model.class_counts,
+            "model": model.fingerprint, "prediction": predicted.fingerprint,
+            "comparator": model.climatology,
+        })))
+    bound = object.__new__(ProspectiveFits)
+    for field, value in zip(ProspectiveFits.__dataclass_fields__,
+                            (schedule, tuple(attempts), tuple(support), pred.fingerprint)):
+        object.__setattr__(bound, field, value)
+    return bound
+
+
+def _fit_final(prospective: ProspectiveFits, pred: CertifiedSubset) -> BoundFits:
+    schedule = prospective.schedule
+    pred.verify(schedule.manifest, "pred")
+    if prospective.pred_hash != pred.fingerprint:
+        raise PermissionError("final fit requires the confirmed predictor source")
+    inner, full = [], None
+    for spec in schedule.instances:
+        if spec.evaluation_role != "shift":
+            continue
+        model, _ = _fit_declared(schedule, pred, spec)
+        if spec.inner_fold is None:
             full = model
         else:
-            assigned.append(model)
-    models = AssignedPredictors(full, tuple(assigned), schedule.assignment)
-    values = (schedule, models, tuple(attempts), tuple(support), pred.fingerprint,
-              evidence_digest((schedule.fingerprint, models.fingerprint, pred.fingerprint,
-                               tuple(attempts), tuple(support))))
+            inner.append(model)
     bound = object.__new__(BoundFits)
-    for field, value in zip(BoundFits.__dataclass_fields__, values):
-        object.__setattr__(bound, field, value)
+    for field in ProspectiveFits.__dataclass_fields__:
+        object.__setattr__(bound, field, getattr(prospective, field))
+    object.__setattr__(bound, "assigned", AssignedPredictors(full, tuple(inner), schedule.assignment))
     return bound
 
 
@@ -130,6 +162,31 @@ class CohortPlan:
     rationale: str
     minimum_rows: int
     minimum_per_class: int
+
+    def assess(self, score):
+        """Check the precommitted essential coverage on the actual paired scores."""
+        return CohortCoverage(self, tuple(row.engine for row in score.engines),
+                              sum(row.rows for row in score.engines), score.class_counts)
+
+
+@dataclass(frozen=True)
+class CohortCoverage:
+    plan: CohortPlan
+    engines: tuple[int, ...]
+    rows: int
+    class_counts: tuple[tuple[int, int], ...]
+
+    @property
+    def passes(self):
+        counts = dict(self.class_counts)
+        return (
+            set(self.engines) == set(self.plan.engines)
+            and len(self.engines) == len(set(self.engines)) >= 2
+            and Fraction(2, len(self.engines)) <= exact(self.plan.eta)
+            and set(counts) == {0, 1} and sum(counts.values()) == self.rows
+            and self.rows >= self.plan.minimum_rows
+            and all(counts[label] >= self.plan.minimum_per_class for label in (0, 1))
+        )
 
 
 @dataclass(frozen=True)
@@ -159,34 +216,69 @@ class CandidatePlan:
     reporting: FoldPlan
     common_holdout: tuple[int, ...] | None
 
+    @property
+    def fingerprint(self):
+        return evidence_digest((self.identifier, self.schedule.fingerprint, self.reserve, self.cohorts,
+                                self.min_branch_engines, self.reporting.fingerprint, self.common_holdout))
 
-def candidate_evidence(plan: CandidatePlan, fold: FrozenFold) -> str:
+
+@dataclass(frozen=True, init=False)
+class PreparedCandidate:
+    plan: CandidatePlan
+    fits: ProspectiveFits
+    branches: tuple[CertifiedBranches, ...]
+
+    @property
+    def fingerprint(self):
+        return digest((self.plan.fingerprint, self.fits.fingerprint,
+                                tuple(branch.fingerprint for branch in self.branches)))
+
+
+def prepare_candidate(plan: CandidatePlan, pred: CertifiedSubset) -> PreparedCandidate:
+    from .s0_replay import compile_branches
+
+    plan.reserve.verify(plan.schedule.manifest)
+    if plan.reporting.schedule != plan.schedule or any(
+        not set(spec.training + spec.evaluation) <= set(plan.reserve.inspected)
+        for spec in plan.schedule.instances if spec.evaluation_role == "pred"
+    ):
+        raise PermissionError("prospective attempts require the declared schedule and inspected reserve")
+    fits = _fit_prospective(plan.schedule, pred)
+    branches = tuple(compile_branches(fits, pred, {item.settings.profile: item for item in budget.references})
+                     for budget in plan.reporting.budgets)
+    result = object.__new__(PreparedCandidate)
+    for field, value in zip(PreparedCandidate.__dataclass_fields__, (plan, fits, branches)):
+        object.__setattr__(result, field, value)
+    return result
+
+
+def candidate_evidence(plan: CandidatePlan, prepared: PreparedCandidate) -> str:
     """Evaluate the local prospective plan from actual fits and observed OOF scope."""
-    from .s0_workflow import FrozenFold
-
-    if type(fold) is not FrozenFold or fold.fits.schedule != plan.schedule:
+    if type(prepared) is not PreparedCandidate or prepared.fits.schedule != plan.schedule:
         raise ValueError("candidate outcomes must come from its precommitted actual fit schedule")
-    fits = fold.fits
+    fits = prepared.fits
     manifest = fits.schedule.manifest
     plan.reserve.verify(manifest)
     if (
-        plan.reporting != fold.plan
-        or len(fold.budgets) != len(plan.reporting.budgets)
+        plan.reporting != prepared.plan.reporting
+        or len(prepared.branches) != len(plan.reporting.budgets)
         or type(plan.min_branch_engines) is not int or plan.min_branch_engines < 1
         or any(spec.candidate != plan.identifier for spec in fits.schedule.instances)
     ):
         raise ValueError("bind original branch support and prospective diagnostic scope")
-    for budget in fold.budgets:
-        references = {item.settings.profile: item for item in budget.scope.references}
-        budget.branches.verify(manifest, references)
-        if budget.branches.pred_hash != fits.pred_hash or budget.branches.fit_hash != fits.fingerprint:
+    for budget, branches in zip(plan.reporting.budgets, prepared.branches):
+        references = {item.settings.profile: item for item in budget.references}
+        branches.verify(manifest, references)
+        if branches.pred_hash != fits.pred_hash or branches.fit_hash != fits.fingerprint:
             raise ValueError("candidate branch scope does not bind to its actual fit")
     attempts = {item.instance.instance: item for item in fits.direct}
     cohorts = {item.instance: item for item in plan.cohorts}
     if set(cohorts) != {*attempts, "shift"} or len(cohorts) != len(plan.cohorts):
         return "INCONCLUSIVE"
     for name, cohort in cohorts.items():
-        spec = attempts[name].instance if name != "shift" else fits.assigned.full.instance
+        spec = attempts[name].instance if name != "shift" else next(
+            item for item in plan.schedule.instances if item.inner_fold is None
+        )
         if cohort.engines != spec.evaluation or not cohort.rationale.strip():
             return "INCONCLUSIVE"
         eta = exact(cohort.eta)
@@ -200,10 +292,7 @@ def candidate_evidence(plan: CandidatePlan, fold: FrozenFold) -> str:
                 raise PermissionError("direct-size attempts must stay inside the inspected reserve")
             if attempt.status != "PASS":
                 return attempt.status
-            prevalence = dict(attempt.score.class_counts)
-            if sum(item.rows for item in attempt.score.engines) < cohort.minimum_rows or any(
-                prevalence[label] < cohort.minimum_per_class for label in (0, 1)
-            ):
+            if not cohort.assess(attempt.score).passes:
                 return "INCONCLUSIVE"
         else:
             # Prospective coverage is checked against the declared eligible scope. The
@@ -222,7 +311,7 @@ def candidate_evidence(plan: CandidatePlan, fold: FrozenFold) -> str:
         if any(set(attempt.instance.evaluation) != set(plan.common_holdout) for attempt in attempts.values()):
             return "INCONCLUSIVE"
     return "PASS" if all(
-        len(budget.branches.engines) >= plan.min_branch_engines for budget in fold.budgets
+        len(branches.engines) >= plan.min_branch_engines for branches in prepared.branches
     ) else "INCONCLUSIVE"
 
 
@@ -266,3 +355,43 @@ def choose_candidate(candidates, certified_exhaustion=None):
             if all(Fraction(2, len(outer.residual) - len(pred)) > eta for pred in lawful):
                 return "INFEASIBLE", None, tuple(attempts)
     return "INCONCLUSIVE", None, tuple(attempts)
+
+
+@dataclass(frozen=True, init=False)
+class CandidateSelection:
+    study: str
+    fold: int
+    search_hash: str
+    attempts: tuple[tuple[str, str, str], ...]
+    selected: PreparedCandidate | None
+
+    @classmethod
+    def _assess(cls, study, fold, search_hash, candidates):
+        attempts = []
+        winner = None
+        for plan, pred in candidates:
+            prepared = prepare_candidate(plan, pred)
+            status = candidate_evidence(plan, prepared)
+            attempts.append((plan.identifier, status, prepared.fingerprint))
+            if status == "PASS":
+                winner = prepared
+                break
+        selection = object.__new__(cls)
+        for field, value in zip(cls.__dataclass_fields__, (study, fold, search_hash, tuple(attempts), winner)):
+            object.__setattr__(selection, field, value)
+        return selection
+
+    def require_success(self):
+        if (
+            self.selected is None or not self.attempts or self.attempts[-1] != (
+                self.selected.plan.identifier, "PASS", self.selected.fingerprint
+            )
+            or candidate_evidence(self.selected.plan, self.selected) != "PASS"
+        ):
+            raise PermissionError("successful actual A1a/S_plan candidate selection required")
+        return self.selected
+
+    @property
+    def fingerprint(self):
+        return digest((self.study, self.fold, self.search_hash, self.attempts,
+                       self.selected.fingerprint if self.selected is not None else None))

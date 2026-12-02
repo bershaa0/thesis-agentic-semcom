@@ -17,7 +17,7 @@ from thesis_lab.s0_diagnostics import Diagnostic, distribution_pair, replay_metr
 from thesis_lab.s0_replay import compile_branches
 from thesis_lab.s0_training import (
     CandidatePlan, CohortPlan, EligibleRows, FitSchedule, ReserveLedger, candidate_evidence,
-    choose_candidate, fit_schedule,
+    choose_candidate, prepare_candidate,
 )
 from thesis_lab.s0_workflow import BudgetPlan, FixtureCustodian, FoldPlan, freeze_fold, validate_report
 
@@ -72,20 +72,39 @@ def prepared(plan, *, tune_delta=0):
     return pred, FixtureCustodian((pred, tune)).development(m)
 
 
-def protected(ledger, study, fold, role="shift"):
+def candidate_for(plan, *, minimum_shift_class=1, common_holdout=None):
+    m = plan.manifest
+    reserve = ReserveLedger(m.reserve, m.roles.outer.tune, m.roles.outer.test, m.excluded)
+    cohorts = tuple(CohortPlan(spec.instance, spec.evaluation, "1",
+                              "explicit synthetic coverage", 10, 1)
+                    for spec in plan.schedule.instances if spec.evaluation_role == "pred") + (
+        CohortPlan("shift", m.roles.shift, "1", "fixture only", 10, minimum_shift_class),
+    )
+    return CandidatePlan("fixture", plan.schedule, reserve, cohorts, 2, plan, common_holdout)
+
+
+def freeze_for(ledger, study, plan, development, *, candidate=None):
+    candidate = candidate or candidate_for(plan)
+    selected = ledger.select_candidates(study, ((candidate, development.pred),))
+    confirmation = ledger.confirm_manifest(selected, plan.manifest, eng_review="fixture-eng",
+                                           researcher_approval="fixture-manifest")
+    return ledger.freeze(selected, confirmation, development, fit_approval="fixture-fit")
+
+
+def protected(study, fold, role="shift"):
     local = fold.plan.manifest
     data = generated(local, role)
     release = Release(study, local.roles.outer.fold_id, role,
                       "validation" if role == "shift" else "final_test",
                       data.fingerprint, local.config.settings_hash, fold.fingerprint,
-                      local.fingerprint, "shift-permission" if role == "shift" else "test-permission")
+                      local.fingerprint, "shift-permission" if role == "shift" else "test-permission",
+                      fold.prerequisites_hash)
     return release, data
 
 
 def run(ledger, study, fold):
-    release, data = protected(ledger, study, fold)
+    release, data = protected(study, fold)
     m = fold.plan.manifest
-    ledger.freeze(study, m, fold.fingerprint, "manifest", "fit")
     ledger.authorize(release, m, **CLEARANCE)
     return release, ledger.run_shift(release, fold, data, **CLEARANCE)
 
@@ -94,8 +113,8 @@ def run(ledger, study, fold):
 def observed(tmp_path_factory):
     plan = setup()
     pred, development = prepared(plan)
-    fold = freeze_fold(plan, development)
     ledger = SyntheticLedger(tmp_path_factory.mktemp("actual-shift") / "events.sqlite")
+    fold = freeze_for(ledger, "observed", plan, development)
     release, result = run(ledger, "observed", fold)
     return pred, fold, ledger, release, result
 
@@ -141,8 +160,8 @@ def test_C02_reject_partial_shift_and_tampered_predictions_or_declared_rows(obse
         evaluate_instance(model, m, pred, fake)
     trimmed = replace(full, evaluation_keys=full.evaluation_keys[1:])
     bad_plan = replace(plan, schedule=replace(plan.schedule, instances=(trimmed, *plan.schedule.instances[1:])))
-    bad_fold = freeze_fold(bad_plan, prepared(bad_plan)[1])
     ledger = SyntheticLedger(tmp_path / "omission.sqlite")
+    bad_fold = freeze_for(ledger, "omission", bad_plan, prepared(bad_plan)[1])
     with pytest.raises(ValueError, match="precommitted eligible"):
         run(ledger, "omission", bad_fold)
     assert set(row.engine for row in result.score.engines) == set(m.roles.shift)
@@ -185,7 +204,7 @@ def test_C04_caller_pass_read_completion_and_substituted_results_cannot_unlock(o
     with pytest.raises(PermissionError):
         ledger.finish_shift(release, m, StageEvidence(m.fingerprint, fold.fingerprint, "PASS", "PASS", "PASS", True))
     other = SyntheticLedger(tmp_path / "other.sqlite")
-    other.freeze("observed", m, fold.fingerprint, "manifest", "fit")
+    assert freeze_for(other, "observed", fold.plan, prepared(fold.plan)[1]).fingerprint == fold.fingerprint
     other.authorize(release, m, **CLEARANCE)
     other.consume(release, m, generated(m, "shift"), lambda _: True, **CLEARANCE)
     with pytest.raises(PermissionError):
@@ -201,29 +220,25 @@ def test_C04_caller_pass_read_completion_and_substituted_results_cannot_unlock(o
 
 def test_M01_prospective_candidate_is_bound_to_cohorts_reserve_and_actual_fits(observed):
     _, fold, _, _, _ = observed
-    plan, fits = fold.plan, fold.fits
-    m = plan.manifest
-    reserve = ReserveLedger(m.reserve, m.roles.outer.tune, m.roles.outer.test, m.excluded)
-    cohorts = tuple(CohortPlan(item.instance.instance, item.instance.evaluation, "1",
-                              "explicit synthetic coverage", 10, 1) for item in fits.direct) + (
-        CohortPlan("shift", m.roles.shift, "1", "fixture only", 10, 1),
-    )
-    candidate = CandidatePlan("fixture", plan.schedule, reserve, cohorts, 2, plan, None)
-    assert candidate_evidence(candidate, fold) == "PASS"
-    assert choose_candidate(((candidate, fold),))[0:2] == ("PASS", "fixture")
+    plan, prepared_candidate = fold.plan, fold.selection.selected
+    candidate = candidate_for(plan)
+    reserve, cohorts = candidate.reserve, candidate.cohorts
+    assert candidate_evidence(candidate, prepared_candidate) == "PASS"
+    assert choose_candidate(((candidate, prepared_candidate),))[0:2] == ("PASS", "fixture")
     with pytest.raises(PermissionError, match="protected roles"):
-        candidate_evidence(replace(candidate, reserve=replace(reserve, inspected=())), fold)
+        candidate_evidence(replace(candidate, reserve=replace(reserve, inspected=())), prepared_candidate)
     with pytest.raises(ValueError, match="actual fit schedule"):
-        candidate_evidence(replace(candidate, schedule=replace(plan.schedule, window=4)), fold)
+        candidate_evidence(replace(candidate, schedule=replace(plan.schedule, window=4)), prepared_candidate)
     with pytest.raises(ValueError, match="diagnostic scope"):
-        candidate_evidence(replace(candidate, reporting=replace(plan, rank_tolerance=".1")), fold)
-    assert candidate_evidence(replace(candidate, cohorts=cohorts[:-1]), fold) == "INCONCLUSIVE"
+        candidate_evidence(replace(candidate, reporting=replace(plan, rank_tolerance=".1")), prepared_candidate)
+    assert candidate_evidence(replace(candidate, cohorts=cohorts[:-1]), prepared_candidate) == "INCONCLUSIVE"
     small = replace(candidate, cohorts=(*cohorts[:-1], replace(cohorts[-1], eta=".9")))
-    assert candidate_evidence(small, fold) == "INFEASIBLE"
-    assert choose_candidate(((small, fold),), (m.roles.outer, reserve))[0] == "INCONCLUSIVE"
+    assert candidate_evidence(small, prepared_candidate) == "INFEASIBLE"
+    outer = plan.manifest.roles.outer
+    assert choose_candidate(((small, prepared_candidate),), (outer, reserve))[0] == "INCONCLUSIVE"
 
 
-def test_M01_common_holdout_has_actual_sizes_without_replacing_retained_oof_fits():
+def test_M01_common_holdout_has_actual_sizes_without_replacing_retained_oof_fits(tmp_path):
     plan = setup()
     m = plan.manifest
     holdout = m.roles.inner_validation[0]
@@ -234,14 +249,12 @@ def test_M01_common_holdout_has_actual_sizes_without_replacing_retained_oof_fits
         for spec in plan.schedule.instances
     )
     plan = replace(plan, schedule=replace(plan.schedule, instances=instances))
-    frozen = freeze_fold(plan, prepared(plan)[1])
-    cohorts = tuple(CohortPlan(item.instance.instance, holdout, "1", "fixture holdout", 10, 1)
-                    for item in frozen.fits.direct) + (
-        CohortPlan("shift", m.roles.shift, "1", "fixture only", 10, 1),
-    )
-    reserve = ReserveLedger(m.reserve, m.roles.outer.tune, m.roles.outer.test, m.excluded)
-    candidate = CandidatePlan("fixture", plan.schedule, reserve, cohorts, 2, plan, holdout)
-    assert candidate_evidence(candidate, frozen) == "PASS"
+    candidate = candidate_for(plan, common_holdout=holdout)
+    development = prepared(plan)[1]
+    assessment = prepare_candidate(candidate, development.pred)
+    assert candidate_evidence(candidate, assessment) == "PASS"
+    frozen = freeze_for(SyntheticLedger(tmp_path / "common.sqlite"), "common", plan,
+                        development, candidate=candidate)
     assert {model.predictor.lineage.training_engines for model in frozen.fits.assigned.inner} == {
         m.roles.inner_validation[0], m.roles.inner_validation[1]
     }
@@ -300,18 +313,22 @@ def test_M05_custodian_routes_worlds_actual_tune_and_learned_artifacts(observed,
         FixtureCustodian((pred, tune, generated(foreign, "shift"))),
         FixtureCustodian((generated(foreign, "shift", delta=3, extra=2), tune, pred)),
     )
-    outputs = [freeze_fold(plan, custodian.development(m)) for custodian in worlds]
+    outputs = [freeze_for(SyntheticLedger(tmp_path / f"world-{i}.sqlite"), "observed", plan,
+                          custodian.development(m)) for i, custodian in enumerate(worlds)]
     assert outputs[0].fingerprint == outputs[1].fingerprint == first.fingerprint
     terminal = SyntheticLedger(tmp_path / "foreign-stop.sqlite")
     assert terminal.seal_study("foreign-study-with-failed-or-missing-evidence", range(5)) == "STOP"
-    assert freeze_fold(plan, worlds[1].development(m)).fingerprint == first.fingerprint
+    assert freeze_for(SyntheticLedger(tmp_path / "after-stop.sqlite"), "observed", plan,
+                      worlds[1].development(m)).fingerprint == first.fingerprint
     assert {row[3] for row in outputs[0].calibration} == set(m.roles.outer.tune)
     assert any(row[2] == "decision_aware" for row in outputs[0].calibration)
     assert {row[4] for row in outputs[0].calibration} == {tune.fingerprint}
-    changed = freeze_fold(plan, prepared(plan, tune_delta=3)[1])
+    changed = freeze_for(SyntheticLedger(tmp_path / "tune.sqlite"), "observed", plan,
+                         prepared(plan, tune_delta=3)[1])
     assert changed.fits.fingerprint == first.fits.fingerprint and changed.fingerprint != first.fingerprint
     with pytest.raises(PermissionError):
-        freeze_fold(plan, replace(worlds[0].development(m), tune=generated(m, "shift")))
+        freeze_for(SyntheticLedger(tmp_path / "wrong-role.sqlite"), "observed", plan,
+                   replace(worlds[0].development(m), tune=generated(m, "shift")))
 
 
 def test_C04_five_actual_negatives_and_separate_final_release(tmp_path):
@@ -319,14 +336,14 @@ def test_C04_five_actual_negatives_and_separate_final_release(tmp_path):
     folds = []
     for index in range(5):
         plan = setup(index, support=5)
-        frozen = freeze_fold(plan, prepared(plan)[1])
+        frozen = freeze_for(ledger, "five", plan, prepared(plan)[1])
         folds.append(frozen)
         assert not any(budget.family.comparisons for budget in frozen.budgets)
         release, result = run(ledger, "five", frozen)
         assert result.passes
         ledger.finish_shift(release, plan.manifest, result)
     assert ledger.seal_study("five", range(5)) == "PASS"
-    final, data = protected(ledger, "five", folds[0], "test")
+    final, data = protected("five", folds[0], "test")
     m = folds[0].plan.manifest
     with pytest.raises(PermissionError):
         ledger.authorize(final, m, **CLEARANCE)
@@ -339,3 +356,152 @@ def test_C04_five_actual_negatives_and_separate_final_release(tmp_path):
         _ = expired.records
     with pytest.raises(PermissionError):
         ledger.consume(final, m, data, lambda _: True, test_clearance="separate", **CLEARANCE)
+
+
+@pytest.mark.parametrize("reason", ["failed_actual_a1a", "inconclusive_s_plan"])
+def test_R01_nonpassing_prospective_attempts_cannot_confirm_or_freeze(tmp_path, reason):
+    ledger = SyntheticLedger(tmp_path / "rejected.sqlite")
+    plan = setup()
+    pred, development = prepared(plan)
+    candidate = candidate_for(plan)
+    if reason == "failed_actual_a1a":
+        rows = tuple((*row[:5], *([0] * 21)) for row in pred.records)
+        pred = CertifiedSubset.generated(plan.manifest, "pred", rows, dict(pred.endpoints))
+        development = replace(development, pred=pred)
+        status = "FAIL"
+    else:
+        candidate = replace(candidate, cohorts=candidate.cohorts[:-1])
+        status = "INCONCLUSIVE"
+    selected = ledger.select_candidates("no-pass", ((candidate, pred),))
+    assert selected.selected is None and selected.attempts[0][1] == status
+    with pytest.raises(PermissionError, match="successful actual"):
+        ledger.confirm_manifest(selected, plan.manifest, eng_review="fixture-eng",
+                                researcher_approval="fixture-manifest")
+    with pytest.raises(PermissionError, match="successful actual"):
+        ledger.freeze(selected, None, development, fit_approval="fixture-fit")
+
+
+def test_R01_manifest_selection_and_prerequisite_bindings_are_mandatory(observed, tmp_path):
+    pred, fold, _, release, _ = observed
+    plan, m = fold.plan, fold.plan.manifest
+    ledger = SyntheticLedger(tmp_path / "unauthorized.sqlite")
+    development = prepared(plan)[1]
+    with pytest.raises(PermissionError, match="candidate evidence"):
+        freeze_fold(ledger, None, None, development, fit_approval="fixture-fit")
+    with pytest.raises(PermissionError):
+        ledger.authorize(release, m, **CLEARANCE)
+    with pytest.raises(PermissionError):
+        ledger.confirm_manifest(fold.selection, m, eng_review="fixture-eng",
+                                researcher_approval="fixture-manifest")
+    selection = ledger.select_candidates("rejected", ((candidate_for(plan), pred),))
+    with pytest.raises(PermissionError, match="exactly the selected manifest"):
+        ledger.confirm_manifest(selection, replace(m, reserve=m.reserve[:-1]), eng_review="fixture-eng",
+                                researcher_approval="fixture-manifest")
+    with pytest.raises(PermissionError, match="immutable manifest"):
+        ledger.freeze(selection, None, development, fit_approval="fixture-fit")
+    with pytest.raises(PermissionError, match="immutable manifest"):
+        ledger.freeze(selection, fold.confirmation, development, fit_approval="fixture-fit")
+    approval = ledger.confirm_manifest(selection, m, eng_review="fixture-eng",
+                                       researcher_approval="fixture-manifest")
+    with pytest.raises(PermissionError):
+        ledger.confirm_manifest(selection, m, eng_review="fixture-eng",
+                                researcher_approval="replacement")
+    with pytest.raises(PermissionError, match="separate final-fit approval"):
+        ledger.freeze(selection, approval, development, fit_approval="fixture-manifest")
+    substituted = copy(selection)
+    object.__setattr__(substituted, "search_hash", "wrong")
+    with pytest.raises(PermissionError):
+        ledger.freeze(substituted, approval, development, fit_approval="fixture-fit")
+    changed = generated(m, "pred", delta=3)
+    with pytest.raises(PermissionError, match="predictor source"):
+        ledger.freeze(selection, approval, replace(development, pred=changed), fit_approval="fixture-fit")
+    final = ledger.freeze(selection, approval, development, fit_approval="fixture-fit")
+    valid, shift = protected("rejected", final)
+    for invalid in (replace(valid, prerequisites_hash=""), replace(valid, prerequisites_hash="unrelated")):
+        with pytest.raises(PermissionError):
+            ledger.authorize(invalid, m, **CLEARANCE)
+        with pytest.raises(PermissionError):
+            ledger.run_shift(invalid, final, shift, **CLEARANCE)
+
+
+def test_R01_negative_brier_does_not_rescue_unmet_actual_shift_coverage(tmp_path):
+    ledger = SyntheticLedger(tmp_path / "coverage.sqlite")
+    plan = setup()
+    cohort_plan = candidate_for(plan, minimum_shift_class=11)
+    fold = freeze_for(ledger, "class-shortfall", plan, prepared(plan)[1], candidate=cohort_plan)
+    release, result = run(ledger, "class-shortfall", fold)
+    assert result.score.difference < 0
+    assert dict(result.essential_coverage.class_counts)[0] == 10
+    assert result.essential_coverage.plan.minimum_per_class == 11
+    assert not result.essential_coverage.passes and not result.passes
+    report = next(item.measurement for key, item in result.reports if key.metric == "A1c_five_fold")
+    assert report["essential_coverage"] == result.essential_coverage
+    ledger.finish_shift(release, plan.manifest, result)
+    with ledger._connect() as db:
+        gates = db.execute("SELECT kind FROM events WHERE kind IN ('terminal_stop', 'shift_pass')").fetchall()
+    assert gates == [("terminal_stop",)]
+    assert ledger.seal_study("class-shortfall", range(5)) == "STOP"
+
+
+def test_R01_precommitted_order_and_final_fit_after_confirmation(tmp_path, monkeypatch):
+    from thesis_lab import s0_training
+
+    plan = setup()
+    pred, development = prepared(plan)
+    candidate = candidate_for(plan)
+    first_schedule = replace(plan.schedule, instances=tuple(
+        replace(spec, candidate="first-incomplete") for spec in plan.schedule.instances
+    ))
+    first = replace(candidate, identifier="first-incomplete", schedule=first_schedule,
+                    reporting=replace(plan, schedule=first_schedule), cohorts=candidate.cohorts[:-1])
+    fitted_roles = []
+    actual_fit = s0_training.fit_instance
+
+    def trace_fit(manifest, data, spec, **options):
+        fitted_roles.append(spec.evaluation_role)
+        return actual_fit(manifest, data, spec, **options)
+
+    monkeypatch.setattr(s0_training, "fit_instance", trace_fit)
+    ledger = SyntheticLedger(tmp_path / "order.sqlite")
+    selected = ledger.select_candidates("ordered", ((first, pred), (candidate, pred)))
+    assert tuple(attempt[:2] for attempt in selected.attempts) == (
+        ("first-incomplete", "INCONCLUSIVE"), ("fixture", "PASS")
+    )
+    assert fitted_roles and set(fitted_roles) == {"pred"}
+    with pytest.raises(PermissionError):
+        ledger.select_candidates("ordered", ((candidate, pred), (first, pred)))
+    confirmation = ledger.confirm_manifest(selected, plan.manifest, eng_review="fixture-eng",
+                                           researcher_approval="fixture-manifest")
+    with pytest.raises(PermissionError):
+        ledger.freeze(selected, confirmation, development, fit_approval="")
+    assert set(fitted_roles) == {"pred"}
+    frozen = ledger.freeze(selected, confirmation, development, fit_approval="fixture-fit")
+    assert fitted_roles.count("shift") == 3
+    assert frozen.selection.fingerprint == selected.fingerprint
+    assert frozen.confirmation.fingerprint == confirmation.fingerprint
+
+
+@pytest.mark.parametrize("baseline", ["periodic", "event", "edge_alarm"])
+@pytest.mark.parametrize("change", [{"rate": 154}, {"cap": 24}])
+def test_R02_reject_budget_matched_baseline_allowance_mismatch(baseline, change):
+    budget = setup().budgets[0]
+    baselines = tuple(replace(item, settings=replace(item.settings, **change))
+                      if item.baseline == baseline and item.settings.profile == "A" else item
+                      for item in budget.baselines)
+    with pytest.raises(ValueError, match="identical declared rate and burst"):
+        replace(budget, baselines=baselines)
+
+
+def test_R02_full_reporting_remains_a_separate_information_reference(observed):
+    _, fold, _, _, result = observed
+    budget = fold.plan.budgets[0]
+    # The full reference may declare different resources. It retains its own
+    # accounting and is not included in the matched allowance validation.
+    baselines = tuple(replace(item, settings=replace(item.settings, rate=900, cap=45))
+                      if item.baseline == "full"
+                      else replace(item, settings=replace(item.settings, rate="155.0"))
+                      for item in budget.baselines)
+    assert replace(budget, baselines=baselines).baselines == baselines
+    recorded = [item.measurement["scope"] for key, item in result.reports
+                if key.metric == "application_bytes" and key.policy == "full"]
+    assert recorded and set(recorded) == {"information_reference"}

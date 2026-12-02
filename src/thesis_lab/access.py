@@ -195,6 +195,7 @@ class Release:
     artifact_hash: str
     manifest_hash: str
     approval_hash: str
+    prerequisites_hash: str = ""
 
     @property
     def fingerprint(self):
@@ -213,6 +214,20 @@ class StageEvidence:
     @property
     def passes(self):
         return self.essential == self.structural == self.reporting == "PASS" and self.valid_b1 is True
+
+
+@dataclass(frozen=True, init=False)
+class ManifestConfirmation:
+    study: str
+    fold: int
+    selection_hash: str
+    manifest_hash: str
+    eng_review: str
+    researcher_approval: str
+
+    @property
+    def fingerprint(self):
+        return evidence_digest(self)
 
 
 @dataclass(frozen=True, init=False)
@@ -308,12 +323,76 @@ class SyntheticLedger:
             if audit is not None:
                 db.execute("INSERT INTO events VALUES (?, ?, ?, ?)", (study, fold, kind + "_approval", audit))
 
-    def freeze(self, study, manifest, artifact_hash, manifest_approval, fit_approval):
-        if not manifest_approval or not fit_approval or manifest_approval == fit_approval or not artifact_hash:
-            raise PermissionError("manifest confirmation and separate fit approval required")
-        frozen = digest((manifest.fingerprint, manifest.config.settings_hash, artifact_hash))
-        self._append(study, manifest.roles.outer.fold_id, "frozen", frozen, lambda _: True,
-                     audit=digest((manifest_approval, fit_approval)))
+    def select_candidates(self, study, candidates):
+        from .s0_training import CandidatePlan, CandidateSelection
+
+        candidates = tuple(candidates)
+        if not study or not candidates or any(
+            type(plan) is not CandidatePlan or type(pred) is not CertifiedSubset for plan, pred in candidates
+        ):
+            raise PermissionError("precommit an ordered synthetic candidate search")
+        first = candidates[0][0]
+        outer = first.schedule.manifest.roles.outer
+        if len({plan.identifier for plan, _ in candidates}) != len(candidates) or any(
+            plan.schedule.manifest.roles.outer != outer or plan.reserve != first.reserve
+            or plan.schedule.manifest.config != first.schedule.manifest.config
+            for plan, _ in candidates
+        ):
+            raise PermissionError("candidate order must preserve fold, reserve and protected roles")
+        search = digest(tuple((plan.fingerprint, pred.fingerprint) for plan, pred in candidates))
+        self._append(study, outer.fold_id, "candidate_search", search, lambda _: True)
+        selection = CandidateSelection._assess(study, outer.fold_id, search, candidates)
+        self._append(study, outer.fold_id, "candidate_selected", selection.fingerprint,
+                     lambda events: events.get("candidate_search") == search)
+        return selection
+
+    def confirm_manifest(self, selection, manifest, *, eng_review, researcher_approval):
+        from .s0_training import CandidateSelection
+
+        if type(selection) is not CandidateSelection:
+            raise PermissionError("confirmed manifest requires actual candidate selection evidence")
+        selected = selection.require_success()
+        if (
+            manifest.fingerprint != selected.plan.schedule.manifest.fingerprint
+            or not eng_review or not researcher_approval or eng_review == researcher_approval
+        ):
+            raise PermissionError("confirm exactly the selected manifest with separate ENG and researcher approval")
+        confirmation = object.__new__(ManifestConfirmation)
+        values = (selection.study, selection.fold, selection.fingerprint, manifest.fingerprint,
+                  eng_review, researcher_approval)
+        for field, value in zip(ManifestConfirmation.__dataclass_fields__, values):
+            object.__setattr__(confirmation, field, value)
+        self._append(selection.study, selection.fold, "manifest_confirmed", confirmation.fingerprint,
+                     lambda events: events.get("candidate_selected") == selection.fingerprint)
+        return confirmation
+
+    def _begin_final_fit(self, selection, confirmation, fit_approval):
+        if (
+            type(confirmation) is not ManifestConfirmation
+            or confirmation.selection_hash != selection.fingerprint
+            or confirmation.study != selection.study or confirmation.fold != selection.fold
+            or not fit_approval or fit_approval in {confirmation.researcher_approval, confirmation.eng_review}
+        ):
+            raise PermissionError("immutable manifest confirmation and separate final-fit approval required")
+        receipt = digest((confirmation.fingerprint, fit_approval))
+        self._append(selection.study, selection.fold, "fit_authorized", receipt,
+                     lambda events: events.get("manifest_confirmed") == confirmation.fingerprint
+                     and events.get("candidate_selected") == selection.fingerprint)
+        return receipt
+
+    def _record_frozen(self, fold):
+        manifest = fold.plan.manifest
+        frozen = digest((manifest.fingerprint, manifest.config.settings_hash, fold.fingerprint,
+                         fold.prerequisites_hash))
+        self._append(fold.confirmation.study, fold.confirmation.fold, "frozen", frozen,
+                     lambda events: events.get("fit_authorized") == fold.fit_authorization
+                     and events.get("manifest_confirmed") == fold.confirmation.fingerprint,
+                     audit=fold.prerequisites_hash)
+
+    def freeze(self, selection, confirmation, development, *, fit_approval):
+        from .s0_workflow import freeze_fold
+
+        return freeze_fold(self, selection, confirmation, development, fit_approval=fit_approval)
 
     def _release_binding(self, release, manifest, eng_clearance, prereg_lock, test_clearance):
         expected_purpose = {"shift": "validation", "test": "final_test"}
@@ -322,12 +401,14 @@ class SyntheticLedger:
             or release.role not in expected_purpose or release.purpose != expected_purpose[release.role]
             or release.manifest_hash != manifest.fingerprint or release.fold != manifest.roles.outer.fold_id
             or release.config_hash != manifest.config.settings_hash or not release.data_hash
+            or not release.prerequisites_hash
             or not all((release.study, release.artifact_hash, release.approval_hash, eng_clearance, prereg_lock))
             or (release.role == "shift" and test_clearance is not None)
             or (release.role == "test" and (not test_clearance or test_clearance == eng_clearance))
         ):
             raise PermissionError("invalid or unapproved protected release")
-        frozen = digest((release.manifest_hash, release.config_hash, release.artifact_hash))
+        frozen = digest((release.manifest_hash, release.config_hash, release.artifact_hash,
+                         release.prerequisites_hash))
         approval = digest((release.fingerprint, eng_clearance, prereg_lock, test_clearance))
         return frozen, approval
 
@@ -336,7 +417,8 @@ class SyntheticLedger:
         frozen, approval = self._release_binding(release, manifest, eng_clearance, prereg_lock, test_clearance)
         self._append(
             release.study, release.fold, release.role + "_authorized", approval,
-            lambda events: events.get("frozen") == frozen and (
+            lambda events: events.get("frozen") == frozen
+            and events.get("frozen_approval") == release.prerequisites_hash and (
                 release.role == "shift" or (events.get("shift_pass") == frozen
                                             and events.get("shift_approval") != release.approval_hash)
             ),
@@ -354,6 +436,7 @@ class SyntheticLedger:
         self._append(
             release.study, release.fold, release.role, release.fingerprint,
             lambda events: events.get("frozen") == frozen
+            and events.get("frozen_approval") == release.prerequisites_hash
             and events.get(release.role + "_authorized") == approval,
             audit=release.approval_hash,
         )
@@ -375,6 +458,7 @@ class SyntheticLedger:
 
         if type(fold) is not FrozenFold or release.role != "shift" or (
             release.artifact_hash != fold.fingerprint
+            or release.prerequisites_hash != fold.prerequisites_hash
         ):
             raise PermissionError("shift requires the complete frozen local workflow")
         result = self.consume(release, fold.plan.manifest, subset, lambda view: execute_shift(fold, view),
@@ -388,16 +472,19 @@ class SyntheticLedger:
 
         if type(evidence) is not ShiftResult or release.role != "shift" or (
             evidence.release_hash != release.fingerprint or evidence.manifest_hash != manifest.fingerprint
+            or evidence.prerequisites_hash != release.prerequisites_hash
         ) or (
             evidence.manifest_hash, evidence.artifact_hash
         ) != (release.manifest_hash, release.artifact_hash):
             raise PermissionError("gate evidence does not bind to the accessed shift run")
-        frozen = digest((release.manifest_hash, release.config_hash, release.artifact_hash))
+        frozen = digest((release.manifest_hash, release.config_hash, release.artifact_hash,
+                         release.prerequisites_hash))
         self._append(
             release.study, release.fold, "shift_pass" if evidence.passes else "terminal_stop", frozen,
             lambda events: events.get("shift") == release.fingerprint
             and events.get("shift_read_complete") == release.fingerprint
             and events.get("shift_result") == evidence.fingerprint
+            and events.get("frozen_approval") == release.prerequisites_hash
             and "shift_pass" not in events,
         )
 

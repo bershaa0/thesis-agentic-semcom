@@ -7,10 +7,10 @@ from s0_fixtures import LOSS, manifest, observation, plan, risks, subset
 from test_s0_a1 import real_fixture_fit
 from test_s0_b1_replay import family, row
 from thesis_lab.a1 import (
-    AssignedPredictors, Candidate, FitInstance, evaluate_instance, screen_candidate_examples, fit_instance,
+    Candidate, evaluate_instance, screen_candidate_examples,
     predict_instance,
 )
-from thesis_lab.access import Release, StageEvidence, SyntheticLedger, digest, terminal_summary
+from thesis_lab.access import StageEvidence, SyntheticLedger, digest, terminal_summary
 from thesis_lab.agent import Action
 from thesis_lab.policies import FixedAge
 from thesis_lab.s0_diagnostics import (
@@ -164,13 +164,6 @@ def test_R05_optional_intervals_disabled_and_fail_without_altering_point():
     assert optional_interval(point, scale=1, replicates=(point,))[0] == point
 
 
-def release_for(study, local, data, artifact, role):
-    return Release(study, local.roles.outer.fold_id, role,
-                   "validation" if role == "shift" else "final_test",
-                   data.fingerprint, local.config.settings_hash, artifact, local.fingerprint,
-                   "shift-approval" if role == "shift" else "new-test-approval")
-
-
 def evidence(local, artifact, status="PASS"):
     return StageEvidence(local.fingerprint, artifact, status, "PASS", "PASS", True)
 
@@ -218,11 +211,19 @@ def test_X01_paired_worlds_perturb_foreign_outcomes_counts_and_terminal_bits(emp
     assert first == second
 
 
+def _frozen_fixture(ledger, study):
+    from test_s0_corrections import freeze_for, prepared, protected, setup
+
+    fixture = setup()
+    fold = freeze_for(ledger, study, fixture, prepared(fixture)[1])
+    release, shift = protected(study, fold)
+    return fold, release, shift
+
+
 def test_X02_release_is_bound_and_consumed_before_read_abort_across_restart(tmp_path):
-    local, study, artifact = manifest(), "s0_one_use", "frozen-predictor"
     ledger = SyntheticLedger(tmp_path / "events.sqlite")
-    shift = subset(local, "shift")
-    release = release_for(study, local, shift, artifact, "shift")
+    fold, release, shift = _frozen_fixture(ledger, "s0_one_use")
+    local, artifact = fold.plan.manifest, fold.fingerprint
     calls = []
     views = []
 
@@ -236,9 +237,6 @@ def test_X02_release_is_bound_and_consumed_before_read_abort_across_restart(tmp_
             reloaded.finish_shift(release, local, evidence(local, artifact))
         raise RuntimeError("generated fixture abort")
 
-    with pytest.raises(PermissionError):
-        consume(ledger, release, local, shift, interrupted)
-    ledger.freeze(study, local, artifact, "manifest", "fit")
     with pytest.raises(PermissionError):
         consume(ledger, release, local, shift, interrupted)
     authorize(ledger, release, local)
@@ -260,78 +258,55 @@ def test_X02_release_is_bound_and_consumed_before_read_abort_across_restart(tmp_
 
 
 def test_X03_reference_only_still_needs_separate_test_clearance_and_study_seal(tmp_path):
+    from test_s0_corrections import freeze_for, prepared, protected, setup
+
     ledger = SyntheticLedger(tmp_path / "events.sqlite")
-    study, artifact = "s0_five_fold", "local-artifact"
-    for fold in range(5):
-        local = manifest(fold)
-        shift = subset(local, "shift")
-        release = release_for(study, local, shift, artifact, "shift")
-        assert not family((), local=local).comparisons
-        ledger.freeze(study, local, artifact, f"confirmed-{fold}", f"fit-{fold}")
-        authorize(ledger, release, local)
-        consume(ledger, release, local, shift, lambda view: view.verified(local, "shift"))
-        with pytest.raises(PermissionError):
-            ledger.finish_shift(release, local, evidence(local, artifact))
-    local = manifest()
-    test = subset(local, "test")
-    final = release_for(study, local, test, artifact, "test")
+    fixture = setup(support=5)
+    fold = freeze_for(ledger, "s0_five_fold", fixture, prepared(fixture)[1])
+    assert not any(budget.family.comparisons for budget in fold.budgets)
+    local, artifact = fixture.manifest, fold.fingerprint
+    release, shift = protected("s0_five_fold", fold)
+    authorize(ledger, release, local)
+    consume(ledger, release, local, shift, lambda view: view.verified(local, "shift"))
     with pytest.raises(PermissionError):
-        consume(ledger, final, local, test, lambda _: True, test_clearance="separate")
-    assert ledger.seal_study(study, range(5)) == "STOP"
+        ledger.finish_shift(release, local, evidence(local, artifact))
+    final, test = protected("s0_five_fold", fold, "test")
+    with pytest.raises(PermissionError):
+        authorize(ledger, final, local, test_clearance="separate")
+    assert ledger.seal_study("s0_five_fold", range(5)) == "STOP"
     with pytest.raises(PermissionError):
         consume(ledger, final, local, test, lambda _: True, test_clearance="separate")
 
 
 def test_X03_structural_corruption_blocks_test_after_valid_shift_attempt(tmp_path):
-    local = manifest()
-    shift = subset(local, "shift")
     ledger = SyntheticLedger(tmp_path / "events.sqlite")
-    release = release_for("corrupt", local, shift, "a", "shift")
-    ledger.freeze("corrupt", local, "a", "manifest", "fit")
+    fold, release, shift = _frozen_fixture(ledger, "corrupt")
+    local, artifact = fold.plan.manifest, fold.fingerprint
     authorize(ledger, release, local)
     consume(ledger, release, local, shift, lambda _: True)
-    broken = replace(evidence(local, "a"), structural="FAIL")
+    broken = replace(evidence(local, artifact), structural="FAIL")
     with pytest.raises(PermissionError):
         ledger.finish_shift(release, local, broken)
     assert ledger.seal_study("corrupt", range(5)) == "STOP"
     with pytest.raises(PermissionError):
-        ledger.finish_shift(release, local, evidence(local, "a"))
+        ledger.finish_shift(release, local, evidence(local, artifact))
 
 
 def test_T2_frozen_full_fit_can_score_only_a_consumed_generated_shift_subset(tmp_path):
-    local = manifest()
-    predictors, shift = subset(local, "pred"), subset(local, "shift")
-    keys = tuple((local.roles.shift[0], cycle) for cycle in range(1, 40))
-    spec = FitInstance(0, "fixture", "actual-full", local.roles.pred, local.roles.shift,
-                       keys, len(local.roles.pred), "shift", None)
-    artifact = fit_instance(local, predictors, spec, window=3,
-                           model_params={"random_state": 3, "n_estimators": 4},
-                           eligible_training_keys=[row[:2] for row in predictors.records])
-    inner_specs = [replace(
-        spec, instance=f"assigned-cf-{index}", training=training, actual_count=len(training), inner_fold=index
-    ) for index, training in enumerate(((3,), (1, 2)))]
-    inner = tuple(
-        fit_instance(local, predictors, inner, window=3,
-                     model_params={"random_state": 3, "n_estimators": 4},
-                     eligible_training_keys=[row[:2] for row in predictors.records if row[0] in inner.training])
-        for inner in inner_specs
-    )
-    assigned = AssignedPredictors(artifact, inner, ((4, 1),))
-    with pytest.raises(PermissionError, match="consumed"):
-        predict_instance(artifact, local, shift)
     ledger = SyntheticLedger(tmp_path / "events.sqlite")
-    release = release_for("full", local, shift, assigned.fingerprint, "shift")
-    ledger.freeze("full", local, assigned.fingerprint, "manifest", "fit")
+    fold, release, shift = _frozen_fixture(ledger, "full")
+    local, assigned = fold.plan.manifest, fold.fits.assigned
+    with pytest.raises(PermissionError, match="consumed"):
+        predict_instance(assigned.full, local, shift)
+    with pytest.raises(PermissionError, match="consumed"):
+        assigned.paired(local, shift)
+    with pytest.raises(PermissionError):
+        ledger.run_shift(release, fold, shift, eng_clearance="eng", prereg_lock="fixture-lock")
     authorize(ledger, release, local)
-
-    def read(view):
-        with pytest.raises(PermissionError, match="bind"):
-            predict_instance(artifact, local, view)
-        pair = assigned.paired(local, view)
-        assert pair["p_cf"].keys() == pair["p_full"].keys() == set(keys)
-        assert pair["inner_counts"] == {1: 2}
-        assert pair["full_hash"] != pair["inner_hashes"][1]
-        return assigned.evaluate_full(local, view)
-
-    score = consume(ledger, release, local, shift, read)
-    assert len(score.engines) == 1 and score.engines[0].rows == len(keys)
+    result = ledger.run_shift(release, fold, shift, eng_clearance="eng", prereg_lock="fixture-lock")
+    lineage = next(item.measurement for key, item in result.reports
+                   if key.metric == "paired_predictor_lineage")
+    assert tuple(engine for engine, _, _ in lineage["p_cf"]) == local.roles.shift
+    assert tuple(engine for engine, _, _ in lineage["p_full"]) == local.roles.shift
+    assert all(row.rows * len(local.roles.shift) == len(assigned.full.instance.evaluation_keys)
+               for row in result.score.engines)
