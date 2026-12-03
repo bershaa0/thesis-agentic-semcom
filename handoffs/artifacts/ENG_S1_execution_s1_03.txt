@@ -1,0 +1,17 @@
+Actual guarded execution CPython 3.13.5, pytest 9.2.0, pluggy 1.7.0; exact nodes below, original SyntheticOnly guard.
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[forged] PASSED [  8%]
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[wrong-signer] PASSED [ 16%]
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[wrong-purpose] PASSED [ 25%]
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[foreign] PASSED [ 33%]
+tests/test_s1_control.py::test_O09_approval_receipt_rejects_tampering[synthetic-to-real] PASSED [ 41%]
+tests/test_s1_control.py::test_O10_concurrency_consumes_only_once_and_anchor_precedes_launch PASSED [ 50%]
+tests/test_s1_control.py::test_O11_restart_irreversible_stop_no_replacement_or_foreign_feedback[before-consume] PASSED [ 58%]
+tests/test_s1_control.py::test_O11_restart_irreversible_stop_no_replacement_or_foreign_feedback[after-consume] PASSED [ 66%]
+tests/test_s1_control.py::test_O11_restart_irreversible_stop_no_replacement_or_foreign_feedback[after-launch] PASSED [ 75%]
+tests/test_s1_control.py::test_O11_restart_irreversible_stop_no_replacement_or_foreign_feedback[after-harvest] PASSED [ 83%]
+tests/test_s1_control.py::test_O11_external_anchor_detects_restored_ledger PASSED [ 91%]
+tests/test_s1_control.py::test_O10_missing_independent_anchor_reply_prevents_release PASSED [100%]
+S0 guard: 0 protected access attempts
+12 passed in 12.70s
+EXIT=0
+Cumulative exact ledger: S0 batches 01–07, S1 batch 01, S1 02 recovered, and this batch. S0 102/102; S1 38/73; total 140/175; outstanding 35 including isolated M01.
