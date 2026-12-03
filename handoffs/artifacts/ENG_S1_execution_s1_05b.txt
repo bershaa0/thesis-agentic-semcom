@@ -1,0 +1,9 @@
+Actual independent guarded S1 harvest regression. CPython 3.13.5, pytest 9.2.0, original SyntheticOnly guard.
+collecting ... collected 1 item
+
+tests/test_s1_noninterference.py::test_O10_O15_attach_after_anchor_and_shutdown_before_readonly_harvest[False] PASSED [100%]
+
+S0 guard: 0 protected access attempts
+============================== 1 passed in 16.33s ==============================
+EXIT=0
+Cumulative exact ledger: accepted S0 batches 01–07, S1 batch 01; recovered S1 batch 02; S1 batch 03; isolated M01; S1 batches 06, 05a, 04; this node. S0 102/102; S1 69/73; total 171/175; outstanding 4.
