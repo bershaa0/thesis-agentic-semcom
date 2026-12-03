@@ -1,0 +1,16 @@
+Independent recovery execution, CPython 3.13.5 pytest 9.2.0 pluggy 1.7.0. Workspace reconstructed; both archive hashes and 47 member hashes and Git blobs matched manifest; offline pip check No broken requirements found. Original SyntheticOnly guard loaded from unchanged tools/run_s0_checks.py; explicit node IDs, no cache provider. Exact pytest output node lines:
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[duplicate] PASSED [  9%]
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[bad-schema] PASSED [ 18%]
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[nonfinite] PASSED [ 27%]
+tests/test_s1_scope.py::test_O06_complete_canonical_trajectory_negative_cases[wrong-end] PASSED [ 36%]
+tests/test_s1_pilot.py::test_S1_coverage_distinct_engine_breadth_and_influence_are_exact PASSED [ 45%]
+tests/test_s1_pilot.py::test_S1_reference_codec_fractional_debit_and_paid_free PASSED [ 54%]
+tests/test_s1_pilot.py::test_S1_actual_fit_first_admissible_and_complete_reporting PASSED [ 63%]
+tests/test_s1_pilot.py::test_S1_restricted_exhaustion_missing_training_class_is_inconclusive PASSED [ 72%]
+tests/test_s1_pilot.py::test_S1_actual_nonnegative_direct_contrast_cannot_pass PASSED [ 81%]
+tests/test_s1_pilot.py::test_C01_actual_refill_push_pull_and_cap[A] PASSED [ 90%]
+tests/test_s1_pilot.py::test_C01_actual_refill_push_pull_and_cap[B] PASSED [100%]
+S0 guard: 0 protected access attempts
+11 passed in 30.76s
+EXIT=0
+Cumulative exact ledger: prior S0 batches 01–07 and S1 batch 01 plus these 11 nodes. S0 102/102; S1 26/73; total 128/175; outstanding 47.
