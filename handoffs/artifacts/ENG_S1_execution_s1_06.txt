@@ -1,0 +1,24 @@
+Independent actual guarded S1 batch 06. Python 3.13.5, pytest 9.2.0, pluggy 1.7.0. Original SyntheticOnly guard, exact explicit node selection. All 27 installed distributions match runtime manifest, no missing or unexpected versions. Batch 04 continues separately; batch 06 finished first.
+collecting ... collected 16 items
+
+tests/test_s1_noninterference.py::test_O02_O03_O04_default_deny_domain_boundary PASSED [  6%]
+tests/test_s1_noninterference.py::test_O10_O15_attach_after_anchor_and_shutdown_before_readonly_harvest[True] PASSED [ 12%]
+tests/test_s1_noninterference.py::test_O13_unit_forbids_restart_interactive_input_and_implicit_launch PASSED [ 18%]
+tests/test_s1_noninterference.py::test_O06_O10_iso_package_and_seal_follow_consume PASSED [ 25%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[platform] PASSED [ 31%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[descriptor] PASSED [ 37%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[disk] PASSED [ 43%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[hash] PASSED [ 50%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[template] PASSED [ 56%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[active] PASSED [ 62%]
+tests/test_s1_noninterference.py::test_C02_preflight_failure_burns_consumed_receipt[iso] PASSED [ 68%]
+tests/test_s1_noninterference.py::test_C02_input_preparation_failure_is_terminal PASSED [ 75%]
+tests/test_s1_noninterference.py::test_C02_created_but_unwitnessed_domain_can_be_cleaned_after_stop PASSED [ 81%]
+tests/test_s1_noninterference.py::test_C02_uncertain_anchor_stays_quarantined_after_checkpoint_returns PASSED [ 87%]
+tests/test_s1_noninterference.py::test_M01_durable_pair_rejects_a_changed_result_or_manifest[result.json] PASSED [ 93%]
+tests/test_s1_noninterference.py::test_M01_durable_pair_rejects_a_changed_result_or_manifest[sealed.json] PASSED [100%]
+
+S0 guard: 0 protected access attempts
+============================= 16 passed in 15.53s ==============================
+EXIT=0
+Cumulative exact ledger: accepted S0 batches 01–07, S1 batch 01, recovery S1 batch 02, S1 batch 03, isolated M01 (exit file subsequently verified 0), and this batch. S0 102/102; S1 55/73; total 157/175; outstanding 18.
