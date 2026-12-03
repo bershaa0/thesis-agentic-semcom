@@ -1,0 +1,8 @@
+Isolated actual independent guarded M01 execution. CPython 3.13.5, pytest 9.2.0. Original SyntheticOnly guard. Persistent subprocess launched separately (PID 639), polled through completion.
+collecting ... collected 1 item
+
+tests/test_s1_pilot.py::test_M01_reject_self_consistent_outer_hash_with_fabricated_scientific_evidence PASSED [100%]
+
+S0 guard: 0 protected access attempts
+============================== 1 passed in 34.82s ==============================
+Cumulative exact ledger: S0 batches 01–07, S1 batch 01, S1 batch 02 recovered, S1 batch 03, and this one node. S0 102/102; S1 39/73; total 141/175; outstanding 34.
