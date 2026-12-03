@@ -1,0 +1,20 @@
+Actual independent guarded S1 batch 04; CPython 3.13.5, pytest 9.2.0, original SyntheticOnly guard. Persistent isolated subprocess with module-scoped generated mock-study fixture.
+collecting ... collected 12 items
+
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[manifest] PASSED [  8%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[fit] PASSED [ 16%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[prereg] PASSED [ 25%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[short] PASSED [ 33%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[mean] PASSED [ 41%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[coverage] PASSED [ 50%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[report] PASSED [ 58%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[b1] PASSED [ 66%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[test-clearance] PASSED [ 75%]
+tests/test_s1_control.py::test_O14_mock_later_gate_has_no_empirical_route[empirical] PASSED [ 83%]
+tests/test_s1_control.py::test_O14_five_complete_generated_runs_permit_one_mock_test PASSED [ 91%]
+tests/test_s1_control.py::test_M02_reject_substituted_original_plan_and_stale_fit PASSED [100%]
+
+S0 guard: 0 protected access attempts
+======================== 12 passed in 86.28s (0:01:26) =========================
+EXIT=0
+Cumulative exact ledger: accepted S0 batches 01–07, S1 batch 01; recovered S1 batch 02; S1 batch 03; isolated M01; S1 batch 06; S1 batch 05a; this batch. S0 102/102; S1 68/73; total 170/175; outstanding 5.
