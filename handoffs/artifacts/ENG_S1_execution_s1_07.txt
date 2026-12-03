@@ -1,0 +1,11 @@
+Actual independent guarded S1 durability regressions. CPython 3.13.5, pytest 9.2.0, original SyntheticOnly guard.
+collecting ... collected 3 items
+
+tests/test_s1_noninterference.py::test_M01_crash_before_result_manifest_directory_sync_stops[result.json] PASSED [ 33%]
+tests/test_s1_noninterference.py::test_M01_crash_before_result_manifest_directory_sync_stops[sealed.json] PASSED [ 66%]
+tests/test_s1_noninterference.py::test_M01_crash_before_result_manifest_directory_sync_stops[sealed] PASSED [100%]
+
+S0 guard: 0 protected access attempts
+============================== 3 passed in 40.28s ==============================
+EXIT=0
+Cumulative exact ledger: accepted S0 batches 01–07 and S1 batch 01; recovered S1 batch 02; S1 batch 03; isolated M01; S1 batches 06, 05a, 04, 05b; these three nodes. S0 102/102; S1 72/73; total 174/175; outstanding 1.
