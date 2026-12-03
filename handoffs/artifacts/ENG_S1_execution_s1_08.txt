@@ -1,0 +1,9 @@
+Actual independent guarded S1 M03 earlier-fold noninterference regression. CPython 3.13.5, pytest 9.2.0, original SyntheticOnly guard. Isolated subprocess, PID 5934; completion observed and exit file read.
+collecting ... collected 1 item
+
+tests/test_s1_noninterference.py::test_M03_earlier_sealed_outcomes_only_affect_administrative_history PASSED [100%]
+
+S0 guard: 0 protected access attempts
+========================= 1 passed in 68.50s (0:01:08) =========================
+EXIT=0
+Cumulative exact ledger: PLANNER-accepted checkpoint S0 102/102, S1 15/73 plus 58 newly executed S1 nodes. All 175 authorized tests accounted for; 0 outstanding. All newly executed batches passed with zero protected access attempts.
