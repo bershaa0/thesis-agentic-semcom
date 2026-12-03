@@ -1,17 +1,20 @@
 # STATE — live project status
-
 Updated: 2026-12-03
 
-**Phase:** Bounded S1 correction round 1 independent software verification complete. Generated-software acceptance PASS. Physical O01–O16 remain NOT_RUN; operational B2 remains UNVERIFIED. Empirical readiness INCONCLUSIVE.
+**Phase:** S1 physical operational preparation documented, conditional on unresolved operational integration and separate approvals. Existing Ubuntu host selected subject to qualification. No physical action authorized or executed.
 
-**Branch:** `eng/s1-correction-1-verification`.
+**Branch:** `eng/s1-physical-operational-preparation`.
+**Accepted implementation:** `f7ead82ebe254944482f88f7ef5fd88d1eba0e51`.
+**Researcher-accepted independent verification:** `c41b766701730709a66625b5f71acc2e1443703e`.
+**Approved contract:** `a2ae4bfe779318035faed7ec7b5be7a9956f9aef`.
+**Approved settings:** `5c3c0111bc9f7f826cff660151eba4dcbbce5622`.
+**Normative:** `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`.
 
-**Exact accepted software implementation:** `f7ead82ebe254944482f88f7ef5fd88d1eba0e51`, directly based on `9bcb6255f9f4bd579c8f5cd69230a3f54dd15b01`.
-
-## Handoff
-
-- C01, C02, M01, M02 and M03 CLOSED / PASS. See [final ENG verification report](../handoffs/ENG_S1_correction_1_verification.md), publication commit `f97525d7daf7be705f23c0813f6d0658fca3ece0`.
-- Authorized inventory 175/175 accounted for: 102 S0 and 73 S1; 0 failed, 0 outstanding. Basis: PLANNER-accepted checkpoint of 117 nodes at `c1e2b955ca25896c45d61d164b818f088f92ccd1` plus 58 newly independently executed S1 nodes, all with exit 0 and zero protected access attempts. Earlier accepted tests were not rerun. Four historical exclusions preserved. [Exact cumulative ledger](../handoffs/artifacts/ENG_S1_correction_1_cumulative_test_ledger.md), commit `eeff1401b1e4a636d5b85367151d0f03845a4fda`.
-- Source archive identity 47/47, approved CP313 wheels, clean offline CPython 3.13.5 environment, all 27 pinned distributions matched and pip check PASS. All original source members unchanged. Approved S0, scientific settings and adaptations A–E preserved.
-- [CDX correction report](../handoffs/CDX_S1_bounded_correction_1_report.md) and [portable archive](../handoffs/artifacts/S1_source.zip) remain authoritative implementation inputs.
-- Physical host setup and audit, host and custodian appointment, and exact S1 reserve release are separate prerequisites and require separate researcher authorization. No real FD001 inspection, actual allocation, empirical activation, real pilot, PREREG lock, merges or Phase 3B authorization. PREREG stays unlocked and D-013 stays dormant. S0 remains formally closed.
+- S0 closed; S1 bounded software PASS, five findings closed, 175/175 accepted authorized synthetic tests. No reopening.
+- [Exact researcher authorization and host selection](../handoffs/researcher_S1_software_acceptance_and_host_selection.md), commit 9284eeacacc5b22e10cfa54a0124af30824c424d.
+- [Consolidated procedure](../handoffs/ENG_S1_physical_setup_and_operational_audit_procedure.md), commit 6a46a6a428ddfd578b456056815be20d80570bda.
+- [Decision register](../handoffs/ENG_S1_physical_preparation_decision_register.md), commit ca940d4b8cf28dd9c7d62f07ca130d7617977f76.
+- Actual O01–O16 NOT_RUN; operational B2 UNVERIFIED; empirical readiness INCONCLUSIVE. Host not qualified, no custodian appointed.
+- Next recommended authorization: connected installation only, verify guestfish and side-by-side CPython 3.13.5; no vault or service changes yet. Operational wrapper/manual anchor and generated physical probe integration need separate bounded review/approval; accepted software provides importable interfaces, not turnkey installer/launcher.
+- Installation/host config, custody/trust, generated-only audit, independent O16 and subsequent protected custody/exact reserve release are distinct authorization gates.
+- No installation, host modification, source changes, deployment, key generation, appointment, actual audit, real FD001 inspection, actual allocation, empirical activation, pilot, PREREG lock, merges or Phase 3B. PREREG unlocked; D-013 dormant.
