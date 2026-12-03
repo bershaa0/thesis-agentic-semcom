@@ -285,6 +285,13 @@ def _result(config, schedule, reserve, receipt, trust, *, supplied=None):
             or request.config != config.fingerprint or request.schedule != schedule.fingerprint
             or request.fold != schedule.outer.fold_id):
         raise PermissionError("pilot requires matching certified local reserve and consumed receipt")
+    science = _science(config, schedule, request, reserve, supplied=supplied)
+    return canonical({"schema": RESULT_SCHEMA, "scope": request.scope, "receipt": identity(receipt),
+                      "scientific_hash": identity(science), "science": science})
+
+
+def _science(config, schedule, request, reserve, *, supplied=None):
+    """Pure scientific calculation after route-specific input validation."""
     settings = config.settings
     if sklearn.__version__ != settings["scikit_learn"]:
         raise RuntimeError("incorrect pinned scikit-learn version")
@@ -315,13 +322,11 @@ def _result(config, schedule, reserve, receipt, trust, *, supplied=None):
                          "shift_plan": identity(candidate.shift), "shift_count": m,
                          "shift_eta": eta, "shift_count_plan_met": planned,
                          "shift_actual_coverage": "NOT_APPLICABLE_S1", "direct": direct})
-    science = {"schema": RESULT_SCHEMA, "config": config.fingerprint, "schedule": schedule.fingerprint,
+    return {"schema": RESULT_SCHEMA, "config": config.fingerprint, "schedule": schedule.fingerprint,
                "local_reserve": request.data, "attempts": attempts, "selected": selected,
                "s_plan": "PASS" if selected else "INCONCLUSIVE",
                "deferred": {key: {"status": "NOT_APPLICABLE_S1", "reason": reason}
                             for key, reason in DEFERRED.items()}, "optional_intervals": False}
-    return canonical({"schema": RESULT_SCHEMA, "scope": request.scope, "receipt": identity(receipt),
-                      "scientific_hash": identity(science), "science": science})
 
 
 def run_pilot(config, schedule, reserve, receipt, trust):
@@ -351,14 +356,9 @@ def validate_pilot_result(raw, config, schedule, reserve, receipt, trust):
             or result["schema"] != RESULT_SCHEMA or type(result["science"]) is not dict):
         raise ValueError("malformed versioned pilot result")
     science = result["science"]
-    fixed_registry = {key: {"status": "NOT_APPLICABLE_S1", "reason": reason}
-                      for key, reason in DEFERRED.items()}
-    if (result["receipt"] != identity(receipt) or science.get("deferred") != fixed_registry
-            or science.get("config") != config.fingerprint or science.get("schedule") != schedule.fingerprint
-            or science.get("local_reserve") != receipt["request"]["data"]
-            or type(science.get("attempts")) is not list or len(science["attempts"]) != len(schedule.candidates)
-            or not all(type(attempt) is dict for attempt in science["attempts"])):
+    if result["receipt"] != identity(receipt):
         raise PermissionError("result does not bind authorized scientific input and candidate inventory")
+    _check_science_header(science, config, schedule, receipt["request"]["data"])
     try:
         expected = _result(config, schedule, reserve, receipt, trust, supplied=science)
     except (KeyError, TypeError, IndexError, OverflowError) as error:
@@ -371,3 +371,14 @@ def validate_pilot_result(raw, config, schedule, reserve, receipt, trust):
                           science["local_reserve"], science["selected"])):
         object.__setattr__(value, field.name, item)
     return value
+
+
+def _check_science_header(science, config, schedule, data):
+    fixed_registry = {key: {"status": "NOT_APPLICABLE_S1", "reason": reason}
+                      for key, reason in DEFERRED.items()}
+    if (type(science) is not dict or science.get("deferred") != fixed_registry
+            or science.get("config") != config.fingerprint or science.get("schedule") != schedule.fingerprint
+            or science.get("local_reserve") != data or type(science.get("attempts")) is not list
+            or len(science["attempts"]) != len(schedule.candidates)
+            or not all(type(attempt) is dict for attempt in science["attempts"])):
+        raise PermissionError("result does not bind authorized scientific input and candidate inventory")

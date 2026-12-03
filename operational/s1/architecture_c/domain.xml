@@ -1,0 +1,28 @@
+<domain type="kvm">
+  <name>{name}</name>
+  <uuid>{uuid}</uuid>
+  <memory unit="MiB">{memory}</memory>
+  <currentMemory unit="MiB">{memory}</currentMemory>
+  <vcpu placement="static">{vcpus}</vcpu>
+  <os><type arch="x86_64" machine="q35">hvm</type><boot dev="hd"/></os>
+  <cpu mode="host-passthrough"/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>destroy</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2" cache="none"/>
+      <source file="{overlay}"/><target dev="vda" bus="virtio"/>
+    </disk>
+    <disk type="file" device="cdrom">
+      <driver name="qemu" type="raw"/><source file="{input}"/><target dev="sda" bus="sata"/><readonly/>
+    </disk>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="raw" cache="none"/>
+      <source file="{output}"/><target dev="vdb" bus="virtio"/>
+    </disk>
+    <controller type="usb" model="none"/>
+    <memballoon model="none"/>
+    <video><model type="none"/></video>
+  </devices>
+</domain>

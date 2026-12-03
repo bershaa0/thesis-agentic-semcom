@@ -233,6 +233,14 @@ def validate_rows(rows_bytes, endpoints_bytes, engines):
     return rows, ends
 
 
+def bind_reserve_scope(config, schedule, request):
+    """Check the common scientific scope after the caller validates its authority."""
+    if (request.mode != config.mode or request.config != config.fingerprint
+            or request.schedule != schedule.fingerprint or request.runtime != config.runtime
+            or request.code != config.code or request.fold != schedule.outer.fold_id):
+        raise PermissionError("receipt does not bind this pilot")
+
+
 @dataclass(frozen=True, init=False)
 class CertifiedReservePackage:
     scope_hash: str
@@ -247,10 +255,7 @@ class CertifiedReservePackage:
 
         verify_schedule(config, schedule)
         request = verify_receipt(receipt, trust)
-        if (request.mode != config.mode or request.config != config.fingerprint
-                or request.schedule != schedule.fingerprint or request.runtime != config.runtime
-                or request.code != config.code or request.fold != schedule.outer.fold_id):
-            raise PermissionError("receipt does not bind this pilot")
+        bind_reserve_scope(config, schedule, request)
         certificate = regular_file(root, "certificate.json")
         header = trust.verify(parse(certificate), "custodian", config.mode, "reserve-certificate")
         if (set(header) != {"schema", "scope", "source", "rows", "endpoints"}
