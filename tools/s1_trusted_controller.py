@@ -336,18 +336,35 @@ def main():
             for phase in ("attach", "launch", "harvest"):
                 command.add_argument(phase, choices=(phase,))
     verbs.add_parser("precommit")
+    abort = verbs.add_parser("abort", help="terminal STOP for the exact next unconsumed fold")
+    abort.add_argument("fold", type=int, choices=range(5))
+    abort.add_argument("--registry-sha256", type=require_hash, required=True)
+    abort.add_argument("--scope-sha256", type=require_hash, required=True)
     verbs.add_parser("close")
     args = cli.parse_args()
     root = args.root
     os.umask(0o077)
     with TrustedLedger(root / "host.sqlite") as ledger:
-        tools, platform_hash = pinned_tools(root)
         if args.command == "prepare":
+            tools, _ = pinned_tools(root)
             prepare(root, args.fold, tools, args.mode)
             return
         registry = TrustedRegistry.from_mapping(record(root, "registry.json"))
         evidence = record(root, "approvals.json")
-        if args.mode != registry.mode or evidence["target"]["platform"] != platform_hash:
+        if args.mode != registry.mode:
+            raise PermissionError("mode differs from the precommitted batch")
+        if args.command != "precommit":
+            ledger.verify_precommit(registry, evidence)
+        if args.command == "abort":
+            ledger.abort_before_consume(args.fold, args.registry_sha256, args.scope_sha256)
+            print("Exact fold stopped before consumption. Close the batch to review sealed results.")
+            return
+        if args.command == "close" and ledger.has_preconsume_abort():
+            # No unfinished launch needs cleanup after this pre-consume stop.
+            print(canonical(ledger.close_batch()).decode())
+            return
+        tools, platform_hash = pinned_tools(root)
+        if evidence["target"]["platform"] != platform_hash:
             raise PermissionError("unqualified mode or host utility identity")
         if args.command == "precommit":
             config, runtime = runtime_config(root, args.mode)
@@ -368,7 +385,6 @@ def main():
                 raise PermissionError("folds require five unique domain UUIDs")
             ledger.precommit(registry, evidence)
         else:
-            ledger.verify_precommit(registry, evidence)
             if args.command == "consume":
                 consume(root, args.fold, ledger, tools, args.mode)
                 print("Local result sealed. Review remains embargoed until terminal closure.")

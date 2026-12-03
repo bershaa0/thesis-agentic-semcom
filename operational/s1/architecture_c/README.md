@@ -117,13 +117,44 @@ The custodian stages `foldN/package` as a private exact directory with `reserve.
 
 ```bash
 "$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" precommit
+batch_completed=1
 for k in 0 1 2 3 4; do
-  "$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" consume "$k" attach launch harvest || break
+  if ! "$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" consume "$k" attach launch harvest; then
+    batch_completed=0
+    printf 'Stop at fold %s. Follow the terminal-abort procedure before review.\n' "$k" >&2
+    break
+  fi
 done
-"$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" close
+if [ "$batch_completed" -eq 1 ]; then
+  "$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" close
+fi
 ```
 
 The explicit consume, attach, launch and harvest phases run within one exclusive host controller process. Separate processes cannot take over a consumed run. The controller assembles the ISO after consume, checks its exact digest before attachment, and inspects actual effective live XML and default confinement while vCPUs are held at initial startup. It then starts that fresh guest once and waits for transient shutdown; there is no saved-state resume path. The output is read with libguestfs in read-only mode. The controller rebuilds the scientific report from the local safe numeric fit artifact and certified data, synchronizes both sealed files and their directory, and commits the terminal record. Do not inspect results until the batch is closed. Reviewers receive the sealed directories and recorded logs after closure.
+
+### Terminal abort before consumption
+
+If the controller stops after authorization and before consume, or a technical preflight fails before consume, stop the loop. Use the original private project root, mode, canonical `registry.json` and `approvals.json`. Set `STOPPED_FOLD` to the exact fold that stopped. Derive the two identities from the precommitted registry.
+
+```bash
+read -r REGISTRY_SHA SCOPE_SHA < <("$PINNED_PYTHON" - "$PROJECT" "$STOPPED_FOLD" <<'PY'
+import sys
+from thesis_lab.s1_scope import parse, regular_file
+from thesis_lab.s1_trusted import TrustedRegistry
+
+registry = TrustedRegistry.from_mapping(parse(regular_file(sys.argv[1], "registry.json")))
+request = registry.requests[int(sys.argv[2])]
+print(registry.fingerprint, request.scope)
+PY
+)
+"$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" abort "$STOPPED_FOLD" \
+  --registry-sha256 "$REGISTRY_SHA" --scope-sha256 "$SCOPE_SHA"
+"$PINNED_PYTHON" "$control" --root "$PROJECT" --mode "$MODE" close
+```
+
+Abort checks the original decision records, registry, exact next fold and scope under the host ledger lock. It accepts a fold with no local events or only its exact authorization and no consume claim. It records terminal STOP without opening reserve files, inspecting guest media or invoking virtualization tools. This journal-only close works even if a platform tool is unavailable. The close result preserves earlier seals and lists later folds as NOT_ATTEMPTED. Review remains embargoed until close. Abort is final for this batch and cannot grant a retry or replacement run.
+
+If consumption occurred or is uncertain, use the existing quarantine and close procedure instead. The abort command rejects consumed, sealed, future, foreign and already terminal scopes. If the registry, approvals or ledger cannot be verified, keep the run stopped and preserve the evidence.
 
 Keep `host.sqlite`, its local claims and lock, and the per-fold state outside guest snapshots and ordinary restore workflows. After an interrupted or uncertain consume, the next locked open records quarantine. Close may stop only an exact observed domain whose launch was journaled for this batch. If a target is ambiguous, stop and retain the evidence. Pre-consume generated technical faults may only be corrected and requalified under separate permission. Trusted humans and host can alter storage or fabricate records; the local mechanism addresses ordinary failure, duplicate execution and partial restore, and relies on governance for local record authenticity. Whole-host rollback, deliberate repeats, privilege or collusion, theft and ordinary prior knowledge are outside this assurance.
 

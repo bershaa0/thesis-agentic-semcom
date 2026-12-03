@@ -445,3 +445,113 @@ def test_G2_runtime_digest_and_precommit_records_are_rechecked(tmp_path):
         changed["researcher"]["name"] = "replacement decision"
         with pytest.raises(PermissionError):
             ledger.verify_precommit(records[0], changed)
+
+
+@pytest.mark.parametrize("authorized_only", [True, False], ids=["interrupted-authorization", "failed-preflight"])
+def test_A01_exact_preconsume_abort_closes_with_earlier_seal(tmp_path, monkeypatch, capsys, authorized_only):
+    records, targets = study()
+    records, targets = with_destinations(tmp_path, records, targets)
+    registry, approvals = records
+    path = tmp_path / "host.sqlite"
+    ledger = TrustedLedger(path).__enter__()
+    try:
+        initialize(ledger, records)
+        config, schedule, _, _, _, descriptor = targets[0]
+        _, consumed = begin(ledger)
+        reserve = TrustedReserve.open(package(tmp_path / "package", targets[0]), config, schedule, consumed)
+        raw = run_trusted_pilot(config, schedule, reserve, consumed)
+        validated = validate_trusted_result(raw, config, schedule, reserve, consumed)
+        direct_seal(ledger, consumed, descriptor, validated, raw)
+        earlier = Path(descriptor["sealed"])
+        saved = ((earlier / "result.json").read_bytes(), (earlier / "sealed.json").read_bytes())
+        release = ledger.release_for(1)
+        if authorized_only:
+            ledger.authorize(release)
+        assert not (ledger.claims / release.request.scope).exists()
+    finally:
+        # Simulate process loss without transferring the in-memory authorization.
+        os.close(ledger._lock)
+
+    write_private(tmp_path / "registry.json", canonical(registry))
+    write_private(tmp_path / "approvals.json", canonical(approvals))
+    def unavailable(*_):
+        raise FileNotFoundError("generated platform-tool failure")
+    def forbidden(*_):
+        pytest.fail("worker, media or platform touched after the pre-consume stop")
+    monkeypatch.setattr(controller, "pinned_tools", unavailable)
+    monkeypatch.setattr(controller, "attach", forbidden)
+    monkeypatch.setattr(controller, "launch", forbidden)
+    monkeypatch.setattr(TrustedReserve, "open", forbidden)
+    monkeypatch.setattr(os, "umask", lambda _: None)
+
+    def cli(*args):
+        monkeypatch.setattr(sys, "argv", ["controller", "--root", str(tmp_path),
+                            "--mode", "synthetic-audit", *args])
+        controller.main()
+
+    if not authorized_only:
+        with pytest.raises(FileNotFoundError):
+            cli("consume", "1", "attach", "launch", "harvest")
+    with TrustedLedger(path) as restored:
+        assert [e["event"] for e in restored._local(restored._read(), release.request.scope)] == (
+            ["authorize"] if authorized_only else []
+        )
+        with pytest.raises(PermissionError, match="no terminal batch disposition"):
+            restored.close_batch()
+
+    monkeypatch.setattr(controller, "pinned_tools", forbidden)
+    def abort(fold=1, digest=registry.fingerprint, scope=release.request.scope):
+        cli("abort", str(fold), "--registry-sha256", digest, "--scope-sha256", scope)
+
+    for fold, digest, scope in (
+        (1, "0"*64, release.request.scope),
+        (1, registry.fingerprint, "0"*64),
+        (0, registry.fingerprint, registry.requests[0].scope),
+        (2, registry.fingerprint, registry.requests[2].scope),
+    ):
+        with pytest.raises(PermissionError):
+            abort(fold, digest, scope)
+    approvals_file = tmp_path / "approvals.json"
+    approvals_file.chmod(0o600)
+    approvals_file.write_bytes(canonical({**approvals, "researcher": {**approvals["researcher"], "name": "substituted"}}))
+    with pytest.raises(PermissionError, match="approvals differ"):
+        abort()
+    approvals_file.write_bytes(canonical(approvals))
+    approvals_file.chmod(0o400)
+
+    abort()
+    capsys.readouterr()
+    with pytest.raises(PermissionError):
+        abort()
+    with TrustedLedger(path) as stopped:
+        assert [e["event"] for e in stopped._local(stopped._read(), release.request.scope)] == (
+            ["authorize", "quarantine"] if authorized_only else ["quarantine"]
+        )
+        assert not (stopped.claims / release.request.scope).exists()
+        for candidate in (release, stopped.release_for(2), replace(release, request=replace(release.request, run="retry"))):
+            with pytest.raises(PermissionError):
+                stopped.authorize(candidate)
+            with pytest.raises(PermissionError):
+                stopped.consume_once(candidate)
+    cli("close")
+    result = parse(capsys.readouterr().out.strip().encode())
+    assert result[:2] == [{"fold": 0, "status": "SEALED", "manifest": identity(validated.manifest)},
+                          {"fold": 1, "status": "STOP", "manifest": None}]
+    assert [entry["status"] for entry in result[2:]] == ["NOT_ATTEMPTED"] * 3
+    assert ((earlier / "result.json").read_bytes(), (earlier / "sealed.json").read_bytes()) == saved
+
+
+def test_A01_abort_cannot_replace_consumed_quarantine(tmp_path):
+    records, _ = study()
+    registry, _ = records
+    path = tmp_path / "host.sqlite"
+    with TrustedLedger(path) as ledger:
+        initialize(ledger, records)
+        release, _ = begin(ledger)
+        with pytest.raises(PermissionError, match="known pre-consume state"):
+            ledger.abort_before_consume(0, registry.fingerprint, release.request.scope)
+        assert not ledger.has_preconsume_abort()
+    with TrustedLedger(path) as stopped:
+        with pytest.raises(PermissionError, match="terminal batch"):
+            stopped.abort_before_consume(0, registry.fingerprint, release.request.scope)
+        assert not stopped.has_preconsume_abort()

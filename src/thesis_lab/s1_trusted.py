@@ -577,6 +577,33 @@ class TrustedLedger:
                              {"event": "sealed", "fold": request.fold, "manifest": identity(manifest)})
             self._live = None
 
+    def abort_before_consume(self, fold, registry_digest, scope):
+        """Stop the exact next fold without authorizing or consuming it."""
+        with self._mutex:
+            events = self._read()
+            registry = self._registry(events)
+            self._open_batch(events)
+            release = self.release_for(fold)
+            if (registry.fingerprint != require_hash(registry_digest)
+                    or release.request.scope != require_hash(scope)):
+                raise PermissionError("abort does not identify the exact precommitted registry and scope")
+            local = self._local(events, scope)
+            authorization = {"event": "authorize", "scope": scope, "release": release.fingerprint}
+            if (self._live is not None
+                    or [e["fold"] for e in events if e["event"] == "sealed"] != list(range(fold))
+                    or local not in ([], [authorization])
+                    or (self.claims / scope).exists()):
+                raise PermissionError("abort requires the next fold in a known pre-consume state")
+            self.quarantine(scope, "preconsume-technical-stop")
+            self._authorized.discard(scope)
+
+    def has_preconsume_abort(self):
+        events = self._read()
+        sealed = {e["scope"] for e in events if e["event"] == "sealed"}
+        return (any(e["event"] == "quarantine" and e["reason"] == "preconsume-technical-stop"
+                    for e in events)
+                and all(e["scope"] in sealed for e in events if e["event"] in {"consume", "launch"}))
+
     def quarantine(self, scope, reason):
         with self._mutex:
             if re.fullmatch(r"[a-z0-9-]{1,60}", reason) is None:
