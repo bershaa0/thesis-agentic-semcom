@@ -1,94 +1,182 @@
-# Project Roadmap — Agentic Semantic Communication
+# Thesis Roadmap — Adopted A1+B1 Methodology
 
-**Project:** MSc thesis — Agentic Semantic Communication for Early Degradation Warnings in IIoT  
+**Project:** Agentic Semantic Communication for Early Degradation Warnings in IIoT  
 **Dataset:** NASA C-MAPSS FD001  
 **Roadmap owner:** Researcher  
-**Coordination roles:** [RES] Research & Methodology · [ENG] Engineering & Experiments · [CDX] Codex  
+**Roles:** [RES] Research & Methodology · [ENG] Engineering & Experiments · [CDX] Codex  
 **Source of truth:** this repository  
-**Last reviewed:** 2026-11-30  
-**Current baseline:** `main` at `26f3bfc` (verify HEAD before starting a task)
+**Authoritative specification:** proposal/agent_decision_models_v0.3.0.md  
+**Adoption record:** handoffs/researcher_A1_B1_formal_adoption_authorization.md  
+**Settings register:** proposal/phase3a_A1_B1_outstanding_settings_register_v0.1.md  
+**Current branch:** res/agent-decision-models-v0.2-reconciliation  
+**Last update:** 2026-12-02
 
-## 1. Purpose and operating rule
+This roadmap supersedes the pre-J4 roadmap preserved at handoffs/ROADMAP_pre_J4_historical_2026-12-01.md. Historical specifications, approvals and prior roadmap text remain preserved. The v0.3.0 specification controls where older documents conflict.
 
-This file is the master roadmap. It defines phase order, ownership, dependencies and completion gates. `context/01_STATE.md` is the short live status; `context/02_DECISIONS.md` is the append-only record of approved research decisions; specifications and handoffs contain the detailed work.
+## 1. Current status
 
-The three roles are separate workers, not automatically connected agents. They do not share chat memory or communicate automatically. **GitHub is their shared source of truth.** Every handoff must identify its input commit, deliverable path, findings, unresolved questions and next owner.
+<badge>J4 documentation integration complete</badge>
 
-One task per chat/session. Read the current repository state before working; never assume a previous prompt or reported commit is still current.
+- The researcher formally adopted A1a–c, B1, C, D and corrected E–G at source commit 2d905619cd71c1b373d14ddaf7c4a331be87c6aa.
+- RES integrated the adopted methodology into authoritative specification v0.3.0.
+- D-014 and D-015 addenda and the R2/J1/J3/J2 acceptance amendments are appended to the decision log.
+- PREREG is aligned with v0.3.0 and remains UNLOCKED.
+- A consolidated staged settings register is published.
+- ENG's core A1+B1 mathematics review was PASS; its eight documentary findings were closed before researcher adoption. No additional ENG verification or technical readiness is implied by J4.
 
-## 2. Role ownership
+**Execution readiness: INCONCLUSIVE.** No numerical activation, implementation, tests, experiments, allocation, real-data access, PREREG lock, merges or Phase 3B authorization occurred. No empirical PASS is claimed. D-013 remains dormant and unapproved.
+
+## 2. Adopted methodology in brief
+
+### A1 — finite-benchmark skill evidence
+- **A1a / R2:** strictly negative observed paired equal-engine binary Brier differences at every required actual inner-OOF training size and required fit/evaluation instance. No simultaneous UCB or population precision.
+- **A1b / D-014:** prospective cohort coverage and single-engine influence, \(2/m\leq\eta\), original support, lawful reserve, deterministic fold-local selection and immutable manifest confirmation. No arbitrary minima or allocation.
+- **A1c / J1/J3:** exactly five distinct fold-specific full-fit contrasts on one-time D_shift; all five observed equal-engine means must be strictly negative. No population inference, pooled rescue or practical margin.
+
+### B1 — deployed D-015 empirical robustness
+For each supported matched fold-local comparison:
+\[
+W_i=\max_eD_{e,i},\qquad \text{eligible iff }W_i<0.
+\]
+Preserve exact reference-action stratification, matched rows/engines, original support, complete fold-local family, hierarchy, mean-based ranking, deterministic ties and feasible reference fallback. No deployed bootstrap or statistical familywise guarantee.
+
+### C/D — structural and protected execution
+Preserve J2 structural gates, mandatory diagnostics, R3 request-value diagnostics, R4/R5 availability consequences, fold-local noninterference, immutable manifest, one-time validation, no retry and separate final D_test clearance. Legitimate diagnostic unavailability is not structural corruption; invalid execution remains a stop.
+
+## 3. Role ownership and handoff rules
 
 | Role | Owns | Must not |
 |---|---|---|
-| **[RES] Research & Methodology** | Research questions, scientific validity, mathematical models, assumptions, loss/objective design, experimental hypotheses, statistical interpretation, academic claims and thesis content | Approve its own unreviewed engineering implementation; invent evidence or tune on held-out engines |
-| **[ENG] Engineering & Experiments** | Independent feasibility review, software architecture, interfaces/contracts, data and leakage validation, test strategy, reproducibility, experiment execution QA and technical diagnostics | Make unapproved scientific choices, choose loss weights or change frozen methods |
-| **[CDX] Codex** | Repository implementation, Python changes, tests, debugging, reproducible runs and generated technical artifacts under an approved contract | Redesign methodology, alter frozen choices, choose research parameters or silently modify files outside task scope |
-| **Researcher** | Final approval of research decisions, preregistration, scope changes and phase gates | Treat a draft, chat answer or unreviewed commit as approved |
+| **[RES] Research & Methodology** | Scientific definitions, settings rationale, preregistration, claims and interpretation | Implement code, access data without authorization, invent evidence or select values without researcher approval |
+| **[ENG] Engineering & Experiments** | Technical contracts, feasibility, access/noninterference audit, implementation review, diagnostics and release verification | Change methodology, select scientific parameters or authorize data release |
+| **[CDX] Codex** | Code, tests and execution only under an approved contract and explicit scope | Choose methodology/settings, access D_shift/test early, or alter frozen choices |
+| **Researcher** | Numerical settings, allocation/manifest, stage-specific data release, PREREG lock, deviations and final test clearance | Treat a completed document as implementation or data-access permission |
 
-RES proposes scientific decisions; ENG challenges technical feasibility; the researcher approves; CDX implements only the approved specification. ENG verifies the implementation. RES evaluates scientific meaning.
+RES proposes; researcher approves; ENG verifies; CDX implements only when separately authorized. GitHub is the shared source of truth; role environments do not communicate automatically.
 
-## 3. Phase roadmap
+## 4. Frozen choices and global prohibitions
 
-Status labels: **DONE** = evidence exists in the repository; **ACTIVE** = current next task; **PENDING** = not yet accepted. A draft or reported result is not completion evidence unless its artifact is present and reviewed.
+Preserve D-001–D-012 and the frozen primary design:
+1. One gradient-boosted sensor predictor with the existing failure-within-30-cycle target.
+2. Existing primary first-warning window [5,30] cycles and any sensitivity window only if separately specified before results.
+3. Engine-level partitioning before feature/window generation.
+4. Application-level serialized-byte accounting, not physical network traffic, latency or energy.
+5. Common packet encoding across communication policies.
+6. Five engine-grouped outer folds; per fold 20 D_test, 20 D_tune and 60 residual engines for D_pred + D_shift.
+7. D-009 common logical warning sink and exactly-once alarm charge; report alarm bytes separately.
+8. D-010 rate-plus-burst token bucket, full initial balance and exact fractional accrual.
+9. D-007 same-cycle request mask; D-008 reply reset/total-system effect; D-011 coalesced latest-risk pushes; D-012 paired urgency profiles.
 
-| Phase | Goal and required deliverable | Owner(s) | Dependency / acceptance gate | Status |
-|---|---|---|---|---|
-| 0. Workspace and research foundation | Repository scaffold, compressed context, decision log, initial tests, proposal and two-agent architecture specification | [RES] + [ENG] + researcher | Core files exist; frozen choices and role boundaries are documented | **PARTLY DONE** |
-| 1. Decision-model engineering review | Independently review `proposal/agent_decision_models_v0.1.md`; deliver `handoffs/ENG_review_agent_decision_models_v0.1.md` with feasibility classifications, interfaces, event sequence, invariants and test requirements | [ENG] | Inspect actual code and tests; no implementation; return scientific questions to RES | **ACTIVE — NEXT** |
-| 2. Scientific reconciliation and approval | Resolve ENG findings; revise the mathematical specification; propose any decision-log changes; obtain researcher approval | [RES] + researcher, with [ENG] consultation | No unresolved critical scientific blockers; approved specification and explicit decision record | **PENDING** |
-| 3. FD001 data and scoring validation | Validate the real FD001 loader, 100 complete training engines / 20,631 rows, engine-level splits before windowing, first-warning scorer and cycle-count sanity baseline | [CDX] implements; [ENG] verifies; [RES] reviews protocol | Tests pass; leakage checks documented; no held-out tuning; data remains outside Git | **PENDING** |
-| 4. Frozen predictor and reference baseline | Validate the single frozen 30-cycle predictor and full-reporting reference on development folds; document calibration/performance and interface | [CDX] + [ENG]; [RES] approves methodology | Predictor interface and engine folds validated; predictor remains identical across all policies | **PENDING** |
-| 5. Communication system and policy implementation | Implement packet handling, shared byte/token ledger, baselines, edge and monitor agents, request/reply flow and decision logic exactly as approved | [CDX]; [ENG] supervises technical contract; [RES] answers research questions | Phase 2 approval; implementation contract accepted; unit/integration tests pass | **PENDING** |
-| 6. Engineering validation and fairness audit | Verify budget invariants, message directions, alarm semantics, deterministic replay, event ordering, policy fairness, logs and failure handling | [ENG] + [CDX] | Independent tests and audit report; same predictor, encoding, folds and budget settings across comparisons | **PENDING** |
-| 7. Preregistration lock | Finalise loss weights, urgency profiles, sender thresholds, packet sizes, budget grid/burst cap, sensitivity window, seeds and analysis plan | [RES] + [ENG] + researcher | Researcher approval; commit completed `experiments/PREREG.md`; tag `prereg-locked` before final held-out runs | **PENDING** |
-| 8. Baselines and controlled experiments | Run the approved policy/budget grid on the specified engine folds; save configs, seeds, commit hashes, logs and results | [CDX] executes; [ENG] validates; [RES] oversees design | Reproducible runs; no tuning on held-out engines; deviations logged | **PENDING** |
-| 9. Statistical analysis and interpretation | Paired engine-level comparisons, bootstrap uncertainty, timely/premature/late/missed outcomes, actual bytes and request-effect diagnostics | [RES] leads; [ENG] validates | Analysis matches preregistration; limitations and uncertainty reported | **PENDING** |
-| 10. Thesis writing and final audit | Write methods, system design, results, discussion and limitations; verify citations, tables, figures and reproducibility package | [RES] + researcher; [ENG] technical review | Claims trace to verified sources and committed results; supervisor/university requirements checked | **PENDING** |
+D-013 remains dormant and unapproved. No population skill certification, population precision/power requirement, statistical familywise guarantee, deployed D-015 bootstrap eligibility or outcome-derived cross-fold critical values. No post-outcome partition/support/tolerance changes, retry, D_shift tuning or cross-fold feedback.
 
-### Parallel work rule
+## 5. Staged execution roadmap
 
-Phase 3 data validation may be prepared independently of the decision-model review only if it does not depend on unresolved agent decisions and does not alter frozen choices. Do not start Phase 5 agent implementation before Phase 2 approval. Do not run final held-out experiments before Phase 7 is locked.
+### J4 — bounded normative integration
 
-## 4. Frozen research constraints
+**Owner:** [RES] · **Status: COMPLETE — documentation only**
 
-The following are protected. Any proposed change must be flagged as **FROZEN CHOICE AFFECTED**, explained, approved by the researcher and recorded in `context/02_DECISIONS.md` before implementation:
+Deliverables completed:
+- Authoritative v0.3.0 specification and precedence.
+- Append-only approved decision addenda.
+- Unlocked PREREG update.
+- Updated roadmap and project state.
+- Staged outstanding-settings register.
+- Researcher authorization record and focused handoff.
 
-1. One frozen gradient-boosted predictor estimating failure within 30 cycles; identical across policies.
-2. Primary first-warning outcome window: 5–30 cycles; any sensitivity alternative must be fixed before final evaluation.
-3. Split by engine ID before generating windows; no window-before-split leakage.
-4. True RUL, lifetime and eventual failure cycle are offline labels only, never agent observations or runtime features.
-5. Application-level serialized-byte accounting, charging both communication directions.
-6. Same packet encoding for equivalent packet types across policies.
-7. FD001 training trajectories are the primary run-to-failure evaluation basis; the truncated official test set is not scored as missed warnings.
+J4 does not authorize implementation, tests, data access, allocation, PREREG lock or Phase 3B.
 
-Placeholder values in configuration files are not approved research parameters.
+### Stage S0 — synthetic-only technical readiness and possible implementation
 
-## 5. Handoff and Git protocol
+**Owners:** [ENG] technical contract/review; [CDX] implementation only if separately authorized; [RES] scientific scope.  
+**Status: NOT AUTHORIZED.**
 
-Every task follows this loop:
+Before S0:
+1. ENG defines the technical contract for the adopted v0.3.0 method, including interfaces, data flow, configuration keys, event order, invariants, logging and acceptance fixtures.
+2. ENG establishes the B5 technical verification plan and the fold-local/noninterference architecture. No real data is accessed.
+3. Synthetic fixtures cover A1 scoring/signs, B1 strict sign and negative-mean veto, exact matching/support, family and parent enumeration, mean ranking versus W, ties/fallback, reference-only versus structural invalidity, R3 diagnostics, R4/R5 unavailable versus corrupt, shared bytes/token budget, once-only alarm accounting, immutable one-use release and foreign-fold perturbation.
+4. RES checks scientific traceability; ENG confirms feasibility.
+5. Researcher gives a separate explicit S0 authorization before any CDX implementation or test execution.
 
-1. **Start:** verify `main` HEAD; read `ROADMAP.md`, `context/00_CONTEXT.md`, `context/01_STATE.md`, `context/02_DECISIONS.md` and only the task-specific files.
-2. **Work:** stay within the assigned role and named file scope. [CDX] creates a task branch for code changes.
-3. **Handoff:** write a concise handoff under `handoffs/` using `context/templates/handoff.md` (or the task-specific handoff format).
-4. **Review:** the receiving role checks the artifact against acceptance criteria and records blockers.
-5. **State:** rewrite `context/01_STATE.md` to reflect the actual current status; do not append a diary.
-6. **Decisions:** append only researcher-approved decisions to `context/02_DECISIONS.md`.
-7. **Commit:** use clear prefixes such as `docs:`, `research:`, `eng:`, `code:`, `test:`, `exp:`, `state:`. Link the commit/PR in the handoff.
+Synthetic fixture values are not research settings and must never enter empirical configuration or be reported as calibration. No code/tests are authorized by this roadmap.
 
-A role must never claim another role has received, reviewed or approved a handoff unless there is repository evidence.
+**Exit gate:** separately authorized synthetic implementation, reproducible acceptance evidence, ENG sign-off and researcher approval to consider S1. Passing S0 does not release real data.
 
-## 6. Definition of done
+### Stage S1 — development-only pilot and A1a/S_plan evidence
 
-A phase is complete only when:
-- Its required artifact exists in GitHub.
-- The named owner has completed the work.
-- Required reviewer/ researcher acceptance is recorded.
-- Tests or validation evidence are present where applicable.
-- `context/01_STATE.md` and this roadmap agree.
-- The next phase's entry conditions are satisfied.
+**Owners:** RES (method), ENG (feasibility/access audit), CDX (only if separately authorized).  
+**Status: NOT AUTHORIZED.**
 
-## 7. Current next action
+Before development-pilot access:
+- A1a required actual training sizes, fold/candidate schedule, fit/evaluation instances, comparator and reporting plan are prospectively fixed.
+- Cohort coverage definitions and \(\eta\) are justified for each required cohort purpose; \(2/m\leq\eta\) is used only as fixed-score replacement sensitivity.
+- Original \(n_{min}\), class/bin support, feasible branch/action support and diagnostic applicability are justified.
+- Legal reserve, exclusions, protected role IDs, candidate manifests, deterministic local order and terminal stop are predeclared.
+- ENG completes the B2 operational custodian/access audit, including no cross-fold foreign-outcome or human-mediated feedback.
+- Researcher separately authorizes the exact development-only pilot release. D_shift and D_test remain sealed.
 
-**[ENG]:** independently review `proposal/agent_decision_models_v0.1.md` using `handoffs/RES_to_ENG_agent_decision_models_v0.1.md`. Deliver `handoffs/ENG_review_agent_decision_models_v0.1.md`. Do not code, select research parameters or change frozen choices.
+A1a requires complete valid paired scores and a strictly negative observed equal-engine mean at every required actual size/instance. No missing-engine deletion, interpolation, extrapolation or monotonicity assumption. Repeated fits/cycles do not increase independent support.
 
-After ENG's review: **[RES] reconciles → researcher approves → [CDX] implements the approved contract → [ENG] verifies.**
+S_plan PASS requires prospective coverage/influence justification, actual A1a evidence, fit feasibility, original support/diagnostic plan and lawful fold-local B1 construction path. Missing rationale/restricted search failure is INCONCLUSIVE. INFEASIBLE requires a necessary contradiction or certified exclusion of every lawful candidate under justified requirements.
+
+**Exit gate:** ENG verifies actual evidence and admissible candidate manifest; researcher confirms exact per-fold counts, IDs, reserve/exclusions and manifest hash irreversibly. No D_shift access is implied.
+
+### Stage S2 — final fit, calibration freeze and one-time D_shift validation
+
+**Owners:** RES/ENG; CDX execution only after separate authorization.  
+**Status: NOT AUTHORIZED.**
+
+Before final fit:
+1. Researcher confirms the immutable manifest.
+2. Separately authorize final predictor fit on D_pred, OOF generation and permitted D_tune calibration.
+3. Freeze predictor/comparator/OOF artifacts, estimator, state grid, branch generation, fixed continuation, post-reply rule, sender/policy, loss/profile weights, B1 family/support/backoff, packet/budget settings, diagnostic applicability and all reporting/invalid-run rules.
+4. ENG verifies hashes, data lineage, matching/family construction, noninterference and structural controls.
+5. Researcher separately approves final PREREG lock. PREREG remains UNLOCKED until that approval.
+
+D_shift is opened once only after the lock and separate release approval. A1c PASS requires all five distinct observed fold-specific full-fit paired Brier means to be strictly negative, complete valid scoring, all structural checks and mandatory reporting. Legitimate diagnostic-only unavailability follows C/R4/R5; structural invalidity stops. No retuning, refit, rebinning, reallocation, retry, reopening, tolerance/support changes or D_shift tuning.
+
+A valid empty/no-eligible B1 family can produce a reference-only policy, but only after A1c/structural PASS and separate ENG/researcher clearance. It is not evidence of learned-agent advantage.
+
+### Stage S3 — final D_test clearance and paired evaluation
+
+**Owners:** ENG (clearance), CDX (execution only if authorized), RES (interpretation).  
+**Status: NOT AUTHORIZED.**
+
+Before D_test:
+- A1c and all structural/mandatory-reporting gates pass.
+- B1 construction/deployment is valid, or a legitimate reference-only policy is recorded.
+- ENG signs the reproducibility, leakage, manifest, policy, predictor and byte-accounting audit.
+- Researcher separately authorizes D_test access.
+
+Run the frozen paired policies on the held-out engines; both urgency profiles are paired. Report premature/timely/late/missed outcomes, warning loss, timely-warning rates, application bytes per 100 observed cycles, alarm bytes separately, push/request/reply diagnostics and all required strata. No retuning or selective reruns.
+
+### Stage S4 — thesis analysis and reproducibility package
+
+**Owners:** RES (scientific writing), ENG (technical audit), researcher.  
+**Status: PENDING future gates.**
+
+Every empirical claim must trace to a reproducible result and remain limited to the observed FD001 cohorts and frozen systems. Report negative/null/reference-only/inconclusive results honestly. Do not claim population skill, familywise coverage, unseen-engine superiority, refitted-system improvement or industrial causal benefit.
+
+## 6. Settings register and stage ownership
+
+The complete item-by-item register is maintained at:
+proposal/phase3a_A1_B1_outstanding_settings_register_v0.1.md
+
+It distinguishes:
+- Definitions/interfaces needed before synthetic implementation (without numerical activation).
+- A1a/S_plan, cohort coverage, \(\eta\), \(n_{min}\), candidate schedules and lawful pilot release before development data access.
+- Final predictor/estimator/policy settings, immutable manifest, B1 family, mandatory diagnostics, noninterference audit and separate PREREG lock before D_shift.
+- A1c/structural PASS and separate ENG/researcher clearance before D_test.
+
+No numerical values are selected in the roadmap.
+
+## 7. Immediate next owner
+
+**Next owner: [PLANNER].** Coordinate only the next separately authorized prerequisite and obtain researcher approval where required. Do not treat J4 completion as an automatic S0 or S1 start.
+
+**Current methodology:** A1+B1 formally adopted.  
+**Current execution readiness:** INCONCLUSIVE.  
+**PREREG:** UNLOCKED.  
+**CDX:** not authorized.  
+**D-013:** dormant/unapproved.  
+**Phase 3B:** NOT AUTHORIZED.  
+**Merges:** none authorized by J4.
