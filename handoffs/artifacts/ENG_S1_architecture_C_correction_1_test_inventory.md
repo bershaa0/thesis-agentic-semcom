@@ -37,7 +37,7 @@ File-backed pytest -p no:cacheprovider -vv --basetemp (private batch directory),
 | g1 | 2 | 2 | 0 | 0 | 0 | 31.69 | 74273820ad283f1a611f5c09bd2acd6221c1ec6868944bf32382da33207ee0d3 |
 | affected | 6 | 6 | 0 | 0 | 0 | 49.09 | 2dca86935e274045c958e1572dd66f1847d742dbb158d410ec3f2a66dec77554 |
 | correction | 3 | 3 | 0 | 0 | 0 | 17.33 | c20352394373d5fd07d71184aad0933246635ecdbeb4912ccf8e0931eda6a782 |
-| Total | 55 | 55 | 0 | 0 | all 0 | 291.37 | — |
+| Total | 55 | 55 | 0 | 0 | all 0 | 291.36 | — |
 
 ### scope
 ```
