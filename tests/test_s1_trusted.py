@@ -448,7 +448,118 @@ _OBSERVED_XML = b"""<domain type='kvm' id='1'>
 
 
 # Retain the previous probe bytes above as historical evidence.
-_FINAL_OBSERVED_XML = None
+_FINAL_OBSERVED_XML = b"""<domain type='kvm' id='1'>
+  <name>s1c-dac-src-d5ed872bfeef</name>
+  <uuid>22625f59-ace6-419e-87ad-0df810bcfa19</uuid>
+  <memory unit='KiB'>8388608</memory>
+  <currentMemory unit='KiB'>8388608</currentMemory>
+  <vcpu placement='static'>4</vcpu>
+  <resource>
+    <partition>/machine</partition>
+  </resource>
+  <os>
+    <type arch='x86_64' machine='pc-q35-noble'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+  <cpu mode='host-passthrough' check='none' migratable='on'/>
+  <clock offset='utc'/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>destroy</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <emulator>/usr/bin/qemu-system-x86_64</emulator>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' cache='none'/>
+      <source file='/home/iot/s1c-dac-source-probe-b534632a-media/fold0/overlay.qcow2' index='3'>
+        <seclabel model='dac' relabel='no'/>
+      </source>
+      <backingStore type='file' index='4'>
+        <format type='qcow2'/>
+        <source file='/home/iot/s1c-dac-source-probe-b534632a-media/base.qcow2'>
+          <seclabel model='dac' relabel='no'/>
+        </source>
+        <backingStore/>
+      </backingStore>
+      <target dev='vda' bus='virtio'/>
+      <alias name='virtio-disk0'/>
+      <address type='pci' domain='0x0000' bus='0x01' slot='0x00' function='0x0'/>
+    </disk>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='raw' cache='none'/>
+      <source file='/home/iot/s1c-dac-source-probe-b534632a-media/fold0/output.raw' index='2'>
+        <seclabel model='dac' relabel='no'/>
+      </source>
+      <backingStore/>
+      <target dev='vdb' bus='virtio'/>
+      <alias name='virtio-disk1'/>
+      <address type='pci' domain='0x0000' bus='0x02' slot='0x00' function='0x0'/>
+    </disk>
+    <disk type='file' device='cdrom'>
+      <driver name='qemu' type='raw'/>
+      <source file='/home/iot/s1c-dac-source-probe-b534632a-media/fold0/input.iso' index='1'>
+        <seclabel model='dac' relabel='no'/>
+      </source>
+      <backingStore/>
+      <target dev='sda' bus='sata'/>
+      <readonly/>
+      <alias name='sata0-0-0'/>
+      <address type='drive' controller='0' bus='0' target='0' unit='0'/>
+    </disk>
+    <controller type='usb' index='0' model='none'>
+      <alias name='usb'/>
+    </controller>
+    <controller type='sata' index='0'>
+      <alias name='ide'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x1f' function='0x2'/>
+    </controller>
+    <controller type='pci' index='0' model='pcie-root'>
+      <alias name='pcie.0'/>
+    </controller>
+    <controller type='pci' index='1' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='1' port='0x8'/>
+      <alias name='pci.1'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x0' multifunction='on'/>
+    </controller>
+    <controller type='pci' index='2' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='2' port='0x9'/>
+      <alias name='pci.2'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x1'/>
+    </controller>
+    <controller type='pci' index='3' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='3' port='0xa'/>
+      <alias name='pci.3'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x2'/>
+    </controller>
+    <input type='mouse' bus='ps2'>
+      <alias name='input0'/>
+    </input>
+    <input type='keyboard' bus='ps2'>
+      <alias name='input1'/>
+    </input>
+    <audio id='1' type='none'/>
+    <video>
+      <model type='none'/>
+      <alias name='video0'/>
+    </video>
+    <watchdog model='itco' action='reset'>
+      <alias name='watchdog0'/>
+    </watchdog>
+    <memballoon model='none'/>
+  </devices>
+  <seclabel type='dynamic' model='apparmor' relabel='yes'>
+    <label>libvirt-22625f59-ace6-419e-87ad-0df810bcfa19</label>
+    <imagelabel>libvirt-22625f59-ace6-419e-87ad-0df810bcfa19</imagelabel>
+  </seclabel>
+  <seclabel type='dynamic' model='dac' relabel='yes'>
+    <label>+64055:+993</label>
+    <imagelabel>+64055:+993</imagelabel>
+  </seclabel>
+</domain>
+
+"""
 _FINAL_OBSERVED_SHA256 = "a8c846ec38def6f3aaf5d9ef038a1e4ed1f29a199644d3a76abdbd72ddc50b41"
 
 
@@ -457,14 +568,8 @@ def _contract_effective_xml(descriptor, *, dac=True):
     from xml.etree import ElementTree as ET
 
     assert sha(_OBSERVED_XML) == "ec15fbfd352b8348d9b8b28e33a11e9ddf66c1b15d47469be2654154743fd9f7"
-    fixture = _FINAL_OBSERVED_XML
-    if fixture is None:
-        evidence_path = os.environ.get("ENG_CP04_EFFECTIVE_XML")
-        if evidence_path is None:
-            pytest.skip("ENG amendment §1 exact effective-domain.xml has not been supplied")
-        fixture = Path(evidence_path).read_bytes()
-    assert sha(fixture) == _FINAL_OBSERVED_SHA256
-    tree = ET.fromstring(fixture)
+    assert sha(_FINAL_OBSERVED_XML) == _FINAL_OBSERVED_SHA256
+    tree = ET.fromstring(_FINAL_OBSERVED_XML)
     tree.find("name").text = descriptor["name"]
     tree.find("uuid").text = descriptor["uuid"]
     for disk in tree.findall("devices/disk"):
