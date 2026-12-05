@@ -12,14 +12,19 @@
   <devices>
     <disk type="file" device="disk">
       <driver name="qemu" type="qcow2" cache="none"/>
-      <source file="{overlay}"/><target dev="vda" bus="virtio"/>
+      <source file="{overlay}"><seclabel model="dac" relabel="no"/></source>
+      <backingStore type="file">
+        <format type="qcow2"/>
+        <source file="{base}"><seclabel model="dac" relabel="no"/></source>
+        <backingStore/>
+      </backingStore><target dev="vda" bus="virtio"/>
     </disk>
     <disk type="file" device="cdrom">
-      <driver name="qemu" type="raw"/><source file="{input}"/><target dev="sda" bus="sata"/><readonly/>
+      <driver name="qemu" type="raw"/><source file="{input}"><seclabel model="dac" relabel="no"/></source><target dev="sda" bus="sata"/><readonly/>
     </disk>
     <disk type="file" device="disk">
       <driver name="qemu" type="raw" cache="none"/>
-      <source file="{output}"/><target dev="vdb" bus="virtio"/>
+      <source file="{output}"><seclabel model="dac" relabel="no"/></source><target dev="vdb" bus="virtio"/>
     </disk>
     <controller type="usb" model="none"/>
     <memballoon model="none"/>

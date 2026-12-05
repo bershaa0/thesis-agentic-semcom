@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+import errno
 import grp
 from io import BytesIO
 import json
@@ -56,6 +57,7 @@ def record(directory, filename):
 class MediaTools(Binaries):
     getfacl: str
     setfacl: str
+    emulator_sha256: str
 
     def acl(self, path):
         return self.call("getfacl", "-cpnE", "--", path).decode()
@@ -100,7 +102,8 @@ def platform_spec(raw, media_digest):
 def pinned_tools(root):
     raw = regular_file(root, "platform.json")
     _, digest = policy_record(root)
-    return MediaTools(**platform_spec(raw, digest)), sha(raw)
+    programs = platform_spec(raw, digest)
+    return MediaTools(**programs, emulator_sha256=parse(raw)["versions"]["qemu_emulator_sha256"]), sha(raw)
 
 
 def runtime_config(root, mode):
@@ -189,13 +192,10 @@ def acl_entries(role, *, active=False):
 def check_acl(info, acl, role, *, active=False, live=False):
     expected = acl_entries(role, active=active)
     entries = acl.strip().splitlines()
-    owners = {OPERATOR}
-    if live and role not in {"root", "fold"}:
-        owners.add(QEMU)
     mode, permission = MEDIA_ROLES[role]
     if active:
         mode |= {"--x": 0o010, "r--": 0o040, "rw-": 0o060}[permission]
-    if ((info.st_uid, info.st_gid) not in owners or stat.S_IMODE(info.st_mode) != mode
+    if ((info.st_uid, info.st_gid) != OPERATOR or stat.S_IMODE(info.st_mode) != mode
             or len(entries) != len(expected) or set(entries) != set(expected)):
         raise PermissionError(f"unapproved owner, mode or exact ACL on {role}")
     return list(expected)
@@ -472,7 +472,8 @@ def effective_domain(raw, descriptor):
 
     def source(node, value):
         indexed(node.attrib, {"file": value})
-        _xml_leaf(node, node.attrib)
+        label = _xml_children(node, ("seclabel",))["seclabel"]
+        _xml_leaf(label, {"model": "dac", "relabel": "no"})
 
     disks = {"vda": ("disk", "qcow2", "virtio", "overlay", "virtio-disk0"),
              "vdb": ("disk", "raw", "virtio", "output", "virtio-disk1"),
@@ -588,15 +589,18 @@ def _service_groups():
     return set(os.getgrouplist(account.pw_name, QEMU[1])) - forbidden
 
 
-def verify_process(status, profile, cmdline, executable, descriptor, allowed_groups):
+def verify_process(status, profile, cmdline, executable, descriptor, allowed_groups, *, method="kernel-exe"):
     status = {line.partition(":")[0]: line.partition(":")[2].split() for line in status.splitlines()}
     names = [cmdline[k+1].split(",", 1)[0] for k, arg in enumerate(cmdline[:-1]) if arg == "-name"]
     uuids = [cmdline[k+1] for k, arg in enumerate(cmdline[:-1]) if arg == "-uuid"]
-    if (status.get("Uid") != [str(QEMU[0])]*4 or status.get("Gid") != [str(QEMU[1])]*4
+    evidence = (method, executable) in {("kernel-exe", EMULATOR), ("permission-denied-argv0", None)}
+    if (not evidence or not cmdline or cmdline[0] != EMULATOR
+            or status.get("Uid") != [str(QEMU[0])]*4 or status.get("Gid") != [str(QEMU[1])]*4
             or "Groups" not in status or not set(map(int, status["Groups"])) <= allowed_groups
             or names != [f'guest={descriptor["name"]}'] or uuids != [descriptor["uuid"]]
-            or executable != EMULATOR or profile != f'libvirt-{descriptor["uuid"]} (enforce)'):
+            or profile != f'libvirt-{descriptor["uuid"]} (enforce)'):
         raise PermissionError("wrong standard QEMU process identity, groups or AppArmor enforcement")
+    return list(map(int, status["Groups"]))
 
 
 def process_binding(descriptor):
@@ -604,18 +608,41 @@ def process_binding(descriptor):
     return {"pid": pid, "start": _proc_start(pid)}
 
 
-def observe_process(descriptor, binding):
-    pid, start = binding["pid"], binding["start"]
+def observe_process(descriptor, binding, live_xml, emulator_sha256):
+    effective_domain(live_xml, descriptor)
+    if process_binding(descriptor) != binding:
+        raise PermissionError("QEMU process identity changed before inspection")
+    pid = binding["pid"]
     path = Path("/proc") / str(pid)
+    exe = path / "exe"
+    expected = require_hash(emulator_sha256)
+    if file_hash(EMULATOR) != expected:
+        raise PermissionError("pinned emulator changed before observation")
     status = (path / "status").read_text()
     profile = (path / "attr/current").read_text().strip()
-    cmdline = (path / "cmdline").read_bytes().decode().rstrip("\0").split("\0")
-    verify_process(status, profile, cmdline, os.readlink(path / "exe"), descriptor, _service_groups())
-    if _proc_start(pid) != start or _domain_pid(descriptor) != pid:
+    raw_cmdline = (path / "cmdline").read_bytes()
+    if not raw_cmdline.endswith(b"\0"):
+        raise PermissionError("malformed QEMU cmdline")
+    cmdline = raw_cmdline[:-1].decode().split("\0")
+    try:
+        executable = os.readlink(exe)
+    except PermissionError as error:
+        if error.errno not in (errno.EACCES, errno.EPERM):
+            raise
+        method = "permission-denied-argv0"
+        executable = None
+        link_evidence = {"readlink_errno": error.errno, "readlink_path": str(exe)}
+    else:
+        method = "kernel-exe"
+        link_evidence = {"kernel_link": executable}
+    groups = verify_process(status, profile, cmdline, executable, descriptor, _service_groups(), method=method)
+    if file_hash(EMULATOR) != expected:
+        raise PermissionError("pinned emulator changed during observation")
+    if process_binding(descriptor) != binding:
         raise PermissionError("QEMU process identity changed during inspection")
-    return {"pid": pid, "start": start, "profile": profile,
-            "uid": QEMU[0], "gid": QEMU[1],
-            "groups": list(map(int, next(line for line in status.splitlines() if line.startswith("Groups:")).split()[1:]))}
+    return {**binding, "profile": profile, "uid": QEMU[0], "gid": QEMU[1], "groups": groups,
+            "argv0": cmdline[0], "emulator": EMULATOR, "emulator_sha256": expected,
+            "method": method, **link_evidence}
 
 
 def attach(ledger, release, consumed, descriptor, folder, config, schedule, tools):
@@ -902,14 +929,15 @@ def launch(ledger, consumed, descriptor, folder, iso_hash, tools):
     write_private(folder / "effective-domain.xml", live)
     binding = process_binding(descriptor)
     _durable_record(folder, PID, {"scope": consumed.scope, **binding})
-    process = observe_process(descriptor, binding)
-    _durable_record(folder, PROCESS, {"scope": consumed.scope, **process})
-    effective_domain(live, descriptor)
+    process = observe_process(descriptor, binding, live, tools.emulator_sha256)
     _, intent = _intent(folder, consumed.scope, descriptor)
-    if media_binding(descriptor) != intent["inodes"]:
-        raise PermissionError("media filesystem identity changed while paused")
+    _assert_binding(descriptor, intent)
     if media_inventory(folder.parent, tools, current=descriptor["fold"], live=True) != intent["siblings"]:
         raise PermissionError("sibling media changed at paused admission")
+    if (not _domain_presence(tools, descriptor) or tools.vm("domstate", descriptor["uuid"]).strip() != b"paused"
+            or process_binding(descriptor) != binding):
+        raise PermissionError("exact paused domain or PID changed before initial activation")
+    _durable_record(folder, PROCESS, {"scope": consumed.scope, **process})
     tools.vm("resume", descriptor["uuid"])
 
 

@@ -447,12 +447,24 @@ _OBSERVED_XML = b"""<domain type='kvm' id='1'>
 """
 
 
+# Retain the previous probe bytes above as historical evidence.
+_FINAL_OBSERVED_XML = None
+_FINAL_OBSERVED_SHA256 = "a8c846ec38def6f3aaf5d9ef038a1e4ed1f29a199644d3a76abdbd72ddc50b41"
+
+
 def _contract_effective_xml(descriptor, *, dac=True):
     """Adapt only generated name, UUID, media paths and the default DAC shape."""
     from xml.etree import ElementTree as ET
 
     assert sha(_OBSERVED_XML) == "ec15fbfd352b8348d9b8b28e33a11e9ddf66c1b15d47469be2654154743fd9f7"
-    tree = ET.fromstring(_OBSERVED_XML)
+    fixture = _FINAL_OBSERVED_XML
+    if fixture is None:
+        evidence_path = os.environ.get("ENG_CP04_EFFECTIVE_XML")
+        if evidence_path is None:
+            pytest.skip("ENG amendment §1 exact effective-domain.xml has not been supplied")
+        fixture = Path(evidence_path).read_bytes()
+    assert sha(fixture) == _FINAL_OBSERVED_SHA256
+    tree = ET.fromstring(fixture)
     tree.find("name").text = descriptor["name"]
     tree.find("uuid").text = descriptor["uuid"]
     for disk in tree.findall("devices/disk"):
@@ -483,6 +495,7 @@ class _GeneratedMediaTools:
         self.phase = None
         self.result = None
         self.writes = 0
+        self.emulator_sha256 = "e"*64
 
     def acl(self, path):
         import subprocess
@@ -571,6 +584,10 @@ class _GeneratedMediaTools:
         return b""
 
 
+actual_pinned_tools = controller.pinned_tools
+actual_observe_process = controller.observe_process
+
+
 @pytest.fixture
 def pi_media(tmp_path, monkeypatch):
     root, sibling = (tmp_path / "project", tmp_path / "project-media")
@@ -623,11 +640,13 @@ def pi_media(tmp_path, monkeypatch):
             raise FileNotFoundError("no simulated QEMU process")
         return 100
 
-    def process(descriptor, binding):
+    def process(descriptor, binding, live_xml, emulator_sha256):
+        controller.effective_domain(live_xml, descriptor)
+        assert emulator_sha256 == tools.emulator_sha256
         actual = "complain" if tools.failure == "process" else "enforce"
         profile = f'libvirt-{descriptor["uuid"]} ({actual})'
         controller.verify_process("Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993",
-                                  profile, ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
+                                  profile, [controller.EMULATOR, "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
                                   controller.EMULATOR, descriptor, {993})
         return binding
 
@@ -854,6 +873,10 @@ def test_PI01_pinned_platform_tools_and_policy_are_exact(pi_media, monkeypatch):
                 "versions": {"media_policy_sha256": digest, "qemu_emulator_sha256": "a"*64}}
     monkeypatch.setattr(controller, "file_hash", lambda _: "a"*64)
     assert set(controller.platform_spec(canonical(platform), digest)) == set(names)
+    write_private(root / "platform.json", canonical(platform))
+    tools, platform_hash = actual_pinned_tools(root)
+    assert tools.emulator_sha256 == "a"*64
+    assert platform_hash == identity(platform)
     with pytest.raises(PermissionError):
         controller.platform_spec(canonical(platform), "b"*64)
     with pytest.raises(PermissionError):
@@ -884,11 +907,10 @@ def test_PI02_exact_acl_mask_owner_group_and_named_user(role):
     info.st_gid = 993
     with pytest.raises(PermissionError):
         controller.check_acl(info, active, role, active=True)
-    if role not in {"root", "fold"}:
-        info.st_uid = 64055
-        controller.check_acl(info, active, role, active=True, live=True)
+    info.st_uid = 64055
+    for live in (True, False):
         with pytest.raises(PermissionError):
-            controller.check_acl(info, active, role, active=True)
+            controller.check_acl(info, active, role, active=True, live=live)
 
 
 def test_PI03_consume_burn_grants_pause_and_exact_immutable_media(pi_media):
@@ -1000,7 +1022,7 @@ def test_PI06_contract_q35_shape_and_exact_process_identity(pi_media, dac):
     controller.effective_domain(_contract_effective_xml(descriptor, dac=dac), descriptor)
     controller.verify_process("Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993",
                               f'libvirt-{descriptor["uuid"]} (enforce)',
-                              ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
+                              [controller.EMULATOR, "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
                               controller.EMULATOR, descriptor, {993})
 
 
@@ -1013,12 +1035,15 @@ def test_PI06_contract_q35_shape_and_exact_process_identity(pi_media, dac):
 def test_PI07_closed_effective_xml_declines_unobserved_variants(pi_media, mutation):
     from xml.etree import ElementTree as ET
     descriptor = pi_media[2][0][-1]
-    root = ET.fromstring(_contract_effective_xml(descriptor))
+    pristine = _contract_effective_xml(descriptor)
+    controller.effective_domain(pristine, descriptor)
+    root = ET.fromstring(pristine)
     devices = root.find("devices")
     mouse = devices.find("input")
     audio = devices.find("audio")
     watchdog = devices.find("watchdog")
-    overlay = devices.find("disk")
+    disks = {disk.find("target").get("dev"): disk for disk in devices.findall("disk")}
+    overlay = disks["vda"]
     source = overlay.find("source")
     cases = {
         "ps2-missing": lambda: devices.remove(mouse),
@@ -1031,11 +1056,11 @@ def test_PI07_closed_effective_xml_declines_unobserved_variants(pi_media, mutati
         "watchdog-none": lambda: watchdog.set("action", "none"),
         "watchdog-child": lambda: ET.SubElement(watchdog, "backend"),
         "bad-index": lambda: source.set("index", "01"),
-        "duplicate-index": lambda: source.set("index", "4"),
+        "duplicate-index": lambda: source.set("index", overlay.find("backingStore").get("index")),
         "foreign-source": lambda: source.set("file", "/foreign/input"),
         "extra-backing": lambda: ET.SubElement(overlay.find("backingStore/backingStore"), "source"),
         "alias": lambda: overlay.find("alias").set("name", "input0"),
-        "address": lambda: overlay.find("address").set("bus", "0x02"),
+        "address": lambda: overlay.find("address").attrib.update(disks["vdb"].find("address").attrib),
         "usb": lambda: devices.find("controller").set("model", "qemu-xhci"),
         "pci": lambda: ET.SubElement(devices, "controller", {"type": "pci", "index": "4"}),
         "emulator": lambda: setattr(devices.find("emulator"), "text", "/tmp/qemu"),
@@ -1043,7 +1068,7 @@ def test_PI07_closed_effective_xml_declines_unobserved_variants(pi_media, mutati
         "mac-none": lambda: root.find("seclabel[@model='apparmor']").set("type", "none"),
         "image-profile": lambda: setattr(root.find("seclabel[@model='apparmor']/imagelabel"), "text", "foreign"),
         "operator-dac": lambda: setattr(root.find("seclabel[@model='dac']/label"), "text", "+1000:+1000"),
-        "missing-readonly": lambda: devices.findall("disk")[2].remove(devices.findall("disk")[2].find("readonly")),
+        "missing-readonly": lambda: disks["sda"].remove(disks["sda"].find("readonly")),
         "extension": lambda: ET.SubElement(root, "{http://libvirt.org/schemas/domain/qemu/1.0}commandline"),
         "shared-memory": lambda: ET.SubElement(root, "memoryBacking"),
     }
@@ -1060,7 +1085,7 @@ def test_PI07_reject_wrong_actual_process_identity(pi_media, change):
     descriptor = pi_media[2][0][-1]
     status = "Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993"
     profile = f'libvirt-{descriptor["uuid"]} (enforce)'
-    args = ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]]
+    args = [controller.EMULATOR, "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]]
     if change == "uid":
         status = status.replace("64055", "1000")
     elif change == "gid":
@@ -1128,3 +1153,324 @@ def test_PI08_new_identities_reject_old_registry_schedule_and_header(pi_media):
         assert not ledger.path.exists()
         ledger.precommit(*rebound_records)
         assert ledger.release_for(0).request == request
+
+
+def _source_nodes(tree):
+    return {**{disk.find("target").get("dev"): disk.find("source") for disk in tree.findall("devices/disk")},
+            "base": tree.find("devices/disk/backingStore/source")}
+
+
+def test_CP04_render_and_observed_source_dac(pi_media):
+    from xml.etree import ElementTree as ET
+
+    descriptor = pi_media[2][0][-1]
+    rendered = ET.fromstring(controller.render_domain(descriptor))
+    paths = {"vda": "overlay", "vdb": "output", "sda": "input", "base": "base"}
+    store = rendered.find("devices/disk/backingStore")
+    assert store.attrib == {"type": "file"}
+    assert store.find("format").attrib == {"type": "qcow2"}
+    assert ET.tostring(store.find("backingStore")).strip() == b"<backingStore />"
+    assert not rendered.findall("seclabel")
+    raw = _contract_effective_xml(descriptor)
+    controller.effective_domain(raw, descriptor)
+    observed = ET.fromstring(raw)
+    for tree in (rendered, observed):
+        sources = _source_nodes(tree)
+        assert set(sources) == paths.keys()
+        for role, source in sources.items():
+            assert source.get("file") == descriptor[paths[role]]
+            assert len(source) == 1
+            label = source[0]
+            assert label.tag == "seclabel" and label.attrib == {"model": "dac", "relabel": "no"}
+            assert not len(label) and not (label.text or "").strip()
+    assert {node.get("model"): (node.get("type"), node.get("relabel"))
+            for node in observed.findall("seclabel")} == {"apparmor": ("dynamic", "yes"), "dac": ("dynamic", "yes")}
+
+
+def test_CP04_reject_source_dac_variants(pi_media):
+    from xml.etree import ElementTree as ET
+
+    descriptor = pi_media[2][0][-1]
+    raw = _contract_effective_xml(descriptor)
+    controller.effective_domain(raw, descriptor)
+    mutations = {
+        "missing": lambda node: node.remove(node[0]),
+        "duplicate": lambda node: node.append(deepcopy(node[0])),
+        "model": lambda node: node[0].set("model", "apparmor"),
+        "relabel": lambda node: node[0].set("relabel", "yes"),
+        "type": lambda node: node[0].set("type", "static"),
+        "label": lambda node: node[0].set("label", "+1000:+1000"),
+        "text": lambda node: setattr(node[0], "text", "foreign"),
+        "child": lambda node: ET.SubElement(node[0], "imagelabel"),
+        "sibling": lambda node: ET.SubElement(node, "host"),
+        "source text": lambda node: setattr(node, "text", "foreign"),
+    }
+    for role in ("vda", "vdb", "sda", "base"):
+        for name, mutate in mutations.items():
+            tree = ET.fromstring(raw)
+            mutate(_source_nodes(tree)[role])
+            try:
+                controller.effective_domain(ET.tostring(tree), descriptor)
+            except PermissionError:
+                continue
+            pytest.fail(f"{role} source accepted {name}")
+
+    for case in ("moved-label", "missing-backing", "extra-backing", "label-on-backing"):
+        tree = ET.fromstring(raw)
+        overlay = tree.find("devices/disk")
+        store = overlay.find("backingStore")
+        source = overlay.find("source")
+        if case == "moved-label":
+            label = source[0]
+            source.remove(label)
+            overlay.append(label)
+        elif case == "missing-backing":
+            overlay.remove(store)
+        elif case == "extra-backing":
+            ET.SubElement(store.find("backingStore"), "backingStore", {"type": "file"})
+        else:
+            store.append(deepcopy(source[0]))
+        with pytest.raises(PermissionError):
+            controller.effective_domain(ET.tostring(tree), descriptor)
+
+
+@pytest.fixture
+def cp_observation(pi_media, monkeypatch):
+    _, _, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    pid_path = Path("/proc/900001")
+    argv = [controller.EMULATOR, "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]]
+    state = {
+        "status": "Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993 64055",
+        "attr/current": f'libvirt-{descriptor["uuid"]} (enforce)\n',
+        "cmdline": ("\0".join(argv) + "\0").encode(),
+        "link": controller.EMULATOR,
+        "error": None,
+        "reads": [],
+        "hash": tools.emulator_sha256,
+        "hashes": 0,
+        "pid": 900001,
+        "start": 100,
+    }
+    read_text, read_bytes, readlink, file_hash = Path.read_text, Path.read_bytes, os.readlink, controller.file_hash
+
+    def read(path, kind, delegate, *args, **kwargs):
+        if not path.is_relative_to(pid_path):
+            return delegate(path, *args, **kwargs)
+        name = str(path.relative_to(pid_path))
+        state["reads"].append((kind, name))
+        value = state[name]
+        if isinstance(value, OSError):
+            raise value
+        return value
+
+    def exe_link(path, *args, **kwargs):
+        if Path(path) != pid_path / "exe":
+            return readlink(path, *args, **kwargs)
+        state["reads"].append(("readlink", str(path)))
+        if state["error"] is not None:
+            raise state["error"]
+        return state["link"]
+
+    def emulator_hash(path):
+        if path != controller.EMULATOR:
+            return file_hash(path)
+        state["hashes"] += 1
+        return state["hash"]() if callable(state["hash"]) else state["hash"]
+
+    def pid(bound_descriptor):
+        assert bound_descriptor == descriptor
+        if tools.phase != "paused":
+            raise FileNotFoundError("no simulated libvirt PID")
+        value = state["pid"]
+        if isinstance(value, OSError):
+            raise value
+        return value() if callable(value) else value
+
+    def proc_start(bound_pid):
+        if tools.phase != "paused":
+            raise FileNotFoundError("no simulated QEMU process")
+        value = state["start"]
+        return value() if callable(value) else value
+
+    monkeypatch.setattr(Path, "read_text", lambda path, *a, **k: read(path, "text", read_text, *a, **k))
+    monkeypatch.setattr(Path, "read_bytes", lambda path, *a, **k: read(path, "bytes", read_bytes, *a, **k))
+    monkeypatch.setattr(os, "readlink", exe_link)
+    monkeypatch.setattr(controller, "file_hash", emulator_hash)
+    monkeypatch.setattr(controller, "_domain_pid", pid)
+    monkeypatch.setattr(controller, "_proc_start", proc_start)
+    monkeypatch.setattr(controller, "_service_groups", lambda: {993, 64055})
+    monkeypatch.setattr(controller, "observe_process", actual_observe_process)
+    return state
+
+
+def test_CP05_kernel_exe_preferred(pi_media, cp_observation):
+    _, _, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    tools.phase = "paused"
+    binding = controller.process_binding(descriptor)
+    raw = _contract_effective_xml(descriptor)
+    evidence = controller.observe_process(descriptor, binding, raw, tools.emulator_sha256)
+    assert evidence["method"] == "kernel-exe" and evidence["kernel_link"] == controller.EMULATOR
+    assert evidence["argv0"] == controller.EMULATOR and evidence["emulator_sha256"] == tools.emulator_sha256
+    assert cp_observation["hashes"] == 2
+    for wrong in ("", "qemu-system-x86_64", "/foreign/qemu", controller.EMULATOR + " (deleted)"):
+        cp_observation["link"] = wrong
+        with pytest.raises(PermissionError):
+            controller.observe_process(descriptor, binding, raw, tools.emulator_sha256)
+
+
+def test_CP05_permission_denied_fallback(pi_media, cp_observation):
+    import errno
+
+    _, _, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    tools.phase = "paused"
+    state = cp_observation
+    binding = controller.process_binding(descriptor)
+    raw = _contract_effective_xml(descriptor)
+
+    def observe(xml=raw):
+        return controller.observe_process(descriptor, binding, xml, tools.emulator_sha256)
+
+    for number in (errno.EACCES, errno.EPERM):
+        state["error"] = PermissionError(number, "generated readlink denial")
+        evidence = observe()
+        assert evidence == {**binding, "uid": 64055, "gid": 993, "groups": [993, 64055],
+                            "profile": state["attr/current"].strip(), "argv0": controller.EMULATOR,
+                            "emulator": controller.EMULATOR, "emulator_sha256": tools.emulator_sha256,
+                            "method": "permission-denied-argv0", "readlink_errno": number,
+                            "readlink_path": "/proc/900001/exe"}
+    cmdline = state["cmdline"]
+    status = state["status"]
+    profile = state["attr/current"]
+    for field, value in (
+        ("cmdline", cmdline.replace(controller.EMULATOR.encode(), b"qemu")),
+        ("cmdline", cmdline.replace(b"-uuid", b"-wrong")),
+        ("cmdline", cmdline.replace(descriptor["uuid"].encode(), b"foreign")),
+        ("cmdline", cmdline.replace(b"-name", b"-wrong")),
+        ("cmdline", cmdline.replace(descriptor["name"].encode(), b"foreign")),
+        ("status", status.replace("Uid: 64055", "Uid: 1000")),
+        ("status", status.replace("Gid: 993", "Gid: 1000")),
+        ("status", status + " 1000"),
+        ("attr/current", "unconfined"),
+        ("attr/current", profile.replace("enforce", "complain")),
+        ("pid", 900002),
+        ("start", 101),
+        ("pid", lambda: 900002 if state["reads"][-1][0] == "readlink" else 900001),
+        ("start", lambda: 101 if state["reads"][-1][0] == "readlink" else 100),
+        ("hash", "0"*64),
+        ("hash", lambda: "0"*64 if state["reads"][-1][0] == "readlink" else tools.emulator_sha256),
+    ):
+        original = state[field]
+        state[field] = value
+        state["reads"].clear()
+        state["reads"].append(("before", "observation"))
+        with pytest.raises(PermissionError):
+            observe()
+        state[field] = original
+
+    state["reads"].clear()
+    with pytest.raises(PermissionError):
+        observe(raw.replace(controller.EMULATOR.encode(), b"/foreign/qemu"))
+    assert not state["reads"]
+
+
+def test_CP05_no_fallback_other_failures(pi_media, cp_observation):
+    import errno
+
+    _, _, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    tools.phase = "paused"
+    binding = controller.process_binding(descriptor)
+    raw = _contract_effective_xml(descriptor)
+
+    def observe():
+        return controller.observe_process(descriptor, binding, raw, tools.emulator_sha256)
+
+    for number in (errno.ENOENT, errno.ESRCH, errno.EIO):
+        cp_observation["error"] = OSError(number, "generated nonpermission readlink failure")
+        with pytest.raises(OSError) as exc:
+            observe()
+        assert exc.value.errno == number
+    cp_observation["error"] = PermissionError(errno.EACCES, "generated readlink denial")
+    for field in ("status", "attr/current", "cmdline", "pid"):
+        original = cp_observation[field]
+        cp_observation[field] = PermissionError(errno.EACCES, "generated non-executable read denial")
+        cp_observation["reads"].clear()
+        with pytest.raises(PermissionError, match="non-executable read denial"):
+            observe()
+        assert all(kind != "readlink" for kind, _ in cp_observation["reads"])
+        cp_observation[field] = original
+    for field, value in (("status", ""), ("attr/current", ""), ("cmdline", b""), ("cmdline", b"no-NUL")):
+        original = cp_observation[field]
+        cp_observation[field] = value
+        with pytest.raises(PermissionError):
+            observe()
+        cp_observation[field] = original
+    assert not (tools.folder / controller.PROCESS).exists()
+    assert not tools.events
+
+
+@pytest.mark.parametrize("case", ["valid", "wrong-argv", "owner-drift", "nonpaused"])
+def test_CP05_launch_fallback_and_terminal_rejection(pi_media, cp_observation, monkeypatch, case):
+    import errno
+    from types import SimpleNamespace
+
+    root, records, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    _contract_effective_xml(descriptor)  # Authenticate before starting the generated run.
+    cp_observation["error"] = PermissionError(errno.EACCES, "generated exe link denial")
+    if case == "wrong-argv":
+        cp_observation["cmdline"] = cp_observation["cmdline"].replace(controller.EMULATOR.encode(), b"/foreign/qemu")
+    normal_safe_path = controller.safe_media_path
+    normal_vm = tools.vm
+
+    def media(sibling, path, **kwargs):
+        info = normal_safe_path(sibling, path, **kwargs)
+        if case == "owner-drift" and tools.phase == "paused" and str(path) == descriptor["overlay"]:
+            return SimpleNamespace(**{key: getattr(info, key) for key in ("st_dev", "st_ino", "st_mode")},
+                                   st_uid=64055, st_gid=993)
+        return info
+
+    def vm(*args):
+        if case == "nonpaused" and args[0] == "domstate" and tools.phase == "paused":
+            return b"running"
+        if args[0] == "resume":
+            evidence = controller.record(tools.folder, controller.PROCESS)
+            assert evidence["method"] == "permission-denied-argv0"
+            assert evidence["scope"] == tools.consumed.scope
+        return normal_vm(*args)
+
+    real_attach = controller.attach
+
+    def attach(ledger, release, consumed, folder_descriptor, folder, config, schedule, media_tools):
+        tools.ledger, tools.consumed = ledger, consumed
+        reserve, digest = real_attach(ledger, release, consumed, folder_descriptor, folder,
+                                      config, schedule, media_tools)
+        if case == "valid":
+            tools.result = run_trusted_pilot(config, schedule, reserve, consumed)
+        return reserve, digest
+
+    monkeypatch.setattr(controller, "safe_media_path", media)
+    monkeypatch.setattr(controller, "attach", attach)
+    monkeypatch.setattr(tools, "vm", vm)
+    package(tools.folder / "package", targets[0])
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        initialize(ledger, records)
+        if case == "valid":
+            controller.consume(root, 0, ledger, tools, "synthetic-audit")
+            assert (tools.folder / "sealed/result.json").is_file()
+            assert ("vm", "resume", descriptor["uuid"]) in tools.events
+        else:
+            with pytest.raises(PermissionError):
+                controller.consume(root, 0, ledger, tools, "synthetic-audit")
+            assert not (tools.folder / controller.PROCESS).exists()
+            assert ("vm", "resume", descriptor["uuid"]) not in tools.events
+            assert ("vm", "destroy", descriptor["uuid"]) in tools.events
+            events = ledger._local(ledger._read(), tools.consumed.scope)
+            assert events[-1]["event"] == "quarantine"
+        with pytest.raises(PermissionError):
+            ledger.authorize(ledger.release_for(0))
+    assert not controller.pending_media(root)
+    assert (tools.folder / controller.RESTORED).is_file()
