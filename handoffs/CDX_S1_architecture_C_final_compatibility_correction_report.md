@@ -1,10 +1,10 @@
 # CDX S1 Architecture C final compatibility correction
 
-**Disposition** BLOCKED on exact physical evidence availability. The localized implementation and partial targeted run are published for review. The results below do not qualify the corrected pin for independent ENG acceptance, physical qualification or deployment.
+**Disposition** COMPLETE for bounded CDX implementation and generated verification. Independent ENG review and physical qualification remain pending.
 
 **Branch** `cdx/s1-architecture-c-final-compatibility-correction`
 
-**Implementation** `ab6ba301c643dc56fe82f61827ca3879516bb045` on exact base `729ec363391a73c108d2f9d3820f02ccf0d3adc5`. The branch publication commit adds this handoff only. The prior 175 independent results remain historical at `2d54c1274d9e8020498fffacdc09f477c2750f17`. [Binding ENG amendment](https://github.com/bershaa0/thesis-agentic-semcom/blob/23dc4b4a8a5330a1726c77fe4a84230728826eca/handoffs/ENG_S1_architecture_C_final_compatibility_contract.md) · [Independent inventory](https://github.com/bershaa0/thesis-agentic-semcom/blob/eb4337d398f85edaaeb0fb9a5d25422997f16e80/handoffs/artifacts/ENG_S1_architecture_C_physical_integration_test_inventory.md)
+**Implementation** `fa4934e42eca41827bc5906b7c817b6e8ff62504` on exact base `729ec363391a73c108d2f9d3820f02ccf0d3adc5`. The branch publication commit adds this handoff only. The prior 175 independent results remain historical at `2d54c1274d9e8020498fffacdc09f477c2750f17`. [Binding ENG amendment](https://github.com/bershaa0/thesis-agentic-semcom/blob/23dc4b4a8a5330a1726c77fe4a84230728826eca/handoffs/ENG_S1_architecture_C_final_compatibility_contract.md) · [Independent inventory](https://github.com/bershaa0/thesis-agentic-semcom/blob/eb4337d398f85edaaeb0fb9a5d25422997f16e80/handoffs/artifacts/ENG_S1_architecture_C_physical_integration_test_inventory.md)
 
 ## Changed-file inventory
 
@@ -12,49 +12,56 @@
 |---|---|
 | `operational/s1/architecture_c/domain.xml` | Adds the four exact source DAC labels and the explicit single qcow2 backing declaration bound to the descriptor. |
 | `tools/s1_trusted_controller.py` | Validates exact source labels and owner at each media observation. The approved platform record supplies an immutable emulator pin. Validates effective XML and PID/start before observation and rechecks the approved emulator hash and PID/start afterward. Only EACCES or EPERM from the exact executable link can use the corroborated argv0 evidence. Authenticates the immutable media and exact paused domain before durably recording the actual evidence method and activating the freshly paused guest. |
-| `tests/test_s1_trusted.py` | Updates the affected regression fixtures and adds the six CP04/CP05 test groups. The exact observed XML is required and SHA-256 checked. The previous historical XML is preserved separately. |
+| `tests/test_s1_trusted.py` | Updates the affected regression fixtures and adds the six CP04/CP05 test groups. The authenticated 4,143-byte effective XML is embedded and its SHA-256 is checked. The previous historical XML is preserved separately. |
 | `operational/s1/architecture_c/README.md` | Describes the continuous ownership requirement at sampled checks, narrow fallback assurance and the cumulative three-file refresh of a copy of the original immutable physical base. |
 | This handoff | Separate documentation-only publication commit. |
 
 There are no changes to scientific code, settings, dependencies, guest worker, ledger, shared controller or signed route. The migration is documented for use after final acceptance. The prior image was not mounted, refreshed or rebuilt. Formal P1–P3 and T1–T3 remain separate; no VM was launched, no signing key was generated, and no protected data was opened.
 
-## Fixture status
+## Verified probe evidence
 
-No SentinelX capability or authorized host route was available in the session. The exact successful probe path is absent in the Cloud workspace. The amendment's GitHub artifact directory endpoint returned HTTP 404. The available older attachment belongs to the previous physical integration task. The exact non-sensitive files were requested from PLANNER through the researcher. The successful probe was not reconstructed.
+The researcher supplied the original five successful disposable probe records. The ZIP passed `unzip -t`, and all five members passed `sha256sum -c SHA256SUMS`. An independent comparison against amendment §1 matched every member with the pinned SHA-256. The original XML bytes embedded in the Python literal were independently checked for byte equality with the extracted member. The ZIP SHA-256 is `016fe69d69338ae1441af93fe8f02a9fd5c24dfcb53b1fdfbc2d0b944fcb24e9`. Only the effective XML was embedded. The remaining originals stay with the supplied transfer archive.
 
-| Required evidence | ENG SHA-256 | This run |
-|---|---|---|
-| `DAC_SOURCE_PROBE_RESULT.json` | `865ec3be23ceeee4d8ea9debce3dc3f4c115fd8c1880fb58d2d2c0fdb7f3a50d` | Awaiting bytes |
-| `fold0/domain.xml` | `444a2c37a9ef69c081ed1639087f7e3ab90f7c107fd958bd23395d821cf00d49` | Awaiting bytes |
-| `fold0/effective-domain.xml` | `a8c846ec38def6f3aaf5d9ef038a1e4ed1f29a199644d3a76abdbd72ddc50b41` | Awaiting bytes; required to run the blocked nodes |
-| `fold0/media-acl-restored.json` | `793f06bda979db75d3602914be0ed7803226a9dd7cd2f8f418445a2ecfe6d9ed` | Awaiting bytes |
-| `baseline.json` | `a816f4adee7b7a3d91cd5166bcffb501e83eebb8847f05042663712d2fa416e4` | Awaiting bytes |
+```text
+865ec3be23ceeee4d8ea9debce3dc3f4c115fd8c1880fb58d2d2c0fdb7f3a50d 5733 DAC_SOURCE_PROBE_RESULT.json
+444a2c37a9ef69c081ed1639087f7e3ab90f7c107fd958bd23395d821cf00d49 1581 fold0/domain.xml
+a8c846ec38def6f3aaf5d9ef038a1e4ed1f29a199644d3a76abdbd72ddc50b41 4143 fold0/effective-domain.xml
+793f06bda979db75d3602914be0ed7803226a9dd7cd2f8f418445a2ecfe6d9ed 77 fold0/media-acl-restored.json
+a816f4adee7b7a3d91cd5166bcffb501e83eebb8847f05042663712d2fa416e4 1053 baseline.json
+```
 
-The test harness can validate an exact supplied XML through `ENG_CP04_EFFECTIVE_XML`. After authenticating all five records, embed the verified original XML bytes and run the complete exact inventory again from the resulting implementation pin. The published implementation still requires that step.
+The generated-test adapter changes only the authorized generated paths, name, UUID and corresponding label values, with the original specific default-DAC omission case retained. The successful paused probe remains diagnostic. Formal P1–P3 must exercise the actual corrected controller with a separately approved disposable scope, and T1–T3 remain separately authorized.
 
 ## Actual targeted results
 
-CPython 3.13.5, approved offline CP313 wheel bundle with SHA-256 `8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105`, original SyntheticOnly guard plus blocked physical commands and key generation. All 57 exported archive members matched exact Git blob bytes. The exact 50 mandatory nodes, one conditional platform-pin node (its validated pin plumbing changed), and nine nodes covering the six new test groups collected. **14 passed, 46 skipped for missing authenticated fixture, zero failures, zero protected access attempts.** Pytest exited zero with skips; this is not a full verification result. `pip check` passed. The 14 passes cover six ownership roles, six identity mutations, the foreign-owner check and the platform-pin check. The remaining 124 unaffected historical nodes were retained by exact inventory comparison to the prior independent report.
+The run selected the exact 50 mandatory nodes, one conditional platform-pin node (its validated pin plumbing changed), and nine nodes covering the six new test groups. **60 passed, zero failed, zero skipped, zero deselected, and zero protected access attempts.** Pytest and the offline `pip check` both exited zero. All 57 exported archive members matched exact Git blob bytes. The run used CPython 3.13.5, the approved offline CP313 bundle with SHA-256 `8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105`, and the original SyntheticOnly guard with physical commands and key generation denied. The 124 unaffected historical nodes were retained by exact inventory comparison to the prior independent report.
+
+| Group | Verified behavior |
+|---|---|
+| C-P04 | Exact rendered backing and source labels; authenticated effective XML; reject alternate, missing, duplicate, misplaced or populated source labels; reject foreign ownership across all six checked roles. |
+| C-P05 | Prefer the kernel link, use corroborated argv0 only for exact executable-link EACCES/EPERM, reject other process or hash failures, enforce paused state and record scope-bound evidence before activation. Generated wrong evidence, owner drift and non-paused scenarios stop and clean up without retry. |
+
+The initial evidence-limited run stays preserved at publication `c54e6a52516662bd4014c9d8fb86e1610fded506`. Its skips are superseded by this complete targeted run at the fixture-bearing pin. The cumulative three-file copy-refresh and rebinding instructions remain in the Architecture C runbook. [Migration instructions](../operational/s1/architecture_c/README.md#5-bounded-offline-migration-before-any-precommit)
 
 ### Exact hashes
 
 ```text
-39359ab84f329670290297883e8b122602340df7a4153ddf7f522538d7a8eff5  source.zip
+cab91e8a5c69cd673b45f445da36de574053b5937207b2ee6d9b42e9b48e26d2  source.zip
 25494e45e068316153c952828408685a79598dc68460696d8c22373d6f035cfa  source.sha256
 180ab396c719aad13472e9eb128503fb5aeda4544644f984dcce4e8d87ef6d32  selected.nodes
 a9c569cbeeaece9069b26579679f073fcc820118a333c92643c9547bb87c0f1d  guard.py
-25b9bc428728c32e8f2a5c795596a36aec8705c5f2d5a7989783af6735cb9a2f  environment.txt
-db615613a1f0c011d334a31e5677a7cccf525e293e3c9843750d79232e9bf564  targeted.txt
+bc5187ec360617d601b52fd5647d34afcd70a38b85dffc9ce72da2970072bb5a  environment.txt
+5dec731082406329c577e498a8b7c17d6c832fecc5d44d30061690232845d08f  targeted.txt
 133c909bdc7a8bc9997cc9c464ec836d2a42e99197a6ed9806e44e339bcf84bf  tools/s1_trusted_controller.py
 8c6fb5c33c2e42295d899fea5abe8845320bf45b5033d829b4a10c1f2a601da3  operational/s1/architecture_c/domain.xml
 4566ee5c8811cfc297f27ff181fb927ae8d1cbce9306dbc10677148913237d01  operational/s1/architecture_c/README.md
-cdf1e8f74f4e41c67bab1d0fb42f0cc7adc330f0b19f05affa030787d31650a8  tests/test_s1_trusted.py
+44f5ebb59652141d16b2d7a4161b66633bd788e6063d09af140246cb6874602a  tests/test_s1_trusted.py
 ```
 
 ## Pinned environment transcript
 
 ```text
-Implementation ab6ba301c643dc56fe82f61827ca3879516bb045
+Implementation fa4934e42eca41827bc5906b7c817b6e8ff62504
 Python 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
 Linux 6.18.64 x86_64
 glibc 2.41
@@ -62,46 +69,46 @@ OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
 getfacl 2.3.2
 setfacl 2.3.2
       1000          0          1
-Looking in links: /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pip-25.0.1-py3-none-any.whl
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/setuptools-80.9.0-py3-none-any.whl
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/wheel-0.45.1-py3-none-any.whl
+Looking in links: /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pip-25.0.1-py3-none-any.whl
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/setuptools-80.9.0-py3-none-any.whl
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/wheel-0.45.1-py3-none-any.whl
 Installing collected packages: wheel, setuptools, pip
 Successfully installed pip-25.0.1 setuptools-80.9.0 wheel-0.45.1
-Looking in links: /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels
-Obtaining file:///tmp/archc-final-ab6ba30.lxxy2k/source
+Looking in links: /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels
+Obtaining file:///tmp/archc-final-fa4934e.WvNQzW/source
   Checking if build backend supports build_editable: started
   Checking if build backend supports build_editable: finished with status 'done'
   Preparing editable metadata (pyproject.toml): started
   Preparing editable metadata (pyproject.toml): finished with status 'done'
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pandas-3.1.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/scikit_learn-1.9.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/matplotlib-3.11.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pytest-9.2.0-py3-none-any.whl (from thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/contourpy-1.4.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/cycler-0.12.1-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/kiwisolver-1.5.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/packaging-26.4-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pyparsing-3.3.3-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/python_dateutil-4.0.0-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/iniconfig-2.3.1-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pluggy-1.7.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/pygments-2.21.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from scikit-learn->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/joblib-1.6.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/narwhals-2.29.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/threadpoolctl-3.8.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/cloudpickle-3.1.3-py3-none-any.whl (from joblib>=1.4.0->scikit-learn->thesis-lab==0.1.0)
-Processing /tmp/archc-final-ab6ba30.lxxy2k/dependencies/wheels/tzdata-2026.6-py2.py3-none-any.whl (from python-dateutil>=2.7->matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pandas-3.1.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/scikit_learn-1.9.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/matplotlib-3.11.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pytest-9.2.0-py3-none-any.whl (from thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/contourpy-1.4.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/cycler-0.12.1-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/kiwisolver-1.5.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/packaging-26.4-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pyparsing-3.3.3-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/python_dateutil-4.0.0-py3-none-any.whl (from matplotlib->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/iniconfig-2.3.1-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pluggy-1.7.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/pygments-2.21.0-py3-none-any.whl (from pytest->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/joblib-1.6.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/narwhals-2.29.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/threadpoolctl-3.8.0-py3-none-any.whl (from scikit-learn->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/cloudpickle-3.1.3-py3-none-any.whl (from joblib>=1.4.0->scikit-learn->thesis-lab==0.1.0)
+Processing /tmp/archc-final-fa4934e.WvNQzW/dependencies/wheels/tzdata-2026.6-py2.py3-none-any.whl (from python-dateutil>=2.7->matplotlib->thesis-lab==0.1.0)
 Building wheels for collected packages: thesis-lab
   Building editable for thesis-lab (pyproject.toml): started
   Building editable for thesis-lab (pyproject.toml): finished with status 'done'
-  Created wheel for thesis-lab: filename=thesis_lab-0.1.0-0.editable-py3-none-any.whl size=1359 sha256=734b0b14325907a6cf6a4a0536cbc157f38cc114a2a5dcd42a4f5741360e6872
-  Stored in directory: /tmp/pip-ephem-wheel-cache-cbwt5e92/wheels/cd/77/fd/6aab5c37c56f5072f79720e86cdadac49683c2c2168fb26517
+  Created wheel for thesis-lab: filename=thesis_lab-0.1.0-0.editable-py3-none-any.whl size=1359 sha256=d36bf8b45cd6e366c872c39d3b8612866a51efd7b25d59111a0e03055966ee2b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-s_3sjoco/wheels/f2/75/51/af22254f36860666f0a007196c97ebdf3aa57c17c67368a306
 Successfully built thesis-lab
 Installing collected packages: tzdata, threadpoolctl, pyyaml, pyparsing, pygments, pluggy, pillow, packaging, numpy, narwhals, kiwisolver, iniconfig, fonttools, cycler, cloudpickle, scipy, python-dateutil, pytest, joblib, contourpy, scikit-learn, pandas, matplotlib, thesis-lab
 Successfully installed cloudpickle-3.1.3 contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 iniconfig-2.3.1 joblib-1.6.0 kiwisolver-1.5.1 matplotlib-3.11.2 narwhals-2.29.0 numpy-2.5.5 packaging-26.4 pandas-3.1.1 pillow-13.0.0 pluggy-1.7.0 pygments-2.21.0 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 pyyaml-6.0.4 scikit-learn-1.9.1 scipy-1.18.1 thesis-lab-0.1.0 threadpoolctl-3.8.0 tzdata-2026.6
@@ -139,7 +146,7 @@ Verified exact allowlisted package import
 ## Exact selected node IDs and targeted transcript
 
 ```text
-Exact tested commit ab6ba301c643dc56fe82f61827ca3879516bb045
+Exact tested commit fa4934e42eca41827bc5906b7c817b6e8ff62504
 python -u guard.py -o addopts= -vv -rs (exact node IDs below)
 tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[root]
 tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[fold]
@@ -202,8 +209,8 @@ tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[wrong
 tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[owner-drift]
 tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[nonpaused]
 ============================= test session starts ==============================
-platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/archc-final-ab6ba30.lxxy2k/venv/bin/python
-rootdir: /tmp/archc-final-ab6ba30.lxxy2k/source
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /tmp/archc-final-fa4934e.WvNQzW/venv/bin/python
+rootdir: /tmp/archc-final-fa4934e.WvNQzW/source
 configfile: pyproject.toml
 collecting ... collected 60 items
 
@@ -213,66 +220,63 @@ tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[ba
 tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[input] PASSED [  6%]
 tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[overlay] PASSED [  8%]
 tests/test_s1_trusted.py::test_PI02_exact_acl_mask_owner_group_and_named_user[output] PASSED [ 10%]
-tests/test_s1_trusted.py::test_PI06_contract_q35_shape_and_exact_process_identity[default-dac] SKIPPED [ 11%]
-tests/test_s1_trusted.py::test_PI06_contract_q35_shape_and_exact_process_identity[omit-dac-require-pin] SKIPPED [ 13%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-missing] SKIPPED [ 15%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-duplicate] SKIPPED [ 16%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-other-bus] SKIPPED [ 18%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-source] SKIPPED [ 20%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-attribute] SKIPPED [ 21%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[audio-alsa] SKIPPED [ 23%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[audio-duplicate] SKIPPED [ 25%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[watchdog-none] SKIPPED [ 26%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[watchdog-child] SKIPPED [ 28%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[bad-index] SKIPPED [ 30%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[duplicate-index] SKIPPED [ 31%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[foreign-source] SKIPPED [ 33%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[extra-backing] SKIPPED [ 35%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[alias] SKIPPED [ 36%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[address] SKIPPED [ 38%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[usb] SKIPPED [ 40%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[pci] SKIPPED [ 41%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[emulator] SKIPPED [ 43%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[boot] SKIPPED [ 45%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[mac-none] SKIPPED [ 46%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[image-profile] SKIPPED [ 48%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[operator-dac] SKIPPED [ 50%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[missing-readonly] SKIPPED [ 51%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[interface] SKIPPED [ 53%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[graphics] SKIPPED [ 55%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[console] SKIPPED [ 56%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[channel] SKIPPED [ 58%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[filesystem] SKIPPED [ 60%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[hostdev] SKIPPED [ 61%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[extension] SKIPPED [ 63%]
-tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[shared-memory] SKIPPED [ 65%]
+tests/test_s1_trusted.py::test_PI06_contract_q35_shape_and_exact_process_identity[default-dac] PASSED [ 11%]
+tests/test_s1_trusted.py::test_PI06_contract_q35_shape_and_exact_process_identity[omit-dac-require-pin] PASSED [ 13%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-missing] PASSED [ 15%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-duplicate] PASSED [ 16%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-other-bus] PASSED [ 18%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-source] PASSED [ 20%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[ps2-attribute] PASSED [ 21%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[audio-alsa] PASSED [ 23%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[audio-duplicate] PASSED [ 25%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[watchdog-none] PASSED [ 26%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[watchdog-child] PASSED [ 28%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[bad-index] PASSED [ 30%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[duplicate-index] PASSED [ 31%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[foreign-source] PASSED [ 33%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[extra-backing] PASSED [ 35%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[alias] PASSED [ 36%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[address] PASSED [ 38%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[usb] PASSED [ 40%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[pci] PASSED [ 41%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[emulator] PASSED [ 43%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[boot] PASSED [ 45%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[mac-none] PASSED [ 46%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[image-profile] PASSED [ 48%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[operator-dac] PASSED [ 50%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[missing-readonly] PASSED [ 51%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[interface] PASSED [ 53%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[graphics] PASSED [ 55%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[console] PASSED [ 56%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[channel] PASSED [ 58%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[filesystem] PASSED [ 60%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[hostdev] PASSED [ 61%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[extension] PASSED [ 63%]
+tests/test_s1_trusted.py::test_PI07_closed_effective_xml_declines_unobserved_variants[shared-memory] PASSED [ 65%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[uid] PASSED [ 66%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[gid] PASSED [ 68%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[groups] PASSED [ 70%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[complain] PASSED [ 71%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[unconfined] PASSED [ 73%]
 tests/test_s1_trusted.py::test_PI07_reject_wrong_actual_process_identity[uuid] PASSED [ 75%]
-tests/test_s1_trusted.py::test_PI03_consume_burn_grants_pause_and_exact_immutable_media SKIPPED [ 76%]
-tests/test_s1_trusted.py::test_PI04_exact_quarantine_cleanup_and_no_resume_on_invalid_paused_state[xml] SKIPPED [ 78%]
-tests/test_s1_trusted.py::test_PI04_exact_quarantine_cleanup_and_no_resume_on_invalid_paused_state[process] SKIPPED [ 80%]
-tests/test_s1_trusted.py::test_G3_generated_controller_attaches_launches_and_harvests_only_bound_files SKIPPED [ 81%]
+tests/test_s1_trusted.py::test_PI03_consume_burn_grants_pause_and_exact_immutable_media PASSED [ 76%]
+tests/test_s1_trusted.py::test_PI04_exact_quarantine_cleanup_and_no_resume_on_invalid_paused_state[xml] PASSED [ 78%]
+tests/test_s1_trusted.py::test_PI04_exact_quarantine_cleanup_and_no_resume_on_invalid_paused_state[process] PASSED [ 80%]
+tests/test_s1_trusted.py::test_G3_generated_controller_attaches_launches_and_harvests_only_bound_files PASSED [ 81%]
 tests/test_s1_trusted.py::test_PI01_exact_policy_descriptor_and_disjoint_private_media[owner] PASSED [ 83%]
 tests/test_s1_trusted.py::test_PI01_pinned_platform_tools_and_policy_are_exact PASSED [ 85%]
-tests/test_s1_trusted.py::test_CP04_render_and_observed_source_dac SKIPPED [ 86%]
-tests/test_s1_trusted.py::test_CP04_reject_source_dac_variants SKIPPED   [ 88%]
-tests/test_s1_trusted.py::test_CP05_kernel_exe_preferred SKIPPED (ENG
-amendment §1 exact effective-domain.xml has not been supplied)           [ 90%]
-tests/test_s1_trusted.py::test_CP05_permission_denied_fallback SKIPPED   [ 91%]
-tests/test_s1_trusted.py::test_CP05_no_fallback_other_failures SKIPPED   [ 93%]
-tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[valid] SKIPPED [ 95%]
-tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[wrong-argv] SKIPPED [ 96%]
-tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[owner-drift] SKIPPED [ 98%]
-tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[nonpaused] SKIPPED [100%]
+tests/test_s1_trusted.py::test_CP04_render_and_observed_source_dac PASSED [ 86%]
+tests/test_s1_trusted.py::test_CP04_reject_source_dac_variants PASSED    [ 88%]
+tests/test_s1_trusted.py::test_CP05_kernel_exe_preferred PASSED          [ 90%]
+tests/test_s1_trusted.py::test_CP05_permission_denied_fallback PASSED    [ 91%]
+tests/test_s1_trusted.py::test_CP05_no_fallback_other_failures PASSED    [ 93%]
+tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[valid] PASSED [ 95%]
+tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[wrong-argv] PASSED [ 96%]
+tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[owner-drift] PASSED [ 98%]
+tests/test_s1_trusted.py::test_CP05_launch_fallback_and_terminal_rejection[nonpaused] PASSED [100%]
 
 S0 guard: 0 protected access attempts
-=========================== short test summary info ============================
-SKIPPED [46] tests/test_s1_trusted.py:464: ENG amendment §1 exact effective-domain.xml has not been supplied
-======================== 14 passed, 46 skipped in 6.86s ========================
+============================= 60 passed in 22.86s ==============================
 Pytest exit 0
 ```
 
