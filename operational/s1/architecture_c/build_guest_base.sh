@@ -69,7 +69,7 @@ install -d -m 0700 -o 2111 -g 2111 /var/lib/s1-worker
 install -d -m 0755 /run/s1/input /run/s1/output
 cat > /etc/tmpfiles.d/s1-trusted.conf <<'EOF'
 d /run/s1/input 0755 root root -
-d /run/s1/output 0755 root root -
+d /run/s1/output - - - -
 EOF
 cat >> /etc/fstab <<'EOF'
 LABEL=S1_RESERVE /run/s1/input iso9660 ro,nodev,nosuid,noexec,nofail 0 0
