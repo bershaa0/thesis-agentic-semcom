@@ -340,77 +340,315 @@ def test_G3_validated_result_sealed_once_with_actual_private_files(tmp_path):
             ledger.seal_result(consumed, validated, validated.manifest)
 
 
-def test_G3_generated_controller_attaches_launches_and_harvests_only_bound_files(tmp_path):
-    import json
+# Researcher-supplied captured fixture, retained byte-for-byte for the pinned hash.
+_OBSERVED_XML = b"""<domain type='kvm' id='1'>
+  <name>s1c-acl-probe-8a77c8d5b27c</name>
+  <uuid>074c225c-1d38-454f-a666-827926f51f81</uuid>
+  <memory unit='KiB'>8388608</memory>
+  <currentMemory unit='KiB'>8388608</currentMemory>
+  <vcpu placement='static'>4</vcpu>
+  <resource>
+    <partition>/machine</partition>
+  </resource>
+  <os>
+    <type arch='x86_64' machine='pc-q35-noble'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+  <cpu mode='host-passthrough' check='none' migratable='on'/>
+  <clock offset='utc'/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>destroy</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <emulator>/usr/bin/qemu-system-x86_64</emulator>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' cache='none'/>
+      <source file='/home/iot/thesis-s1-c/libvirt-access-probe.ydo11sm3/fold0/overlay.qcow2' index='3'/>
+      <backingStore type='file' index='4'>
+        <format type='qcow2'/>
+        <source file='/home/iot/thesis-s1-c/libvirt-access-probe.ydo11sm3/base.qcow2'/>
+        <backingStore/>
+      </backingStore>
+      <target dev='vda' bus='virtio'/>
+      <alias name='virtio-disk0'/>
+      <address type='pci' domain='0x0000' bus='0x01' slot='0x00' function='0x0'/>
+    </disk>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='raw' cache='none'/>
+      <source file='/home/iot/thesis-s1-c/libvirt-access-probe.ydo11sm3/fold0/output.raw' index='2'/>
+      <backingStore/>
+      <target dev='vdb' bus='virtio'/>
+      <alias name='virtio-disk1'/>
+      <address type='pci' domain='0x0000' bus='0x02' slot='0x00' function='0x0'/>
+    </disk>
+    <disk type='file' device='cdrom'>
+      <driver name='qemu' type='raw'/>
+      <source file='/home/iot/thesis-s1-c/libvirt-access-probe.ydo11sm3/fold0/input.iso' index='1'/>
+      <backingStore/>
+      <target dev='sda' bus='sata'/>
+      <readonly/>
+      <alias name='sata0-0-0'/>
+      <address type='drive' controller='0' bus='0' target='0' unit='0'/>
+    </disk>
+    <controller type='usb' index='0' model='none'>
+      <alias name='usb'/>
+    </controller>
+    <controller type='sata' index='0'>
+      <alias name='ide'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x1f' function='0x2'/>
+    </controller>
+    <controller type='pci' index='0' model='pcie-root'>
+      <alias name='pcie.0'/>
+    </controller>
+    <controller type='pci' index='1' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='1' port='0x8'/>
+      <alias name='pci.1'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x0' multifunction='on'/>
+    </controller>
+    <controller type='pci' index='2' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='2' port='0x9'/>
+      <alias name='pci.2'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x1'/>
+    </controller>
+    <controller type='pci' index='3' model='pcie-root-port'>
+      <model name='pcie-root-port'/>
+      <target chassis='3' port='0xa'/>
+      <alias name='pci.3'/>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x2'/>
+    </controller>
+    <input type='mouse' bus='ps2'>
+      <alias name='input0'/>
+    </input>
+    <input type='keyboard' bus='ps2'>
+      <alias name='input1'/>
+    </input>
+    <audio id='1' type='none'/>
+    <video>
+      <model type='none'/>
+      <alias name='video0'/>
+    </video>
+    <watchdog model='itco' action='reset'>
+      <alias name='watchdog0'/>
+    </watchdog>
+    <memballoon model='none'/>
+  </devices>
+  <seclabel type='static' model='dac' relabel='yes'>
+    <label>+1000:+1000</label>
+    <imagelabel>+1000:+1000</imagelabel>
+  </seclabel>
+  <seclabel type='dynamic' model='apparmor' relabel='yes'>
+    <label>libvirt-074c225c-1d38-454f-a666-827926f51f81</label>
+    <imagelabel>libvirt-074c225c-1d38-454f-a666-827926f51f81</imagelabel>
+  </seclabel>
+</domain>
+
+"""
+
+
+def _contract_effective_xml(descriptor, *, dac=True):
+    """Adapt only generated name, UUID, media paths and the default DAC shape."""
     from xml.etree import ElementTree as ET
 
+    assert sha(_OBSERVED_XML) == "ec15fbfd352b8348d9b8b28e33a11e9ddf66c1b15d47469be2654154743fd9f7"
+    tree = ET.fromstring(_OBSERVED_XML)
+    tree.find("name").text = descriptor["name"]
+    tree.find("uuid").text = descriptor["uuid"]
+    for disk in tree.findall("devices/disk"):
+        media = {"vda": "overlay", "vdb": "output", "sda": "input"}[disk.find("target").get("dev")]
+        disk.find("source").set("file", descriptor[media])
+        if media == "overlay":
+            disk.find("backingStore/source").set("file", descriptor["base"])
+    for node in tree.findall("seclabel"):
+        if node.get("model") == "apparmor":
+            value = f'libvirt-{descriptor["uuid"]}'
+        elif dac:
+            node.set("type", "dynamic")
+            value = "+64055:+993"
+        else:
+            tree.remove(node)
+            continue
+        node.find("label").text = value
+        node.find("imagelabel").text = value
+    return ET.tostring(tree)
+
+
+class _GeneratedMediaTools:
+    """Host syscalls against temporary ACL fixtures, simulated libvirt and image tools."""
+
+    def __init__(self):
+        self.events = []
+        self.failure = None
+        self.phase = None
+        self.result = None
+        self.writes = 0
+
+    def acl(self, path):
+        import subprocess
+        raw = subprocess.check_output(("/usr/bin/getfacl", "-cpnE", "--", str(path))).decode()
+        # The isolated Linux uid namespace maps only the test user. Translate
+        # the named ACL at the test boundary, exercising real mode/mask layout.
+        return raw.replace(f"user:{os.getuid()}:", "user:64055:")
+
+    def set_acl(self, path, entries):
+        import subprocess
+        self.events.append(("acl", Path(path), tuple(entries)))
+        if self.failure == "partial" and self.writes == 2:
+            raise OSError("generated partial ACL failure")
+        if self.failure == "revoke" and not any("user:64055:" in entry for entry in entries):
+            raise OSError("generated cleanup failure")
+        self.writes += 1
+        assert controller.record(self.folder, controller.INTENT)["payload"]["scope"] == self.consumed.scope
+        assert self.ledger._local(self.ledger._read(), self.consumed.scope)[-1]["event"] in {"launch", "quarantine"}
+        mapped = ",".join(entries).replace("user:64055:", f"user:{os.getuid()}:")
+        subprocess.run(("/usr/bin/setfacl", "--no-mask", "--set", mapped, "--", str(path)), check=True)
+        if self.failure == "interrupt-grant" and self.writes == 1:
+            raise KeyboardInterrupt("generated interruption after the first grant")
+
+    def call(self, kind, *args):
+        import json
+        self.events.append((kind, *args[:1]))
+        if kind == "xorriso":
+            assert self.ledger._local(self.ledger._read(), self.consumed.scope)[-1]["event"] == "consume"
+            path, staging = map(Path, args[-2:])
+            assert {p.name for p in staging.iterdir()} == {"release.json", "consumed.json", "package", "schedule.json"}
+            assert parse((staging / "consumed.json").read_bytes()) == parse(canonical(self.consumed))
+            assert staging.is_relative_to(self.folder)
+            path.write_bytes(b"generated ISO")
+            return b""
+        if kind == "qemu_img":
+            return json.dumps([{"filename": self.descriptor["overlay"], "format": "qcow2"},
+                               {"filename": self.descriptor["base"], "format": "qcow2"}]).encode()
+        assert kind == "guestfish" and "--ro" in args
+        assert (self.folder / controller.RESTORED).is_file()
+        command, path = args[6:8]
+        if command == "ls":
+            return b"result.json\nlost+found\n" if path == "/" else b""
+        if command == "is-file":
+            return b"true"
+        if command == "is-symlink":
+            return b"false"
+        assert command == "download"
+        Path(args[-1]).write_bytes(self.result)
+        return b""
+
+    def vm(self, *args):
+        import subprocess
+        command = args[0]
+        descriptor = self.descriptor
+        self.events.append(("vm", command, *args[1:]))
+        if command == "list":
+            if self.phase == "paused":
+                value = descriptor["name"] if "--name" in args else descriptor["uuid"]
+            else:
+                value = "unrelated-vm" if "--name" in args else "01992211-2345-6677-8888-901298765432"
+            return (value+"\n").encode()
+        if command == "create":
+            assert args[-1] == "--paused"
+            assert self.ledger._local(self.ledger._read(), self.consumed.scope)[-1]["event"] == "launch"
+            if self.failure == "create":
+                raise subprocess.CalledProcessError(1, "generated")
+            self.phase = "paused"
+            if self.failure == "interrupt-create":
+                raise KeyboardInterrupt("generated interruption during launch")
+        if command == "domstate":
+            return self.phase.encode()
+        if command == "domuuid":
+            return (descriptor["uuid"] if self.failure != "ambiguous" else "invalid-uuid").encode()
+        if command == "domname":
+            return descriptor["name"].encode()
+        if command == "dumpxml":
+            raw = _contract_effective_xml(descriptor)
+            return raw if self.failure != "xml" else raw.replace(b'type="none"', b'type="spice"', 1)
+        if command == "resume":
+            assert self.phase == "paused"
+            assert (self.folder / controller.PROCESS).exists()
+            self.phase = "shutdown"
+        if command == "destroy":
+            assert args[1] == descriptor["uuid"]
+            self.phase = "shutdown"
+        return b""
+
+
+@pytest.fixture
+def pi_media(tmp_path, monkeypatch):
+    root, sibling = (tmp_path / "project", tmp_path / "project-media")
+    for directory in (root, sibling):
+        directory.mkdir(mode=0o700)
+        for k in range(5):
+            (directory / f"fold{k}").mkdir(mode=0o700)
+    # The test runner's temporary ancestors are not the approved target's
+    # already traversable /home components. No ACL there is modified.
+    monkeypatch.setattr(controller, "_ancestor_traversable", lambda info: True)
+    monkeypatch.setattr(controller, "OPERATOR", (os.getuid(), os.getgid()))
+    policy = {"schema": "s1-c-media-policy-v1", "root": str(sibling),
+              "operator_uid": os.getuid(), "operator_gid": os.getgid(), "qemu_uid": 64055, "qemu_gid": 993}
+    (root / "media-policy.json").write_bytes(canonical(policy))
+    write_private(sibling / "base.qcow2", b"generated base")
     _, schedule = fixture_scope()
     records, targets = study(changes={0: {"lengths": {i: 30 for i in schedule.pool}}})
-    target = targets[0]
-    config, schedule, rows, ends, request, _ = target
-    folder = tmp_path / "fold0"
-    folder.mkdir(mode=0o700)
-    descriptor = {"uuid": "f4e5353f-c455-431f-8f77-c75346c28c72", "name": "s1c-fixture-run0",
-                  "memory": 8192, "vcpus": 4, "template": controller.file_hash(controller.TEMPLATE),
-                  "base": str(tmp_path / "base.qcow2"), "overlay": str(folder / "overlay.qcow2"),
-                  "output": str(folder / "output.raw"), "input": str(folder / "input.iso"),
-                  "sealed": str(folder / "sealed")}
-    Path(descriptor["output"]).write_bytes(b"generated mock output")
-    target = (config, schedule, rows, ends, replace(request, descriptor=identity(descriptor)), descriptor)
-    records = records_for([target, *targets[1:]], records[1]["protocol"])
-    package(folder / "package", target)
+    updated = []
+    runtime = {"uid": 2111, "gid": 2111}
+    for config, schedule, rows, ends, request, _ in targets:
+        k = request.fold
+        folder, paths = controller.media_paths(root, k)
+        for role in ("overlay", "output"):
+            write_private(Path(paths[role]), role.encode(), mode=0o600)
+        descriptor = {**paths, **runtime, "uuid": f"f4e5353f-c455-431f-8f77-c75346c28c7{k}",
+                      "name": f"s1c-fixture-run{k}", "memory": 8192, "vcpus": 4,
+                      "output_bytes": len(b"output"), "template": controller.file_hash(controller.TEMPLATE),
+                      "schema": "s1-c-descriptor-v2", "media_policy": identity(policy)}
+        descriptor.update({name: getattr(request, name) for name in (
+            "fold", "mode", "data", "study", "run", "code", "runtime", "config", "schedule",
+        )})
+        descriptor.update({f"{role}_hash": controller.file_hash(paths[role]) for role in ("base", "overlay", "output")})
+        write_private(folder / "descriptor.json", canonical(descriptor))
+        write_private(folder / "schedule.json", canonical(schedule))
+        updated.append((config, schedule, rows, ends, replace(request, descriptor=identity(descriptor)), descriptor))
+    records = records_for(updated, records[1]["protocol"])
+    write_private(root / "registry.json", canonical(records[0]))
+    write_private(root / "approvals.json", canonical(records[1]))
+    tools = _GeneratedMediaTools()
+    tools.folder = root / "fold0"
+    tools.descriptor = updated[0][-1]
 
-    class GeneratedTools:
-        phase = None
-        result = None
+    def pid(_):
+        if tools.phase != "paused":
+            raise FileNotFoundError("no simulated libvirt PID")
+        return 900001
 
-        def call(self, kind, *args):
-            if kind == "xorriso":
-                assert ledger._local(ledger._read(), consumed.scope)[-1]["event"] == "consume"
-                path, staging = map(Path, args[-2:])
-                assert {p.name for p in staging.iterdir()} == {"release.json", "consumed.json", "package", "schedule.json"}
-                assert parse((staging / "consumed.json").read_bytes()) == parse(canonical(consumed))
-                path.write_bytes(b"generated ISO")
-                return b""
-            if kind == "qemu_img":
-                return json.dumps([{"filename": descriptor["overlay"], "format": "qcow2"},
-                                   {"filename": descriptor["base"], "format": "qcow2"}]).encode()
-            assert kind == "guestfish" and "--ro" in args
-            command, path = args[6:8]
-            if command == "ls":
-                return b"result.json\nlost+found\n" if path == "/" else b""
-            if command == "is-file":
-                return b"true"
-            if command == "is-symlink":
-                return b"false"
-            assert command == "download"
-            Path(args[-1]).write_bytes(self.result)
-            return b""
+    def proc_start(_):
+        if tools.phase != "paused":
+            raise FileNotFoundError("no simulated QEMU process")
+        return 100
 
-        def vm(self, *args):
-            command = args[0]
-            if command == "list":
-                return (descriptor["name"]+"\n").encode() if self.phase == "paused" else b"unrelated-vm\n"
-            if command == "create":
-                assert args[-1] == "--paused"
-                assert ledger._local(ledger._read(), consumed.scope)[-1]["event"] == "launch"
-                self.phase = "paused"
-            if command == "domstate":
-                return self.phase.encode()
-            if command == "dumpxml":
-                tree = ET.fromstring(controller.render_domain(descriptor))
-                label = ET.SubElement(tree, "seclabel", {"model": "apparmor", "type": "dynamic"})
-                ET.SubElement(label, "label").text = "libvirt-generated"
-                return ET.tostring(tree)
-            if command == "resume":
-                assert self.phase == "paused"
-                self.phase = "shutdown"
-            return b""
+    def process(descriptor, binding):
+        actual = "complain" if tools.failure == "process" else "enforce"
+        profile = f'libvirt-{descriptor["uuid"]} ({actual})'
+        controller.verify_process("Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993",
+                                  profile, ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
+                                  controller.EMULATOR, descriptor, {993})
+        return binding
 
-    with TrustedLedger(tmp_path / "host.sqlite") as ledger:
+    monkeypatch.setattr(controller, "_domain_pid", pid)
+    monkeypatch.setattr(controller, "_proc_start", proc_start)
+    monkeypatch.setattr(controller, "observe_process", process)
+    monkeypatch.setattr(controller, "runtime_config", lambda *args: (updated[0][0], runtime))
+    monkeypatch.setattr(controller, "pinned_tools", lambda root: (tools, "a"*64))
+    return root, records, updated, tools, runtime
+
+
+def test_G3_generated_controller_attaches_launches_and_harvests_only_bound_files(pi_media):
+    root, records, targets, tools, _ = pi_media
+    config, schedule, _, _, _, descriptor = targets[0]
+    folder = root / "fold0"
+    package(folder / "package", targets[0])
+    sibling = controller.media_inventory(root, tools, exclude=0)
+    with TrustedLedger(root / "host.sqlite") as ledger:
         initialize(ledger, records)
         release, consumed = begin(ledger)
-        tools = GeneratedTools()
+        tools.ledger, tools.consumed = ledger, consumed
         reserve, iso = controller.attach(ledger, release, consumed, descriptor, folder, config, schedule, tools)
         with pytest.raises(PermissionError):
             controller.attach(ledger, release, consumed, descriptor, folder, config, schedule, tools)
@@ -418,6 +656,10 @@ def test_G3_generated_controller_attaches_launches_and_harvests_only_bound_files
         tools.result = run_trusted_pilot(config, schedule, reserve, consumed)
         controller.harvest(ledger, consumed, descriptor, folder, config, schedule, reserve, tools)
         assert parse((Path(descriptor["sealed"]) / "result.json").read_bytes())["science"]["s_plan"] == "INCONCLUSIVE"
+        assert controller.media_inventory(root, tools, exclude=0) == sibling
+        assert controller.file_hash(descriptor["input"]) == iso
+        assert controller.file_hash(descriptor["base"]) == descriptor["base_hash"]
+        assert not controller.pending_media(root)
         with pytest.raises(PermissionError):
             controller.harvest(ledger, consumed, descriptor, folder, config, schedule, reserve, tools)
         live = (folder / "effective-domain.xml").read_bytes()
@@ -555,3 +797,334 @@ def test_A01_abort_cannot_replace_consumed_quarantine(tmp_path):
         with pytest.raises(PermissionError, match="terminal batch"):
             stopped.abort_before_consume(0, registry.fingerprint, release.request.scope)
         assert not stopped.has_preconsume_abort()
+
+
+@pytest.mark.parametrize("change", ["policy", "schema", "escaped", "symlink", "link", "fifo",
+                                    "owner", "default-acl", "unexpected", "mount", "external-data"])
+def test_PI01_exact_policy_descriptor_and_disjoint_private_media(pi_media, monkeypatch, change):
+    import subprocess
+    from types import SimpleNamespace
+    root, _, targets, tools, runtime = pi_media
+    config, schedule, _, _, request, descriptor = targets[0]
+    assert len(controller.media_inventory(root, tools)) == 15
+    controller.validate_descriptor(root, descriptor, request, config, runtime, tools)
+    base = Path(descriptor["base"])
+    writable = Path(descriptor["overlay"])
+    with pytest.raises((ValueError, PermissionError)):
+        if change == "policy":
+            path = root / "media-policy.json"
+            value = parse(path.read_bytes())
+            path.write_bytes(canonical({**value, "root": str(root.parent / "other")}))
+        elif change in {"schema", "escaped"}:
+            fields = {"schema": "s1-c-descriptor-v1"} if change == "schema" else {"overlay": str(root / "overlay.qcow2")}
+            forged = {**descriptor, **fields}
+            controller.validate_descriptor(root, forged, replace(request, descriptor=identity(forged)),
+                                           config, runtime, tools)
+        elif change == "symlink":
+            saved = writable.rename(root / "original")
+            writable.symlink_to(saved)
+        elif change == "link":
+            os.link(writable, Path(targets[1][-1]["overlay"]).with_name("input.iso"))
+        elif change == "fifo":
+            writable.unlink()
+            os.mkfifo(writable)
+        elif change == "owner":
+            owner = SimpleNamespace(st_uid=0, st_gid=0, st_mode=0o600)
+            controller.check_acl(owner, "\n".join(controller.acl_entries("overlay")), "overlay")
+        elif change == "default-acl":
+            subprocess.run(("/usr/bin/setfacl", "-m", f"d:u:{os.getuid()}:rwx", str(writable.parent)), check=True)
+        elif change == "external-data":
+            monkeypatch.setattr(controller, "backing", lambda *_: [
+                {"filename": str(base), "format": "qcow2",
+                 "format-specific": {"data": {"data-file": "/foreign/storage"}}}])
+            controller.exact_backing(tools, base)
+        elif change == "mount":
+            monkeypatch.setattr(controller, "_mountpoints", lambda: {str(base.parent)})
+        else:
+            (base.parent / "unknown").touch()
+        controller.media_inventory(root, tools)
+
+
+def test_PI01_pinned_platform_tools_and_policy_are_exact(pi_media, monkeypatch):
+    root, _, _, _, _ = pi_media
+    _, digest = controller.policy_record(root)
+    names = (*controller.TOOL_NAMES, *controller.ACL_TOOLS)
+    programs = {name: {"path": controller.ACL_TOOLS.get(name, f"/usr/bin/{name}"), "sha256": "a"*64} for name in names}
+    platform = {"schema": "s1-c-platform-v1", "tools": programs,
+                "versions": {"media_policy_sha256": digest, "qemu_emulator_sha256": "a"*64}}
+    monkeypatch.setattr(controller, "file_hash", lambda _: "a"*64)
+    assert set(controller.platform_spec(canonical(platform), digest)) == set(names)
+    with pytest.raises(PermissionError):
+        controller.platform_spec(canonical(platform), "b"*64)
+    with pytest.raises(PermissionError):
+        controller.platform_spec(canonical({**platform, "tools": {**programs, "getfacl":
+                                 {"path": "/tmp/getfacl", "sha256": "a"*64}}}), digest)
+    with pytest.raises(PermissionError):
+        controller.platform_spec(canonical({**platform, "versions":
+                                 {**platform["versions"], "qemu_emulator_sha256": "b"*64}}), digest)
+
+
+@pytest.mark.parametrize("role", list(controller.MEDIA_ROLES))
+def test_PI02_exact_acl_mask_owner_group_and_named_user(role):
+    from types import SimpleNamespace
+    mode, perm = controller.MEDIA_ROLES[role]
+    bits = {"--x": 0o010, "r--": 0o040, "rw-": 0o060}[perm]
+    info = SimpleNamespace(st_uid=1000, st_gid=1000, st_mode=mode)
+    rest = "\n".join(controller.acl_entries(role))
+    active = "\n".join(controller.acl_entries(role, active=True))
+    assert controller.check_acl(info, rest, role) == rest.splitlines()
+    info.st_mode |= bits
+    assert controller.check_acl(info, active, role, active=True) == active.splitlines()
+    variants = [active.replace("64055", "1001"), active.replace("group::---", "group::r--"),
+                active.replace(f"mask::{perm}", "mask::---"), active+"\nother::---",
+                active+"\ndefault:user:64055:rwx", active+"\ngroup:993:rw-"]
+    for raw in variants:
+        with pytest.raises(PermissionError):
+            controller.check_acl(info, raw, role, active=True)
+    info.st_gid = 993
+    with pytest.raises(PermissionError):
+        controller.check_acl(info, active, role, active=True)
+    if role not in {"root", "fold"}:
+        info.st_uid = 64055
+        controller.check_acl(info, active, role, active=True, live=True)
+        with pytest.raises(PermissionError):
+            controller.check_acl(info, active, role, active=True)
+
+
+def test_PI03_consume_burn_grants_pause_and_exact_immutable_media(pi_media):
+    root, records, targets, tools, _ = pi_media
+    descriptor = targets[0][-1]
+    package(tools.folder / "package", targets[0])
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        initialize(ledger, records)
+        tools.ledger = ledger
+        release = ledger.release_for(0)
+        with pytest.raises(PermissionError):
+            controller.grant_media(tools.folder, release.request.scope, descriptor, "a"*64, ledger, tools)
+        assert not tools.events
+        _, tools.consumed = begin(ledger)
+        config, schedule, *_ = targets[0]
+        _, iso = controller.attach(ledger, release, tools.consumed, descriptor, tools.folder, config, schedule, tools)
+        controller.launch(ledger, tools.consumed, descriptor, tools.folder, iso, tools)
+        assert ("vm", "resume", descriptor["uuid"]) in tools.events
+        granted = {path for verb, path, *rest in tools.events if verb == "acl"}
+        assert granted == set(controller._media_targets(descriptor).values())
+        controller.restore_media(tools.folder, tools.consumed.scope, descriptor, ledger, tools)
+        assert not controller.pending_media(root)
+
+
+@pytest.mark.parametrize("failure", ["partial", "create", "xml", "process", "interrupt-grant",
+                                     "interrupt-create", "revoke", "ambiguous"])
+def test_PI04_exact_quarantine_cleanup_and_no_resume_on_invalid_paused_state(pi_media, monkeypatch, failure):
+    root, records, targets, tools, _ = pi_media
+    target = targets[0]
+    descriptor = target[-1]
+    package(tools.folder / "package", target)
+    actual_attach = controller.attach
+    def track(ledger, release, consumed, *args):
+        tools.ledger, tools.consumed = ledger, consumed
+        return actual_attach(ledger, release, consumed, *args)
+    actual_restore = controller.restore_media
+    def track_restore(folder, scope, descriptor, ledger, *args, **kwargs):
+        tools.ledger = ledger
+        return actual_restore(folder, scope, descriptor, ledger, *args, **kwargs)
+    monkeypatch.setattr(controller, "restore_media", track_restore)
+    monkeypatch.setattr(controller, "attach", track)
+    monkeypatch.setattr(os, "umask", lambda _: None)
+    tools.failure = failure
+    if failure == "ambiguous":
+        # Bad XML forces cleanup, then the domain name resolves to a foreign UUID.
+        normal = tools.vm
+        def ambiguous(*args):
+            if args[0] == "dumpxml":
+                return b"<unexpected/>"
+            return normal(*args)
+        monkeypatch.setattr(tools, "vm", ambiguous)
+    import subprocess
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        initialize(ledger, records)
+        with pytest.raises((OSError, PermissionError, KeyboardInterrupt, subprocess.CalledProcessError)):
+            controller.consume(root, 0, ledger, tools, "synthetic-audit")
+        events = ledger._local(ledger._read(), target[4].scope)
+        assert [e["event"] for e in events][-1] == "quarantine"
+        with pytest.raises(PermissionError):
+            ledger.authorize(ledger.release_for(0))
+        with pytest.raises(PermissionError):
+            ledger.authorize(ledger.release_for(1))
+    commands = [event[1] for event in tools.events if event[0] == "vm"]
+    if failure != "revoke":
+        assert "resume" not in commands
+    if failure == "ambiguous":
+        assert "destroy" not in commands
+    if failure in {"xml", "process", "interrupt-create"}:
+        assert ("vm", "destroy", descriptor["uuid"]) in tools.events
+    pending = failure in {"revoke", "ambiguous", "partial"}
+    assert bool(controller.pending_media(root)) == pending
+    if pending:
+        for command in ("close", "prepare"):
+            argv = ["test", "--root", str(root), "--mode", "synthetic-audit", command]
+            if command == "prepare":
+                argv.append("0")
+            monkeypatch.setattr(sys, "argv", argv)
+            with pytest.raises((OSError, PermissionError)):
+                controller.main()
+        tools.failure = None  # reconcile permissions only; do not retry compute or boot
+        monkeypatch.setattr(sys, "argv", ["test", "--root", str(root), "--mode", "synthetic-audit", "close"])
+        controller.main()
+        assert not controller.pending_media(root)
+        assert sum(event[:2] == ("vm", "create") for event in tools.events) <= 1
+    assert controller.media_inventory(root, tools, exclude=0)
+    assert controller.file_hash(descriptor["base"]) == descriptor["base_hash"]
+
+
+def test_PI05_pending_acl_intent_prevents_a01_journal_only_close(pi_media, monkeypatch):
+    root, records, targets, tools, _ = pi_media
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        initialize(ledger, records)
+        ledger.abort_before_consume(0, records[0].fingerprint, targets[0][4].scope)
+        assert ledger.has_preconsume_abort()
+    write_private(tools.folder / controller.INTENT, canonical({"generated": "unresolved-intent"}))
+    monkeypatch.setattr(os, "umask", lambda _: None)
+    monkeypatch.setattr(sys, "argv", ["test", "--root", str(root), "--mode", "synthetic-audit", "close"])
+    with pytest.raises(PermissionError, match="exact recorded launch"):
+        controller.main()
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        assert all(e["event"] != "close" for e in ledger._read())
+    assert controller.pending_media(root) == [0]
+
+
+@pytest.mark.parametrize("dac", [True, False], ids=["default-dac", "omit-dac-require-pin"])
+def test_PI06_contract_q35_shape_and_exact_process_identity(pi_media, dac):
+    _, _, targets, _, _ = pi_media
+    descriptor = targets[0][-1]
+    controller.effective_domain(_contract_effective_xml(descriptor, dac=dac), descriptor)
+    controller.verify_process("Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993",
+                              f'libvirt-{descriptor["uuid"]} (enforce)',
+                              ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]],
+                              controller.EMULATOR, descriptor, {993})
+
+
+@pytest.mark.parametrize("mutation", [
+    "ps2-missing", "ps2-duplicate", "ps2-other-bus", "ps2-source", "ps2-attribute", "audio-alsa", "audio-duplicate",
+    "watchdog-none", "watchdog-child", "bad-index", "duplicate-index", "foreign-source", "extra-backing", "alias",
+    "address", "usb", "pci", "emulator", "boot", "mac-none", "image-profile", "operator-dac", "missing-readonly",
+    "interface", "graphics", "console", "channel", "filesystem", "hostdev", "extension", "shared-memory",
+])
+def test_PI07_closed_effective_xml_declines_unobserved_variants(pi_media, mutation):
+    from xml.etree import ElementTree as ET
+    descriptor = pi_media[2][0][-1]
+    root = ET.fromstring(_contract_effective_xml(descriptor))
+    devices = root.find("devices")
+    mouse = devices.find("input")
+    audio = devices.find("audio")
+    watchdog = devices.find("watchdog")
+    overlay = devices.find("disk")
+    source = overlay.find("source")
+    cases = {
+        "ps2-missing": lambda: devices.remove(mouse),
+        "ps2-duplicate": lambda: devices.append(deepcopy(mouse)),
+        "ps2-other-bus": lambda: mouse.set("bus", "usb"),
+        "ps2-source": lambda: ET.SubElement(mouse, "source", {"evdev": "/host/event"}),
+        "ps2-attribute": lambda: mouse.set("raw", "on"),
+        "audio-alsa": lambda: audio.set("type", "alsa"),
+        "audio-duplicate": lambda: devices.append(deepcopy(audio)),
+        "watchdog-none": lambda: watchdog.set("action", "none"),
+        "watchdog-child": lambda: ET.SubElement(watchdog, "backend"),
+        "bad-index": lambda: source.set("index", "01"),
+        "duplicate-index": lambda: source.set("index", "4"),
+        "foreign-source": lambda: source.set("file", "/foreign/input"),
+        "extra-backing": lambda: ET.SubElement(overlay.find("backingStore/backingStore"), "source"),
+        "alias": lambda: overlay.find("alias").set("name", "input0"),
+        "address": lambda: overlay.find("address").set("bus", "0x02"),
+        "usb": lambda: devices.find("controller").set("model", "qemu-xhci"),
+        "pci": lambda: ET.SubElement(devices, "controller", {"type": "pci", "index": "4"}),
+        "emulator": lambda: setattr(devices.find("emulator"), "text", "/tmp/qemu"),
+        "boot": lambda: root.find("os/boot").set("dev", "network"),
+        "mac-none": lambda: root.find("seclabel[@model='apparmor']").set("type", "none"),
+        "image-profile": lambda: setattr(root.find("seclabel[@model='apparmor']/imagelabel"), "text", "foreign"),
+        "operator-dac": lambda: setattr(root.find("seclabel[@model='dac']/label"), "text", "+1000:+1000"),
+        "missing-readonly": lambda: devices.findall("disk")[2].remove(devices.findall("disk")[2].find("readonly")),
+        "extension": lambda: ET.SubElement(root, "{http://libvirt.org/schemas/domain/qemu/1.0}commandline"),
+        "shared-memory": lambda: ET.SubElement(root, "memoryBacking"),
+    }
+    if mutation in cases:
+        cases[mutation]()
+    else:
+        ET.SubElement(devices, mutation)
+    with pytest.raises(PermissionError):
+        controller.effective_domain(ET.tostring(root), descriptor)
+
+
+@pytest.mark.parametrize("change", ["uid", "gid", "groups", "complain", "unconfined", "uuid"])
+def test_PI07_reject_wrong_actual_process_identity(pi_media, change):
+    descriptor = pi_media[2][0][-1]
+    status = "Uid: 64055 64055 64055 64055\nGid: 993 993 993 993\nGroups: 993"
+    profile = f'libvirt-{descriptor["uuid"]} (enforce)'
+    args = ["qemu", "-name", f'guest={descriptor["name"]}', "-uuid", descriptor["uuid"]]
+    if change == "uid":
+        status = status.replace("64055", "1000")
+    elif change == "gid":
+        status = status.replace("993", "1000")
+    elif change == "groups":
+        status += " 27 1000"
+    elif change == "complain":
+        profile = profile.replace("enforce", "complain")
+    elif change == "unconfined":
+        profile = "unconfined"
+    else:
+        args[-1] = "foreign"
+    with pytest.raises(PermissionError):
+        controller.verify_process(status, profile, args, controller.EMULATOR, descriptor, {993})
+
+
+@pytest.mark.parametrize("marker", ["host.sqlite", "host.claims", "fold0/input.iso", "fold1/sealed",
+                                    "fold2/media-acl-intent.json"])
+def test_PI08_migration_rejects_journal_or_uncertain_historical_media(pi_media, marker):
+    root = pi_media[0]
+    controller.migration_check(root)
+    (root / marker).touch()
+    with pytest.raises(PermissionError):
+        controller.migration_check(root)
+
+
+def test_PI08_new_identities_reject_old_registry_schedule_and_header(pi_media):
+    from thesis_lab.s1_scope import compile_schedule, load_schedule
+    root, records, targets, tools, runtime = pi_media
+    old_config, old_schedule, rows, ends, old_request, old_descriptor = targets[0]
+    config = replace(old_config, code="1"*64, runtime="2"*64)
+    schedule = compile_schedule(config, old_schedule.outer)
+    assert schedule.outer == old_schedule.outer
+    assert schedule.reserve == old_schedule.reserve
+    assert (config.fingerprint, schedule.fingerprint) != (old_config.fingerprint, old_schedule.fingerprint)
+    with pytest.raises(PermissionError):
+        load_schedule(config, canonical(old_schedule))
+    descriptor = {**old_descriptor, "code": config.code, "runtime": config.runtime,
+                  "config": config.fingerprint, "schedule": schedule.fingerprint}
+    request = replace(old_request, code=config.code, runtime=config.runtime,
+                      config=config.fingerprint, schedule=schedule.fingerprint, descriptor=identity(descriptor))
+    with pytest.raises(PermissionError):
+        controller.validate_descriptor(root, descriptor, old_request, config, runtime, tools)
+    controller.validate_descriptor(root, descriptor, request, config, runtime, tools)
+    old_package = package(root / "old-package", targets[0])
+    new_release = TrustedRelease(request, "a"*64, "b"*64, "c"*64)
+    with pytest.raises(PermissionError):
+        TrustedReserve.open(old_package, config, schedule, Consumed.for_release(new_release))
+    assert (old_package / "reserve.csv").read_bytes() == rows
+    assert (old_package / "endpoints.json").read_bytes() == ends
+    assert old_request.scope != request.scope
+    rebound = []
+    for _, prior_schedule, prior_rows, prior_ends, entry, prior_descriptor in targets:
+        new_schedule = compile_schedule(config, prior_schedule.outer)
+        new_descriptor = {**prior_descriptor, "code": config.code, "runtime": config.runtime,
+                          "config": config.fingerprint, "schedule": new_schedule.fingerprint}
+        new_request = replace(entry, code=config.code, runtime=config.runtime,
+                              config=config.fingerprint, schedule=new_schedule.fingerprint,
+                              descriptor=identity(new_descriptor))
+        rebound.append((config, new_schedule, prior_rows, prior_ends, new_request, new_descriptor))
+    rebound_records = records_for(rebound, records[1]["protocol"])
+    with TrustedLedger(root / "host.sqlite") as ledger:
+        with pytest.raises(PermissionError, match="approval target"):
+            ledger.precommit(rebound_records[0], records[1])
+        assert not ledger.path.exists()
+        ledger.precommit(*rebound_records)
+        assert ledger.release_for(0).request == request
