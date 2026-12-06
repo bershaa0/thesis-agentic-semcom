@@ -55,3 +55,39 @@ def test_s2_policy_rates_and_selected_threshold_propagate():
             assert adapters["edge_alarm"].edge_threshold == Fraction(3, 4)
             assert adapters["periodic"].period == 10
             assert all(p.settings.cap == 48 for p in adapters.values())
+
+
+def test_s2_strict_w_and_distinct_engine_support():
+    from types import SimpleNamespace
+    from thesis_lab.agent import Action, Observation
+    from thesis_lab.b1 import BranchRow, Grid, summarize_branch_rows
+    from thesis_lab.policies import FixedAge
+    from thesis_lab.scoring import Outcome
+
+    wait, warn = Action.WAIT, Action.WARN
+    grid = Grid((), (), (), (), ("A",), ((wait,), (wait, warn)))
+    state = Observation(risk=Fraction(1, 2), age=1, risk_change=None, balance=Fraction(40),
+                        feasible=frozenset((wait, warn)), profile="A", last_delivery="bootstrap")
+    ref = FixedAge(Fraction(3, 4), 5)
+    manifest = SimpleNamespace(fingerprint="generated-manifest",
+                               roles=SimpleNamespace(pred=(1, 2, 3, 4, 5), outer=SimpleNamespace(fold_id=0)))
+    losses = dict(zip(Outcome, (1, 0, 2, 4)))
+
+    def make(last_outcome, engine_count=5):
+        rows = [BranchRow(engine, cycle, state, wait,
+                          ((wait, Outcome.PREMATURE), (warn, last_outcome if engine == 5 else Outcome.TIMELY)),
+                          manifest.fingerprint, f"generated-{engine}")
+                for engine in range(1, engine_count+1) for cycle in (1, 2)]
+        return summarize_branch_rows(manifest, grid, rows, references={"A": ref},
+                                     profile_losses={"A": losses}, min_engines=5,
+                                     required_rows=[(row.engine, row.cycle, "A") for row in rows])
+
+    costs = {Action.WAIT: 0, Action.WARN: 8, Action.REQUEST: 24}
+    for worst in (Outcome.PREMATURE, Outcome.LATE):
+        family = make(worst)
+        assert all(item.average < 0 and not item.eligible for item in family.comparisons.values())
+        assert family.choose(state, rank_tolerance=0, costs=costs).status == "reference-no-improvement"
+    unsupported = make(Outcome.TIMELY, engine_count=4)
+    assert not unsupported.comparisons
+    assert unsupported.choose(state, rank_tolerance=0, costs=costs).status == "unsupported-reference-fallback"
+    assert make(Outcome.TIMELY).choose(state, rank_tolerance=0, costs=costs).action is warn

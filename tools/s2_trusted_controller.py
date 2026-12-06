@@ -5,8 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from run_s1_trusted import verify_runtime
-from run_s2_trusted import PACKAGE_FILES, UPSTREAM_META, inventory, local_runtime, read_upstream
+from run_s2_trusted import PACKAGE_FILES, UPSTREAM_META, inventory, local_runtime, read_upstream, verify_code_runtime
 import s1_trusted_controller as media
 from thesis_lab.s1_scope import canonical, identity, parse, regular_file, require_hash, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
@@ -25,7 +24,7 @@ def config(root):
     source = Path(__file__).resolve().parents[1]
     raw = regular_file(root, "runtime.json")
     runtime, settings = local_runtime(raw, source)
-    verify_runtime(runtime, source, regular_file(root, "source.sha256"))
+    verify_code_runtime(runtime, source, regular_file(root, "source.sha256"))
     return sha(raw), runtime, settings
 
 

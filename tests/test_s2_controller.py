@@ -116,3 +116,9 @@ def test_s2_pred_worker_and_readonly_harvest_match_without_refit(tmp_path, monke
             lambda files: rebuild_predictor_evidence(request, settings, plan, rows, endpoints, files))
         assert set(manifest["artifacts"]) == set(PRED_FILES)
         assert (tmp_path/"sealed/sealed.json").is_file()
+
+
+def test_s2_runtime_refuses_partial_source_manifest():
+    from run_s2_trusted import verify_code_runtime
+    with pytest.raises(PermissionError, match="43-member"):
+        verify_code_runtime({}, ROOT, b"0000  tools/run_s2_trusted.py\n")

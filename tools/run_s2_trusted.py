@@ -30,6 +30,25 @@ def local_runtime(raw, source):
     return local, settings
 
 
+def verify_code_runtime(local, source, manifest):
+    expected = {
+        "pyproject.toml", "configs/s1_prospective_settings.json", "configs/s2_prospective_settings.json",
+        "handoffs/CDX_phase_2_correction_constraints.txt", "tools/run_s1_pilot.py", "tools/run_s1_trusted.py",
+        "tools/s1_controller.py", "tools/s1_trusted_controller.py", "tools/run_s2_trusted.py",
+        "tools/s2_trusted_controller.py",
+        *(f"operational/s1/architecture_c/{name}" for name in
+          ("README.md", "build_guest_base.sh", "domain.xml", "s1-trusted.service")),
+        *(f"operational/s2/architecture_c/{name}" for name in
+          ("README.md", "build_guest_base.sh", "s2-trusted.service")),
+        *(str(path.relative_to(source)) for path in (source/"src/thesis_lab").glob("*.py")),
+    }
+    names = [entry.split("  ", 1)[1] for entry in manifest.decode().splitlines()]
+    if len(expected) != 43 or len(names) != 43 or set(names) != expected:
+        raise PermissionError("incomplete or foreign 43-member S2 source manifest")
+    shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
+    shared["verify_runtime"](local, source, manifest)
+
+
 def inventory(root, files):
     if not root.is_dir() or root.resolve() != root or {p.name for p in root.iterdir()} != set(files):
         raise PermissionError("unexpected stage-local file inventory")
@@ -80,8 +99,7 @@ def main():
         raise PermissionError("mounted output does not retain the approved worker ownership")
     raw = regular_file(INSTALL, "runtime.json")
     local, settings = local_runtime(raw, INSTALL/"source")
-    shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
-    shared["verify_runtime"](local, INSTALL/"source", regular_file(INSTALL, "source.sha256"))
+    verify_code_runtime(local, INSTALL/"source", regular_file(INSTALL, "source.sha256"))
     work(INPUT, OUTPUT, settings, local["code"], sha(raw))
 
 
