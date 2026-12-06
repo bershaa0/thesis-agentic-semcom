@@ -1,4 +1,5 @@
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -24,9 +25,10 @@ def test_s2_selected_families_once_and_deterministic_freeze(fitted):
     assert all(1001 <= row["engine"] <= 1040 for scope in branches for row in scope["branches"])
     frozen = parse(files["frozen-fold.json"])
     assert "frozen-fold.json" not in frozen["artifacts"] and len(frozen["artifacts"]) == 9
-    assert verify_tune_outputs(files, *args) == files
+    other_world = replace(request, prerequisite="a"*64, upstream_manifest="b"*64)
+    assert verify_tune_outputs(files, other_world, *args[1:]) == files
     with pytest.raises(ValueError, match="reconstruction"):
-        verify_tune_outputs({**files, "policy-config.json": b"{}"}, *args)
+        verify_tune_outputs({name: raw for name, raw in files.items() if name != "policy-config.json"}, *args)
     output = os.environ.get("S2_MEASUREMENT_DIR")
     if output:
         evidence = Path(output)

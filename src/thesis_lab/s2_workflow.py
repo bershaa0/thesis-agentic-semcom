@@ -121,6 +121,16 @@ def reporting_registry(plan, settings, selected):
             "protected_plan": plan.protected_plan, "optional_intervals": False}
 
 
+def _local_tune_identity(request):
+    """Use only the fold-local scientific inputs, without aggregate release evidence."""
+    return identity({
+        "fold": request.fold, "stage": request.stage, "role": request.role,
+        "mode": request.mode, "manifest": request.a1b_manifest, "data": request.data,
+        "plan": request.plan, "settings": request.config, "code": request.code,
+        "runtime": request.runtime,
+    })
+
+
 def build_tune_outputs(request, settings, plan, rows, endpoints, pred_request, pred_plan, pred_files):
     plan.verify(request, settings)
     if (request.role != "tune" or pred_request.role != "pred" or set(pred_files) != set(PRED_FILES)
@@ -143,8 +153,8 @@ def build_tune_outputs(request, settings, plan, rows, endpoints, pred_request, p
                              "keys": [[engine, int(cycle)] for cycle in local.index],
                              "risks": [parse(canonical(Fraction(float(x)))) for x in local]})
     tune_plan = {"schema": "s2-c-tune-plan-v1", "fold": request.fold, "data": request.data,
-                 "engines": expected, "source": request.scope, "local_plan": request.plan,
-                 "model": sha(pred_files["full-model.json"]), "upstream_manifest": request.upstream_manifest,
+                 "engines": expected, "source": _local_tune_identity(request), "local_plan": request.plan,
+                 "model": sha(pred_files["full-model.json"]), "upstream": identity(artifact_index(pred_files)),
                  "oof": sha(pred_files["oof-replay.json"]), "settings": settings.fingerprint,
                  "profiles": settings.s2["profiles"], "sender": settings.s1["sender"],
                  "codec": settings.s1["codec"], "budget": settings.s2["budget"], "rules": settings.s2["tuning"]}
@@ -166,7 +176,7 @@ def build_tune_outputs(request, settings, plan, rows, endpoints, pred_request, p
         config, reporting_registry(plan, settings, selection),
     ])))
     output["frozen-fold.json"] = canonical({"schema": "s2-c-frozen-fold-v1", "fold": request.fold,
-        "scope": request.scope, "upstream_manifest": request.upstream_manifest, "upstream": artifact_index(pred_files),
+        "local_release": _local_tune_identity(request), "upstream": artifact_index(pred_files),
         "data": request.data, "selection": identity(selection), "config": identity(config),
         "protected_plan": plan.protected_plan, "code": request.code, "runtime": request.runtime,
         "artifacts": artifact_index(output)})
