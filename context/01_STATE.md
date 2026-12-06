@@ -9,7 +9,9 @@ Updated: 2026-12-06
 - [Final ENG acceptance](https://github.com/bershaa0/thesis-agentic-semcom/blob/77838f8fcd98c120c6bb1b76038fffa8b8f334cb/handoffs/ENG_S1_architecture_C_final_operational_acceptance.md): 184/184 software, P1–P3, G1–G4, T1–T3 PASS. Trusted-operator limitations retained; failed-media historical equality operator-supported.
 - Production base SHA256 `128ba6361153c84f0ddbd44e7a9a2af9092a531d55de3ca048e109690f7c632b`; all generated batches terminal, preserve.
 
-**Next:** RES confirms approved S1 protocol, ID-only custody and release boundaries; drafts methods/limitations and empty tables. ENG reviews empirical preparation contract in parallel; reconcile once before researcher decision. No code change/rerun indicated.
+**Completed preparation:** RES `18e1b2a7e6aa8dc3505baf1194243e52b8659090` (scientific protocol PASS; methods/limitations and empty tables published); ENG `ca50266f1e0c4b8b3f450d939d5919f0e687eefa` (documentary compatibility PASS). No new scientific setting, code change or rerun indicated.
+
+**Next:** PLANNER/researcher establish exact lawful ID-only manifest source/path/provenance, named custodian/operator and independent reviewer, institutional acceptance and prior-access disclosure. Decision A only after exact source/protocol authorization; Decision B separately binds verified schedules and reserve extraction (mixed traversal explicitly approved if needed); Decision C exact reviewed empirical registry and execution. Proposed fresh root `/home/iot/thesis-s1-c-empirical` and sibling `-media` require path approval. No data read, allocation or execution yet.
 
 **Pending approvals:** exact ID-only source/protocol; separate mixed-source extraction if required; exact empirical registry/target and reserve-only release; independent binding/custody review; researcher execution decision. B2 UNVERIFIED; empirical readiness INCONCLUSIVE; PREREG UNLOCKED; Phase 3B NOT AUTHORIZED.
 
