@@ -1,7 +1,7 @@
 # STATE — live project status
 Updated: 2026-12-06
 
-**Active:** Decision B operator and separate RES/ENG reviews PASS under trusted-operator assumptions; researcher B closure and exact Decision C execution authorization next. No empirical execution authorized.
+**Active:** Decision B formally closed by researcher. Decision C exact authorization validated; empirical S1 job `job_745ae3861d97` submitted and running. Terminal result not yet received.
 
 **Accepted pins:** normative `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`; S1 settings `5c3c0111bc9f7f826cff660151eba4dcbbce5622`; C contract `482041d90626901b144511373e28f9c4d6dc068f`; production `9203be771fcfbb067b578882e0aa7be88ae0018d`; final operational acceptance `77838f8fcd98c120c6bb1b76038fffa8b8f334cb` (184/184, P1–P3, G1–G4, T1–T3 PASS). Specialist branches not merged into main.
 
@@ -13,6 +13,8 @@ Study `empirical-s1-20261206-89e1567fa446`; target `a09633318816843f86b0a281dc51
 
 **Reviews:** RES `e58d0b9dc7edc994934aa942151821f127661f86` scientific custody PASS; ENG `6986a6dafd284673cbbaac1453775b800cc14930` empirical binding PASS, canonical reviewer `handoffs/artifacts/ENG_S1_empirical_reviewer.json` blob `82e4d263d8a377d9dbee050523a1a0b035cba8d2`. Separate role-specific verification identifiers reported. Source-to-package equality operator-attested; local package integrity and structure independently checked; no stronger source operation required by reviewers under trusted operator. Documentary parser exception in ENG disclosed and corrected; no remaining mismatch reported.
 
-**Next:** Researcher closes B and explicitly approves C against exact prepared study/target/registry/protocol and canonical reviewer. PLANNER verifies exact records, creates researcher approval, precommits once, executes fixed fold order with terminal stop/closure and embargo, captures evidence for separate ENG/RES terminal reviews. No qualification rerun or additional source traversal. B2 UNVERIFIED, empirical readiness INCONCLUSIVE, PREREG UNLOCKED, D-013 dormant, Phase 3B NOT AUTHORIZED.
+**Decision C:** Researcher accepted RES/ENG B publications and their limitations, authorized exact study/target/registry/protocol and five fixed reserve-only scopes. Canonical reviewer SHA256 `4056c94b0bb49912f444fd2036aa7f8fb98bc9f90bb702539b5a44dcf8cf0e17`; researcher `2cd874930e7b0d36ceb78ddf5e9372069438bf00a157f71c2259ba6dcefc4573`; approval bundle `85fef6363191f551853c13356cf0a463a454f59d1be98e3bcc9ad2b3610eeebe`. All five bindings validated before submission. First launch request rejected by timeout validation before execution; corrected background submission `job_745ae3861d97` running. No terminal execution claims yet.
+
+**Next:** Retrieve existing job result, verify terminal ledger/evidence and preservation without retry or premature scientific inspection; prepare separate ENG and RES terminal reviews. No qualification rerun, additional source traversal or scope reuse. B2 UNVERIFIED, empirical readiness INCONCLUSIVE, PREREG UNLOCKED, D-013 dormant, Phase 3B NOT AUTHORIZED.
 
 **Workflow:** `d0d655f0ee172b10e4d097da5dad0a06aed974ac`; trial completed, continued by researcher; role-specific assignments. Historical ROADMAP.md table outdated; use exact live pins.
