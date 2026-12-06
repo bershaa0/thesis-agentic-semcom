@@ -1,26 +1,16 @@
-# STATE (keep under ~400 tokens; rewrite, don't append. Updated at every handoff)
-Updated: 2026-11-30
+# STATE — live project status
+Updated: 2026-12-06
 
-**Current phase:** 1 - FD001 loader, engine-level split, first-warning scorer, cycle-count sanity check
-**Branch:** main
+**Active:** S1 scientific release/custody preparation only. Operational qualification accepted by researcher; no protected access or empirical execution authorized.
 
-## Phase checklist
-- [x] Workspace scaffold; scoring.py, messages.py (ledger+bucket), stats.py, splits + tests (8 previously reported; not rerun here)
-- [x] Supervisor clarified Agentic AI means autonomous multi-agent systems; LLM planner not required
-- [x] Multi-agent system specification v0.1 committed
-- [x] [RES] Agent Decision Models v0.1 drafted and handed off to [ENG] for feasibility review
-- [ ] [ENG] review and implementation contract
-- [ ] Researcher approval of mathematical model and proposed decisions
-- [ ] [CDX] implementation after approval
-- [ ] Phase 1: load FD001, verify 100 engines, cycle-count sanity check
-- [ ] Phase 2: frozen predictor + full-reporting reference
-- [ ] Phases 3-6: baselines, agents, preregistered comparisons, analysis and writing
+**Accepted pins (branch-specific, not merged into main):**
+- Normative v0.3.0: `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`; S1 settings: `5c3c0111bc9f7f826cff660151eba4dcbbce5622`.
+- Architecture C contract: `482041d90626901b144511373e28f9c4d6dc068f`; production: `9203be771fcfbb067b578882e0aa7be88ae0018d`.
+- [Final ENG acceptance](https://github.com/bershaa0/thesis-agentic-semcom/blob/77838f8fcd98c120c6bb1b76038fffa8b8f334cb/handoffs/ENG_S1_architecture_C_final_operational_acceptance.md): 184/184 software, P1–P3, G1–G4, T1–T3 PASS. Trusted-operator limitations retained; failed-media historical equality operator-supported.
+- Production base SHA256 `128ba6361153c84f0ddbd44e7a9a2af9092a531d55de3ca048e109690f7c632b`; all generated batches terminal, preserve.
 
-## Open questions
-- Decision-value estimator, loss weights, urgency profiles and sender thresholds.
-- Packet sizes, budget grid, burst cap, initial bucket and refill/event ordering.
-- Alarm semantics and failure-cycle decision ordering.
-- PREREG.md remains unlocked; no final held-out experiments authorised.
+**Next:** RES confirms approved S1 protocol, ID-only custody and release boundaries; drafts methods/limitations and empty tables. ENG reviews empirical preparation contract in parallel; reconcile once before researcher decision. No code change/rerun indicated.
 
-## Next action
-[ENG] review proposal/agent_decision_models_v0.1.md and return feasibility findings plus implementation contract. No code changes until researcher approval.
+**Pending approvals:** exact ID-only source/protocol; separate mixed-source extraction if required; exact empirical registry/target and reserve-only release; independent binding/custody review; researcher execution decision. B2 UNVERIFIED; empirical readiness INCONCLUSIVE; PREREG UNLOCKED; Phase 3B NOT AUTHORIZED.
+
+**Workflow:** [guidance](https://github.com/bershaa0/thesis-agentic-semcom/blob/d0d655f0ee172b10e4d097da5dad0a06aed974ac/context/THESIS_WORKFLOW_GUIDANCE.md); two-handoff trial complete, 0 missing-evidence requests/reopened gates/unrelated reruns; authenticated turnaround unavailable. Researcher directs continued application. ROADMAP.md historical phase table predates accepted branch evidence; use exact pins above for active milestone.
