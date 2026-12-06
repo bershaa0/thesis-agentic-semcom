@@ -1,7 +1,7 @@
 # STATE — live project status
 Updated: 2026-12-06
 
-**Active:** Researcher accepted ENG S2 FAIL/HOLD and authorized one bounded CDX F01–F04 correction round; generated software only. Physical qualification and empirical releases remain unauthorized.
+**Active:** CDX F01–F04 bounded correction published; corrected 59/59 generated S2 nodes reported PASS. Independent ENG affected re-verification next. Software acceptance remains HOLD; physical qualification and empirical releases unauthorized.
 
 **Accepted pins:** normative `09f81a6b2ad320ec99b3a8c07246a579554eb4c7`; S1 settings `5c3c0111bc9f7f826cff660151eba4dcbbce5622`; C contract `482041d90626901b144511373e28f9c4d6dc068f`; production `9203be771fcfbb067b578882e0aa7be88ae0018d`; final operational acceptance `77838f8fcd98c120c6bb1b76038fffa8b8f334cb` (184/184, P1–P3, G1–G4, T1–T3 PASS). Specialist branches not merged into main.
 
@@ -35,6 +35,8 @@ Study `empirical-s1-20261206-89e1567fa446`; target `a09633318816843f86b0a281dc51
 
 **Correction authority (2026-12-06):** Researcher explicitly accepted ENG `9cb387ea743c78104bead640b5cd40052caed011` FAIL/HOLD and authorized one consolidated correction on `cdx/s2-bounded-implementation`, F01–F04 plus exact ENG targeted regression/integration checks, within original §8 allowlist. Preserve methodology, settings, A1b, accepted scientific components and history. No actual private A1b access or empirical/physical operation.
 
-**Next:** CDX correct F01–F04 from publication `de0af494f94a73665fbe117d77757d0152b16ac5`; update existing consolidated report, verify committed source, rerun affected 32 S2 nodes and new cases, retain unaffected 16 legacy passes unless shared paths affected. Independent ENG affected re-verification before separate generated physical qualification authority. No private actual A1b access, empirical fitting, tuning, additional protected data access, host changes, shift/test access, PREREG lock or Phase 3B. D-013 dormant; B2 UNVERIFIED; final readiness INCONCLUSIVE. PREREG lock precedes authorized shift opening.
+**CDX correction delivery:** implementation `68d7372efc655c523342913d993a1047ade3fc1d`, publication `223d3a6907c5838547a83e24d8613129535733ac`, existing report `handoffs/CDX_S2_implementation_report.md` blob `23e216672137562c08e59ae37cd64a3924a7759a`. PLANNER verified exact predecessor and nine changed paths (eight approved S2 implementation/test files plus report), no shared S1 changes. CDX reports original six failures reproduced, E01–E06 corrected, 59/59 corrected S2 nodes (32 original +27 new), zero protected attempts, combined mocked two-world PRED/TUNE integration byte-identical local ten files, no tune/reconstruction fitting or raw pred reopening; intentional post-selection failure quarantined, retry denied. Generated TUNE output 19052116 bytes; guest-source manifest SHA256 `8afa686a5a1556e8fea4ab19470f75a1f68d253df6828a430c241a07f3b87164`. Retain independent 16 legacy passes, not rerun. Earlier superseded-pin checks excluded. No physical deployment.
+
+**Next:** ENG independently verify corrected exact pin, F01–F04 and 59 corrected S2 nodes including combined integration; retain unaffected legacy/qualification evidence. If PASS, provide minimum exact generated physical qualification procedure, separately authorized. No private actual A1b access, empirical fitting, tuning, additional protected data access, host changes, shift/test access, PREREG lock or Phase 3B. D-013 dormant; B2 UNVERIFIED; final readiness INCONCLUSIVE. PREREG lock precedes authorized shift opening.
 
 **Workflow:** `d0d655f0ee172b10e4d097da5dad0a06aed974ac`; trial completed, continued by researcher; role-specific assignments. Historical ROADMAP.md table outdated; use exact live pins.
