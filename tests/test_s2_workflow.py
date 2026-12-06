@@ -75,3 +75,39 @@ def test_s2_selected_families_once_and_deterministic_freeze(fitted, tmp_path):
             "input_bytes": sum(item.stat().st_size for item in input_dir.rglob("*") if item.is_file())}))
         for name, blob in {**pred_files, **files}.items():
             (evidence/name).write_bytes(blob)
+
+
+def test_F04_reporting_required_metrics_and_cohorts():
+    from fractions import Fraction
+    from thesis_lab.s0_diagnostics import distribution_pair
+    from thesis_lab.s1_scope import rational
+    from thesis_lab.s2_workflow import REPORT_FIELDS, reporting_registry
+
+    _, settings, plan, *_ = stage_fixture("tune", upstream="9"*64)
+    selected = {"thresholds": {name: setting["thresholds"][1] for name, setting in settings.s2["profiles"].items()}}
+    report = reporting_registry(plan, settings, selected)
+    assert report["schema"] == "s2-c-reporting-registry-v2"
+    assert report["selection"] == identity(selected)
+    assert report["compound_metrics"] == REPORT_FIELDS
+    assert {key["metric"] for key in report["keys"]} >= set(REPORT_FIELDS)
+    assert len({identity(key) for key in report["keys"]}) == len(report["keys"])
+    for role in ("shift", "test"):
+        assert report["cohorts"][role] == {"size": 20, "plan": plan.protected_plan,
+                                          "keys": "deferred-until-authorized-release"}
+    assert report["cohorts"]["pred"]["engines"] == sorted(plan.predictor)
+    assert report["applicability"]["A1c"]["folds_required"] == 5
+    assert report["applicability"]["requests"]["denominator"] == "all-completed-transactions"
+    assert report["applicability"]["availability"]["zero_required_decisions"] == "structural-stop"
+    assert set(report["compound_metrics"]["lookup-status"][:-1]) == {
+        "exact-deviation", "pooled-deviation", "reference-no-improvement",
+        "unsupported-reference-fallback", "no-feasible-deviation",
+    }
+    for entry in report["threshold_bindings"]:
+        threshold = rational(entry["threshold"])
+        expected = Fraction(3, 4) if entry["policy"] == "edge_alarm" else rational(selected["thresholds"][entry["profile"]])
+        assert threshold == expected
+        assert entry["streams"] == ["p_full", "p_cf"]
+        assert entry["rates"] == ([1600] if entry["policy"] == "full" else [80, 160, 320])
+        full, cf = {(101, 1): threshold}, {(101, 1): threshold-Fraction(1, 16)}
+        measured = distribution_pair(full, cf, (threshold,))
+        assert measured["threshold_counts"] == ((threshold, 1, 0, 1),)

@@ -12,7 +12,7 @@ from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, rebuild_predictor_evidence, verify_oof
 from thesis_lab.s2_scope import FoldPlan, PRODUCTION, load_local_payload
 from thesis_lab.s2_trusted import (
-    CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
+    CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission, namespace,
 )
 from thesis_lab.s2_workflow import verify_tune_outputs
 
@@ -28,14 +28,19 @@ def config(root):
     return sha(raw), runtime, settings
 
 
-def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings):
-    from thesis_lab.s2_scope import STAGES, MODE_SOURCE
-    folder, paths = media.media_paths(root, fold)
-    spec = exact_fields(parse(regular_file(folder, "prepare.json")), media.SPEC)
+def _prepare_spec(control, root, fold, stage, mode):
+    _, expected = namespace(control, stage, mode, root)
+    spec = exact_fields(parse(regular_file(expected/f"fold{fold}", "prepare.json")), media.SPEC)
     if (spec["schema"] != SCHEMA or type(spec["fold"]) is not int or spec["fold"] != fold
-            or spec["mode"] not in MODE_SOURCE
-            or spec["mode"] == "empirical-development" and root != ROOTS[stage]):
+            or spec["mode"] != mode):
         raise PermissionError("wrong stage preparation scope")
+    return spec
+
+
+def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings, *, control, mode):
+    from thesis_lab.s2_scope import STAGES
+    spec = _prepare_spec(control, root, fold, stage, mode)
+    folder, paths = media.media_paths(root, fold)
     # Use the same typed resource and identity ceilings as the qualified S1 recipe.
     media.check_spec({**spec, "schema": "s1-c-descriptor-v2",
                       "mode": "synthetic-audit" if spec["mode"] == "synthetic-audit" else "empirical-pilot"})
@@ -241,14 +246,14 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--control", type=Path, required=True)
+    parser.add_argument("--control", required=True)
     parser.add_argument("--stage", choices=tuple(ROOTS), required=True)
     actions = parser.add_subparsers(dest="action", required=True)
     for name in ("precommit", "close"):
         actions.add_parser(name)
     prepare = actions.add_parser("prepare")
     prepare.add_argument("fold", type=int, choices=range(5))
-    prepare.add_argument("--root", type=Path, required=True)
+    prepare.add_argument("--root", required=True)
     for name in ("execute", "abort"):
         sub = actions.add_parser(name)
         sub.add_argument("fold", type=int, choices=range(5))
@@ -256,25 +261,28 @@ def main():
             sub.add_argument("registry_sha256", type=require_hash)
             sub.add_argument("scope_sha256", type=require_hash)
     args = parser.parse_args()
-    control = args.control
-    os.umask(0o077)
-    with StageLedger(control, args.stage) as ledger:
-        if args.action == "prepare":
-            if ledger.path.exists() or ledger.claims.exists() or media.pending_media(args.root):
-                raise PermissionError("stage media preparation must precede an exact precommit")
-            generated = control.with_name(control.name + ("-pred" if args.stage == "S2-PRED" else "-tune"))
-            if args.root not in (ROOTS[args.stage], generated):
-                raise PermissionError("unapproved stage preparation root")
-            tools, _ = media.pinned_tools(args.root)
-            runtime_hash, runtime, settings = config(args.root)
-            prepare_descriptor(args.root, args.fold, args.stage, tools, runtime_hash, runtime, settings)
-            return
+    mode = "empirical-development" if args.control == str(CONTROL) else "synthetic-audit"
+    control, root = namespace(control=args.control, stage=args.stage, mode=mode,
+                              root=args.root if args.action == "prepare" else None)
+    if args.action == "prepare":
+        _prepare_spec(control, root, args.fold, args.stage, mode)
+    else:
         records = control/("pred" if args.stage == "S2-PRED" else "tune")
         registry = Registry.from_mapping(parse(regular_file(records, "registry.json")))
         evidence = parse(regular_file(records, "approvals.json"))
-        if registry.stage != args.stage:
-            raise PermissionError("wrong exact stage registry")
-        root = _roots(control, registry, evidence)
+        if (registry.stage, registry.mode) != (args.stage, mode):
+            raise PermissionError("wrong exact stage registry or namespace mode")
+        _roots(control, registry, evidence)
+    os.umask(0o077)
+    with StageLedger(control, args.stage, mode=mode) as ledger:
+        if args.action == "prepare":
+            if ledger.path.exists() or ledger.claims.exists() or media.pending_media(root):
+                raise PermissionError("stage media preparation must precede an exact precommit")
+            tools, _ = media.pinned_tools(root)
+            runtime_hash, runtime, settings = config(root)
+            prepare_descriptor(root, args.fold, args.stage, tools, runtime_hash, runtime, settings,
+                               control=control, mode=mode)
+            return
         if args.action != "precommit":
             ledger.verify_precommit(registry, evidence)
         pending = media.pending_media(root)

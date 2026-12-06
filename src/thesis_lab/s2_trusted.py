@@ -16,6 +16,44 @@ ROOTS = {"S2-PRED": Path("/home/iot/thesis-s2-c-pred"), "S2-TUNE": Path("/home/i
 INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES}
 
 
+def _canonical_path(raw):
+    path = Path(raw)
+    if not path.is_absolute() or path == path.parent or ".." in path.parts or str(path) != os.fspath(raw):
+        raise PermissionError("S2 requires an absolute canonical namespace")
+    return path
+
+
+def namespace(control, stage, mode, root=None):
+    """Check all paired namespaces before a lock or media can be created."""
+    if stage not in STAGES or mode not in {"synthetic-audit", "empirical-development"}:
+        raise PermissionError("wrong S2 stage or namespace mode")
+    control = _canonical_path(control)
+    empirical = mode == "empirical-development"
+    roots = ROOTS if empirical else {
+        key: control.with_name(control.name + "-" + role) for key, (role, _) in STAGES.items()
+    }
+    expected = roots[stage]
+    if empirical and control != CONTROL or root is not None and _canonical_path(root) != expected:
+        raise PermissionError("control, stage and role root do not match")
+    spaces = (control, *roots.values(), *(p.with_name(p.name + "-media") for p in roots.values()))
+    if not empirical:
+        reserved = (CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
+                    CONTROL.with_name(CONTROL.name+"-media"),
+                    *(Path("/home/iot")/name for name in ("thesis-s1-c", "thesis-s1-c-media",
+                                                         "thesis-s1-c-empirical", "thesis-s1-c-empirical-media")))
+        if (any(p.is_relative_to(r) or r.is_relative_to(p) for p in spaces for r in reserved)
+                or any(part.endswith(("-pred", "-tune", "-media")) for part in control.parts)):
+            raise PermissionError("generated custody overlaps a reserved or stage namespace")
+    if any(path.resolve() != path for path in spaces):
+        raise PermissionError("S2 control, stage and media paths must not be aliases")
+    return control, expected
+
+
+def _distinct_names(first, second):
+    return (all(type(name) is str and name.strip() for name in (first, second))
+            and first.strip().casefold() != second.strip().casefold())
+
+
 @dataclass(frozen=True)
 class Registry:
     study: str
@@ -58,21 +96,17 @@ def approvals(registry, evidence, control):
     exact_fields(reviewer, "schema role name status registry target protocol reference")
     exact_fields(researcher, "schema role name status registry target protocol reviewer reference")
     req = registry.requests[0]
-    control = Path(control)
-    if req.mode == "empirical-development":
-        if control != CONTROL or target["root"] != str(ROOTS[req.stage]):
-            raise PermissionError("empirical stage paths differ from approved singleton control roots")
-    else:
-        generated_root = control.with_name(control.name + ("-pred" if req.role == "pred" else "-tune"))
-        if target["root"] != str(generated_root):
-            raise PermissionError("generated stage root is not the bound private sibling")
+    if type(target["root"]) is not str:
+        raise PermissionError("stage target must declare its exact root")
+    control, _ = namespace(control, req.stage, req.mode, target["root"])
     if (identity(target) != registry.target or identity(protocol) != registry.protocol
             or target["control"] != str(control)
             or (target["schema"], target["stage"], target["mode"], target["code"], target["runtime"], target["config"])
             != ("s2-c-target-v1", req.stage, req.mode, req.code, req.runtime, req.config)
             or any((r.code, r.runtime, r.config) != (req.code, req.runtime, req.config) for r in registry.requests)
             or (protocol["schema"], protocol["study"], protocol["stage"], protocol["mode"])
-            != ("s2-c-protocol-v1", req.study, req.stage, req.mode)):
+            != ("s2-c-protocol-v1", req.study, req.stage, req.mode)
+            or type(protocol["reference"]) is not str or not protocol["reference"].strip()):
         raise PermissionError("stage target, protocol or runtime is not the exact approved projection")
     require_hash(target["platform"])
     for record, role, status, schema in (
@@ -83,7 +117,7 @@ def approvals(registry, evidence, control):
              record["protocol"]) != (schema, role, status, registry.fingerprint, registry.target, registry.protocol)
                 or any(type(record[k]) is not str or not record[k].strip() for k in ("name", "reference"))):
             raise PermissionError("exact named stage-specific review and researcher approval required")
-    if reviewer["name"] == researcher["name"] or researcher["reviewer"] != identity(reviewer):
+    if not _distinct_names(reviewer["name"], researcher["name"]) or researcher["reviewer"] != identity(reviewer):
         raise PermissionError("researcher decision must follow a distinct exact review")
     return identity(reviewer), identity(researcher)
 
@@ -166,11 +200,10 @@ def verify_upstream(request, pred, consumed, seal, files):
 class StageLedger(TrustedLedger):
     """Reuse the accepted SQLite hash chain, locking and terminal disposition."""
 
-    def __init__(self, control, stage):
-        if stage not in STAGES:
-            raise PermissionError("unknown S2 stage")
+    def __init__(self, control, stage, *, mode="synthetic-audit"):
+        self.control, _ = namespace(control, stage, mode)
         self.stage = stage
-        self.control = Path(control)
+        self.mode = mode
         super().__init__(self.control/("pred.sqlite" if stage == "S2-PRED" else "tune.sqlite"))
         self.lock_path = self.control/"s2.lock"
 
@@ -184,7 +217,7 @@ class StageLedger(TrustedLedger):
         events = self._read()
         registry = self._registry(events)
         approvals(registry, events[0]["evidence"], self.control)
-        if registry.stage != self.stage or parse(regular_file(self.claims, "registry")) != registry.fingerprint:
+        if (registry.stage, registry.mode) != (self.stage, self.mode) or parse(regular_file(self.claims, "registry")) != registry.fingerprint:
             raise PermissionError("mismatched stage claim journal")
         local = {request.scope for request in registry.requests}
         marked = {path.name for path in self.claims.iterdir()} - {"registry"}
@@ -200,7 +233,7 @@ class StageLedger(TrustedLedger):
 
     def precommit(self, registry, evidence, *, verify_parent):
         self._need_lock()
-        if type(registry) is not Registry or registry.stage != self.stage:
+        if type(registry) is not Registry or (registry.stage, registry.mode) != (self.stage, self.mode):
             raise PermissionError("wrong stage registry")
         approvals(registry, evidence, self.control)
         verify_parent(registry)
@@ -386,8 +419,9 @@ def historical_admission(root, confirmation_root, terminal_path, s1_settings):
             raise PermissionError("historical event, claim, result or seal divergence")
         cfg = PilotConfig(request.mode, request.code, request.runtime, s1_settings)
         schedule = load_schedule(cfg, private_bytes(folder/"schedule.json"))
-        manifest = historical_fold(private_bytes(confirmation_root/f"fold{fold}.json"),
-                                   pins, fold, schedule, request, result, raw_seal)
+        manifest = historical_fold(private_bytes(confirmation_root/f"fold{fold}-manifest.json"),
+                                   pins, fold, schedule, request, result, raw_seal,
+                                   private_bytes(root/"custody"/f"fold{fold}-membership.json"))
         accepted.append((request, manifest))
         summary.append({"fold": fold, "status": "SEALED", "manifest": identity(seal)})
     if len(events) != 27 or events[-1]["summary"] != summary:
@@ -398,31 +432,53 @@ def historical_admission(root, confirmation_root, terminal_path, s1_settings):
 def accepted_pred_closure(control, record, tune_registry):
     """Accept only a separate exact all-five independent decision over the real PRED close."""
     exact_fields(record, "schema reviewer res status confirmation registry journal seals")
-    events, journal = closed_events(Path(control)/"pred.sqlite")
-    registry = Registry.from_mapping(events[0]["registry"])
-    approvals(registry, events[0]["evidence"], control)
-    summary = events[-1]["summary"]
-    if (registry.stage != "S2-PRED" or registry.mode != tune_registry.mode
+    if tune_registry.stage != "S2-TUNE":
+        raise PermissionError("only TUNE can admit an upstream PRED closure")
+    control, _ = namespace(control, tune_registry.stage, tune_registry.mode)
+    events, journal = closed_events(control/"pred.sqlite")
+    first = exact_fields(events[0], "event registry evidence")
+    registry = Registry.from_mapping(first["registry"])
+    reviewer, researcher = approvals(registry, first["evidence"], control)
+    if (len(events) != 27 or registry.stage != "S2-PRED" or registry.mode != tune_registry.mode
             or registry.confirmation != tune_registry.confirmation
-            or [entry["fold"] for entry in summary] != list(range(5))
-            or any(entry["status"] != "SEALED" for entry in summary)
             or (record["schema"], record["status"], record["confirmation"], record["registry"], record["journal"])
             != ("s2-c-pred-acceptance-v1", "PASS", registry.confirmation, registry.fingerprint, journal)
-            or record["seals"] != [entry["manifest"] for entry in summary]
             or record["seals"] != [req.upstream_manifest for req in tune_registry.requests]
-            or any(type(record[k]) is not str or not record[k] for k in ("reviewer", "res"))
-            or record["reviewer"] == record["res"]):
+            or not _distinct_names(record["reviewer"], record["res"])):
         raise PermissionError("TUNE lacks exact separately accepted all-five PRED closure")
-    events_by_fold = {r.fold: TrustedLedger._local(events, r.scope) for r in registry.requests}
-    claims = Path(control)/"pred.claims"
+    claims = control/"pred.claims"
     if ({p.name for p in claims.iterdir()} != {"registry", *(r.scope for r in registry.requests)}
             or parse(regular_file(claims, "registry")) != registry.fingerprint):
         raise PermissionError("upstream registry claim inventory differs")
+    events_by_fold, summary = {}, []
+    acceptance = identity(record)
     for pred, tune in zip(registry.requests, tune_registry.requests):
-        local = events_by_fold[pred.fold]
-        if (tune.parent_scope != pred.scope or tune.prerequisite != identity(record)
-                or [event["event"] for event in local] != ["authorize", "consume", "input-sealed", "launch", "sealed"]
-                or local[-1]["manifest"] != tune.upstream_manifest
-                or parse(regular_file(claims, pred.scope)) != local[1]["consumed"]):
-            raise PermissionError("upstream accepted seal, claim or role evidence was substituted")
+        release = Release(pred, registry.fingerprint, reviewer, researcher)
+        consumed = Consumed.for_release(release)
+        start = 1 + 5 * pred.fold
+        local = events[start:start+5]
+        if [entry.get("event") for entry in local] != ["authorize", "consume", "input-sealed", "launch", "sealed"]:
+            raise PermissionError("wrong order in the prior PRED fold journal")
+        input_seal = exact_fields(local[2], "event scope iso")
+        launch = exact_fields(local[3], "event scope descriptor iso")
+        iso = require_hash(input_seal["iso"])
+        seal = tune.upstream_manifest
+        expected = [
+            {"event": "authorize", "scope": pred.scope, "release": release.fingerprint},
+            {"event": "consume", "scope": pred.scope, "consumed": consumed.fingerprint},
+            {"event": "input-sealed", "scope": pred.scope, "iso": iso},
+            {"event": "launch", "scope": pred.scope, "descriptor": launch["descriptor"], "iso": iso},
+            {"event": "sealed", "scope": pred.scope, "fold": pred.fold, "manifest": seal},
+        ]
+        if (canonical(local) != canonical(expected) or type(launch["descriptor"]) is not dict
+                or identity(launch["descriptor"]) != pred.descriptor
+                or parse(regular_file(claims, pred.scope)) != consumed.fingerprint
+                or (tune.fold, tune.parent_scope, tune.prerequisite, tune.a1b_manifest,
+                    tune.config, tune.code, tune.runtime)
+                != (pred.fold, pred.scope, acceptance, pred.a1b_manifest, pred.config, pred.code, pred.runtime)):
+            raise PermissionError("upstream release, consume, descriptor, ISO, seal or ordered scope differs")
+        events_by_fold[pred.fold] = local
+        summary.append({"fold": pred.fold, "status": "SEALED", "manifest": seal})
+    if canonical(events[-1]) != canonical({"event": "close", "summary": summary}):
+        raise PermissionError("wrong exact PRED terminal summary")
     return registry, events_by_fold

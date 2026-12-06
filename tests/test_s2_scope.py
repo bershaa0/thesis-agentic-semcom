@@ -91,15 +91,16 @@ def test_s2_historical_exact_five_and_reject_replacement():
             "attempts": [{"p": size, "status": status} for size, status in (
                 (40, "PASS"), (42, "NOT_RUN_FIRST_ADMISSIBLE"), (44, "NOT_RUN_FIRST_ADMISSIBLE"))]}})
         seal = canonical({"scope": request.scope, "selected": 40, "result": sha(result)})
+        membership = canonical({"fold": fold, "reserve": schedule.reserve})
         manifest = {"schema": "a1b-selected-manifest-v1", "config": request.config, "fold": fold,
-                    "holdout": schedule.holdout, "inner": candidate.inner, "membership": identity(candidate.inner),
+                    "holdout": schedule.holdout, "inner": candidate.inner, "membership": sha(membership),
                     "pilot_excluded": sorted(set(range(1001, 1101))-set(schedule.reserve)), "pilot_pool": schedule.pool,
                     "predictor": candidate.predictor, "reserve": schedule.reserve, "reserve_data": request.data,
                     "schedule": schedule.fingerprint, "scope": request.scope, "seal": sha(seal),
                     "selection_result": sha(result), "shift": candidate.shift.engines, "shift_plan": identity(candidate.shift),
                     "study": request.study, "test": outer.test, "tune": outer.tune}
         raw = canonical(manifest)
-        original.append((raw, schedule, request, result, seal))
+        original.append((raw, schedule, request, result, seal, membership))
         allocations.append((sha(raw), schedule.fingerprint, sha(result), sha(seal)))
     confirmation = canonical({"authority": "generated named fixture", "eng": "a"*40, "res": "b"*40,
         "manifests": [{"fold": fold, "manifest": manifest, "schedule": schedule, "result": result,
@@ -111,18 +112,18 @@ def test_s2_historical_exact_five_and_reject_replacement():
     pins = HistoricalPins(sha(confirmation), "generated-s1", "3"*64, "4"*64, "5"*64,
                           "a"*40, "b"*40, tuple(allocations))
     historical_confirmation(confirmation, pins)
-    for k, (raw, schedule, request, result, seal) in enumerate(original):
-        assert historical_fold(raw, pins, k, schedule, request, result, seal)["fold"] == k
+    for k, (raw, schedule, request, result, seal, membership) in enumerate(original):
+        assert historical_fold(raw, pins, k, schedule, request, result, seal, membership)["fold"] == k
         other = parse(raw)
         other["predicted"] = other.pop("predictor")
         with pytest.raises(PermissionError):
-            historical_fold(canonical(other), pins, k, schedule, request, result, seal)
+            historical_fold(canonical(other), pins, k, schedule, request, result, seal, membership)
         other["predictor"] = other.pop("predicted")[::-1]
         substituted = canonical(other)
         changed = (sha(substituted), *pins.folds[k][1:])
         alternative = replace(pins, folds=pins.folds[:k] + (changed,) + pins.folds[k+1:])
         with pytest.raises(PermissionError):
-            historical_fold(substituted, alternative, k, schedule, request, result, seal)
+            historical_fold(substituted, alternative, k, schedule, request, result, seal, membership)
     wrong = parse(confirmation)
     wrong["eng"] = "0"*40
     with pytest.raises(PermissionError):

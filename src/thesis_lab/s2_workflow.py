@@ -71,6 +71,53 @@ def _selection(settings, plan, measurements):
             "measurements": identity(measurements), "thresholds": thresholds, "reductions": reductions}
 
 
+# Compound required reports map to existing scientific definitions. These are
+# schemas for a future release, not measured reports or assigned availability.
+REPORT_FIELDS = {
+    "paired-predictor-lineage": ("full_artifact", "inner_artifact", "inner_index", "fit_receipts",
+                                "fold_manifest", "exact_common_eligible_keys", "n_engines", "n_rows"),
+    "marginal-probability-distributions": ("by_engine", "pooled", "equal_engine_marginals"),
+    "same-key-full-cf-comparison": ("common_keys", "by_engine_mean_absolute_difference",
+                                    "equal_engine_mean_absolute_difference"),
+    "threshold-crossings": ("selected_threshold", "per_engine", "pooled_counts", "equal_engine_rates"),
+    "A1c-paired-binary-Brier": ("paired_full_climatology_keys", "per_engine_contrasts", "equal_engine_mean"),
+    "A1c-coverage": ("expected_engines", "observed_engines", "eligible_rows", "rows_by_class",
+                     "engines_by_class", "complete_keys", "influence", "coverage_disposition"),
+    "A1c-structural-disposition": ("manifest_provenance", "role_access", "causal_artifacts", "a1_complete",
+                                   "required_replays", "valid_b1_matching", "fixed_continuation",
+                                   "event_score_bytes", "one_use_ledger", "disposition"),
+    "B1-family-support": ("exact_and_parent_paths", "family_sizes", "actual_reference", "feasible_signature",
+                          "matched_engines", "matched_rows", "omitted_rows", "per_engine_contrasts", "W",
+                          "eligibility"),
+    "lookup-status": ("exact-deviation", "pooled-deviation", "reference-no-improvement",
+                      "unsupported-reference-fallback", "no-feasible-deviation", "rates"),
+    "eligible-unsupported-fallback": ("exact_level", "pool_level", "all_decisions", "eligible_decisions",
+                                      "eligible_fallback", "equal_engine_mean", "equal_engine_max"),
+    "zero-decision-engines": ("required_engines", "zero_engines", "structural_disposition"),
+    "zero-support-engines": ("required_engines", "zero_engines", "availability_reason"),
+    "R3-request-availability": ("feasible_no_request_actions", "parent", "actual_reference",
+                               "feasible_signature", "common_action_support", "availability_by_term",
+                               "partial_V0", "signed_OC", "common_population_identity"),
+    "R3-request-denominators": ("all_completed_transactions", "available_count", "full", "partial",
+                                "threshold_fallback", "missing_instrumentation", "action_transitions",
+                                "coverage", "full_rate", "complete_case_rate", "availability_reason"),
+    "value-required-cohort-coverage": ("E_req", "E_score", "E_zero", "zero_reasons", "supported_mass",
+                                       "scored_only_descriptive_mass", "same_supported_keys"),
+    "occupancy-reductions": ("all_cells_including_zero", "per_engine_TV", "per_engine_max_cell",
+                             "equal_engine_mean", "max", "aggregate_TV", "aggregate_max_cell"),
+}
+
+
+def _report_thresholds(selected, spec):
+    return [{"profile": profile, "policy": policy, "threshold":
+             spec["edge_alarm_threshold"] if policy == "edge_alarm" else selected["thresholds"][profile],
+             "streams": ["p_full", "p_cf"],
+             "rates": ([spec["budget"]["full_bytes_per_100"]] if policy == "full"
+                       else spec["budget"]["matched_bytes_per_100"]),
+             "postreply": policy in {"fixed_age", "decision_aware"}}
+            for profile, policy in product(spec["profiles"], spec["baseline_policies"])]
+
+
 def reporting_registry(plan, settings, selected):
     spec = settings.s2
     profiles = tuple(spec["profiles"])
@@ -86,11 +133,13 @@ def reporting_registry(plan, settings, selected):
                       "stream": stream, "role": role, "cohort": "all-required-role-engines"}
             metric_names = ["outcome", "warning-loss", "timely", "bytes", "bytes-by-kind", "bytes-by-direction",
                             "trajectory-cycles", "active-cycles", "bytes-per-100-full-cycles", "bootstrap",
-                            "push", "request", "reply", "reset", "alarm", "paired-outcomes", "nonzero-decisions"]
+                            "push", "request", "reply", "reset", "alarm", "paired-outcomes", "nonzero-decisions",
+                            "zero-decision-engines"]
             if policy == "decision_aware":
                 metric_names += ["support", "lookup-status", "pool-level", "unsupported-fallback",
                                  "eligible-unsupported-fallback", "zero-support-engines"]
-                for metric in ("V0", "IB", "OC", "NV", "post-debit-effect", "complete-case-post-debit-effect"):
+                for metric in ("V0", "IB", "OC", "NV", "post-debit-effect", "complete-case-post-debit-effect",
+                               "R3-request-availability", "R3-request-denominators"):
                     groups.append({**common, "metric": metric, "action": "REQUEST"})
             groups.extend({**common, "metric": metric} for metric in metric_names)
     for profile, rate in product(profiles, matched):
@@ -100,25 +149,56 @@ def reporting_registry(plan, settings, selected):
             groups.extend({**scope, "stream": "p_cf/p_full", "policy": policy, "metric": metric}
                           for metric in ("threshold-crossings", "marginal-KS", "Wasserstein-1",
                                          "received-risk-change", "full-cell-occupancy", "per-engine-TV",
-                                         "per-engine-max-cell", "aggregate-TV", "aggregate-max-cell"))
+                                         "per-engine-max-cell", "aggregate-TV", "aggregate-max-cell",
+                                         "occupancy-reductions"))
         for stream, action in product(("p_cf", "p_full"), Action):
             common = {**scope, "stream": stream, "policy": "decision_aware", "action": action.value}
             groups.extend({**common, "metric": metric} for metric in (
                 "four-class-Brier-model", "four-class-Brier-OOF-comparator", "supported-mass",
-                "E_req", "E_score", "E_zero", "zero-reasons"))
+                "E_req", "E_score", "E_zero", "zero-reasons", "value-required-cohort-coverage"))
             for outcome in Outcome:
                 groups.append({**common, "metric": "CIL", "class": outcome.value})
                 for bin_index in range(5):
                     groups.extend({**common, "metric": metric, "class": outcome.value, "bin": bin_index}
                                   for metric in ("CE", "distinct-support-engines"))
-    groups.append({"fold": plan.fold, "role": "shift", "stream": "p_full", "metric": "A1c-paired-binary-Brier",
-                   "cohort": "all-required-role-engines"})
+    paired = {"fold": plan.fold, "role": "shift", "stream": "p_cf/p_full",
+              "cohort": "all-required-role-engines"}
+    groups.extend({**paired, "metric": metric} for metric in (
+        "paired-predictor-lineage", "marginal-probability-distributions", "same-key-full-cf-comparison"))
+    groups.extend({**paired, "stream": "p_full", "metric": metric} for metric in (
+        "A1c-paired-binary-Brier", "A1c-coverage", "A1c-structural-disposition"))
+    groups.extend({"fold": plan.fold, "role": "pred", "stream": "OOF", "rate": rate, "profile": profile,
+                   "cohort": "all-required-prediction-engines", "metric": "B1-family-support"}
+                  for profile, rate in product(profiles, matched))
     if len({identity(key) for key in groups}) != len(groups):
         raise ValueError("duplicate mandatory reporting key")
-    return {"schema": "s2-c-reporting-registry-v1", "selection": identity(selected),
-            "keys": groups, "required_cohort_size": {"shift": 20, "test": 20},
-            "availability": "retain required cohort, scoring subset and exact zero reasons",
-            "protected_plan": plan.protected_plan, "optional_intervals": False}
+    return {
+        "schema": "s2-c-reporting-registry-v2", "selection": identity(selected),
+        "keys": groups, "compound_metrics": REPORT_FIELDS,
+        "cohorts": {
+            "pred": {"size": 40, "engines": sorted(plan.predictor), "keys": "certified-local-OOF"},
+            "shift": {"size": 20, "plan": plan.protected_plan, "keys": "deferred-until-authorized-release"},
+            "test": {"size": 20, "plan": plan.protected_plan, "keys": "deferred-until-authorized-release"},
+        },
+        "applicability": {
+            "shift": {"primary": "p_full", "secondary": "p_cf", "pair": "same-engine-cycle-keys"},
+            "test": {"primary": "p_full", "aggregation": "one-contribution-per-engine-configuration"},
+            "A1c": {"stream": "p_full", "role": "shift", "folds_required": 5,
+                    "rule": "all-five-strict-negative-with-coverage-and-structural-validity"},
+            "branch_support": {"role": "pred", "stream": "OOF", "source": "estimator-families.json"},
+            "requests": {"policy": "decision_aware", "denominator": "all-completed-transactions"},
+            "availability": {
+                "unsupported": "report exact reason, coverage and scored-only descriptive mass",
+                "zero_required_decisions": "structural-stop",
+                "empty_supported_bin": "CE undefined",
+                "zero_completed_transactions": "not-applicable",
+                "unavailable_completed_action": "full rate unresolved, complete cases separately",
+                "corrupt_or_missing_instrumentation": "structural-stop",
+            },
+        },
+        "threshold_bindings": _report_thresholds(selected, spec),
+        "protected_plan": plan.protected_plan, "optional_intervals": False,
+    }
 
 
 def _local_tune_identity(request):

@@ -198,6 +198,8 @@ class HistoricalPins:
     # manifest raw hash, schedule fingerprint, result raw hash, seal raw hash
     folds: tuple[tuple[str, str, str, str], ...]
 
+    membership: tuple[str, ...] = ()
+
 
 PRODUCTION = HistoricalPins(
     CONFIRMATION_HASH, HISTORICAL_STUDY, HISTORICAL_REGISTRY, HISTORICAL_LEDGER,
@@ -222,6 +224,12 @@ PRODUCTION = HistoricalPins(
          "81296963b2953ddb20e118fad5ef77a9561d6397fc981b1c1bf5167efd71a247",
          "e37d42a28cba8bb377dccc52adca088bb0543ca0cf408758d8331d4c799603c6",
          "0008f3b97ce9f8b83aaffedf01826880211579766f937796da4b5db0b5105a40"),
+    ), (
+        "83d34525fd3ab1660b4057c1465b5605d632a4dfeb6311e6e11e6d1f32eb7780",
+        "b1584289b1a5b134876587e110d8ac71c49f5c226d581c6511c8b4d0cf7f30ba",
+        "1a06157de832388fa04d8c9c98c89026c3eb1cffa711daed5aa47fb776154286",
+        "33b800f7ae9b883821f18727c1389b7dd3756cd1460f56b64a3cfad20dcf9379",
+        "a909ba7bcc5bcbf5a7676c8cfe88c984a7435571a9238b8d1cd7a45d75760881",
     ),
 )
 
@@ -246,7 +254,7 @@ def historical_confirmation(raw, pins):
     return record
 
 
-def historical_fold(raw, pins, fold, schedule, request, result_raw, seal_raw):
+def historical_fold(raw, pins, fold, schedule, request, result_raw, seal_raw, membership_raw):
     manifest_hash, schedule_hash, result_hash, seal_hash = pins.folds[fold]
     manifest = exact_fields(parse_document(raw, manifest_hash),
                             "config fold holdout inner membership pilot_excluded pilot_pool predictor reserve "
@@ -275,5 +283,23 @@ def historical_fold(raw, pins, fold, schedule, request, result_raw, seal_raw):
             != [(40, "PASS"), (42, "NOT_RUN_FIRST_ADMISSIBLE"), (44, "NOT_RUN_FIRST_ADMISSIBLE")]
             or seal["scope"] != request.scope or seal["selected"] != 40 or seal["result"] != result_hash):
         raise PermissionError("historical A1b roles, S1 selection or seal differ from the accepted schedule")
-    require_hash(manifest["membership"])
+    membership_pin = require_hash(manifest["membership"])
+    if pins.membership and membership_pin != pins.membership[fold]:
+        raise PermissionError("selected manifest does not bind the accepted Decision A membership")
+    membership = parse_document(membership_raw, membership_pin)
+    if type(membership) is not dict or canonical(membership) != membership_raw:
+        raise PermissionError("historical membership must be canonical")
+    if (type(membership.get("fold")) is not int or membership["fold"] != fold
+            or type(membership.get("reserve")) is not list
+            or integer_ids(membership["reserve"]) != schedule.reserve):
+        raise PermissionError("historical membership differs from the accepted ordered reserve")
+    # The original Decision A digest binds all historical fields. Validate the
+    # documented role and schedule projections when carried by the record.
+    for field, value in {
+        "sealed_complement": list(candidate.shift.engines), "tune": list(schedule.outer.tune),
+        "test": list(schedule.outer.test), "holdout": list(schedule.holdout),
+        "schedule": schedule_hash,
+    }.items():
+        if field in membership and membership[field] != value:
+            raise PermissionError(f"historical membership disagrees with the accepted {field}")
     return manifest
