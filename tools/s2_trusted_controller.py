@@ -211,6 +211,7 @@ def bind_upstream(folder, request, prior, settings):
 
 
 def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior):
+    ledger._open_batch(ledger._read())
     request = release.request
     folder = check_descriptor(root, descriptor, request, runtime)
     plan = _plan(root, request, settings)
