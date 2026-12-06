@@ -1,0 +1,89 @@
+"""Noninteractive S2 guest stage dispatcher with exact scoped inventories."""
+import os
+from pathlib import Path
+import runpy
+from thesis_lab.s1_scope import parse, regular_file, sha
+from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
+from thesis_lab.s2_predictor import PRED_FILES, fit_predictors, verify_oof
+from thesis_lab.s2_scope import FoldPlan, S1_SETTINGS_HASH, Settings, load_local_payload
+from thesis_lab.s2_trusted import Consumed, Release, verify_upstream
+from thesis_lab.s2_workflow import build_tune_outputs
+
+INPUT = Path("/run/s1/input")
+OUTPUT = Path("/run/s1/output")
+INSTALL = Path("/opt/s1")
+PACKAGE_FILES = ("header.json", "rows.csv", "endpoints.json")
+UPSTREAM_META = ("pred-consumed.json", "pred-plan.json", "sealed.json")
+
+
+def local_runtime(raw, source):
+    local = exact_fields(parse(raw), "schema code settings python dependencies wheels uid gid os mounts")
+    settings = Settings(regular_file(source/"configs", "s2_prospective_settings.json"),
+                        regular_file(source/"configs", "s1_prospective_settings.json"))
+    if (local["schema"], local["settings"], local["uid"], local["gid"]) != (
+        "s2-c-runtime-v1", settings.fingerprint, 2111, 2111,
+    ):
+        raise PermissionError("wrong S2 worker runtime")
+    from thesis_lab.s1_scope import canonical
+    shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
+    shared["guest_runtime"](canonical({**local, "schema": "s1-c-runtime-v1", "settings": S1_SETTINGS_HASH}))
+    return local, settings
+
+
+def inventory(root, files):
+    if not root.is_dir() or root.resolve() != root or {p.name for p in root.iterdir()} != set(files):
+        raise PermissionError("unexpected stage-local file inventory")
+
+
+def read_upstream(root, request):
+    inventory(root, (*PRED_FILES, *UPSTREAM_META))
+    pred = Consumed.from_mapping(parse(regular_file(root, "pred-consumed.json")))
+    plan = FoldPlan.from_bytes(regular_file(root, "pred-plan.json"))
+    seal = parse(regular_file(root, "sealed.json"))
+    files = {path: regular_file(root, path) for path in PRED_FILES}
+    verify_upstream(request, pred.request, pred, seal, files)
+    return pred.request, plan, files
+
+
+def work(input_root, output, settings, code, runtime):
+    release = Release.from_mapping(parse(regular_file(input_root, "release.json")))
+    consumed = Consumed.from_mapping(parse(regular_file(input_root, "consumed.json")))
+    request = release.request
+    if consumed != Consumed.for_release(release) or (request.code, request.runtime) != (code, runtime):
+        raise PermissionError("worker lacks exact stage consume or pinned runtime")
+    tune = request.role == "tune"
+    inventory(input_root, ("release.json", "consumed.json", "plan.json", "package", *(("upstream",) if tune else ())))
+    plan = FoldPlan.from_bytes(regular_file(input_root, "plan.json"))
+    plan.verify(request, settings)
+    upstream = read_upstream(input_root/"upstream", request) if tune else ()
+    if tune:
+        pred, pred_plan, pred_files = upstream
+        verify_oof(pred_files, pred, settings, pred_plan)
+    inventory(input_root/"package", PACKAGE_FILES)
+    inputs = tuple(regular_file(input_root/"package", name) for name in PACKAGE_FILES)
+    rows, ends = load_local_payload(request, settings, plan, *inputs)
+    if {entry.name for entry in output.iterdir()} - {"lost+found"}:
+        raise PermissionError("output must be fresh")
+    files = (build_tune_outputs(request, settings, plan, rows, ends, *upstream) if tune else
+             fit_predictors(request, settings, plan, rows, ends))
+    for name, raw in files.items():
+        write_private(output/name, raw)
+    sync_directory(output)
+
+
+def main():
+    if (os.getuid(), os.getgid()) != (2111, 2111):
+        raise PermissionError("S2 requires the exact unprivileged worker")
+    runpy.run_path(str(Path(__file__).with_name("run_s1_pilot.py")))["verify_mounts"]()
+    root = OUTPUT.stat()
+    if (root.st_uid, root.st_gid, root.st_mode & 0o777) != (2111, 2111, 0o755):
+        raise PermissionError("mounted output does not retain the approved worker ownership")
+    raw = regular_file(INSTALL, "runtime.json")
+    local, settings = local_runtime(raw, INSTALL/"source")
+    shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
+    shared["verify_runtime"](local, INSTALL/"source", regular_file(INSTALL, "source.sha256"))
+    work(INPUT, OUTPUT, settings, local["code"], sha(raw))
+
+
+if __name__ == "__main__":
+    main()

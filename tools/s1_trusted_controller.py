@@ -274,6 +274,22 @@ def exact_backing(tools, *paths):
         raise PermissionError("qcow2 has foreign backing or external data")
 
 
+def prepare_media(root, paths, output_bytes, runtime, tools):
+    base = Path(paths["base"])
+    exact_backing(tools, base)
+    if (any(safe_media_path(base.parent, paths[key], missing=True) is not None
+            for key in ("overlay", "output", "input"))
+            or safe_path(root, paths["sealed"], exists=False).exists()):
+        raise PermissionError("refuse reused fold path")
+    tools.call("qemu_img", "create", "-f", "qcow2", "-F", "qcow2", "-b", base, paths["overlay"])
+    Path(paths["overlay"]).chmod(0o600)
+    with Path(paths["output"]).open("xb") as stream:
+        stream.truncate(output_bytes)
+    Path(paths["output"]).chmod(0o600)
+    tools.call("mkfs_ext4", "-F", "-m", "0", "-L", "S1_OUTPUT", "-E",
+               f'root_owner={runtime["uid"]}:{runtime["gid"]}', paths["output"])
+
+
 def prepare(root, fold, tools, mode):
     folder, paths = media_paths(root, fold)
     ensure_uncommitted(root)
@@ -286,20 +302,8 @@ def prepare(root, fold, tools, mode):
     schedule = load_schedule(config, regular_file(folder, "schedule.json"))
     if schedule.outer.fold_id != fold:
         raise PermissionError("wrong local schedule")
-    base = Path(paths["base"])
-    exact_backing(tools, base)
-    if (any(safe_media_path(base.parent, paths[key], missing=True) is not None
-            for key in ("overlay", "output", "input"))
-            or safe_path(root, paths["sealed"], exists=False).exists()):
-        raise PermissionError("refuse reused fold path")
-    tools.call("qemu_img", "create", "-f", "qcow2", "-F", "qcow2", "-b", base, paths["overlay"])
-    Path(paths["overlay"]).chmod(0o600)
-    with Path(paths["output"]).open("xb") as stream:
-        stream.truncate(spec["output_bytes"])
-    Path(paths["output"]).chmod(0o600)
-    tools.call("mkfs_ext4", "-F", "-m", "0", "-L", "S1_OUTPUT", "-E",
-               f'root_owner={runtime["uid"]}:{runtime["gid"]}', paths["output"])
-    descriptor = {**spec, **paths, "base_hash": file_hash(base), "overlay_hash": file_hash(paths["overlay"]),
+    prepare_media(root, paths, spec["output_bytes"], runtime, tools)
+    descriptor = {**spec, **paths, "base_hash": file_hash(paths["base"]), "overlay_hash": file_hash(paths["overlay"]),
                   "output_hash": file_hash(paths["output"]), "name": f's1c-{spec["study"]}-{spec["run"]}',
                   "code": config.code, "runtime": config.runtime, "config": config.fingerprint,
                   "schedule": schedule.fingerprint, "template": file_hash(TEMPLATE),
@@ -756,10 +760,10 @@ def media_binding(descriptor, *, has_iso=True):
     return result
 
 
-def _policy_binding(root, descriptor):
+def _policy_binding(root, descriptor, *, schema="s1-c-descriptor-v2"):
     _, digest = policy_record(root)
     _, expected = media_paths(root, descriptor["fold"])
-    if (descriptor.get("schema") != "s1-c-descriptor-v2" or descriptor.get("media_policy") != digest
+    if (descriptor.get("schema") != schema or descriptor.get("media_policy") != digest
             or any(descriptor.get(name) != path for name, path in expected.items())):
         raise PermissionError("descriptor media policy or exact private paths changed")
 
@@ -787,11 +791,11 @@ def _assert_binding(descriptor, intent):
         raise PermissionError("immutable base or ISO bytes changed")
 
 
-def grant_media(folder, scope, descriptor, iso_hash, ledger, tools):
+def grant_media(folder, scope, descriptor, iso_hash, ledger, tools, *, schema="s1-c-descriptor-v2"):
     if not ledger.launch_recorded(scope, descriptor):
         raise PermissionError("durable launch burn required before media ACL mutation")
     root, fold = folder.parent, descriptor["fold"]
-    _policy_binding(root, descriptor)
+    _policy_binding(root, descriptor, schema=schema)
     targets = _media_targets(descriptor)
     siblings = media_inventory(root, tools, exclude=fold)
     value = {"schema": "s1-c-acl-intent-v1", "scope": scope, "uuid": descriptor["uuid"],
@@ -852,10 +856,10 @@ def _assert_detached(folder, scope, descriptor, tools):
             pass
 
 
-def restore_media(folder, scope, descriptor, ledger, tools, *, stop=False):
+def restore_media(folder, scope, descriptor, ledger, tools, *, stop=False, schema="s1-c-descriptor-v2"):
     """Reconcile only an anchored launch and its exact recorded media grants."""
     root = folder.parent
-    _policy_binding(root, descriptor)
+    _policy_binding(root, descriptor, schema=schema)
     if not ledger.launch_recorded(scope, descriptor):
         raise PermissionError("cleanup requires the exact recorded launch")
     sealed, value = _intent(folder, scope, descriptor)
@@ -900,9 +904,9 @@ def restore_media(folder, scope, descriptor, ledger, tools, *, stop=False):
     _durable_record(folder, RESTORED, {"intent": identity(sealed)})
 
 
-def launch(ledger, consumed, descriptor, folder, iso_hash, tools):
+def launch(ledger, consumed, descriptor, folder, iso_hash, tools, *, schema="s1-c-descriptor-v2"):
     ledger.require_live(consumed, phase="input-sealed")
-    _policy_binding(folder.parent, descriptor)
+    _policy_binding(folder.parent, descriptor, schema=schema)
     media_inventory(folder.parent, tools)
     if _active_thesis(tools) or _domain_presence(tools, descriptor) or file_hash(descriptor["input"]) != iso_hash:
         raise PermissionError("another thesis guest is active or input ISO changed")
@@ -910,7 +914,7 @@ def launch(ledger, consumed, descriptor, folder, iso_hash, tools):
     xml = folder / "domain.xml"
     write_private(xml, render_domain(descriptor).encode())
     ledger.launch_once(consumed, descriptor, iso_hash)
-    grant_media(folder, consumed.scope, descriptor, iso_hash, ledger, tools)
+    grant_media(folder, consumed.scope, descriptor, iso_hash, ledger, tools, schema=schema)
     if _domain_presence(tools, descriptor) or _active_thesis(tools):
         raise PermissionError("another thesis domain appeared before create")
     _durable_record(folder, CREATE, {"scope": consumed.scope})

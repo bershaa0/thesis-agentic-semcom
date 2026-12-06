@@ -177,12 +177,15 @@ def _encode_tree(tree, node=0):
 
 def _predict_from_evidence(evaluate, predictor, training_labels, trees):
     """Evaluate the fitted numeric tree artifact without loading guest executable objects."""
+    return _predict_from_prior(evaluate, predictor, sum(training_labels.values()) / len(training_labels), trees)
+
+
+def _predict_from_prior(evaluate, predictor, prior, trees):
     settings = predictor["model"]
     features = build_features(evaluate, predictor["window"])
     vectors = features.to_numpy(dtype=np.float32)
     if type(trees) is not list or len(trees) != settings["n_estimators"] or not np.isfinite(vectors).all():
         raise ValueError("invalid fitted tree inventory or nonfinite features")
-    prior = sum(training_labels.values()) / len(training_labels)
     eps = np.finfo(np.float64).eps
     link = LogitLink()
     raw = np.full(len(vectors), link.link(np.clip(prior, eps, 1-eps)), dtype=np.float64)
