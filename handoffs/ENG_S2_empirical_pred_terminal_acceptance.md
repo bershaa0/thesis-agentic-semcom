@@ -1,0 +1,92 @@
+# ENG ONLY — Empirical S2-PRED terminal technical acceptance
+2026-12-07. **PASS — all five empirical PRED physical technical executions and exact retained numerical reconstruction.** Independent ENG only. Separate RES scientific acceptance and researcher formal joint PRED acceptance required. No TUNE admission or preparation authorized here.
+## 1. Governing identities
+Central c3dfac14b777b2866d804d77f05d0a8bc217c0ad; corrected accepted implementation b91283177a188a1e12e5006ca2a3eab635f8695b; prior target acceptance 83b6ba4bce200815f5b0f4eb0fbc601effa9bd45; historical correction 77f780bd7d5672d488ef2d0631e108310841c91b. Exact central retrieved. Prior corrected target, historical admission, software and generated qualification retained, not repeated. Host host_1681c0106c31b35e; control /home/iot/thesis-s2-c-control; PRED /home/iot/thesis-s2-c-pred; corrected source /home/iot/thesis-s2-c-reconcile-b912831/source; empirical-development; study empirical-s2-20261207-68d7372. Registry 6390eda3be76072f3e75422b0161e22a323c62ca7174db270baa00f39549eb9d; target 5f1481e1e2feb8b8cbc9e98a6b9075a03e72784ba0f6f90edba04943e0cedb70; protocol 17687ba39837ec173c3e57698749a2c120847686246b84d36ffced85abe1bd71; confirmation 35c9a2f133739c85b871b09e0da6e7b40f2d51e62ab28ebe8d4f0af182676159; corrected source fab872469bc7be04d7f80c05a228b8b381857c0a9fde03325504032b7e773b30; runtime 93003010cf7409b6f63789a08a1a9dfc1655360c7bbe8f3625d7ad115711f289; platform 5593b4bad628968a8761abd2dcecdc99f00383c9a66729406d0a0c4faf119839; base 205a60d620c74aa9e17f3b95b89376117ee01c1cd944bbb2dda2237434b6ebdf; preparation bddb25914a9f7104c81d1c08a90cfa7055c7974be0c3f2645e9f4c2e5f3f747c; reconciliation 61b84995adc538926783cc4a2c9c7cefd3fc02c9c61d25fb3e338b0b37828676.
+## 2. Actual execution and independent verification
+Original SentinelX job_8f2f3ac39b24 directly retrieved, succeeded exit0, 507.21s, started2026-12-07T09:29:59.275057Z finished09:38:26.484389Z, complete untruncated. GATE_SELF_CHECK_PASS; FOLD_CONTROLLER 0..4 all exit0; five measured seals; RESULT OPERATOR_PASS MEASURED5 CLOSE0. Central supporting PLNR preflight script_job_12f701879dbf4c93bd375e7122bc70cf and terminal script_job_99d805e33a5e4e7c9d1b3e6b022935a8 referenced, original transcripts not independently retrieved; actual evidence independently checked instead. ENG script_job_57ce1a0a601a49acb098b4bf02d05ed7 exit0 0.03s inspected actual operator source, inventories, result structure and fold0 hashes. ENG script_job_c26d57b20c9d4114bf28193a73b4c456 exit0 0.01s directly inspected exact corrected predictor source. Consolidated independent script_job_4a67ef10b99948e1b3efa0621f695f01 exit0 26.73s actual complete result directly retrieved, as iot using production controller-venv and exact corrected source import assertion. No pending job or retry.
+Actual result SHA256 f734131828694d3acdc4352b7307cd211b888da4b09ad14ae6098566183ca37a; ledger b3118b1d2c0554558a7a58d05aefb022b6fc32a28405a3469e012eb4c5c139d6; procedure 119b254121f9d426d4e04d3368905482f1e2c194034d08e726891e2701a85167 independently rehashed. Actual closed_events verifies exact27-event chain 8f64beb44e96e4e21f1ad85ec59f1a6eb092963f725cf54f53bad1b3869fdc4c; exact registry and precommit approval bundle match. Actual approvals validator exact independent reviewer b85bd21f24b63ddbb42a18edf97230a7d4d54b77dcbb4985d36f1d9b79f17f09 and named researcher 236a9433b16bb77d5186459bc2a4800bac177eba37165b13aa5593c67c516239, bundle ea50502b0b30d31d81a9bc14d29a51a02597cd516c9b7c37e2df6c739f5f6c1d. Exactly six durable claims registry plus five consumed scopes. Each release/consumed projection independently recomputed; exact ordered authorize/consume/input-sealed/launch/sealed events, actual ISO hash and descriptor identity, exact close all five SEALED. No ledger constructors or new consume. All scopes irrevocably consumed and closed, no retry.
+|fold|release|consumed|ISO SHA256|seal|
+|---|---|---|---|---|
+|0|d6511104cf48debf7ca9bf13b49af83d9c6efe37755f9412781a9e952bce2399|15553cd1e91291317139b4adff10902a7f0af023a89c9b7683c7acf8528deb7e|83c2c25e1c58c4c7660a567b3b5a64db2dfd31c807d903b72ca6b35b948e1d51|94385575a314baf6c507b6bb5657508cd4090a3e6e1acc758c7470bf5d8674d2|
+|1|72cbe1949505e3a810e16620aadaa52c8ab7b9665ca96d78a239e5c55e960f38|ede6b1b28d4d7a70032e36ac473192ffbaf0203ce4d351a3ff824a9091595487|db68ddf8e83ef50f650de9a4bd38019a83502e71858eef1340aca3fc48900b24|72a7f45b4e78c3001d62cd801f6ddab55e6d2e74bdc536cd11f4631a7ff0974d|
+|2|97939307eefb958860c7d4d70129090ef631e9ee8f3b530c410c68896bb90120|b727858135417c56903f76f2ce9a61b76ae9170c918e9fcde0afcc49985b10ab|a3ef7166f2d1caa68685282f945b6b291e569553e507fa43b2ab63dce39f7fc0|a2f3dc54401312dd8b7ffe834d95ab9fcabe827b20a98565373de0eefb7fb442|
+|3|0146228dff4a56132225e8a98783de5aed61fbc0aa95d43d3675fc518bb27d00|5e947c084396901c6c4492dfc85d79b11ed72631297884719ad3e4ed1102ed7a|1d83b246347944bd9a5c6238d1818bec0fc519eaa7324db9bd56c3332932ce0a|36e38e47291ddd395ee364cf2060174dfe5096676451120c6737a79e2c37d32d|
+|4|8a1ea17e552f82f476ead8d630aebdcf4a6c3c2d6f0fdeb71b8301530804bd6e|138ef2d68f1a6b38535d83a334f49680e3f4c4ed85d2387a97e42be2b1f8cb5a|32165afc5fc7261da52f1296a09412b702f0729a37a4e84759972208c1a23149|9fc24cb3f0ea88e7073665c3b213228f1a29ab998376cb90ff1c56a8c83c2be1|
+
+## 3. Shared numerical evidence for independent RES reference
+Actual config and pinned_tools PASS; corrected source/runtime/platform/preparation/reconciliation exact. Prior historical admission and original certified R40 equality retained; actual local plan and load_local_payload validated again, local rows/endpoints hashes equal exact preparation pins. No historical payload or original source reopening. Explicit fitting denial of thesis_lab.s2_predictor._fit, thesis_lab.predictor._fit, fit_predictors and GradientBoostingClassifier.fit, instrumented attempt counter zero. Scoped Python audit guard after authorized historical hash checks denies historical root, dataset and TUNE/shift/test paths and local target writes. Not universal adversarial sandbox. No empirical values or engine IDs exported.
+Actual accepted rebuild_predictor_evidence on each exact same-fold package and retained five artifacts: verifies retained numeric models and lineage/receipts, exact approved feature/parameter context, full40 and opposite inner20 membership, finite numeric tree shape/depth/count, recomputes training keys/labels hashes, own-training class support and training prior/equal-engine binary climatology, independently replays retained inner numeric models over held-out rows and requires exact canonical OOF bundle and pred-evidence byte equality. Explicit verify_oof also checked all40 streams per fold, endpoint equality to actual local endpoints, complete ordered keys and represented rational risks, three distinct receipts per fold and training/evaluation counts40/0,20/20,20/20. Seal_record independently reconstructed. All25 scientific files hash/size equal result; model bytes are retained inputs validated, NOT retrained or independently regenerated model trees. OOF and evidence bytes actually reconstructed. Original live-vs-portable fit equivalence is retained worker certification, not a new independent live estimator comparison. Fit receipts deterministic bound identities, not independent proof of optimizer history. This distinction is mandatory for RES citation. No new performance/skill gate, no full in-sample risk analysis, no empirical interpretation. RES can reference this exact operation and artifact table instead of repeating numerical replay, while independently assessing scientific contract and limitations.
+|fold|rows and OOF records|streams|receipts|scientific bytes|including seal|
+|---|---:|---:|---:|---:|---:|
+|0|8551|40|3|699438|700322|
+|1|8391|40|3|683042|683926|
+|2|7930|40|3|648554|649438|
+|3|8401|40|3|686697|687581|
+|4|8260|40|3|672747|673631|
+|total|41533|200|15|3390478|3394898|
+200 engine-fold assignments, not 200 distinct empirical engines. Actual distinct fit receipt identities in full/inner0/inner1 order:
+0 f4b69c3b5b348db121f129c98fea68083e5f9c982bce5d2998801b1b2a42b568 / 4e1afd3fd08ddbc2b67cb255ab2f27162727b3344ed86a76f947dfa58b1b35d3 / d2c33ae34c25396df7532c5e133976dcbf5d6cd0edc872192e6216938010fc5c
+1 b9fa17bcaa51edc68934a61a51efb6181ca3669c9f457950a96e0808c22e3bac / 5187bfb49c01dfc00346b3ba365c8bb3c5f3e2b8dba5dd91e771e100984d5d2e / 9a6d9db8079be890a0ae3ee70627c841d2832d0aa890f0ea85610d6ff0154e39
+2 6e83ae35188cdc80ce169ca79b71278c2bcbda8aad70be4ab723f983adbe959a / badefdac0a7181ee1fff4158c5f8a5aafd4776207a15622432af680455cbb1ee / cd4a961a69434f296d4091e4a4c8fc587262a267ddb125587071cc9d52a85efd
+3 d25fe8cd8ab58d96acd9aef55edf8b592930b863a546d98edabffb5d6a382961 / 542412a2b63366c5f15d0d2d6f75bcefb4db48ba2d0088fcf56d27a0f8d3b449 / 4758b6688c82aff280b864cc9537c8af12cb15218635183d2145d2b862156bf8
+4 cdeaf3bfe83efffba885aefef7fbf37ba86ce16bb4f5eabb954783ccfc99d0c2 / c0a4c2589b3f9a197dc92a8be5f72af0d1033153ed50644cd7385949fcc84067 / f14320a1e850de508b933892e70aeefd394e5fbea696438609095ea0a3e2c1c1
+Exact scientific artifact inventory (fold, file, bytes, SHA256):
+|fold|file|bytes|SHA256|
+|---|---|---:|---|
+|0|full-model.json|22124|ac509108cb05d6dc832f0c124d87088d56b88e29f13f5a2e556ead460f159b33|
+|0|inner0-model.json|22189|d03762e0755e2d7a188f555ef49054b1bd990aa314593b3c54d1a4584cb60acc|
+|0|inner1-model.json|22181|692554a6e628ae7769b6c8ec2dcdba5a6139ce0133a387048be6d9a20fbabb54|
+|0|oof-replay.json|631091|c4db6454f1693c92933a2788d5e17b29faf61764bec606f5b7a34df6e375cf41|
+|0|pred-evidence.json|1853|db21575171cdbfef236a52d6d9434831245f612a59d0be8f76b1d79d3b9d3b32|
+|1|full-model.json|22096|5025333076e52b69e53ed206322d5521c1325c1b5c3e9cd70c3a6e2126362995|
+|1|inner0-model.json|22091|da8ab0f18696a99eded0ec8d117e141ddfb7f6f3e5105fa644bda9ea96cedbbf|
+|1|inner1-model.json|21995|118357f25bef6ca7948394969f8408705604174590b81edc0dffc3346894013f|
+|1|oof-replay.json|615011|cd748e9b65edbc3cadd319ae67931c9e6ae898be0e3646c41505f8b6eedb6384|
+|1|pred-evidence.json|1849|5a7d78333f9fc12932c13729ed172e52da510d84015c7b2b30cfabecd502ab81|
+|2|full-model.json|22220|24b9100d45dcc05319a5ec7d9ca71e64317b1a895d43a7dcb7240213ad047c0b|
+|2|inner0-model.json|22025|3409d59737d0e0f0b89065e1ecba2f4c3849907779b1f13443c6ae7f3a060937|
+|2|inner1-model.json|22242|8a397ceac8db9ba9fe19e2e013594ab1dc51187a484609d78c8c7f39c7cfbe97|
+|2|oof-replay.json|580220|ac7583428084ddc9d369afbe93fbf28c87595009ab464b42e4712468d9a3ddf7|
+|2|pred-evidence.json|1847|9b19575a1e7be6747d4f67255ec1badebcc6501b87af96a7aa59ea184db508ec|
+|3|full-model.json|21959|b9a2cd175919e96b9f8cc182b24c27afdcbc4fa1f67e7c51dfcf8f8a83b64731|
+|3|inner0-model.json|22156|128c397b04c53196edddab031d7e752d183658b165c60347b43ba170a76ead51|
+|3|inner1-model.json|21776|eb8eb376239ed2038a2074867a131228134cfaa7b04886a6cd200037ad9a61f6|
+|3|oof-replay.json|618959|e4e4c9010697fa39e103e7a7c7449190796f5bc5a0252e26e222317fbceb78ed|
+|3|pred-evidence.json|1847|1999cfa7a451a4dd04fee3b83176268c036f8da076234d10d512a746636aaf2c|
+|4|full-model.json|22128|4414d8755082a835c9f56e6fc4cec849532c612d96309f46996576520d236bdd|
+|4|inner0-model.json|21886|d17bbb8ae770f2b66f80246282a0b6db3980ad2700605e3466e00fa103e07a44|
+|4|inner1-model.json|22250|09fd6109212e2e33a436d9edfdd0ca616064fd098d870fc2b5bd67ab02b7f060|
+|4|oof-replay.json|604640|f1184c1cf06e3acd97408420896fc4a33335118a849a54be9b51dba8878df75b|
+|4|pred-evidence.json|1843|364209377a839d3c1f9da5f20033f3e3e793b72e36ef8bdc036d1dc1b8c3951b|
+Each sealed.json 884 bytes, hashes ordered in section2. Actual independent terminal output:
+ALL PASS {"binaries":25,"files":25,"journal_records":5347,"qemu":100,"rows":41533,"samples":205,"scientific_bytes":3390478,"sealed_bytes":3394898,"streams":200} 15 distinct receipts; zero fit attempts; exact OOF and training evidence reconstructed.
+## 4. Physical evidence and measurements
+Actual retained operator source directly reviewed, never executed again. Exact old q02 procedure hash and AST equality of strict_json/normalized/validate checked. Actual gate self-check hash611dcdfd12d65fcc7e398b6162f7471555353e5b121c99631adae2ac4a835667, exact procedure binding, positive harmless projection and six negative cases child_exit,cgroup_peak_bytes,cgroup_error,kind,invocation_id,elapsed_ns; original execution confirms self-check PASS. Procedure precommit checks exact approval/config/platform/base/parent/packages/descriptors/history/baseline and absence of old claims; 1500s per fold, 3450s internal watchdog, no new fold after3300s,3600s outer ceiling. No independent rerun of self-check.
+All five result-bound sample/journal/inventory/worker-measurement/statvfs hashes checked. All25 retained binary files rehashed and actual execution boot independently re-exported read-only using journalctl, full saved JSON equality, strict duplicate/nonfinite rejection. Actual 5347 records (1069/1069/1068/1071/1070). One exact scientific-worker s2-peak-measurement-v1 each, trusted UID/GID2111, unique actual boot and invocation distinct from build, exact fixed worker command /opt/s1/venv/bin/python -IB /opt/s1/source/tools/run_s2_trusted.py, child_exit0, null cgroup_error, positive integer RSS/cgroup/elapsed and finite positive CPU. Exact PID1 start/success/deactivation/finish same invocation, no contradictory failure. Controller exits0 and anomaly null. No automatic systemd memory summary required; no assumed RSS/cgroup ordering.
+|fold|boot normalized|invocation|RSS KiB|cgroup bytes|CPU s|elapsed ns|controller s|
+|---|---|---|---:|---:|---:|---:|---:|
+|0|9af5de2f242b4aa2a442168a887b9b60|c657f211698a467da1d3fd72123898f2|184624|270606336|7.665596|8037701356|80.481172586|
+|1|6575e71f72bc4ffea141a7606839aa25|48b8ee76ca45422ba733f8c5c67fffc3|183336|271880192|7.509361|7861865688|80.475257298|
+|2|9fe927a646574be996dfeb6160927e55|ab8ce2fde8674aa493d488f534f87e3d|186104|271642624|7.158055|7532273904|80.481431483|
+|3|e390694277584a1d9453adecf3a74f61|cbd4a10185704529a53db1a7d1b40343|186408|272318464|7.545812|7923288380|80.472487338|
+|4|bbf90b700c644cd881e5133cf9de46ad|3bac73c7fda241afa42f19bbf7135b50|183232|271794176|7.381571|7737016760|80.482103673|
+Per-fold measurement record identities:
+65743486e89bf841ba252999c6153c9eef9029e38ebbeded9b7b74be9848510f
+64f483bf1fca22130cbd0d7beccfe9c7ef15a2add8855f55a5a391923604f46d
+d03e65a280864b0bd7e1856eb07d46a4e9b363fb74868b50f4527150bb05fab5
+ec4532c0b6867f07eb0390760f441b211f95ad1f6181bd09dc46c984a1dbaea5
+dd187c2b4f5f70b8ff621e135fa07373e4d1ae89d3af53cec0ec3e56435dde12
+All20 actual media role hashes/sizes/allocated counts match result, base repeated five times; actual backing chains and effective_domain validator PASS. All5 restoration markers exact intent hashes, all six role inode/ACL matches per fold and immutable base/input hashes. Actual process records UID64055 GID993 groups993/64055, exact scope and UUID-specific enforcing AppArmor, emulator SHA256 8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854. All use permission-denied-argv0 fallback weaker than executing inode. Saved PIDs absent. Actual media_inventory PASS. No active guest/pending grant.
+|fold|ISO bytes|output allocated bytes|QEMU observed HWM/RSS KiB|output available4096-byte blocks|
+|---|---:|---:|---:|---:|
+|0|1828864|70103040|1036648|1007364|
+|1|1800192|70086656|1053372|1007368|
+|2|1722368|70049792|1042508|1007377|
+|3|1802240|70090752|1024216|1007367|
+|4|1777664|70074368|1036728|1007371|
+All exact4vCPU/8192MiB/4294967296-byte outputs. Retained statvfs total1011640 blocks, approx3.84GiB available; not peak filesystem usage. No fresh disk reharvest/statvfs or live independent confinement witness; actual media hashes verified, accepted controller detached harvest retained. No fresh journal extraction from overlays; retained extracted binary files independently re-exported. Actual empirical PRED capacity success, no TUNE or empirical worst-case capacity inference. Prior wrapper external parent interruption untested.
+## 5. Preservation and continuity
+All205 samples (41/fold) and100 QEMU observations (20/fold) independently verified against exact boot/Docker baseline and process PID/start; first/last empty domains, no other/simultaneous guest, final baseline matches. Current boot554a39e8-a64c-4647-84f6-8daecd13fd69 Docker MainPID7000 active activation12990922, only minikube shut off. Sampled continuity, not uninterrupted witness; no continuity across previously disclosed shutdown. Actual15 historical hashes equal preparation pins, including six S1 evidence hashes, three q01 STOP hashes, two original q02 base images and q02 PRED/TUNE result/ledger four hashes. Exact full map in prior verified target acceptance and PRED_PREPARATION; no historical payload read or additional historical admission investigation. Exact corrected reconciliation and retained wrapper/drop-in hashes match. No TUNE directory/ledger/claims/root/media. No pending grant.
+## 6. Disposition and limitations
+Independent ENG technical PASS all five empirical PRED, exact physical terminal closure and numerical reconstruction, no further duplicate numerical reconstruction needed for RES. Separate scientific acceptance still required. No canonical joint s2-c-pred-acceptance-v1 issued here; PLNR may assemble only after independently published RES PASS and researcher formal acceptance with exact registry, confirmation, logical chain (not SQLite raw hash), ordered seals and accountable distinct ENG/RES publication references. No TUNE admission/preparation/execution authority. No PREREG lock, B2 UNVERIFIED, D-013 dormant, final readiness INCONCLUSIVE, Phase3B NOT AUTHORIZED.
+Limitations: trusted operator model; prior original source-to-package attestation and offline corrected-base mapping retained; actual corrected worker success observed through retained journals/controller, not separately live witnessed. All argv0 fallback, sampled continuity, retained journal extraction and disk harvest limitations above. Model trees validated not retrained; no independent optimizer trace or new live equivalence proof; no empirical performance conclusion. Scoped fit/path guards not adversarial sandbox. Original supporting PLNR preflight/recheck transcripts not independently retrieved; actual retained evidence verified. No broad regression, historical admission repeat, fitting, protected payload, full-source reopening, guest launch, retry, host or implementation modification. Central selected as new branch base, no main merge. No verification error or pending job. ENG STOP.
