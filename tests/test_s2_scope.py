@@ -1,5 +1,6 @@
 from dataclasses import replace
 from pathlib import Path
+import re
 
 import pandas as pd
 import pytest
@@ -7,10 +8,14 @@ import pytest
 from thesis_lab.data import COLS
 from thesis_lab.s1_scope import canonical, encode_rows, identity, parse, sha
 from thesis_lab.s2_scope import (
-    CONFIRMATION_HASH, FoldPlan, Request, Settings, load_local_payload, parse_document,
+    CONFIRMATION_HASH, PRODUCTION, FoldPlan, Request, Settings, load_local_payload, parse_document,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+# ENG S1 terminal acceptance da01a7450db8eabc0d36ae0f0aab34ca1dbe5f2d, fold 1.
+ACCEPTED_FOLD1_RESULT = "d627314d023221b1214e35615fa2efe60befe58722b42f35c229b895ac38805a"
+# ENG S2 implementation contract 6a94c14faf39d731a12d379a7716c4c6d571f78f, Section 2.
+ACCEPTED_A1B_CONFIRMATION = "35c9a2f133739c85b871b09e0da6e7b40f2d51e62ab28ebe8d4f0af182676159"
 
 
 def settings_for_test():
@@ -72,6 +77,28 @@ def test_s2_document_raw_pin_precedes_decode():
         parse_document(raw, sha(raw))
 
 
+def test_s2_production_history_matches_independent_eng_identities():
+    assert PRODUCTION.folds[1][2] == ACCEPTED_FOLD1_RESULT
+    assert PRODUCTION.confirmation == CONFIRMATION_HASH == ACCEPTED_A1B_CONFIRMATION
+
+
+def test_s2_production_history_pins_have_canonical_digest_format():
+    assert len(PRODUCTION.folds) == len(PRODUCTION.membership) == 5
+    assert all(len(fold) == 4 for fold in PRODUCTION.folds)
+    named_pins = {name: getattr(PRODUCTION, name) for name in ("confirmation", "registry", "ledger", "terminal")}
+    named_pins.update({
+        f"fold{n}.{field}": digest
+        for n, fold in enumerate(PRODUCTION.folds)
+        for field, digest in zip(("manifest", "schedule", "result", "seal"), fold)
+    })
+    named_pins.update({f"fold{n}.membership": digest for n, digest in enumerate(PRODUCTION.membership)})
+    for name, digest in named_pins.items():
+        assert re.fullmatch(r"[0-9a-f]{64}", digest), name
+    # Review references are Git commit identities.
+    assert re.fullmatch(r"[0-9a-f]{40}", PRODUCTION.eng)
+    assert re.fullmatch(r"[0-9a-f]{40}", PRODUCTION.res)
+
+
 def test_s2_historical_exact_five_and_reject_replacement():
     from types import SimpleNamespace
     from thesis_lab.data import outer_folds
@@ -114,6 +141,9 @@ def test_s2_historical_exact_five_and_reject_replacement():
     historical_confirmation(confirmation, pins)
     for k, (raw, schedule, request, result, seal, membership) in enumerate(original):
         assert historical_fold(raw, pins, k, schedule, request, result, seal, membership)["fold"] == k
+        if k == 1:
+            with pytest.raises(PermissionError):
+                historical_fold(raw, pins, k, schedule, request, result + b"\n", seal, membership)
         other = parse(raw)
         other["predicted"] = other.pop("predictor")
         with pytest.raises(PermissionError):
@@ -128,3 +158,18 @@ def test_s2_historical_exact_five_and_reject_replacement():
     wrong["eng"] = "0"*40
     with pytest.raises(PermissionError):
         historical_confirmation(canonical(wrong), replace(pins, confirmation=identity(wrong)))
+
+    # Use the published result digest in an otherwise generated confirmation.
+    fixture = parse(confirmation)
+    fixture["manifests"][1]["result"] = ACCEPTED_FOLD1_RESULT
+    raw = canonical(fixture)
+    manifest, schedule, _, seal = pins.folds[1]
+    fold1 = (manifest, schedule, PRODUCTION.folds[1][2], seal)
+    exact = replace(pins, confirmation=sha(raw), folds=(pins.folds[0], fold1, *pins.folds[2:]))
+    assert historical_confirmation(raw, exact) == fixture
+    with pytest.raises(PermissionError):
+        historical_confirmation(raw + b"\n", exact)
+    fixture["manifests"][1]["result"] = allocations[1][2]
+    substituted = canonical(fixture)
+    with pytest.raises(PermissionError, match="unapproved historical confirmation"):
+        historical_confirmation(substituted, replace(exact, confirmation=sha(substituted)))
