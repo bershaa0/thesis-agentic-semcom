@@ -1,5 +1,8 @@
 # Project Roadmap — Agentic Semantic Communication
 
+> **Workflow governance update (2026-12-09):** The former role table and phase next-action text below are historical roadmap material. The current four-role operating model is governed by `context/WORKFLOW_OPERATING_MODEL.md` and the live milestone/status by `context/01_STATE.md`. Exactly PLNR, RES, ENG and CDX/Codex are active; no EXP/data-eval/writing/comms-agent role is active. Use one consolidated milestone assignment, parallel RES/ENG contributions, exact researcher authorization, Codex implementation/authorized execution, independent ENG/RES acceptance and PLNR closure. This workflow-only update does not change scientific methodology or project HOLD.
+
+
 **Project:** MSc thesis — Agentic Semantic Communication for Early Degradation Warnings in IIoT  
 **Dataset:** NASA C-MAPSS FD001  
 **Roadmap owner:** Researcher  
