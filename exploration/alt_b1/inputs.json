@@ -1,0 +1,241 @@
+{
+  "eng_supplement": "4491ff8ce94ca5d34b34701ca8e09045e83e4d96",
+  "evidence_root": "/home/iot/thesis-s2-c-tune",
+  "folds": [
+    {
+      "a1b_manifest": "3503d56d2572c08b003e527731a594d6758bdf58f0f1fd5a942c15f23848bf81",
+      "deployment_records": 940,
+      "files": {
+        "estimator-families.json": {
+          "sha256": "dc7ae7686f8ef579d728e4940e9741baf8fe62a3129da757442017a4eb443816",
+          "size": 11698273
+        },
+        "frozen-fold.json": {
+          "sha256": "ed5a69e6c2cc041ad2b3a97e7c7e72c9d8b2b783bf708d28b187f56668f16939",
+          "size": 2208
+        },
+        "policy-config.json": {
+          "sha256": "aca72326e7741c3b95a328f5b63555ccc90ac58cb942045c974ecffaf091ccfe",
+          "size": 937
+        },
+        "reference-plans.json": {
+          "sha256": "59a35c2c1d51c2c472e93cd8748700ddcf8ffe2eb33d172ae00f287716bb37ea",
+          "size": 14410422
+        },
+        "sealed.json": {
+          "sha256": "9637cfca30e5ed57ea7474511b952282ee0476981cdeaa19c7f49de8389b6026",
+          "size": 1482
+        },
+        "selected-thresholds.json": {
+          "sha256": "41f9cab458d68c9a4a3ce19833fec27e9caa264609b1022f9d9f99ed479de08c",
+          "size": 563
+        },
+        "tune-plan.json": {
+          "sha256": "55a589b0454b185a088b2b0162a8d9fbe7ea525a68189b30130843124a260b62",
+          "size": 1272
+        },
+        "tune-streams.json": {
+          "sha256": "ef88ab19ea14ba69d2549cd2a729b7407d7a258248bb6d499a63d17cc650fea6",
+          "size": 312816
+        }
+      },
+      "fold": 0,
+      "scope": "c0bc33644d2a9a7fabe875bc702d3c01ee63012d71cffc1da83f8faa25f1dfa3",
+      "threshold_b": {
+        "denominator": 2,
+        "numerator": 1
+      },
+      "trajectory_cycles": 4304
+    },
+    {
+      "a1b_manifest": "84bf4f2ac676a40741c6fcd6b5a5493d8dd2d7fe327347c19326b305cb86b1b5",
+      "deployment_records": 870,
+      "files": {
+        "estimator-families.json": {
+          "sha256": "c48d4d21f3116d0e1cc654034bd77dfe73e2156668963e0666e5d6cd331712b1",
+          "size": 11407096
+        },
+        "frozen-fold.json": {
+          "sha256": "c16ba2cdb05bd6377dad193cf5e17c028105f935256e921db52d77e2ab41a309",
+          "size": 2208
+        },
+        "policy-config.json": {
+          "sha256": "1f6d811d9bac834f665ab0a4065a165af7f89792c5b7b4abe68ee56a86f814dc",
+          "size": 937
+        },
+        "reference-plans.json": {
+          "sha256": "4cea29c36da9e257066500c9cd5861ae044df9f3cf621ed1f44e360746bd7739",
+          "size": 14410422
+        },
+        "sealed.json": {
+          "sha256": "4c06b26fb76920a9ed47b42de666a4c6960bdc404db478e2f6c5ab4a7066f573",
+          "size": 1482
+        },
+        "selected-thresholds.json": {
+          "sha256": "98d33db0fb18ed309fff44fb197bfdf8c65b5cb2c5b8de249e053e3c5afa79d5",
+          "size": 562
+        },
+        "tune-plan.json": {
+          "sha256": "2e2a559e413668f1173cbd92625060295a20448ffdb7251bba14f5a0599aea4f",
+          "size": 1274
+        },
+        "tune-streams.json": {
+          "sha256": "7e8db0fc2ab2618a23e72a540155fcec239327b945db5be3cd85def46a008b4b",
+          "size": 301069
+        }
+      },
+      "fold": 1,
+      "scope": "f0515e06e6c0c0ff317655b26ce5083b2c17fe64c5b9e297cbb6bfa197b3f564",
+      "threshold_b": {
+        "denominator": 8,
+        "numerator": 5
+      },
+      "trajectory_cycles": 4136
+    },
+    {
+      "a1b_manifest": "3db29587a549e37c723e1be4e98971b0ae3e5c04353fafe635faea8e5614aea7",
+      "deployment_records": 895,
+      "files": {
+        "estimator-families.json": {
+          "sha256": "993367f2b909ff6d93a95c92fcc26cc3a4a0ab6c8697c7ad81940297049bb760",
+          "size": 10881449
+        },
+        "frozen-fold.json": {
+          "sha256": "68cb76953403e3c2eb08201958dd2b31e6476e938048f7a4e203f3f88c270f24",
+          "size": 2208
+        },
+        "policy-config.json": {
+          "sha256": "7a4762643f308d62a726896876fad7a848375e47086a87fdfd2707c2a58c53f4",
+          "size": 937
+        },
+        "reference-plans.json": {
+          "sha256": "275950aec80239aa2555b5d8cf6b50ceff1176220a1fea63044ab0b05c0ce11c",
+          "size": 14410422
+        },
+        "sealed.json": {
+          "sha256": "75eef2016263f8e6b3e047ff0f523348a6d6e1736a298042e3baecbc7bdc3bde",
+          "size": 1482
+        },
+        "selected-thresholds.json": {
+          "sha256": "04a4eb6fbfc8be6b07bc3b57070e0a9b82db5b691f9a619269a4f691f80630ea",
+          "size": 564
+        },
+        "tune-plan.json": {
+          "sha256": "7ad49c2e9e39530bf3348a8253324d5d0b6a19f1be912e2e62076b76b1543b14",
+          "size": 1275
+        },
+        "tune-streams.json": {
+          "sha256": "829866d144d34464ff4e8b623f5f35a538dac1d6337c7865b401af52c77376d9",
+          "size": 304491
+        }
+      },
+      "fold": 2,
+      "scope": "c1086ee005f588a366e948c9ece17287b2b47cb3c2a6b2932bfb4c84fcbd780b",
+      "threshold_b": {
+        "denominator": 2,
+        "numerator": 1
+      },
+      "trajectory_cycles": 4276
+    },
+    {
+      "a1b_manifest": "3c390075cce78f1ac02c842dae08b039ca0ec97ce048b7498601429ae729ce4d",
+      "deployment_records": 854,
+      "files": {
+        "estimator-families.json": {
+          "sha256": "eb7f948d7a42eb87dd64f8d74aaeea19063f1328cd470abbd76f74c013dfde44",
+          "size": 11260283
+        },
+        "frozen-fold.json": {
+          "sha256": "bc426b3d360426e32cea8a45cc8c750fd5629269db9d9f5bcef480f42d4cc533",
+          "size": 2208
+        },
+        "policy-config.json": {
+          "sha256": "97e5a7e85966829b2e15bbf5fdfbf3e3453807c2d9f1754b16458c6715a4d16b",
+          "size": 937
+        },
+        "reference-plans.json": {
+          "sha256": "2d9e94b5fedcb8c9ea3eb3cba0294edfbd7d44955f0f325818ef54980767fbb9",
+          "size": 14410422
+        },
+        "sealed.json": {
+          "sha256": "af51b227b7f33dbdd9035891e8eb0213f1e57e172c52905465ca060704de2f49",
+          "size": 1482
+        },
+        "selected-thresholds.json": {
+          "sha256": "bfecef99e33c0755a818127d72d6b43721fe4674aa2c46a1d51b20746d08a47a",
+          "size": 563
+        },
+        "tune-plan.json": {
+          "sha256": "399338952b0565c96dce65048f77a4150b74ce97c66da6499638581af6ff206a",
+          "size": 1272
+        },
+        "tune-streams.json": {
+          "sha256": "b401dab03ca08e59080cf2e4e5770cf9cfdff35cc3180996b641d6c7f0e4c658",
+          "size": 294843
+        }
+      },
+      "fold": 3,
+      "scope": "358a9aea2c43011bdd9c757bef21ffc9a5ddabcc69641c38783ac01191f5960c",
+      "threshold_b": {
+        "denominator": 8,
+        "numerator": 5
+      },
+      "trajectory_cycles": 4143
+    },
+    {
+      "a1b_manifest": "7e1587c13680b9073e8051ed2ad05bd443bfb2a0d38fbec0062a18f79f449f6f",
+      "deployment_records": 939,
+      "files": {
+        "estimator-families.json": {
+          "sha256": "f64c19c44ec1b4c6f1938e18e8722f4613452b64eab9825ba64eef0d47ce225a",
+          "size": 11241186
+        },
+        "frozen-fold.json": {
+          "sha256": "c4aba78031c4924c1f432f423c64f15baa913d522304b2f0004c1d7fbfabd0cb",
+          "size": 2208
+        },
+        "policy-config.json": {
+          "sha256": "c0bdf5fc49ecb61036e7e43e8a9b9797a603bcfc0b21e0be8d52f491b4069712",
+          "size": 937
+        },
+        "reference-plans.json": {
+          "sha256": "126037059e9b28a1c7989bdc95390f1e624132de26da560856ef840ff8cbd324",
+          "size": 14410422
+        },
+        "sealed.json": {
+          "sha256": "fe84ca3472bb7e5bc721e18306774be1aab89fa6d948e6022fddfb5621a0869a",
+          "size": 1482
+        },
+        "selected-thresholds.json": {
+          "sha256": "6ff9b0a251ee3db2ae94cd5d7e79e503f6887060c4b2d4b39fd7f565ca563136",
+          "size": 560
+        },
+        "tune-plan.json": {
+          "sha256": "817e8512afa06a42253a2d182800a2c33040d399aa7d98aff1e5bdb709871c62",
+          "size": 1275
+        },
+        "tune-streams.json": {
+          "sha256": "022b2c4b1a7fd39a82538ca289d69b79491bc585cbd63ec9b5c9e4cf1ca35153",
+          "size": 320177
+        }
+      },
+      "fold": 4,
+      "scope": "08ac8b72f7cfda31c70720d63609c85e455c90cb98c6c7c64e235ca089e28465",
+      "threshold_b": {
+        "denominator": 2,
+        "numerator": 1
+      },
+      "trajectory_cycles": 4398
+    }
+  ],
+  "host": "host_1681c0106c31b35e",
+  "interpreter": "/home/iot/thesis-s1-c/runtime/controller-venv/bin/python",
+  "role": "tune",
+  "runtime": "93003010cf7409b6f63789a08a1a9dfc1655360c7bbe8f3625d7ad115711f289",
+  "schema": "alt-b1-inputs-v1",
+  "source_commit": "b91283177a188a1e12e5006ca2a3eab635f8695b",
+  "source_manifest": "fab872469bc7be04d7f80c05a228b8b381857c0a9fde03325504032b7e773b30",
+  "source_root": "/home/iot/thesis-s2-c-reconcile-b912831/source",
+  "study": "empirical-s2-20261207-68d7372",
+  "terminal_review": "7c75bb32bae59b1dbbc3f523f9df979885661e95"
+}
