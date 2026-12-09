@@ -1,3 +1,7 @@
+> **Superseded update (2026-12-09):** The researcher subsequently supplied the exact original screening command and result. The candidate equations are now recovered, and all five terminal seal hashes plus all five estimator-family hashes have been verified against `/home/iot/thesis-s2-c-tune`. See [PLNR supplemental source recovery](PLNR_ALT_B1_supplemental_source_recovery.md). The earlier “NOT FOUND” findings below describe the bounded search before those artifacts were supplied; they are no longer the current blocker.
+
+---
+
 # PLNR — Alternative B1 source recovery and preflight reconciliation
 
 **Date:** 2026-12-09  
