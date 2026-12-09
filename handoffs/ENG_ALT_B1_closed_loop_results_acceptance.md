@@ -89,7 +89,7 @@ The code map matches the actual staged code readback:
 - `run.py`: `e6c53efcc6e9b5b68583d2697ffccdac4aeb7d579319ede31c87ec879d4de912`
 - `source.sha256`: `fab872469bc7be04d7f80c05a228b8b381857c0a9fde03325504032b7e773b30`
 
-The runner's schema has no detached signature or signer-identity field. ENG verifies the canonical approval bytes, one-use declaration and exact commit/input/code/output bindings; the human researcher's identity/provenance is represented by the trusted approval handoff, not a cryptographic signature embedded in this JSON. This limitation does not alter the exact content/hash or execution audit result.
+The runner's schema has no detached signature or signer-identity field. ENG verifies the canonical approval bytes, one-use declaration and exact commit/input/code/output bindings; the human researcher's identity/provenance is represented by the trusted approval handoff, not a cryptographic signature embedded in this JSON. This limitation does not alter the exact content/hash or execution audit result. The runner itself validates the two commit-reference fields as lowercase 40-character hexadecimal strings; it does not hard-code the expected CDX or ENG commit values. ENG therefore performed the external exact-value comparison against the authoritative identities in §1, and both matched.
 
 ### 2.3 Manifest bindings
 
