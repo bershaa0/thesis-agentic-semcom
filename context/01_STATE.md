@@ -1,5 +1,5 @@
 # STATE — live project status
-Updated: 2026-12-07
+Updated: 2026-12-09
 
 **Active:** Researcher CANCELLED progression under the previously accepted scientific freeze on 2026-12-07; official project HOLD pending isolated exploratory alternative-B1 research and separate researcher disposition. Historical S2 execution/acceptance PASS remains immutable; PREREG UNLOCKED, protected access and Phase3B NOT AUTHORIZED.
 
