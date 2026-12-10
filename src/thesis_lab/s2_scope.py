@@ -16,6 +16,11 @@ HISTORICAL_LEDGER = "171f30a806712a23f4b82f2732991e829ec8cd660bb151d9bdd32fc3985
 HISTORICAL_TERMINAL = "a15f8f413184d3ef569fe0650e519eb2e894a608ce69caff5abab41fa26c3554"
 REVIEWS = ("da01a7450db8eabc0d36ae0f0aab34ca1dbe5f2d", "018d39645ea18e460b875b9d51e0f995b2db84ab")
 STAGES = {"S2-PRED": ("pred", "final-fit-oof-build"), "S2-TUNE": ("tune", "tune-freeze")}
+PROTECTED_STAGES = {"S2-SHIFT": ("shift", "frozen-validation"),
+                    "S2-TEST": ("test", "frozen-final-evaluation")}
+ALL_STAGES = {**STAGES, **PROTECTED_STAGES}
+GENERATED_PROTECTED = "synthetic-protected-audit"
+EMPIRICAL_PROTECTED = "empirical-protected"
 AUTHORITY = "trusted-researcher"
 MODE_SOURCE = {"synthetic-audit": {"pred": "generated", "tune": "generated"},
                "empirical-development": {"pred": "certified-reserve", "tune": "certified-tune"}}
@@ -90,6 +95,86 @@ class Request:
     @property
     def scope(self):
         return identity(self)
+
+
+@dataclass(frozen=True)
+class ProtectedRequest(Request):
+    schema: str = "s2-c-protected-request-v1"
+    freeze: str = ""
+    prereg: str = ""
+    historical_source: str = ""
+    historical_runtime: str = ""
+
+    def __post_init__(self):
+        if self.mode == EMPIRICAL_PROTECTED:
+            raise PermissionError("empirical protected release requires a separately approved custody binding")
+        if (
+            self.schema != "s2-c-protected-request-v1" or self.authority != AUTHORITY
+            or self.mode != GENERATED_PROTECTED or self.a1b_confirmation == CONFIRMATION_HASH
+            or PROTECTED_STAGES.get(self.stage) != (self.role, self.purpose)
+            or type(self.fold) is not int or self.fold not in range(5)
+            or any(not isinstance(value, str) or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value) is None
+                   for value in (self.study, self.run))
+        ):
+            raise PermissionError("wrong protected request authority, stage, role or mode")
+        for field in ("a1b_confirmation", "a1b_manifest", "parent_scope", "prerequisite", "data",
+                      "plan", "config", "code", "runtime", "descriptor", "upstream_manifest",
+                      "freeze", "prereg", "historical_source", "historical_runtime"):
+            require_hash(getattr(self, field))
+
+
+def request_from_mapping(value):
+    if isinstance(value, dict) and value.get("schema") == "s2-c-protected-request-v1":
+        return ProtectedRequest.from_mapping(value)
+    return Request.from_mapping(value)
+
+
+@dataclass(frozen=True)
+class ProtectedPlan:
+    fold: int
+    role: str
+    role_engines: tuple[int, ...]
+    protected_plan: str
+    a1b_manifest: str
+    assignment: tuple[int, ...]
+    inventory: int
+    schema: str = "s2-c-protected-local-plan-v1"
+
+    @classmethod
+    def from_bytes(cls, raw):
+        value = exact_fields(parse(raw), " ".join(cls.__dataclass_fields__))
+        return cls(**{**value, "role_engines": tuple(value["role_engines"]),
+                      "assignment": tuple(value["assignment"])})
+
+    def verify(self, request, settings):
+        ids = integer_ids(self.role_engines)
+        if (
+            type(request) is not ProtectedRequest or self.schema != "s2-c-protected-local-plan-v1"
+            or type(self.fold) is not int or self.fold != request.fold or self.role != request.role
+            or self.a1b_manifest != request.a1b_manifest or not 1 <= len(ids) <= 20
+            or tuple(sorted(ids)) != ids or request.plan != identity(self)
+            or request.config != settings.fingerprint
+        ):
+            raise PermissionError("wrong protected local plan or roster")
+        require_hash(self.protected_plan)
+        assigned = tuple(i % 2 for i in range(len(ids))) if self.role == "shift" else ()
+        if (self.assignment != assigned or any(type(i) is not int for i in self.assignment)
+                or type(self.inventory) is not int
+                or self.inventory != len(ids) * (64 if self.role == "shift" else 32)):
+            raise ValueError("wrong protected routing or declared replay inventory")
+
+
+def protected_payload(request, settings, plan, header, rows, endpoints):
+    from .s1_scope import validate_rows
+
+    plan.verify(request, settings)
+    data = identity([sha(rows), sha(endpoints)])
+    expected = {"schema": "s2-c-protected-payload-v1", "scope": request.scope, "role": request.role,
+                "source": "generated-protected", "manifest": request.a1b_manifest,
+                "plan": request.plan, "data": data, "rows": sha(rows), "endpoints": sha(endpoints)}
+    if parse(header) != expected or data != request.data:
+        raise PermissionError("protected package is unbound or substituted")
+    return validate_rows(rows, endpoints, plan.role_engines)
 
 
 @dataclass(frozen=True)

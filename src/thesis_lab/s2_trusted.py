@@ -8,12 +8,15 @@ import sqlite3
 from .s1_scope import canonical, identity, parse, regular_file, require_hash, sha
 from .s1_trusted import TrustedLedger, exact_fields, sync_directory, write_private
 from .s2_predictor import PRED_FILES
-from .s2_scope import AUTHORITY, Request, STAGES, artifact_index, verify_inventory
+from .s2_scope import (ALL_STAGES, AUTHORITY, GENERATED_PROTECTED, PROTECTED_STAGES,
+                       ProtectedRequest, Request, STAGES, artifact_index, request_from_mapping, verify_inventory)
+from .s2_protected import PROTECTED_FILES, shift_disposition
 from .s2_workflow import TUNE_FILES
 
 CONTROL = Path("/home/iot/thesis-s2-c-control")
-ROOTS = {"S2-PRED": Path("/home/iot/thesis-s2-c-pred"), "S2-TUNE": Path("/home/iot/thesis-s2-c-tune")}
-INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES}
+ROOTS = {stage: Path(f"/home/iot/thesis-s2-c-{role}") for stage, (role, _) in ALL_STAGES.items()}
+INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES,
+               **dict.fromkeys(PROTECTED_STAGES, PROTECTED_FILES)}
 
 
 def _canonical_path(raw):
@@ -25,12 +28,13 @@ def _canonical_path(raw):
 
 def namespace(control, stage, mode, root=None):
     """Check all paired namespaces before a lock or media can be created."""
-    if stage not in STAGES or mode not in {"synthetic-audit", "empirical-development"}:
+    stages = PROTECTED_STAGES if mode == GENERATED_PROTECTED else STAGES
+    if stage not in stages or mode not in {"synthetic-audit", "empirical-development", GENERATED_PROTECTED}:
         raise PermissionError("wrong S2 stage or namespace mode")
     control = _canonical_path(control)
     empirical = mode == "empirical-development"
     roots = ROOTS if empirical else {
-        key: control.with_name(control.name + "-" + role) for key, (role, _) in STAGES.items()
+        key: control.with_name(control.name + "-" + role) for key, (role, _) in ALL_STAGES.items()
     }
     expected = roots[stage]
     if empirical and control != CONTROL or root is not None and _canonical_path(root) != expected:
@@ -42,7 +46,7 @@ def namespace(control, stage, mode, root=None):
                     *(Path("/home/iot")/name for name in ("thesis-s1-c", "thesis-s1-c-media",
                                                          "thesis-s1-c-empirical", "thesis-s1-c-empirical-media")))
         if (any(p.is_relative_to(r) or r.is_relative_to(p) for p in spaces for r in reserved)
-                or any(part.endswith(("-pred", "-tune", "-media")) for part in control.parts)):
+                or any(part.endswith(("-pred", "-tune", "-shift", "-test", "-media")) for part in control.parts)):
             raise PermissionError("generated custody overlaps a reserved or stage namespace")
     if any(path.resolve() != path for path in spaces):
         raise PermissionError("S2 control, stage and media paths must not be aliases")
@@ -67,8 +71,11 @@ class Registry:
     authority: str = AUTHORITY
 
     def __post_init__(self):
-        if (self.schema != "s2-c-registry-v1" or self.authority != AUTHORITY or self.stage not in STAGES
-                or len(self.requests) != 5 or any(type(r) is not Request for r in self.requests)
+        protected = self.stage in PROTECTED_STAGES
+        schema = "s2-c-protected-registry-v1" if protected else "s2-c-registry-v1"
+        request_type = ProtectedRequest if protected else Request
+        if (self.schema != schema or self.authority != AUTHORITY or self.stage not in ALL_STAGES
+                or len(self.requests) != 5 or any(type(r) is not request_type for r in self.requests)
                 or [r.fold for r in self.requests] != list(range(5))
                 or len({r.run for r in self.requests}) != 5
                 or len({r.parent_scope for r in self.requests}) != 5
@@ -85,7 +92,7 @@ class Registry:
     @classmethod
     def from_mapping(cls, value):
         value = exact_fields(value, " ".join(cls.__dataclass_fields__))
-        return cls(**{**value, "requests": tuple(map(Request.from_mapping, value["requests"]))})
+        return cls(**{**value, "requests": tuple(map(request_from_mapping, value["requests"]))})
 
 
 def approvals(registry, evidence, control):
@@ -122,6 +129,91 @@ def approvals(registry, evidence, control):
     return identity(reviewer), identity(researcher)
 
 
+def protected_prerequisite(control, stage):
+    """TEST sees an accepted terminal SHIFT projection, never a foreign worker payload."""
+    if stage == "S2-SHIFT":
+        return None
+    if stage != "S2-TEST":
+        raise PermissionError("unknown protected stage")
+    journal = control/"shift.sqlite"
+    if not journal.is_file():
+        raise PermissionError("TEST requires a closed generated SHIFT ledger")
+    events, chain = closed_events(journal)
+    registry = Registry.from_mapping(events[0]["registry"])
+    if registry.stage != "S2-SHIFT" or registry.mode != GENERATED_PROTECTED:
+        raise PermissionError("wrong generated SHIFT predecessor")
+    accepted = parse(regular_file(control/"test", "shift-acceptance.json"))
+    exact_fields(accepted, "schema registry prereg freeze chain results eng res")
+    if (accepted["schema"] != "s2-c-generated-shift-acceptance-v1"
+            or accepted["registry"] != registry.fingerprint or accepted["chain"] != chain
+            or accepted["prereg"] != registry.requests[0].prereg or accepted["freeze"] != registry.requests[0].freeze
+            or len(events) != 27):
+        raise PermissionError("missing exact all-five generated SHIFT terminal acceptance")
+    for role in ("eng", "res"):
+        review = exact_fields(accepted[role], "name status chain results")
+        if (review["status"] != "PASS" or review["chain"] != chain
+                or review["results"] != accepted["results"]):
+            raise PermissionError("SHIFT acceptance does not bind both exact reviews")
+    if not _distinct_names(accepted["eng"]["name"], accepted["res"]["name"]):
+        raise PermissionError("SHIFT technical and scientific reviewers must be distinct")
+    results = []
+    _, root = namespace(control, "S2-SHIFT", GENERATED_PROTECTED)
+    for request, finish in zip(registry.requests, events[-1]["summary"], strict=True):
+        if (finish["status"], finish["fold"]) != ("SEALED", request.fold):
+            raise PermissionError("SHIFT did not succeed in all five scopes")
+        folder = root/f"fold{request.fold}"/"sealed"
+        seal = parse(regular_file(folder, "sealed.json"))
+        raw = regular_file(folder, "protected-result.json")
+        if (identity(seal) != finish["manifest"] or seal["scope"] != request.scope
+                or artifact_index({"protected-result.json": raw})["protected-result.json"]
+                != seal["artifacts"]["protected-result.json"]):
+            raise PermissionError("SHIFT accepted science differs from its closed seal")
+        result = parse(raw)
+        if (result["fold"], result["scope"], result["stage"]) != (request.fold, request.scope, "S2-SHIFT"):
+            raise PermissionError("wrong sealed SHIFT result")
+        results.append(result)
+    if accepted["results"] != [identity(result) for result in results] or shift_disposition(results) != "PASS":
+        raise PermissionError("SHIFT did not pass all-five strict A1c and structural criteria")
+    return identity(accepted), accepted["prereg"], accepted["freeze"]
+
+
+def protected_authority(control, registry, evidence):
+    """Verify all five generated declarations and the locked mock PREREG before access."""
+    if registry.mode != GENERATED_PROTECTED:
+        raise PermissionError("empirical protected custody unavailable")
+    req = registry.requests[0]
+    folder = control/req.role
+    record = parse(regular_file(folder, "protected-authority.json"))
+    exact_fields(record, "schema prereg freeze")
+    lock, freeze = record["prereg"], record["freeze"]
+    exact_fields(lock, "schema state freeze code runtime settings")
+    exact_fields(freeze, "schema source runtime folds")
+    if (
+        record["schema"] != "s2-c-generated-protected-authority-v1"
+        or lock != {"schema": "s2-c-generated-prereg-v1", "state": "LOCKED",
+                    "freeze": identity(freeze), "code": req.code, "runtime": req.runtime, "settings": req.config}
+        or freeze["schema"] != "s2-c-generated-freeze-v1" or len(freeze["folds"]) != 5
+        or evidence["protocol"]["reference"] != identity(lock)
+    ):
+        raise PermissionError("wrong or unlocked generated PREREG or frozen authority")
+    predecessor = protected_prerequisite(control, req.stage)
+    if predecessor is not None and predecessor[1:] != (identity(lock), identity(freeze)):
+        raise PermissionError("TEST changed the accepted SHIFT freeze or lock")
+    prerequisite = identity(lock) if predecessor is None else predecessor[0]
+    for request, fold in zip(registry.requests, freeze["folds"], strict=True):
+        exact_fields(fold, "fold manifest seal upstream")
+        if (
+            (request.prereg, request.freeze, request.prerequisite, request.historical_source,
+             request.historical_runtime, request.a1b_confirmation)
+            != (identity(lock), identity(freeze), prerequisite, freeze["source"], freeze["runtime"],
+                req.a1b_confirmation)
+            or (request.fold, request.a1b_manifest, request.parent_scope, request.upstream_manifest)
+            != (fold["fold"], fold["manifest"], fold["seal"], fold["upstream"])
+        ):
+            raise PermissionError("protected request differs from the exact frozen or prior scope")
+    return record
+
+
 @dataclass(frozen=True)
 class Release:
     request: Request
@@ -132,7 +224,7 @@ class Release:
     authority: str = AUTHORITY
 
     def __post_init__(self):
-        if self.schema != "s2-c-release-v1" or self.authority != AUTHORITY or type(self.request) is not Request:
+        if self.schema != "s2-c-release-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest}:
             raise PermissionError("invalid stage release")
         for value in (self.registry, self.reviewer, self.researcher):
             require_hash(value)
@@ -140,7 +232,7 @@ class Release:
     @classmethod
     def from_mapping(cls, value):
         value = exact_fields(value, " ".join(cls.__dataclass_fields__))
-        return cls(**{**value, "request": Request.from_mapping(value["request"])})
+        return cls(**{**value, "request": request_from_mapping(value["request"])})
 
     @property
     def fingerprint(self):
@@ -157,7 +249,7 @@ class Consumed:
     authority: str = AUTHORITY
 
     def __post_init__(self):
-        if (self.schema != "s2-c-consumed-v1" or self.authority != AUTHORITY or type(self.request) is not Request
+        if (self.schema != "s2-c-consumed-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest}
                 or self.scope != self.request.scope or self.consume != identity((self.schema, self.scope, self.release))):
             raise PermissionError("invalid exact consumed projection")
         require_hash(self.release)
@@ -165,7 +257,7 @@ class Consumed:
     @classmethod
     def from_mapping(cls, value):
         value = exact_fields(value, " ".join(cls.__dataclass_fields__))
-        return cls(**{**value, "request": Request.from_mapping(value["request"])})
+        return cls(**{**value, "request": request_from_mapping(value["request"])})
 
     @classmethod
     def for_release(cls, release):
@@ -180,6 +272,22 @@ class Consumed:
 def seal_record(consumed, files):
     if set(files) != set(INVENTORIES[consumed.request.stage]):
         raise PermissionError("unexpected worker output files")
+    if consumed.request.stage in PROTECTED_STAGES:
+        request = consumed.request
+        result = parse(files["protected-result.json"])
+        plan = parse(files["protected-plan.json"])
+        if (
+            (result["schema"], result["stage"], result["role"], result["fold"], result["scope"],
+             result["code"], result["runtime"]) !=
+            ("s2-c-protected-result-v1", request.stage, request.role, request.fold, request.scope,
+             request.code, request.runtime)
+            or (result["structural"], result["reporting"], result["fit_count"]) != ("PASS", "COMPLETE", 0)
+            or result["artifacts"] != artifact_index({k: v for k, v in files.items() if k != "protected-result.json"})
+            or (plan["scope"], plan["prereg"], plan["freeze"], identity(plan["plan"])) !=
+            (request.scope, request.prereg, request.freeze, request.plan)
+            or result["inventory"] != plan["plan"]["inventory"]
+        ):
+            raise PermissionError("protected worker result does not bind complete successful artifacts")
     return {"schema": "s2-c-seal-v1", "authority": AUTHORITY, "stage": consumed.request.stage,
             "fold": consumed.request.fold, "scope": consumed.scope, "consumed": consumed.fingerprint,
             "descriptor": consumed.request.descriptor, "artifacts": artifact_index(files)}
@@ -204,7 +312,7 @@ class StageLedger(TrustedLedger):
         self.control, _ = namespace(control, stage, mode)
         self.stage = stage
         self.mode = mode
-        super().__init__(self.control/("pred.sqlite" if stage == "S2-PRED" else "tune.sqlite"))
+        super().__init__(self.control/(ALL_STAGES[stage][0]+".sqlite"))
         self.lock_path = self.control/"s2.lock"
 
     @staticmethod
@@ -236,6 +344,8 @@ class StageLedger(TrustedLedger):
         if type(registry) is not Registry or (registry.stage, registry.mode) != (self.stage, self.mode):
             raise PermissionError("wrong stage registry")
         approvals(registry, evidence, self.control)
+        if registry.stage in PROTECTED_STAGES:
+            protected_authority(self.control, registry, evidence)
         verify_parent(registry)
         if self.stage == "S2-TUNE":
             accepted_pred_closure(self.control, parse(regular_file(self.control, "pred-acceptance.json")), registry)
@@ -269,6 +379,8 @@ class StageLedger(TrustedLedger):
         if type(fold) is not int or fold not in range(5) or registry.stage != self.stage:
             raise PermissionError("wrong fold or stage")
         reviewer, researcher = approvals(registry, events[0]["evidence"], self.control)
+        if registry.stage in PROTECTED_STAGES:
+            protected_authority(self.control, registry, events[0]["evidence"])
         return Release(registry.requests[fold], registry.fingerprint, reviewer, researcher)
 
     def authorize(self, release):

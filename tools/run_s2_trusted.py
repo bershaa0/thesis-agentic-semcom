@@ -5,7 +5,10 @@ import runpy
 from thesis_lab.s1_scope import parse, regular_file, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, fit_predictors, verify_oof
-from thesis_lab.s2_scope import FoldPlan, S1_SETTINGS_HASH, Settings, load_local_payload
+from thesis_lab.s2_protected import UPSTREAM_FILES
+from thesis_lab.s2_protected_workflow import protected_outputs
+from thesis_lab.s2_scope import (PROTECTED_STAGES, FoldPlan, ProtectedPlan, S1_SETTINGS_HASH,
+                                 Settings, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import Consumed, Release, verify_upstream
 from thesis_lab.s2_workflow import build_tune_outputs
 
@@ -43,8 +46,8 @@ def verify_code_runtime(local, source, manifest):
         *(str(path.relative_to(source)) for path in (source/"src/thesis_lab").glob("*.py")),
     }
     names = [entry.split("  ", 1)[1] for entry in manifest.decode().splitlines()]
-    if len(expected) != 43 or len(names) != 43 or set(names) != expected:
-        raise PermissionError("incomplete or foreign 43-member S2 source manifest")
+    if len(expected) != 45 or len(names) != 45 or set(names) != expected:
+        raise PermissionError("incomplete S2 source manifest, including historical 43-member omissions")
     shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
     shared["verify_runtime"](local, source, manifest)
 
@@ -70,21 +73,36 @@ def work(input_root, output, settings, code, runtime):
     request = release.request
     if consumed != Consumed.for_release(release) or (request.code, request.runtime) != (code, runtime):
         raise PermissionError("worker lacks exact stage consume or pinned runtime")
-    tune = request.role == "tune"
-    inventory(input_root, ("release.json", "consumed.json", "plan.json", "package", *(("upstream",) if tune else ())))
-    plan = FoldPlan.from_bytes(regular_file(input_root, "plan.json"))
-    plan.verify(request, settings)
-    upstream = read_upstream(input_root/"upstream", request) if tune else ()
-    if tune:
-        pred, pred_plan, pred_files = upstream
-        verify_oof(pred_files, pred, settings, pred_plan)
+    if request.stage in PROTECTED_STAGES:
+        inventory(input_root, ("release.json", "consumed.json", "plan.json", "package", "upstream"))
+        plan = ProtectedPlan.from_bytes(regular_file(input_root, "plan.json"))
+        plan.verify(request, settings)
+        inventory(input_root/"upstream", UPSTREAM_FILES)
+        upstream = {name: regular_file(input_root/"upstream", name) for name in UPSTREAM_FILES}
+        loader = protected_payload
+    elif request.stage in {"S2-PRED", "S2-TUNE"}:
+        tune = request.stage == "S2-TUNE"
+        inventory(input_root, ("release.json", "consumed.json", "plan.json", "package",
+                               *(("upstream",) if tune else ())))
+        plan = FoldPlan.from_bytes(regular_file(input_root, "plan.json"))
+        plan.verify(request, settings)
+        upstream = read_upstream(input_root/"upstream", request) if tune else ()
+        if tune:
+            verify_oof(upstream[2], upstream[0], settings, upstream[1])
+        loader = load_local_payload
+    else:
+        raise PermissionError("unknown S2 worker stage")
     inventory(input_root/"package", PACKAGE_FILES)
     inputs = tuple(regular_file(input_root/"package", name) for name in PACKAGE_FILES)
-    rows, ends = load_local_payload(request, settings, plan, *inputs)
+    rows, ends = loader(request, settings, plan, *inputs)
     if {entry.name for entry in output.iterdir()} - {"lost+found"}:
         raise PermissionError("output must be fresh")
-    files = (build_tune_outputs(request, settings, plan, rows, ends, *upstream) if tune else
-             fit_predictors(request, settings, plan, rows, ends))
+    if request.stage in PROTECTED_STAGES:
+        files = protected_outputs(request, settings, plan, rows, ends, upstream)
+    elif request.stage == "S2-TUNE":
+        files = build_tune_outputs(request, settings, plan, rows, ends, *upstream)
+    else:
+        files = fit_predictors(request, settings, plan, rows, ends)
     for name, raw in files.items():
         write_private(output/name, raw)
     sync_directory(output)

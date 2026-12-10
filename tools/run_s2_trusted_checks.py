@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import runpy
 import sys
+from contextlib import ExitStack
+from unittest.mock import patch
 
 import pytest
 
@@ -27,8 +29,35 @@ def main():
         guard.audit(event, args)
 
     sys.addaudithook(audit)
-    nodes = sys.argv[1:] or [str(path.relative_to(ROOT)) for path in sorted((ROOT/"tests").glob("test_s2_*.py"))]
-    return pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
+    nodes = sys.argv[1:] or [str(path.relative_to(ROOT)) for path in sorted((ROOT/"tests").glob("test_s2_*.py"))
+                            if not path.name.startswith("test_s2_protected_")]
+    protected = any("test_s2_protected_" in name for name in nodes)
+    if not protected:
+        return pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
+    from sklearn.ensemble import GradientBoostingClassifier
+    from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+    from thesis_lab import b1, predictor, s2_policy, s2_predictor, s2_workflow
+
+    fit_attempts = []
+    def deny(*args, **kwargs):
+        fit_attempts.append("fit, reconstruction or reselection entrypoint")
+        raise PermissionError("protected generated checks prohibit fitting and family construction")
+
+    with ExitStack() as stack:
+        for target, names in (
+            (predictor, ("_fit", "fit_frozen_predictor", "oof_risks")),
+            (s2_predictor, ("_fit", "fit_predictors", "rebuild_predictor_evidence")),
+            (b1, ("summarize_branch_rows", "build_family")),
+            (s2_policy, ("summarize_branch_rows", "final_families")),
+            (s2_workflow, ("_selection", "build_tune_outputs", "verify_tune_outputs", "final_families")),
+            *((model, ("fit",)) for model in (GradientBoostingClassifier, DecisionTreeClassifier,
+                                              DecisionTreeRegressor)),
+        ):
+            for name in names:
+                stack.enter_context(patch.object(target, name, deny))
+        result = pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
+    print(f"R3 guard: {len(fit_attempts)} prohibited fit, reconstruction or reselection attempts")
+    return 1 if fit_attempts else result
 
 
 if __name__ == "__main__":

@@ -45,3 +45,105 @@ PRED uses exactly the previously confirmed R40 payload bytes with a new role-spe
 ```
 
 The controller seals after exact shutdown and media restoration, read-only output harvest and pure reconstruction. Invalid or uncertain consumption is terminal. Preserve grants, journal and evidence if exact cleanup cannot be established. For a known preconsume technical stop, use `abort FOLD REGISTRY_SHA SCOPE_SHA`, then exact close. Close keeps remaining folds NOT_ATTEMPTED. Review remains embargoed until terminal stage closure. Do not retry a consumed scope, replace a stage registry, clear claims, reuse old media, or proceed across a failed stage. Close or stopped disposition confers no protected access authority.
+
+## Generated protected qualification proposal
+
+The R3 source manifest has 45 entries. The two protected science modules are
+installed in the existing code-only guest by the same builder. The host-only
+fixture tool `tools/prepare_s2_protected.py` remains in the reviewed controller
+checkout and outside the guest export. The source manifest and runtime for this
+guest bind the R3 source. They are distinct from the historical PRED/TUNE model
+lineage.
+
+The proposed control root is `/home/iot/fd001-r3-generated-qualification`. Its
+sibling roots end in `-shift` or `-test`, each with a matching `-media`
+directory. After separate operational authorization, stage the qualified
+controller runtime and new 45-file manifest at each role root. Use the existing
+Architecture C steps to stage the private media policy, platform pin, new
+code-only base and five private media directories. Scope `fold0` is the only
+physical representative in each role. Folds 1–4 use the generated logical
+controller, which writes expressly labelled logical resource evidence and
+runs the same science without creating an ISO or launching a guest. The
+registry and one-use ledger enforce sequencing. The physical representative
+does not qualify the other folds’ physical execution. The initial proposed
+envelope is 4 vCPU, 8192 MiB RAM, 4 GiB output and 1,800 seconds per physical
+scope. Account for the five private output reservations and retained evidence
+when sizing storage. These proposals require operational approval.
+
+Run from the verified R3 controller checkout with the qualified interpreter.
+The fixture tool prints the exact proposed registry identity. The independent
+reviewer and researcher supply the separate named approvals.
+
+```bash
+set -euo pipefail
+umask 077
+export PYTHONPATH="$PWD/src:$PWD/tools" PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+CONTROL=/home/iot/fd001-r3-generated-qualification
+PY=/home/iot/thesis-s1-c/runtime/controller-venv/bin/python
+
+prepare_role() {
+    local stage=$1 root="$CONTROL-$2"
+    "$PY" -B tools/prepare_s2_protected.py --control "$CONTROL" --stage "$stage" \
+      --runtime-json "$root/runtime.json" --phase plans
+    for fold in 0 1 2 3 4; do
+        "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" \
+          prepare "$fold" --root "$root"
+    done
+    "$PY" -B tools/prepare_s2_protected.py --control "$CONTROL" --stage "$stage" \
+      --runtime-json "$root/runtime.json" --phase packages
+    "$PY" -B tools/prepare_s2_protected.py --control "$CONTROL" --stage "$stage" \
+      --runtime-json "$root/runtime.json" --phase registry
+}
+
+run_approved_role() {
+    local stage=$1
+    "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" precommit
+    "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" execute 0
+    for fold in 1 2 3 4; do
+        "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" \
+          execute-generated-logical "$fold"
+    done
+    "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" close
+}
+
+prepare_role S2-SHIFT shift
+# Run only after exact named approvals are present in "$CONTROL/shift/approvals.json".
+# run_approved_role S2-SHIFT
+
+# Once terminal SHIFT closes and ENG/RES approve its generated result:
+# prepare_role S2-TEST test
+# Run only after distinct exact approvals are present in "$CONTROL/test/approvals.json".
+# run_approved_role S2-TEST
+```
+
+For each role, `approvals.json` contains the exact `target` and `protocol`
+from `target-protocol.json`, plus `reviewer` and `researcher` projections in
+the checked `s2-c-review-v1` and `s2-c-decision-v1` schemas. Bind the exact
+registry, target and protocol SHA-256 identities emitted by the proposal.
+The named researcher decision binds the canonical reviewer hash, and the
+protocol reference binds the generated lock. Before any TEST preparation,
+the independent reviewers supply `test/shift-acceptance.json` in the checked
+`s2-c-generated-shift-acceptance-v1` schema. It binds the SHIFT registry,
+generated lock, frozen projection, terminal chain and ordered five
+`protected-result.json` hashes. Each named ENG and RES PASS record binds that
+same chain and result list. The controller checks the seals and all-five
+directional, coverage, reporting and structural results independently.
+
+Read back six canonical worker artifacts per fold plus the host descriptor,
+durable consume, resource record and seal. For the physical representative,
+ENG captures the existing Architecture C evidence for effective XML, ACL
+restoration, emulator identity, journal records, worker cgroup CPU/elapsed
+time and peak memory/RSS, QEMU peak samples, detached output allocation and
+free space, and exact artifact bytes. The controller resource record captures
+elapsed host time and output size. The external journal and process
+measurements are required before physical qualification can pass. On error,
+stop at the affected scope, preserve private evidence, restore grants using
+the accepted close/cleanup path and verify the guest has exited. Use the exact
+abort path for a known preconsume stop. Do not retry or use physical results
+from another study.
+
+The empirical protected mode is denied during R3. Historical metadata
+authentication does not supply protected role custody. A separate exact
+researcher decision must establish the custody adapter and lawful exposure
+boundary before preparing or consuming a real payload.

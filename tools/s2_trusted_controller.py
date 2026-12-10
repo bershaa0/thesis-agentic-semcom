@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic_ns
 from uuid import UUID
 
 from run_s2_trusted import PACKAGE_FILES, UPSTREAM_META, inventory, local_runtime, read_upstream, verify_code_runtime
@@ -10,9 +11,13 @@ import s1_trusted_controller as media
 from thesis_lab.s1_scope import canonical, identity, parse, regular_file, require_hash, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, rebuild_predictor_evidence, verify_oof
-from thesis_lab.s2_scope import FoldPlan, PRODUCTION, load_local_payload
+from thesis_lab.s2_protected import UPSTREAM_FILES, admit_fold
+from thesis_lab.s2_protected_workflow import protected_outputs
+from thesis_lab.s2_scope import (ALL_STAGES, GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, PRODUCTION,
+                                 ProtectedPlan, artifact_index, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import (
-    CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission, namespace,
+    CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
+    namespace, protected_authority, protected_prerequisite,
 )
 from thesis_lab.s2_workflow import verify_tune_outputs
 
@@ -38,14 +43,16 @@ def _prepare_spec(control, root, fold, stage, mode):
 
 
 def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings, *, control, mode):
-    from thesis_lab.s2_scope import STAGES
     spec = _prepare_spec(control, root, fold, stage, mode)
     folder, paths = media.media_paths(root, fold)
     # Use the same typed resource and identity ceilings as the qualified S1 recipe.
     media.check_spec({**spec, "schema": "s1-c-descriptor-v2",
-                      "mode": "synthetic-audit" if spec["mode"] == "synthetic-audit" else "empirical-pilot"})
-    plan = FoldPlan.from_bytes(regular_file(folder, "plan.json"))
-    if plan.fold != fold or len(plan.role_engines) != (40 if STAGES[stage][0] == "pred" else 20):
+                      "mode": "synthetic-audit" if spec["mode"] in {"synthetic-audit", GENERATED_PROTECTED} else "empirical-pilot"})
+    plan_type = ProtectedPlan if stage in PROTECTED_STAGES else FoldPlan
+    plan = plan_type.from_bytes(regular_file(folder, "plan.json"))
+    role = ALL_STAGES[stage][0]
+    if (plan.fold != fold or (plan.role != role if stage in PROTECTED_STAGES else
+                              len(plan.role_engines) != (40 if role == "pred" else 20))):
         raise PermissionError("prepared descriptor differs from the predeclared role")
     media.media_inventory(root, tools)
     media.prepare_media(root, paths, spec["output_bytes"], runtime, tools)
@@ -89,7 +96,8 @@ def check_descriptor(root, record, request, runtime, *, has_iso=False):
 
 
 def _plan(root, request, settings):
-    plan = FoldPlan.from_bytes(regular_file(root/f"fold{request.fold}", "plan.json"))
+    plan_type = ProtectedPlan if request.stage in PROTECTED_STAGES else FoldPlan
+    plan = plan_type.from_bytes(regular_file(root/f"fold{request.fold}", "plan.json"))
     plan.verify(request, settings)
     return plan
 
@@ -99,7 +107,17 @@ def _roots(control, registry, evidence):
     return Path(evidence["target"]["root"])
 
 
-def verify_parent(control, root, registry, settings):
+def verify_parent(control, root, registry, settings, evidence=None, *, precommit=False):
+    if registry.stage in PROTECTED_STAGES:
+        protected_authority(control, registry, evidence)
+        for request in registry.requests:
+            plan = _plan(root, request, settings)
+            if precommit:
+                projection = root/f"fold{request.fold}"/"upstream"
+                inventory(projection, UPSTREAM_FILES)
+                files = {name: regular_file(projection, name) for name in UPSTREAM_FILES}
+                admit_fold(files, request, settings, plan)
+        return None
     if registry.mode == "empirical-development":
         history = historical_admission(Path("/home/iot/thesis-s1-c-empirical"),
                                        Path("/home/iot/thesis-s1-c-empirical/custody/a1b-confirmed"),
@@ -137,13 +155,20 @@ def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools,
     request = release.request
     if request != consumed.request:
         raise PermissionError("foreign stage release")
+    protected = request.stage in PROTECTED_STAGES
+    upstream = ()
+    if protected:
+        inventory(folder/"upstream", UPSTREAM_FILES)
+        upstream = {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}
+        if identity(artifact_index(upstream)) != request.upstream_manifest:
+            raise PermissionError("protected upstream projection changed")
     inventory(folder/"package", PACKAGE_FILES)
     inputs = tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
-    rows, ends = load_local_payload(request, settings, plan, *inputs)
-    upstream = ()
+    loader = protected_payload if protected else load_local_payload
+    rows, ends = loader(request, settings, plan, *inputs)
     if request.role == "tune":
         upstream, upstream_consume = bind_upstream(folder, request, prior, settings)
-    elif os.path.lexists(folder/"upstream"):
+    elif not protected and os.path.lexists(folder/"upstream"):
         raise PermissionError("PRED cannot open TUNE or other upstream bytes")
     image = Path(descriptor["input"])
     if media.safe_media_path(image.parent.parent, image, missing=True) is not None:
@@ -156,7 +181,12 @@ def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools,
         local.mkdir(mode=0o700)
         for name, raw in zip(PACKAGE_FILES, inputs):
             write_private(local/name, raw)
-        if upstream:
+        if protected:
+            local = staging/"upstream"
+            local.mkdir(mode=0o700)
+            for name, raw in upstream.items():
+                write_private(local/name, raw)
+        elif upstream:
             local = staging/"upstream"
             local.mkdir(mode=0o700)
             for name in (*PRED_FILES, *UPSTREAM_META):
@@ -223,6 +253,7 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         bind_upstream(folder, request, prior, settings)
     ledger.authorize(release)
     consumed = ledger.consume_once(release)
+    started = monotonic_ns()
     try:
         digest, rows, ends, upstream = attach(ledger, release, consumed, descriptor, folder,
                                               settings, plan, tools, prior)
@@ -230,8 +261,36 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         if initial != media.media_binding(descriptor, has_iso=False):
             raise PermissionError("stage media changed after consume")
         media.launch(ledger, consumed, descriptor, folder, digest, tools, schema=SCHEMA)
-        media.verify_shutdown(descriptor, tools, seconds=7200)
-        if request.role == "pred":
+        protected = request.stage in PROTECTED_STAGES
+        media.verify_shutdown(descriptor, tools, seconds=1800 if protected else 7200)
+        if protected:
+            def rebuild(files):
+                # Reread only under the live consumed scope. A changed input cannot be sealed.
+                stored = {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}
+                if stored != upstream:
+                    raise PermissionError("protected inputs changed after attach")
+                inputs = tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
+                local_rows, local_ends = protected_payload(request, settings, plan, *inputs)
+                if local_ends != ends or not local_rows.equals(rows):
+                    raise PermissionError("protected package changed after attach")
+                rebuilt = protected_outputs(request, settings, plan, local_rows, local_ends, stored)
+                if rebuilt == files:
+                    elapsed = monotonic_ns() - started
+                    if elapsed > 1800 * 10**9:
+                        raise TimeoutError("protected qualification exhausted its 1800-second scope ceiling")
+                    output_bytes = sum(len(raw) for raw in files.values())
+                    if output_bytes > descriptor["output_bytes"]:
+                        raise ValueError("protected worker output exceeds descriptor capacity")
+                    write_private(folder/"protected-resource.json", canonical({
+                        "schema": "s2-c-protected-host-resource-v1", "scope": request.scope,
+                        "descriptor": request.descriptor, "host_elapsed_ns": elapsed,
+                        "vcpus": descriptor["vcpus"], "memory_mib": descriptor["memory"],
+                        "output_capacity": descriptor["output_bytes"], "scientific_output_bytes": output_bytes,
+                        "execution": "physical", "outputs": artifact_index(files),
+                    }))
+                    sync_directory(folder)
+                return rebuilt
+        elif request.role == "pred":
             def rebuild(files):
                 return rebuild_predictor_evidence(request, settings, plan, rows, ends, files)
         else:
@@ -245,6 +304,51 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         raise
 
 
+
+def execute_generated_logical(ledger, root, release, descriptor, tools, runtime, settings):
+    """Complete a nonrepresentative generated fold without provisioning another guest."""
+    request = release.request
+    if (request.mode != GENERATED_PROTECTED or request.stage not in PROTECTED_STAGES
+            or request.fold == 0):
+        raise PermissionError("logical qualification is restricted to generated folds 1–4")
+    folder = check_descriptor(root, descriptor, request, runtime)
+    if media._active_thesis(tools):
+        raise PermissionError("active thesis guest blocks generated logical qualification")
+    plan = _plan(root, request, settings)
+    ledger.authorize(release)
+    consumed = ledger.consume_once(release)
+    started = monotonic_ns()
+    try:
+        ledger.require_live(consumed, phase="consume")
+        inventory(folder/"package", PACKAGE_FILES)
+        inventory(folder/"upstream", UPSTREAM_FILES)
+        inputs = tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
+        upstream = {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}
+        rows, ends = protected_payload(request, settings, plan, *inputs)
+        projection = identity(("s2-c-generated-logical-input-v1", request.data, artifact_index(upstream)))
+        ledger.seal_input(consumed, projection)
+        ledger.launch_once(consumed, descriptor, projection)
+        files = protected_outputs(request, settings, plan, rows, ends, upstream)
+        elapsed = monotonic_ns() - started
+        scientific = sum(len(raw) for raw in files.values())
+        if elapsed > 1800 * 10**9 or scientific > descriptor["output_bytes"]:
+            raise ValueError("generated logical output exceeds the proposed qualification envelope")
+        if (inputs != tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
+                or upstream != {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}):
+            raise PermissionError("generated logical inputs changed after consumption")
+        write_private(folder/"protected-resource.json", canonical({
+            "schema": "s2-c-protected-host-resource-v1", "scope": request.scope,
+            "descriptor": request.descriptor, "host_elapsed_ns": elapsed,
+            "scientific_output_bytes": scientific, "execution": "generated-logical",
+            "outputs": artifact_index(files),
+        }))
+        sync_directory(folder)
+        return ledger.seal_rebuilt(consumed, files, lambda _: files)
+    except BaseException:
+        ledger.quarantine(consumed.scope, "failed-generated-logical-execution")
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--control", required=True)
@@ -255,20 +359,28 @@ def main():
     prepare = actions.add_parser("prepare")
     prepare.add_argument("fold", type=int, choices=range(5))
     prepare.add_argument("--root", required=True)
-    for name in ("execute", "abort"):
+    for name in ("execute", "execute-generated-logical", "abort"):
         sub = actions.add_parser(name)
         sub.add_argument("fold", type=int, choices=range(5))
         if name == "abort":
             sub.add_argument("registry_sha256", type=require_hash)
             sub.add_argument("scope_sha256", type=require_hash)
     args = parser.parse_args()
-    mode = "empirical-development" if args.control == str(CONTROL) else "synthetic-audit"
+    protected = args.stage in PROTECTED_STAGES
+    if args.action == "execute-generated-logical" and not protected:
+        raise PermissionError("generated logical operation applies only to protected qualification")
+    if protected and args.control == str(CONTROL):
+        raise PermissionError("empirical protected custody has no approved adapter")
+    mode = (GENERATED_PROTECTED if protected else
+            "empirical-development" if args.control == str(CONTROL) else "synthetic-audit")
     control, root = namespace(control=args.control, stage=args.stage, mode=mode,
                               root=args.root if args.action == "prepare" else None)
     if args.action == "prepare":
+        if args.stage == "S2-TEST":
+            protected_prerequisite(control, args.stage)
         _prepare_spec(control, root, args.fold, args.stage, mode)
     else:
-        records = control/("pred" if args.stage == "S2-PRED" else "tune")
+        records = control/ALL_STAGES[args.stage][0]
         registry = Registry.from_mapping(parse(regular_file(records, "registry.json")))
         evidence = parse(regular_file(records, "approvals.json"))
         if (registry.stage, registry.mode) != (args.stage, mode):
@@ -322,12 +434,15 @@ def main():
                 _plan(root, request, settings)
                 check_descriptor(root, descriptor, request, runtime)
             media.media_inventory(root, tools)
-            ledger.precommit(registry, evidence, verify_parent=lambda r: verify_parent(control, root, r, settings))
+            ledger.precommit(registry, evidence, verify_parent=lambda r: verify_parent(control, root, r, settings, evidence, precommit=True))
         else:
-            prior = verify_parent(control, root, registry, settings)
+            prior = verify_parent(control, root, registry, settings, evidence)
             release = ledger.release_for(args.fold)
             descriptor = parse(regular_file(root/f"fold{args.fold}", "descriptor.json"))
-            execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior)
+            if args.action == "execute-generated-logical":
+                execute_generated_logical(ledger, root, release, descriptor, tools, runtime, settings)
+            else:
+                execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior)
             print("Local S2 result sealed. Review remains embargoed until terminal stage closure.")
 
 

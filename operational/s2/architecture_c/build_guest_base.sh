@@ -49,7 +49,7 @@ for line in manifest.read_text().splitlines():
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(item, dest)
     names.add(name)
-if len(names) != 43 or not single <= names or not {"operational/s1/architecture_c/domain.xml", "operational/s2/architecture_c/s2-trusted.service"} <= names:
+if len(names) != 45 or not single <= names or not {"operational/s1/architecture_c/domain.xml", "operational/s2/architecture_c/s2-trusted.service"} <= names:
     raise SystemExit("incomplete Architecture C code export")
 PY
 unzip -q "$wheel_zip" -d "$work/deps"
