@@ -15,7 +15,7 @@ from .s1_pilot import LocalRisks
 from .s1_scope import canonical, identity, rational, sha
 from .s2_policy import loss_map, policies
 from .s2_protected import a1c, admit_fold, infer_streams
-from .s2_scope import artifact_index
+from .s2_scope import PROTECTED_COHORT_SIZE, artifact_index, protected_cohort, protected_completion
 from .scoring import Outcome, classify
 
 
@@ -357,6 +357,8 @@ def protected_outputs(request, settings, plan, rows, endpoints, upstream):
     models, reference, scopes, required, pred_plan = admit_fold(upstream, request, settings, plan)
     streams = infer_streams(rows, endpoints, plan, settings, models, pred_plan)
     engines = plan.role_engines
+    cohort = protected_cohort(plan, request.mode, PROTECTED_COHORT_SIZE)
+    structural, reporting = protected_completion(cohort)
     binary = (a1c(streams["p_full"], endpoints, engines, rational(models[0]["binary_climatology"]), settings)
               if plan.role == "shift" else None)
     spec = settings.s2
@@ -422,7 +424,7 @@ def protected_outputs(request, settings, plan, rows, endpoints, upstream):
                for key in required]
     files = {
         "protected-plan.json": canonical({"schema": "s2-c-protected-plan-evidence-v1", "scope": request.scope,
-                                          "plan": plan, "freeze": request.freeze, "prereg": request.prereg,
+                                          "plan": plan, "cohort": cohort, "freeze": request.freeze, "prereg": request.prereg,
                                           "upstream": artifact_index(upstream), "report_keys": required}),
         "probability-streams.json": canonical({"schema": "s2-c-protected-streams-v1", "lineage": lineage,
             "streams": {stream: [(engine, cycle, value) for (engine, cycle), value in record.items()]
@@ -432,13 +434,13 @@ def protected_outputs(request, settings, plan, rows, endpoints, upstream):
         "diagnostic-evidence.json": canonical({"schema": "s2-c-protected-diagnostics-v1",
             "groups": list(diagnostic.items()), "paired_states": list(pair.items()), "a1c": binary,
             "distribution": distribution}),
-        "reporting-results.json": canonical({"schema": "s2-c-protected-report-v1", "records": reports}),
+        "reporting-results.json": canonical({"schema": "s2-c-protected-report-v1", "cohort": cohort, "records": reports}),
     }
     files["protected-result.json"] = canonical({
         "schema": "s2-c-protected-result-v1", "fold": request.fold, "stage": request.stage,
         "role": request.role, "scope": request.scope, "code": request.code, "runtime": request.runtime,
         "historical_source": request.historical_source, "historical_runtime": request.historical_runtime,
-        "artifacts": artifact_index(files), "structural": "PASS", "reporting": "COMPLETE",
+        "artifacts": artifact_index(files), "cohort": cohort, "structural": structural, "reporting": reporting,
         "a1c": binary, "inventory": count, "fit_count": 0,
     })
     return files

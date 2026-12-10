@@ -129,6 +129,44 @@ def request_from_mapping(value):
     return Request.from_mapping(value)
 
 
+PROTECTED_COHORT_SIZE = 20
+
+
+def protected_cohort(plan, mode, registry_size, *, authorized_roster_sha256=None):
+    """Check a role cohort against an independently supplied ordered commitment.
+
+    The empirical branch only verifies candidate membership. ProtectedRequest
+    still denies empirical mode, and a future custodian must authenticate the
+    expected commitment outside of the candidate plan and payload.
+    """
+    ids = integer_ids(plan.role_engines)
+    if (type(registry_size) is not int or registry_size != PROTECTED_COHORT_SIZE
+            or type(plan.fold) is not int or plan.fold not in range(5)
+            or plan.role not in {"shift", "test"}
+            or not 1 <= len(ids) <= registry_size or tuple(sorted(ids)) != ids):
+        raise PermissionError("wrong protected role, registry size or ordered roster")
+    commitment = identity(("s2-c-protected-ordered-roster-v1", plan.fold, plan.role,
+                           require_hash(plan.a1b_manifest), require_hash(plan.protected_plan), ids))
+    complete = len(ids) == registry_size
+    if mode == EMPIRICAL_PROTECTED:
+        if (not complete or authorized_roster_sha256 is None
+                or commitment != require_hash(authorized_roster_sha256)):
+            raise PermissionError("empirical role requires all 20 exact authorized engines")
+        label = "empirical-full"
+    elif mode == GENERATED_PROTECTED and authorized_roster_sha256 is None:
+        label = "generated-full" if complete else "generated-smoke"
+    else:
+        raise PermissionError("wrong protected roster verification mode")
+    return {"kind": label, "engines": len(ids), "registry_engines": registry_size,
+            "registry_cohort_complete": complete, "ordered_roster_sha256": commitment}
+
+
+def protected_completion(cohort):
+    if cohort["registry_cohort_complete"]:
+        return "PASS", "COMPLETE"
+    return "SMOKE-PASS", "SMOKE-COMPLETE"
+
+
 @dataclass(frozen=True)
 class ProtectedPlan:
     fold: int
@@ -147,20 +185,19 @@ class ProtectedPlan:
                       "assignment": tuple(value["assignment"])})
 
     def verify(self, request, settings):
-        ids = integer_ids(self.role_engines)
         if (
             type(request) is not ProtectedRequest or self.schema != "s2-c-protected-local-plan-v1"
-            or type(self.fold) is not int or self.fold != request.fold or self.role != request.role
-            or self.a1b_manifest != request.a1b_manifest or not 1 <= len(ids) <= 20
-            or tuple(sorted(ids)) != ids or request.plan != identity(self)
+            or self.fold != request.fold or self.role != request.role
+            or self.a1b_manifest != request.a1b_manifest or request.plan != identity(self)
             or request.config != settings.fingerprint
         ):
             raise PermissionError("wrong protected local plan or roster")
-        require_hash(self.protected_plan)
-        assigned = tuple(i % 2 for i in range(len(ids))) if self.role == "shift" else ()
+        cohort = protected_cohort(self, request.mode, PROTECTED_COHORT_SIZE)
+        size = cohort["engines"]
+        assigned = tuple(i % 2 for i in range(size)) if self.role == "shift" else ()
         if (self.assignment != assigned or any(type(i) is not int for i in self.assignment)
                 or type(self.inventory) is not int
-                or self.inventory != len(ids) * (64 if self.role == "shift" else 32)):
+                or self.inventory != size * (64 if self.role == "shift" else 32)):
             raise ValueError("wrong protected routing or declared replay inventory")
 
 

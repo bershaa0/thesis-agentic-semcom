@@ -225,3 +225,59 @@ def test_foreign_fold_evidence_does_not_change_science(settings, projections, fr
     for name in ("probability-streams.json", "replay-evidence.json", "diagnostic-evidence.json",
                  "reporting-results.json"):
         assert changed[name] == result[name]
+
+
+def test_full_generated_test_qualification(tmp_path, monkeypatch, settings, projections, freeze):
+    """Reuse the original generated SHIFT prerequisite without running SHIFT."""
+    from os import environ
+    from thesis_lab.s1_scope import sha
+
+    retained = environ.get("R3_RETAINED_GENERATED_MANIFEST")
+    if retained is None:
+        pytest.skip("requires a retained, verified generated SHIFT prerequisite")
+    record = parse(Path(retained).read_bytes().rstrip(b"\n"))
+    assert record["schema"] == "r3-original-generated-readback-v1"
+    assert record["implementation"] == "8dea817c7ee3da22f5388b23f82902f8e00490bc"
+    source = Path(record["origin"])
+    inventory = record["stages"]["shift"]
+    original = source/"control"/"shift.sqlite"
+    assert sha(original.read_bytes()) == inventory["ledger_sha256"]
+    events, chain = closed_events(original)
+    prior = Registry.from_mapping(events[0]["registry"])
+    assert chain == inventory["terminal_chain"] and prior.mode == GENERATED_PROTECTED
+    assert identity(freeze) == prior.requests[0].freeze
+    control = tmp_path/"control"
+    control.mkdir(mode=0o700)
+    write_private(control/"shift.sqlite", original.read_bytes())
+    (control/"test").mkdir(mode=0o700)
+    write_private(control/"test/shift-acceptance.json", (source/"control/test/shift-acceptance.json").read_bytes())
+    for i, fold in enumerate(inventory["folds"]):
+        sealed = tmp_path/"control-shift"/f"fold{i}"/"sealed"
+        sealed.mkdir(parents=True, mode=0o700)
+        old = source/"control-shift"/f"fold{i}"/"sealed"
+        for name, digest in (("protected-result.json", fold["seal"]["artifacts"]["protected-result.json"]["sha256"]),
+                             ("sealed.json", fold["seal_sha256"])):
+            raw = (old/name).read_bytes()
+            assert sha(raw) == digest
+            write_private(sealed/name, raw)
+    protected_prerequisite(control, "S2-TEST")
+    monkeypatch.setattr(controller, "check_descriptor", lambda root, _, request, *args: root/f"fold{request.fold}")
+    monkeypatch.setattr(controller.media, "_active_thesis", lambda tools: False)
+    root, registry, evidence, descriptors, bundles, _ = setup_authority(
+        control, settings, projections, freeze, role="test", size=20)
+    run_generated_batch(tmp_path, control, settings, registry, evidence, descriptors, bundles)
+    terminal, _ = closed_events(control/"test.sqlite")
+    assert len(terminal) == 27 and [r["status"] for r in terminal[-1]["summary"]] == ["SEALED"] * 5
+    for fold in range(5):
+        sealed = root/f"fold{fold}"/"sealed"
+        result = parse((sealed/"protected-result.json").read_bytes())
+        assert (result["inventory"], result["cohort"]["engines"], result["cohort"]["kind"]) == (
+            640, 20, "generated-full",
+        )
+        assert (result["structural"], result["reporting"]) == ("PASS", "COMPLETE")
+        assert result["cohort"]["registry_cohort_complete"]
+        reports = parse((sealed/"reporting-results.json").read_bytes())
+        assert reports["cohort"] == result["cohort"] and len(reports["records"]) == 660
+        replay = parse((sealed/"replay-evidence.json").read_bytes())["groups"]
+        assert len(replay) == 32 and all(len(group["runs"]) == 20 for group in replay)
+        assert sum(len(group["runs"]) for group in replay) == 640

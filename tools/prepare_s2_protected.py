@@ -32,7 +32,49 @@ def approved_settings():
                       for stage in ("s2", "s1")))
 
 
-def fixture_projection(fold, settings, reference_bundle):
+def request_fixture(ref_id, grid, hierarchy, predictor, settings, reference, profile, rate):
+    """Hand-authored generated matched rows for the first age-triggered request."""
+    rows = tuple((engine, 6) for engine in predictor[:5])
+    counts = tuple((engine, 1) for engine, _ in rows)
+    costs = reference.costs
+    balance = min(Fraction(reference.settings.cap), Fraction(reference.settings.cap
+                  - reference.settings.codec.size("risk_packet")) + 5 * Fraction(rate, 100))
+    before = Observation(risk=0.07, age=5, risk_change=None, balance=balance,
+                         last_delivery="bootstrap", profile=profile, feasible=frozenset(Action))
+    after = Observation(risk=before.risk, age=before.age, risk_change=None,
+                        balance=balance - costs[Action.REQUEST], last_delivery="bootstrap",
+                        profile=profile, feasible=frozenset({Action.WAIT, Action.WARN}))
+    weights = settings.s2["profiles"][profile]["loss"]
+
+    def family(name, state, ref, indices):
+        parent = (hierarchy.roots[grid.classify(state)],)
+        actions = hierarchy.cells[parent[0]].feasible
+        return {
+            "identity": identity(("generated-request", name, ref_id)),
+            "support": [((parent, ref), (counts, len(rows), 0))],
+            "forecasts": [
+                ((parent, ref, action), {"probabilities": tuple(Fraction(i == indices[action]) for i in range(4)),
+                 "engine_rows": counts, "parent": parent, "reference": ref, "feasible": actions, "row_keys": rows})
+                for action in sorted(actions)
+            ],
+            "contrasts": [
+                ((parent, ref, action),
+                 {"by_engine": [(engine, delta) for engine, _ in rows], "matched_rows": len(rows),
+                  "omitted_rows": 0}, delta, delta, delta < 0)
+                for action in sorted(actions) if action != ref
+                for delta in (Fraction(weights[indices[action]] - weights[indices[ref]]),)
+            ],
+        }
+
+    indices = {Action.WAIT: 2, Action.WARN: 3, Action.REQUEST: 1}
+    deployment = family("deployment", before, Action.REQUEST, indices)
+    diagnostic = family("post-debit", after, Action.WAIT, {Action.WAIT: 3, Action.WARN: 1})
+    pairs = [{"engine": engine, "cycle": cycle, "paid": "timely", "free": "premature",
+              "debit": costs[Action.REQUEST]} for engine, cycle in rows]
+    return deployment, diagnostic, pairs
+
+
+def fixture_projection(fold, settings, reference_bundle, *, request_cases=False):
     reference, grid, hierarchy = reference_bundle
     predictor = tuple(range(1001 + 100*fold, 1041 + 100*fold))
     opaque = identity(("generated-protected-plan", fold))
@@ -94,6 +136,13 @@ def fixture_projection(fold, settings, reference_bundle):
                                "parent": parent, "reference": Action.WAIT, "feasible": (Action.WAIT, Action.WARN),
                                "row_keys": row_keys}) for action in (Action.WAIT, Action.WARN)],
             }
+            paid_free = []
+            diagnostics = empty
+            if request_cases:
+                deployment, diagnostics, paid_free = request_fixture(
+                    ref_id, grid, hierarchy, predictor, settings, adapters["fixed_age"], profile, rate)
+                if rate == 320:
+                    diagnostics = empty
             descriptors = {
                 name: {"threshold": (item.edge_threshold if name == "edge_alarm"
                                      else item.settings.reference.warning_threshold),
@@ -103,13 +152,13 @@ def fixture_projection(fold, settings, reference_bundle):
             }
             descriptors["decision_aware"] = {**descriptors["fixed_age"], "family": identity(
                 (deployment["identity"], Fraction(0), adapters["fixed_age"].costs))}
-            family_scopes.append({"reference": ref_id, "deployment": deployment, "diagnostics": empty,
+            family_scopes.append({"reference": ref_id, "deployment": deployment, "diagnostics": diagnostics,
                                   "comparators": {a: ({"status": "UNAVAILABLE", "reason": "no feasible OOF branches"}
-                                                  if a is Action.REQUEST else
+                                                  if a is Action.REQUEST and not request_cases else
                                                   {"status": "AVAILABLE", "probabilities": probs,
                                                    "engines": predictor[:5]}) for a in Action},
                                   "policies": descriptors})
-            branch_scopes.append({"reference": ref_id, "paid_free": []})
+            branch_scopes.append({"reference": ref_id, "paid_free": paid_free})
     reference_hash = identity(plans)
     policy = {"schema": "s2-c-selected-policy-config-v1", "selection": identity(selected),
               "thresholds": thresholds, "reference_plans": reference_hash, "settings": settings.fingerprint,
@@ -147,7 +196,7 @@ def generated_freeze(settings, projections):
 
 
 def generated_input(role, fold, settings, projection, *, code, runtime, descriptor, freeze, prereg,
-                    prerequisite, size=20):
+                    prerequisite, size=20, request_cases=False):
     upstream, historical, manifest, seal = projection
     stage = "S2-" + role.upper()
     if stage not in PROTECTED_STAGES or not 1 <= size <= 20 or historical.fold != fold:
@@ -157,7 +206,10 @@ def generated_input(role, fold, settings, projection, *, code, runtime, descript
     assignment = tuple(i % 2 for i in range(size)) if role == "shift" else ()
     plan = ProtectedPlan(fold, role, engines, historical.protected_plan, manifest, assignment,
                          size * (64 if role == "shift" else 32))
-    frame = pd.DataFrame([(e, cycle, *([float(cycle)] * (len(COLS)-2)))
+    if request_cases and role != "test":
+        raise PermissionError("REQUEST witness fixture is generated TEST only")
+    frame = pd.DataFrame([(e, cycle, *([float(min(cycle, 3) if request_cases and cycle < 10 else cycle)]
+                                     * (len(COLS)-2)))
                           for e in engines for cycle in range(1, 35)], columns=COLS)
     rows = encode_rows(frame)
     endpoints = canonical([(e, 34) for e in engines])

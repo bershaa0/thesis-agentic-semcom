@@ -9,7 +9,8 @@ from .s1_scope import canonical, identity, parse, regular_file, require_hash, sh
 from .s1_trusted import TrustedLedger, exact_fields, sync_directory, write_private
 from .s2_predictor import PRED_FILES
 from .s2_scope import (ALL_STAGES, AUTHORITY, GENERATED_PROTECTED, PROTECTED_STAGES,
-                       ProtectedRequest, Request, STAGES, artifact_index, request_from_mapping, verify_inventory)
+                       PROTECTED_COHORT_SIZE, ProtectedPlan, ProtectedRequest, Request, STAGES, artifact_index,
+                       protected_cohort, protected_completion, request_from_mapping, verify_inventory)
 from .s2_protected import PROTECTED_FILES, shift_disposition
 from .s2_workflow import TUNE_FILES
 
@@ -276,12 +277,18 @@ def seal_record(consumed, files):
         request = consumed.request
         result = parse(files["protected-result.json"])
         plan = parse(files["protected-plan.json"])
+        local_plan = ProtectedPlan.from_bytes(canonical(plan["plan"]))
+        cohort = protected_cohort(local_plan, request.mode, PROTECTED_COHORT_SIZE)
         if (
             (result["schema"], result["stage"], result["role"], result["fold"], result["scope"],
              result["code"], result["runtime"]) !=
             ("s2-c-protected-result-v1", request.stage, request.role, request.fold, request.scope,
              request.code, request.runtime)
-            or (result["structural"], result["reporting"], result["fit_count"]) != ("PASS", "COMPLETE", 0)
+            or (result["structural"], result["reporting"], result["fit_count"]) != (*protected_completion(cohort), 0)
+            or any(record.get("cohort") != cohort for record in
+                   (result, plan, parse(files["reporting-results.json"])))
+            or (local_plan.role, local_plan.fold, local_plan.a1b_manifest) !=
+            (request.role, request.fold, request.a1b_manifest)
             or result["artifacts"] != artifact_index({k: v for k, v in files.items() if k != "protected-result.json"})
             or (plan["scope"], plan["prereg"], plan["freeze"], identity(plan["plan"])) !=
             (request.scope, request.prereg, request.freeze, request.plan)

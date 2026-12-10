@@ -13,7 +13,7 @@ from .s1_scope import canonical, identity, integer_ids, parse, rational, require
 from .s1_trusted import exact_fields
 from .s2_policy import _family_json, policies
 from .s2_predictor import MODELS, model_specs, predict, verify_models
-from .s2_scope import FoldPlan, Request, artifact_index, parse_document
+from .s2_scope import PROTECTED_COHORT_SIZE, FoldPlan, Request, artifact_index, parse_document
 from .s2_workflow import reporting_registry
 from .scoring import Outcome
 
@@ -228,7 +228,7 @@ def registry_keys(registry, plan, selected, pred_plan, settings):
         or len({identity(k) for k in keys}) != len(keys)
         or len(registry["compound_metrics"]) != 16 or len(registry["threshold_bindings"]) != 12
         or registry["optional_intervals"] is not False
-        or any(registry["cohorts"][role] != {"size": 20, "plan": plan.protected_plan,
+        or any(registry["cohorts"][role] != {"size": PROTECTED_COHORT_SIZE, "plan": plan.protected_plan,
                                            "keys": "deferred-until-authorized-release"}
                for role in ("shift", "test"))
     ):

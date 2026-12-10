@@ -8,8 +8,8 @@ import pytest
 from thesis_lab.s1_pilot import reference_configuration
 from thesis_lab.s1_scope import canonical, identity, parse
 from thesis_lab.s2_protected import a1c, admit_fold, historical_freeze, infer_streams, shift_disposition
-from thesis_lab.s2_scope import (CONFIRMATION_HASH, EMPIRICAL_PROTECTED, Request,
-                                 artifact_index, protected_payload, request_from_mapping)
+from thesis_lab.s2_scope import (CONFIRMATION_HASH, EMPIRICAL_PROTECTED, GENERATED_PROTECTED, Request,
+                                 artifact_index, protected_cohort, protected_payload, request_from_mapping)
 from test_s2_scope import stage_fixture
 
 HELPER = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/prepare_s2_protected.py"))
@@ -31,13 +31,13 @@ def freeze(settings, projections):
     return HELPER["generated_freeze"](settings, projections)
 
 
-def inputs(settings, projection, freeze, role="shift", size=20, descriptor=None):
+def inputs(settings, projection, freeze, role="shift", size=20, descriptor=None, request_cases=False):
     lock = {"schema": "s2-c-generated-prereg-v1", "state": "LOCKED", "freeze": identity(freeze),
             "settings": settings.fingerprint, "code": "c" * 64, "runtime": "d" * 64}
     return HELPER["generated_input"](
         role, projection[1].fold, settings, projection, code=lock["code"], runtime=lock["runtime"],
         descriptor=descriptor or identity(("descriptor", role, projection[1].fold)),
-        freeze=identity(freeze), prereg=identity(lock), prerequisite=identity(lock), size=size,
+        freeze=identity(freeze), prereg=identity(lock), prerequisite=identity(lock), size=size, request_cases=request_cases,
     )
 
 
@@ -112,3 +112,37 @@ def test_a1c_direction_and_no_pooling(settings, prediction, status):
 def test_generated_record_cannot_authenticate_historical_freeze(freeze):
     with pytest.raises(PermissionError, match="pinned raw hash"):
         historical_freeze(canonical(freeze), ())
+
+
+@pytest.mark.parametrize("role", ["shift", "test"])
+def test_f01_exact_ordered_cohort(settings, projections, freeze, role):
+    request, plan, _, _ = inputs(settings, projections[0], freeze, role)
+    full = protected_cohort(plan, GENERATED_PROTECTED, 20)
+    assert full["kind"] == "generated-full" and full["engines"] == 20
+    authorized = identity(("s2-c-protected-ordered-roster-v1", plan.fold, role, plan.a1b_manifest,
+                           plan.protected_plan, plan.role_engines))
+    assert protected_cohort(plan, EMPIRICAL_PROTECTED, 20,
+                            authorized_roster_sha256=authorized)["kind"] == "empirical-full"
+    with pytest.raises(PermissionError):
+        protected_cohort(plan, EMPIRICAL_PROTECTED, 20)
+    with pytest.raises(PermissionError):
+        replace(request, mode=EMPIRICAL_PROTECTED)
+    ids = plan.role_engines
+    for wrong in (
+        replace(plan, role_engines=ids[:1]),
+        replace(plan, role_engines=ids[:-1] + (99999,)),
+        replace(plan, role_engines=ids[::-1]),
+        replace(plan, fold=1),
+        replace(plan, role="shift" if role == "test" else "test"),
+        replace(plan, a1b_manifest="1" * 64),
+        replace(plan, protected_plan="2" * 64),
+    ):
+        with pytest.raises(PermissionError):
+            protected_cohort(wrong, EMPIRICAL_PROTECTED, 20, authorized_roster_sha256=authorized)
+    with pytest.raises(ValueError):
+        protected_cohort(replace(plan, role_engines=(ids[0], *ids[:-1])), GENERATED_PROTECTED, 20)
+    with pytest.raises(PermissionError):
+        protected_cohort(plan, GENERATED_PROTECTED, 19)
+    smoke = protected_cohort(replace(plan, role_engines=ids[:1]), GENERATED_PROTECTED, 20)
+    assert smoke["kind"] == "generated-smoke" and smoke["engines"] == 1
+    assert smoke["registry_engines"] == 20 and not smoke["registry_cohort_complete"]
