@@ -1,0 +1,19 @@
+test_capability_isolation (__main__.LaunchTests.test_capability_isolation) ... ok
+test_exact_argv_and_policy (__main__.LaunchTests.test_exact_argv_and_policy) ... ok
+test_foreign_namespace_or_capability_blocks_before_registration (__main__.LaunchTests.test_foreign_namespace_or_capability_blocks_before_registration) ... ok
+test_kernel_packet_sender_and_foreign_pid (__main__.LaunchTests.test_kernel_packet_sender_and_foreign_pid) ... ok
+test_pinned_launcher_bytes (__main__.LaunchTests.test_pinned_launcher_bytes) ... ok
+test_cleanup_refuses_unbound_or_populated_group (__main__.SupervisionTests.test_cleanup_refuses_unbound_or_populated_group) ... ok
+test_failed_fsync_leaves_no_pass_candidate (__main__.SupervisionTests.test_failed_fsync_leaves_no_pass_candidate) ... ok
+test_final_persistence_includes_deadline_and_deletes_late_candidate (__main__.SupervisionTests.test_final_persistence_includes_deadline_and_deletes_late_candidate) ... ok
+test_missing_cleanup_and_invalid_binding_are_hold (__main__.SupervisionTests.test_missing_cleanup_and_invalid_binding_are_hold) ... ok
+test_termination_uses_reserve_and_checks_both_exits (__main__.SupervisionTests.test_termination_uses_reserve_and_checks_both_exits) ... ok
+test_cgroup_tree_rejects_wrong_delegation_and_foreign_descendant (__main__.TerminalMemoryTests.test_cgroup_tree_rejects_wrong_delegation_and_foreign_descendant) ... ok
+test_covered_retained_parent_peak (__main__.TerminalMemoryTests.test_covered_retained_parent_peak) ... ok
+test_reject_inconsistent_parent_child_peak (__main__.TerminalMemoryTests.test_reject_inconsistent_parent_child_peak) ... ok
+test_reject_missing_coverage_swap_membership_or_unstable_retention (__main__.TerminalMemoryTests.test_reject_missing_coverage_swap_membership_or_unstable_retention) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.012s
+
+OK

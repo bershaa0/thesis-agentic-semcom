@@ -6,9 +6,9 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import select
 import socket
-import stat
 import struct
 import sys
 import time
@@ -16,7 +16,6 @@ import time
 HEADER = struct.Struct("=IHHII")
 GENL = struct.Struct("=BBH")
 ATTR = struct.Struct("=HH")
-CAP = 1 << 12  # CAP_NET_ADMIN
 MAX_PACKET = 1024 * 1024
 DRAIN_SECONDS = 1.0
 
@@ -37,14 +36,6 @@ def namespaces():
 def send(peer, **record):
     raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
     require(len(raw) < 65536 and peer.send(raw) == len(raw), "short control send")
-
-
-def message(peer):
-    raw, _, flags, _ = peer.recvmsg(65536)
-    require(raw and not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC), "control peer lost or truncated")
-    value = json.loads(raw)
-    require(type(value) is dict, "malformed control record")
-    return value
 
 
 def attr(kind, value):
@@ -71,11 +62,12 @@ def unique(data):
 
 
 class Listener:
-    def __init__(self, peer, deadline, abi, coordinator, fixture):
+    def __init__(self, peer, deadline, abi, coordinator, fixture, packet):
         self.peer = peer
         self.end = deadline
         self.abi = abi
         self.coordinator = coordinator
+        self.packet = packet
         self.fixture = fixture
         self.family = None
         self.case = None
@@ -206,7 +198,7 @@ class Listener:
                 for packet in self.packets():
                     self.exit_event(*packet)
             if self.peer in readable:
-                control = message(self.peer)
+                control, _ = self.packet(self.peer, self.coordinator)
                 operation = control.get("operation")
                 if operation == "track":
                     require(set(control) == {"operation", "case", "ids"} and self.last is None,
@@ -258,47 +250,45 @@ class Listener:
 
 
 def main():
-    require(len(sys.argv) == 2 and sys.flags.isolated and sys.flags.no_site,
-            "invoke with pinned Python -I -S and one private rendezvous socket")
-    path = Path(sys.argv[1])
-    require(path.is_absolute() and path.name == "collector.sock" and path.parent.resolve() == path.parent,
-            "wrong rendezvous path")
-    directory, rendezvous = path.parent.stat(), path.lstat()
-    uid = os.geteuid()
-    require(uid != 0 and uid == os.getuid() == directory.st_uid == rendezvous.st_uid
-            and stat.S_IMODE(directory.st_mode) == 0o700 and stat.S_ISSOCK(rendezvous.st_mode),
-            "collector requires same ordinary UID and private socket")
+    require(len(sys.argv) == 3 and sys.argv[1] == "0" and sys.flags.isolated and sys.flags.no_site,
+            "collector requires fixed supervised invocation and inherited socket")
+    helpers = runpy.run_path(str(Path(__file__).resolve().with_name("stage_b_launch.py")))
+    require(helpers["digest"](sys.argv[2]) and os.geteuid() == os.getuid() != 0
+            and os.getegid() == os.getgid(),
+            "collector requires the approved review digest and ordinary UID")
     raw = Path("/proc/self/status").read_text()
-    status = lines(raw)
-    for field in ("CapEff", "CapPrm", "CapBnd"):
-        require(int(status[field], 16) == CAP, f"collector {field} must be exactly CAP_NET_ADMIN")
-    for field in ("CapInh", "CapAmb"):
-        require(int(status[field], 16) & ~CAP == 0, f"foreign {field}")
-    require(status["NoNewPrivs"].strip() == "1", "collector must have no_new_privs")
-    with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as peer:
-        peer.settimeout(5)
-        peer.connect(str(path))
-        coordinator, other_uid, _ = struct.unpack("=3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-        require(other_uid == uid, "wrong coordinator UID")
-        hello = message(peer)
-        require(set(hello) == {"deadline", "namespaces", "boot_id", "abi", "coordinator", "fixture"}
+    helpers["collector_caps"](lines(raw))
+    packet = helpers["packet"]
+    with socket.socket(fileno=0) as peer:
+        require(peer.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_SEQPACKET
+                and peer.getsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED) == 1,
+                "collector channel lacks inherited credential binding")
+        peer.settimeout(25)
+        hello, coordinator = packet(peer)
+        peer.settimeout(3)
+        require(set(hello) == {"deadline", "namespaces", "boot_id", "abi", "coordinator", "fixture", "review"}
+                and hello["review"] == sys.argv[2]
                 and hello["coordinator"] == coordinator and namespaces() == hello["namespaces"]
                 and Path("/proc/sys/kernel/random/boot_id").read_text().strip() == hello["boot_id"],
-                "wrong host namespaces, boot or coordinator")
+                "wrong host namespaces, boot, review or coordinator")
         deadline = hello["deadline"]
         require(type(deadline) in (int, float) and 0 < deadline - time.monotonic() <= 120, "invalid deadline")
         send(peer, event="collector_identity", pid=os.getpid(), status=raw,
              namespaces=namespaces(), boot_id=hello["boot_id"],
              uid_map=Path("/proc/self/uid_map").read_text(), argv=sys.argv,
+             python_path=os.readlink("/proc/self/exe"),
              python_sha256=hashlib.sha256(Path("/proc/self/exe").read_bytes()).hexdigest(),
              script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+        permit, _ = packet(peer, coordinator)
+        require(permit == {"operation": "register", "review": sys.argv[2]}
+                and time.monotonic() < deadline, "registration was not approved by the bound coordinator")
         observer = None
         try:
-            observer = Listener(peer, deadline, hello["abi"], coordinator, hello["fixture"])
+            observer = Listener(peer, deadline, hello["abi"], coordinator, hello["fixture"], packet)
             observer.serve()
         except BaseException as exc:
             if observer is not None:
-                observer.nl.close()  # releases the listener, even if orderly deregistration is impossible
+                observer.nl.close()
             send(peer, event="collector_failed", error=repr(exc), closed=True)
             raise
 

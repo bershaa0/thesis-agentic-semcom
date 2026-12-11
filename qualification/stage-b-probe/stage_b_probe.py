@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import runpy
 import select
 import signal
 import socket
@@ -21,7 +22,6 @@ import time
 BLOCK = 32 * 1024**2
 CLONE_INTO_CGROUP = 1 << 33
 CLONE3_X86_64 = 435
-CAP_NET_ADMIN = 1 << 12
 LIBC = ctypes.CDLL(None, use_errno=True)
 LIBC.syscall.restype = ctypes.c_long
 FILES = ("cgroup.events", "cgroup.procs", "cgroup.threads", "cgroup.stat", "cpu.stat",
@@ -101,9 +101,10 @@ class Journal:
 
 
 class Deadline:
-    def __init__(self):
+    def __init__(self, start):
         now = time.monotonic()
-        self.finish, self.work = now + 120, now + 105
+        require(start <= now < start + 100, "invalid supervised start time")
+        self.start, self.work, self.finish = start, start + 100, start + 110
 
     def left(self, *, cleanup=False):
         result = (self.finish if cleanup else self.work) - time.monotonic()
@@ -130,8 +131,9 @@ def parse_review(path, review_sha256, journal):
             "operator review digest differs from approved bytes")
     record = json.loads(raw)
     keys = {"schema", "kernel_release", "kernel_notes_sha256", "kernel_source_review_sha256",
-            "rss_semantics", "boot_id", "namespaces", "python_sha256", "delegated_cgroup", "taskstats_version"}
-    require(set(record) == keys and record["schema"] == "stage-b-operator-review-v1", "invalid review schema")
+            "rss_semantics", "boot_id", "namespaces", "python_sha256", "delegated_cgroup", "taskstats_version",
+            "python_path", "collector_launcher", "uid", "gid"}
+    require(set(record) == keys and record["schema"] == "stage-b-operator-review-v2", "invalid review schema")
     require(record["rss_semantics"] in ("reviewed-terminal-group-rss", "unresolved")
             and all(isinstance(record[k], str) and re.fullmatch(r"[a-f0-9]{64}", record[k])
                     for k in ("kernel_source_review_sha256", "kernel_notes_sha256", "python_sha256")),
@@ -144,36 +146,17 @@ def parse_review(path, review_sha256, journal):
     require(Path("/proc/self/uid_map").read_text().split() == ["0", "0", "4294967295"],
             "requires initial host user namespace mapping")
     interpreter = Path("/proc/self/exe")
-    require(record["python_sha256"] == sha(interpreter.read_bytes()), "unapproved Python executable")
+    require(os.readlink(interpreter) == record["python_path"]
+            and record["python_sha256"] == sha(interpreter.read_bytes()), "unapproved Python executable")
     status = Path("/proc/self/status").read_text()
     parsed = fields(status)
-    require(os.getuid() == os.geteuid() != 0 and
+    require(os.getuid() == os.geteuid() == record["uid"] != 0
+            and os.getgid() == os.getegid() == record["gid"] and
             not any(int(parsed[key], 16) for key in ("CapEff", "CapPrm", "CapInh", "CapAmb")),
             "coordinator and workload must be unprivileged")
     journal.put("review", record=record, review_sha256=sha(raw), coordinator_status=status,
                 uid_map=Path("/proc/self/uid_map").read_text(), machine=platform.machine())
     return record
-
-
-def check_bundle(expected_manifest):
-    built = {
-        "stage_b_probe.py", "stage_b_collector.py", "stage_b_fixture", "stage_b_fixture.c",
-        "README.md", "review.example.json",
-    }
-    raw = (SCOPE/"SHA256SUMS").read_bytes()
-    require(re.fullmatch(r"[a-f0-9]{64}", expected_manifest) and sha(raw) == expected_manifest,
-            "bundle manifest differs from the approved digest")
-    checks = {}
-    for line in raw.decode("ascii").splitlines():
-        digest, name = line.split("  ", 1)
-        require(name in built and name not in checks, "unexpected manifest member")
-        file = SCOPE/name
-        info = file.lstat()
-        require(stat.S_ISREG(info.st_mode) and not info.st_mode & (stat.S_ISUID | stat.S_ISGID)
-                and sha(file.read_bytes()) == digest, f"foreign or changed bundle member: {name}")
-        checks[name] = digest
-    require(set(checks) == built, "missing bundle member")
-    return checks
 
 
 def mount_binding(delegation):
@@ -214,6 +197,12 @@ def proc_identity(pid, cgroup, mount, *, require_mm=True):
 
 def cgroup_tree(journal, case, point, parent, child, expected):
     observation = {}
+    require(identity_of(parent.parent) == expected["delegation"]
+            and {entry for entry in parent.parent.iterdir() if entry.is_dir()} == {parent}
+            and {entry for entry in parent.iterdir() if entry.is_dir()}
+            == ({child} if child is not None else set()), "delegation identity or accounting coverage changed")
+    if child is not None:
+        require(not any(entry.is_dir() for entry in child.iterdir()), "unexpected leaf descendant")
     for name, grp in (("parent", parent), ("child", child)):
         if grp is not None:
             current = identity_of(grp)
@@ -231,11 +220,36 @@ def ids(raw, key):
     return {int(x) for x in raw[key].split()}
 
 
-def in_group(snapshot, want):
+def in_group(snapshot, want, leader, *, leader_exited=False):
+    allowed_procs = ({leader}, set()) if leader_exited else ({leader},)
     require(ids(snapshot["child"], "cgroup.threads") == want
+            and ids(snapshot["child"], "cgroup.procs") in allowed_procs
             and not ids(snapshot["parent"], "cgroup.threads")
+            and not ids(snapshot["parent"], "cgroup.procs")
             and counters(snapshot["child"]["cgroup.events"])["populated"] == 1,
             "unexpected cgroup membership or foreign charge")
+
+
+def terminal_memory(live, released, terminal, retained, again, touched_bytes):
+    """Accept only covered terminal peaks from both original accounting scopes."""
+    require(touched_bytes in (BLOCK, 2 * BLOCK), "unexpected covered allocation")
+    for name in ("parent", "child"):
+        observed = [int(point[name]["memory.peak"]) for point in (live, released, terminal)]
+        require(observed[0] >= int(live[name]["memory.current"]) >= touched_bytes
+                and observed == sorted(observed), "missing live charge or regressing terminal peak")
+    for point in (*terminal.values(), retained, again):
+        require(not ids(point, "cgroup.procs") and not ids(point, "cgroup.threads")
+                and counters(point["cgroup.events"])["populated"] == 0
+                and int(point["memory.swap.current"]) == 0
+                and all(counters(point["memory.events"]).get(event, -1) == 0
+                        for event in ("oom", "oom_kill", "max", "high")),
+                "terminal membership, swap or memory-event check failed")
+    child = int(terminal["child"]["memory.peak"])
+    parent = int(terminal["parent"]["memory.peak"])
+    require(parent >= child > 0, "terminal parent memory peak is below child peak")
+    require(all(terminal["parent"][key] == retained[key] == again[key] for key in ("cpu.stat", "memory.peak")),
+            "terminal CPU or memory peak was not stably retained after child removal")
+    return {"parent_peak_bytes": parent, "child_terminal_peak_bytes": child}
 
 
 def live_mappings(pid, ranges, journal, case, point):
@@ -280,62 +294,55 @@ def limits(journal, delegation, mount):
 
 
 class Peer:
-    def __init__(self, listener, deadline, journal, review, abi, fixture, checks):
-        self.deadline, self.journal = deadline, journal
-        require(deadline.read(listener, limit=25), "approved collector did not connect")
-        self.sock, _ = listener.accept()
+    def __init__(self, sock, pid, deadline, journal, review, review_sha, abi, fixture, checks, helpers):
+        self.deadline, self.journal, self.sock, self.pid = deadline, journal, sock, pid
+        self.packet = helpers["packet"]
+        require(sock.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_SEQPACKET
+                and sock.getsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED) == 1,
+                "missing supervised channel")
+        self.sock.settimeout(3)
+        self.pidfd = os.pidfd_open(pid)
+        self.records = []
         try:
-            self.sock.settimeout(3)
-            self.pid, uid, _ = struct.unpack("=3i", self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-            require(uid == os.getuid() and self.pid != os.getpid(), "foreign collector credentials")
-            self.pidfd = os.pidfd_open(self.pid)
-            self.records = []
-            hello = {"deadline": deadline.finish, "namespaces": review["namespaces"], "boot_id": review["boot_id"],
-                     "abi": abi, "coordinator": os.getpid(), "fixture": fixture}
-            self.send(**hello)
+            self.send(deadline=deadline.finish, namespaces=review["namespaces"], boot_id=review["boot_id"],
+                      abi=abi, coordinator=os.getpid(), fixture=fixture, review=review_sha)
+            identity = self.get()
+            require(identity["event"] == "collector_identity" and identity["pid"] == self.pid
+                    and identity["boot_id"] == review["boot_id"] and identity["namespaces"] == review["namespaces"]
+                    and identity["uid_map"].split() == ["0", "0", "4294967295"]
+                    and identity["python_sha256"] == review["python_sha256"]
+                    and identity["python_path"] == review["python_path"]
+                    and identity["script_sha256"] == checks["stage_b_collector.py"]
+                    and identity["argv"] == [str(SCOPE/"stage_b_collector.py"), "0", review_sha],
+                    "wrong collector host or fixed program identity")
+            helpers["collector_caps"](fields(identity["status"]))
+            self.journal.put("pre_registration_identity_checked", pid=pid, review_sha256=review_sha,
+                             temporary_launcher_sha256=review["collector_launcher"]["sha256"])
+            self.send(operation="register", review=review_sha)
             self.wait("registered")
             records = [r for r in self.records if r["event"] == "netlink_ack"]
             require([(r["sequence"], r["errno"]) for r in records] == [(1, 0), (2, 0)],
                     "missing discovery and registration ACKs")
-            identity, = [r for r in self.records if r["event"] == "collector_identity"]
-            require(identity["pid"] == self.pid and identity["boot_id"] == review["boot_id"]
-                    and identity["namespaces"] == review["namespaces"]
-                    and identity["uid_map"].split() == ["0", "0", "4294967295"]
-                    and identity["python_sha256"] == review["python_sha256"]
-                    and identity["script_sha256"] == checks["stage_b_collector.py"]
-                    and identity["argv"] == [str(SCOPE/"stage_b_collector.py"), str(journal.path/"collector.sock")],
-                    "wrong collector host or fixed program identity")
-            caps = fields(identity["status"])
-            require(all(int(caps[field], 16) == CAP_NET_ADMIN for field in ("CapEff", "CapPrm", "CapBnd"))
-                    and caps["NoNewPrivs"] == "1", "collector lacks pinned single-capability context")
         except BaseException:
             self.sock.close()
-            if hasattr(self, "pidfd"):
-                try:
-                    exited = self.deadline.read(self.pidfd, cleanup=True)
-                    self.journal.put("preflight_collector_cleanup", pid=self.pid, exit_observed_by_pidfd=exited)
-                    require(exited, "preflight collector exit unverified")
-                finally:
-                    os.close(self.pidfd)
+            os.close(self.pidfd)
             raise
 
     def send(self, **record):
         raw = json_bytes(record)
         require(self.sock.send(raw) == len(raw), "collector command truncated")
 
-    def get(self):
-        require(self.deadline.read(self.sock), "missing collector event")
-        raw, _, flags, _ = self.sock.recvmsg(65536)
-        require(raw and not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC), "collector died or evidence truncated")
-        record = json.loads(raw)
+    def get(self, *, cleanup=False):
+        require(self.deadline.read(self.sock, cleanup=cleanup), "missing collector event")
+        record, _ = self.packet(self.sock, self.pid)
         self.records.append(record)
         self.journal.put("collector_record", record=record)
         require(record["event"] != "collector_failed", f"collector failure: {record.get('error')}")
         return record
 
-    def wait(self, name):
+    def wait(self, name, *, cleanup=False):
         while True:
-            record = self.get()
+            record = self.get(cleanup=cleanup)
             if record["event"] == name:
                 return record
 
@@ -343,7 +350,7 @@ class Peer:
         try:
             if orderly:
                 self.send(operation="stop")
-                closed = self.wait("closed")
+                closed = self.wait("closed", cleanup=True)
                 require(closed["loss"] == 0 and any(r["event"] == "socket_removed" for r in self.records) and
                         [(r["sequence"], r["errno"]) for r in self.records if r["event"] == "netlink_ack"]
                         == [(1, 0), (2, 0), (3, 0)], "invalid deregistration or collector loss")
@@ -531,7 +538,8 @@ def expect_terminal(peer, case, case_ids, abi, review, wait, identities, journal
     return blockers
 
 
-def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, review, deadline, journal):
+def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, review, deadline, journal,
+             delegation_identity, mount_info):
     parent = delegation/f"stageb-{nonce}-{name}"
     leaf = parent/"work"
     process = None
@@ -541,13 +549,16 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
         deadline.left()
         parent.mkdir()
         own_parent = True
+        expected = {"parent": identity_of(parent), "delegation": delegation_identity}
+        journal.put("cgroup_created", case=name, role="parent", identity=expected["parent"])
         require((parent/"cgroup.procs").read_text().strip() == ""
                 and {"cpu", "memory"} <= set((parent/"cgroup.controllers").read_text().split()),
                 "fresh delegated parent lacks cpu and memory controllers")
         (parent/"cgroup.subtree_control").write_text("+cpu +memory\n")
         leaf.mkdir()
         own_leaf = True
-        expected = {"parent": identity_of(parent), "child": identity_of(leaf)}
+        expected["child"] = identity_of(leaf)
+        journal.put("cgroup_created", case=name, role="child", identity=expected["child"])
         baseline = cgroup_tree(journal, name, "empty-before-launch", parent, leaf, expected)
         for group in baseline.values():
             require(not ids(group, "cgroup.threads") and int(group["memory.peak"]) == 0
@@ -575,7 +586,7 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
         require(peer.wait("tracked")["ids"] == [pid, tid], "collector did not bind fixture thread")
         # No fixture allocation or deliberate CPU work can start before both ACKs.
         before = cgroup_tree(journal, name, "alive-before-allocation", parent, leaf, expected)
-        in_group(before, {pid, tid})
+        in_group(before, {pid, tid}, pid)
         rss_before = live_mappings(tid, [], journal, name, "alive-before-allocation")
         process.command("A")
         plateau = process.next("first")
@@ -583,7 +594,7 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
                 "unexpected first allocation")
         ranges = [(plateau["address"], BLOCK)]
         first = cgroup_tree(journal, name, "first-plateau", parent, leaf, expected)
-        in_group(first, {pid, tid})
+        in_group(first, {pid, tid}, pid)
         first_rss = live_mappings(tid, ranges, journal, name, "first-plateau")
         floor, final_live = first_rss, first
 
@@ -617,7 +628,7 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
             final_live = cgroup_tree(journal, name, "after-leader-second-plateau", parent, leaf, expected)
             threads = ids(final_live["child"], "cgroup.threads")
             require(threads in ({tid}, {pid, tid}), "wrong worker membership after leader exit")
-            in_group(final_live, threads)
+            in_group(final_live, threads, pid, leader_exited=True)
             require(floor - first_rss >= BLOCK//1024 - page//1024
                     and counters(final_live["child"]["cpu.stat"])["usage_usec"]
                     - counters(first["child"]["cpu.stat"])["usage_usec"] >= 100000,
@@ -655,11 +666,6 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
         require(waited["exit"] == 0, "native fixture failed")
         require(deadline.read(process.pidfd, limit=1), "fixture exit was not observable by pidfd")
         terminal = cgroup_tree(journal, name, "terminal-before-child-removal", parent, leaf, expected)
-        for side, group in terminal.items():
-            require(not ids(group, "cgroup.threads") and counters(group["cgroup.events"])["populated"] == 0
-                    and int(group["memory.peak"]) >= int(released[side]["memory.peak"])
-                    and all(counters(group["memory.events"]).get(k, -1) == 0
-                            for k in ("oom", "oom_kill", "max", "high")), "invalid terminal cgroup peak or OOM/limit event")
         tolerance = 2 * ((1_000_000 + os.sysconf("SC_CLK_TCK") - 1) // os.sysconf("SC_CLK_TCK")) + 2
         blockers = expect_terminal(peer, name, (pid, tid), abi, review, waited, initial, journal, floor, tolerance, page)
         require(identity_of(leaf) == expected["child"], "child cgroup inode changed before removal")
@@ -668,10 +674,11 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
         retained = cgroup_tree(journal, name, "retained-after-child-removal", parent, None, expected)["parent"]
         time.sleep(0.05)
         again = cgroup_tree(journal, name, "retained-stable-readback", parent, None, expected)["parent"]
-        require(not leaf.exists() and not ids(again, "cgroup.threads")
-                and counters(again["cgroup.events"])["populated"] == 0
-                and all(terminal["parent"][k] == retained[k] == again[k] for k in ("cpu.stat", "memory.peak")),
-                "terminal CPU or memory peak was not stably retained after child removal")
+        require(not leaf.exists() and mount_binding(delegation) == mount_info
+                and identity_of(delegation) == delegation_identity,
+                "child removal, delegation identity or mount continuity not established")
+        peaks = terminal_memory(final_live, released, terminal, retained, again, len(ranges)*BLOCK)
+        journal.put("terminal_memory_acceptance", case=name, **peaks, identities=expected, mount=mount_info)
         measured = counters(again["cpu.stat"])
         child_cpu = counters(terminal["child"]["cpu.stat"])["usage_usec"]
         wait_cpu = waited["user_usec"] + waited["system_usec"]
@@ -680,13 +687,16 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
                 and abs(measured["usage_usec"] - measured["user_usec"] - measured["system_usec"]) <= 2,
                 "exclusive cgroup CPU counters do not reconcile")
         return {"case": name, "blockers": blockers, "wait4_maxrss_kib": waited["maxrss_kib"],
-                "parent_peak_bytes": int(again["memory.peak"]), "parent_cpu_usec": measured["usage_usec"]}
+                **peaks, "parent_cpu_usec": measured["usage_usec"]}
     finally:
         if process is not None:
             try:
                 process.abort()
             finally:
                 process.close()
+                with (journal.path/f"{name}.stderr").open("rb") as stream:
+                    os.fsync(stream.fileno())
+                syncdir(journal.path)
         if own_leaf:
             if "child" in expected:
                 require(identity_of(leaf) == expected["child"], "child cleanup identity changed")
@@ -696,7 +706,8 @@ def run_case(name, delegation, mount, nonce, binary, binary_meta, peer, abi, rev
             if "parent" in expected:
                 require(identity_of(parent) == expected["parent"], "parent cleanup identity changed")
             parent.rmdir()
-        require(not parent.exists() and not leaf.exists(), "cgroup cleanup unverified")
+        require(not parent.exists() and not leaf.exists()
+                and identity_of(delegation) == delegation_identity, "cgroup cleanup unverified")
         journal.put("cgroup_cleanup", case=name, parent_absent=True, child_absent=True, fixture_reaped=True)
 
 
@@ -705,27 +716,29 @@ def bounded_interrupt(signum, frame):
 
 
 def main():
-    deadline = Deadline()
-    require(len(sys.argv) == 5 and platform.machine() == "x86_64" and sys.platform == "linux"
+    require(len(sys.argv) == 8 and platform.machine() == "x86_64" and sys.platform == "linux"
             and sys.flags.isolated and sys.flags.no_site,
-            "usage: pinned-python -I -S stage_b_probe.py MANIFEST_SHA256 REVIEW_SHA256 REVIEW_JSON ABSOLUTE_NEW_EVIDENCE_DIR")
+            "coordinator requires a supervisor-provided channel and absolute budget")
+    deadline = Deadline(int(sys.argv[5]) / 1e9)
+    collector_pid, nonce = int(sys.argv[6]), sys.argv[7]
+    require(collector_pid > 1 and re.fullmatch(r"[a-f0-9]{12}", nonce), "invalid supervisor inputs")
     os.umask(0o077)
     signal.signal(signal.SIGTERM, bounded_interrupt)
     signal.signal(signal.SIGALRM, bounded_interrupt)
-    signal.setitimer(signal.ITIMER_REAL, 120)
+    signal.setitimer(signal.ITIMER_REAL, deadline.left(cleanup=True))
     output = Path(sys.argv[4])
     exact_dir(output.parent)
-    require(output.is_absolute() and output.name not in ("", ".", "..")
-            and len(os.fsencode(output/"collector.sock")) < 108, "invalid private output path")
+    require(output.is_absolute() and output.name == "run", "invalid private supervised output path")
     output.mkdir(mode=0o700)
     exact_dir(output, os.getuid(), 0o700)
     syncdir(output.parent)
     journal = Journal(output)
     cases, problems = [], []
-    binary = listener = peer = None
-    rendezvous = output/"collector.sock"
+    binary = peer = None
+    channel = socket.socket(fileno=0)
     try:
-        checks = check_bundle(sys.argv[1])
+        helpers = runpy.run_path(str(SCOPE/"stage_b_launch.py"))
+        checks = helpers["manifest"](SCOPE, sys.argv[1])
         journal.put("bundle", manifest_sha256=sys.argv[1], components=checks)
         review = parse_review(Path(sys.argv[3]), sys.argv[2], journal)
         require(type(review["taskstats_version"]) is int and review["taskstats_version"] in (12, 13, 14),
@@ -747,7 +760,8 @@ def main():
                 and counters((delegation/"cgroup.events").read_text())["populated"] == 0
                 and not any(path.is_dir() for path in delegation.iterdir()),
                 "delegation baseline has existing workloads or subgroups")
-        journal.put("delegation", mount=mount_info, identity=identity_of(delegation),
+        delegation_identity = identity_of(delegation)
+        journal.put("delegation", mount=mount_info, identity=delegation_identity,
                     coordinator_cgroup=start_path, common_ancestor=str(common))
         limits(journal, delegation, mount)
         require(os.statvfs(output).f_bavail * os.statvfs(output).f_frsize >= 8 * 1024**2, "insufficient private evidence space")
@@ -763,19 +777,17 @@ def main():
                 and all(abi[key]+size <= 400 for key, (size, _) in ABI_FIELDS.items()), "bad reviewed ABI prefix")
         journal.put("abi", native_abi_raw=abi_raw.decode("ascii"), reviewed_version=review["taskstats_version"],
                     clk_tck=os.sysconf("SC_CLK_TCK"), explicit_touched_ceiling_bytes=2*BLOCK)
-        listener = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        listener.bind(str(rendezvous))
-        listener.listen(1)
-        print(f"READY {rendezvous}", flush=True)
-        peer = Peer(listener, deadline, journal, review, abi, binary_meta, checks)
-        nonce = os.urandom(6).hex()
+        peer = Peer(channel, collector_pid, deadline, journal, review, sys.argv[2], abi, binary_meta,
+                    checks, helpers)
         for case in ("normal", "leader-first"):
-            result = run_case(case, delegation, mount, nonce, binary, binary_meta, peer, abi, review, deadline, journal)
+            result = run_case(case, delegation, mount, nonce, binary, binary_meta, peer, abi, review,
+                              deadline, journal, delegation_identity, mount_info)
             cases.append(result)
             problems.extend(f"{case}: {item}" for item in result["blockers"])
         observed = counters((delegation/"cgroup.events").read_text())
-        require(observed["populated"] == 0 and not any(path.is_dir() for path in delegation.iterdir()),
-                "delegated subtree not empty after both cases")
+        require(observed["populated"] == 0 and not any(path.is_dir() for path in delegation.iterdir())
+                and identity_of(delegation) == delegation_identity and mount_binding(delegation) == mount_info,
+                "delegated subtree cleanup, identity or mount continuity not established")
         journal.put("delegation_cleanup", identity=identity_of(delegation), unmodified_authority_root=True,
                     observed=observed)
     except BaseException as exc:
@@ -788,22 +800,15 @@ def main():
             except BaseException as exc:
                 problems.append(f"collector cleanup: {exc}")
                 journal.put("cleanup_error", error=repr(exc))
-        if listener is not None:
-            listener.close()
-            try:
-                require(stat.S_ISSOCK(rendezvous.lstat().st_mode), "foreign rendezvous path during cleanup")
-                rendezvous.unlink()
-                syncdir(output)
-                journal.put("socket_cleanup", socket_absent=not rendezvous.exists())
-            except BaseException as exc:
-                problems.append(f"socket cleanup: {exc}")
+        if peer is None:
+            channel.close()
         if binary is not None:
             os.close(binary)
     if time.monotonic() >= deadline.finish:
         problems.append("whole-probe deadline expired")
     verdict = "PASS" if len(cases) == 2 and not problems else "HOLD"
-    result = {"schema": "stage-b-result-v1", "verdict": verdict, "cases": cases, "blockers": problems,
-              "elapsed_ns": round((time.monotonic() - (deadline.finish - 120)) * 1e9)}
+    result = {"schema": "stage-b-result-v2", "verdict": verdict, "cases": cases, "blockers": problems,
+              "elapsed_ns": round((time.monotonic() - deadline.start) * 1e9)}
     journal.put("verdict", **result)
     journal.close()
     result["evidence_sha256"] = sha((output/"evidence.jsonl").read_bytes())

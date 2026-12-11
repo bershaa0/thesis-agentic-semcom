@@ -1,9 +1,11 @@
 {
-  "schema": "stage-b-operator-review-v1",
+  "schema": "stage-b-operator-review-v2",
   "kernel_release": "FILL_EXACT_RUNNING_RELEASE",
   "kernel_notes_sha256": "FILL_SHA256_OF_RUNNING_SYS_KERNEL_NOTES",
-  "kernel_source_review_sha256": "FILL_SHA256_OF_INDEPENDENT_ENG_ABI_AND_SEMANTICS_REVIEW",
+  "kernel_source_review_sha256": "FILL_SHA256_OF_ENG_ABI_TERMINAL_RSS_AND_PRE_EXEC_ACCOUNTING_REVIEW",
   "rss_semantics": "unresolved",
+  "uid": null,
+  "gid": null,
   "boot_id": "FILL_APPROVED_HOST_BOOT_ID",
   "namespaces": {
     "user": "FILL_INITIAL_USER_NAMESPACE_ID",
@@ -12,7 +14,14 @@
     "net": "FILL_HOST_NETWORK_NAMESPACE_ID",
     "cgroup": "FILL_HOST_CGROUP_NAMESPACE_ID"
   },
+  "python_path": "FILL_ABSOLUTE_CANONICAL_PINNED_PYTHON_EXECUTABLE",
   "python_sha256": "FILL_SHA256_OF_APPROVED_PYTHON_EXECUTABLE",
+  "collector_launcher": {
+    "path": "FILL_ABSOLUTE_CANONICAL_APPROVED_TEMPORARY_LAUNCHER",
+    "sha256": "FILL_SHA256_OF_APPROVED_LAUNCHER",
+    "policy_path": "FILL_ABSOLUTE_CANONICAL_FIXED_ARGV_LAUNCH_POLICY",
+    "policy_sha256": "FILL_SHA256_OF_APPROVED_FIXED_ARGV_LAUNCH_POLICY"
+  },
   "taskstats_version": null,
   "delegated_cgroup": "FILL_ABSOLUTE_PREDELEGATED_EMPTY_CGROUP_V2_PATH"
 }
