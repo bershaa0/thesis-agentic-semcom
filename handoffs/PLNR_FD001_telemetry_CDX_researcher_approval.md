@@ -1,0 +1,8 @@
+# Researcher approval — consolidated CDX telemetry implementation
+Date: 2026-12-11. Researcher Amir; recorded by PLNR.
+Package commit 111d39bc0be13c3ae83210583686621d5fe0bc60, blob 9e61c39bc89611865b991121b1cfdafafd414f63, path handoffs/PLNR_FD001_telemetry_CDX_package.md.
+Implementation base d5fe23714981a1d3f57bc926b2ab6eacc67a1675; branch cdx/fd001-protected-telemetry.
+## Verbatim researcher authorization
+PLNR: I approve CDX implementation of the exact consolidated telemetry package at commit 111d39bc0be13c3ae83210583686621d5fe0bc60, blob 9e61c39bc89611865b991121b1cfdafafd414f63. Enforce the exact allowlist, offline focused tests, historical preservation and all restrictions. Publish and verify my approval and prepare the consolidated CDX implementation prompt. No server access, physical execution, TEST preparation or execution, protected access or main merge.
+## Binding conditions
+Exact 11-path allowlist and all package requirements apply without expansion. Offline focused tests only. No full SHIFT/TEST rerun, fitting, protected access, physical execution, server access, official PREREG lock, main merge or Phase3B. Preserve historical v1 evidence, independent acceptance, one-time exception and documentary reconciliation. No effective joint controller record or TEST prerequisite creation. Stop on need for extra paths, privilege/dependency changes or unresolved mandatory requirements; report blockers without weakening contract. Publish implementation and handoff for independent focused ENG review. Separate researcher approval required for physical preparation. Official empirical HOLD remains.
