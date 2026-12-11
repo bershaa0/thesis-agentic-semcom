@@ -1,0 +1,18 @@
+{
+  "schema": "stage-b-operator-review-v1",
+  "kernel_release": "FILL_EXACT_RUNNING_RELEASE",
+  "kernel_notes_sha256": "FILL_SHA256_OF_RUNNING_SYS_KERNEL_NOTES",
+  "kernel_source_review_sha256": "FILL_SHA256_OF_INDEPENDENT_ENG_ABI_AND_SEMANTICS_REVIEW",
+  "rss_semantics": "unresolved",
+  "boot_id": "FILL_APPROVED_HOST_BOOT_ID",
+  "namespaces": {
+    "user": "FILL_INITIAL_USER_NAMESPACE_ID",
+    "pid": "FILL_HOST_PID_NAMESPACE_ID",
+    "pid_for_children": "FILL_HOST_PID_FOR_CHILDREN_NAMESPACE_ID",
+    "net": "FILL_HOST_NETWORK_NAMESPACE_ID",
+    "cgroup": "FILL_HOST_CGROUP_NAMESPACE_ID"
+  },
+  "python_sha256": "FILL_SHA256_OF_APPROVED_PYTHON_EXECUTABLE",
+  "taskstats_version": null,
+  "delegated_cgroup": "FILL_ABSOLUTE_PREDELEGATED_EMPTY_CGROUP_V2_PATH"
+}

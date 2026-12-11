@@ -1,0 +1,1 @@
+{"blockers":["missing reviewed kernel or executable identity"],"cases":[],"elapsed_ns":5348778,"evidence_sha256":"12ecec70d3cc9c54567fb759530972e747851f2c595b73b9b851089fae95dd8e","fixture_stderr":{},"schema":"stage-b-result-v1","verdict":"HOLD"}
