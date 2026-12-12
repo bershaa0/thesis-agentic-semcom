@@ -1,43 +1,74 @@
-# ENG — V2 integrated verification and resource disposition
+# ENG — V2 integrated verification: bounded changes committed; acceptance HOLD
 
-## Verdict: HOLD — not integrated-test accepted or resource-cleared
+Repository: `bershaa0/thesis-agentic-semcom`  
+Branch: `eng/fd001-v2-integrated-verification`  
+Starting commit: `d0c90d5cafcb5d2b589453653a30f9645de00de4`  
+V2 implementation: `1b8a134f15fca6d809aafeec3d7104abf633cbc9`
 
-Reviewed baseline 263c95906f433dc5251e1382ef4e5acfb992d1fb, V2 authority implementation 1b8a134f15fca6d809aafeec3d7104abf633cbc9, resource candidate b0862abb74f3276a0633d2a9385bfc3443647ca3, Q32 acceptance 115e3f457c9ec5f92ac71a738c9c1febb62e6054.
+## Disposition
 
-### Authority findings
+**HOLD — the V2 fixture and audit-guard corrections are committed, but integrated verification is not complete.** The focused pytest suite and compileall could not be executed in this session. No passing test result is claimed. Resource clearance and external watchdog verification remain HOLD.
 
-- V2 uses fixed control namespace `/home/iot/thesis-s2-c-protected-v2`; empirical namespace admission rejects any other control/root and checks paired stage/media paths for resolved-path aliases.
-- Root decision store is separately fixed at `/etc/thesis-s2-protected-v2`. `attested()` requires root-owned, non-group/other-writable directory and regular single-link files, rejects symlinks and refuses execution as UID 0.
-- Replacement authority requires schema `s2-c-replacement-authority-v2`, APPROVED, attempt exactly 2, prior V1 status FAILED, exact historical V1 lock and registry, exact supplement candidate, exact PREREG document and distinct researcher/ENG/RES names; V3 and adaptation flags must be false. It binds three separately attested accepted prerequisite records by hash and identity.
-- V2 lock has distinct schema `s2-c-empirical-prereg-v2`, binds replacement authority identity, freeze, source/runtime/settings, historical PRED/TUNE closure, role commitments, resource policy and technical/scientific contracts. Lock decision has v2 schema and exact draft/document bindings.
-- TEST custody is chained through `accepted_empirical_shift()`; it requires a complete all-five SHIFT closure and exact independent ENG/RES acceptance before TEST custody release. The controller also keeps empirical protected stages physical-only.
-- Generated namespace admission reserves both V1 and V2 empirical roots. V1 control/decision stores are not directly written by the V2 functions inspected.
+## Bounded changes committed
 
-### Material unresolved authority/test gaps
+1. `tests/test_s2_empirical_custody.py`
+   - Replaced the legacy V1 registration fixture with fabricated V2 replacement authority and V2 lock-decision schemas.
+   - Added synthetic root-attested prerequisite commitments for V1 disposition, exposure attestations and resource acceptance.
+   - Updated the fixture resource tuple to 4 vCPU, 12288 MiB, 32 GiB output, one guest and 1800 seconds.
+   - Added positive V2 lock admission and fail-closed cases for missing replacement authority, wrong attempt, stale V1 status/lock/registry/supplement bindings, altered document and reviewer identity, altered prerequisite evidence, V1 prereg schema replay, and replayed lock-decision document.
+   - Added V1/V2 namespace separation and TEST-before-SHIFT closure rejection using fabricated temporary paths only.
+   - Extended the protected-open audit guard to the V2 decision-store path and explicit V2 control path.
 
-1. The existing fabricated custody fixture is still V1-shaped: `tests/test_s2_empirical_custody.py` constructs `s2-c-empirical-prereg-v1`, `s2-c-lock-decision-v1`, 8192 MiB/4 GiB resources, and monkeypatches a legacy decision-store map. It does not exercise the new replacement authority, V2 decision records, V2 resource tuple or V2 lock digest chain.
-2. The same test's protected-open audit guard covers `/etc/thesis-s2-protected/` but not the new `/etc/thesis-s2-protected-v2/`. Extend the guard to both exact prefixes and the V2 control path. This is a test-guard gap, not evidence of an actual protected open.
-3. `tools/run_s2_trusted_checks.py` also has a path guard that lists `/home/iot/thesis-s2-c-` and S1 empirical paths, but does not explicitly include `/etc/thesis-s2-protected-v2/`; the unit-test audit guard is the direct omission. Add V2 decision-store protection to both test guards.
-4. Root ownership and mode semantics of the live decision store cannot be established by the current synthetic fixture. Unit tests should inject a temporary store and mock only OS ownership observations; a separate source-level predicate suite must cover symlink, wrong owner, writable mode, multi-link file, stale and modified record rejection. No live store access is authorized.
-5. The reviewed implementation commit changes only `src/thesis_lab/s2_trusted.py`; its preparation note explicitly states no tests, compile, or complete call-site audit were performed. This assignment has not run tests or compilation either.
+2. `tools/run_s2_trusted_checks.py`
+   - Extended the generated-only protected-path guard to explicitly include `/etc/thesis-s2-protected-v2` and the V1 decision-store path. The existing `/home/iot/thesis-s2-c-` guard already covers the V2 control namespace.
 
-### Minimum test correction
+3. This handoff.
 
-Update only `tests/test_s2_empirical_custody.py` fixture and focused cases to use V2 schemas and synthetic commitments for `replacement.json`, `v1-disposition.json`, `exposure-attestations.json`, `resource-acceptance.json`, `prereg.json`, `lock-decision.json`, `PREREG.md`, and 12288 MiB / 32 GiB resources. Preserve fake-only inputs and monkeypatch historical closure. Add positive exact-V2 admission plus negative cases for missing, modified, stale, V1-schema, wrong-attempt, wrong-prior-registry/lock, duplicate reviewer identities, bad prerequisite hashes, and replayed scope claims. Extend both audit guards to V2 control and decision-store prefixes. Add explicit TEST-before-SHIFT rejection and generated-namespace overlap cases. Do not create registry, media, custody receipt, or live decision records.
+No production implementation, V1 file, scientific evidence, frozen science, registry, protected data or deployment configuration was changed.
 
-### Resource disposition
+## Test execution — actual result
 
-The candidate enforces 4 vCPU, 12288 MiB guest RAM, 32 GiB output, one guest and <=1800 seconds in the V2 lock. Controller descriptor creation and checking use a 12288 MiB protected-stage ceiling; nonprotected stages retain 8192 MiB. The sequential 2400-second per-fold outer watchdog is an orchestration requirement and is not enforced by the inspected guest controller code; verify it in the external runner before clearance.
+Requested focused command:
 
-Q32 is valid storage evidence only: 32 GiB output, 4.916 GB scientific bytes, 28.585 GB free after execution, worker RSS 7.995 GB, cgroup peak 8.026 GB, zero OOM, 574.43 seconds. It does not establish a full empirical upper bound for worker memory, simultaneous controller reconstruction, artifact serialization, extraction temporaries or host memory. The current host headroom check only requires available host RAM >= guest allocation; it does not reserve additional memory for QEMU/controller/harvest overhead. Thus 12 GiB is a plausible candidate, not demonstrated sufficient capacity. Keep resource clearance HOLD pending admissible development-derived upper bounds and a host headroom rule covering guest plus controller/host overhead. Do not claim empirical adequacy from Q32.
+```bash
+pytest tests/test_s2_empirical_custody.py tests/test_s2_trusted.py tests/test_s2_controller.py tests/test_s2_protected_controller.py
+python -m compileall src/thesis_lab tools tests
+```
 
-### Exact next bounded work
+**NOT RUN.** The local execution environment could not resolve `github.com`, so the repository could not be cloned for local execution. The connected SentinelX host inventory reported the enrolled `rancher-server` host offline (last connected 2026-12-12 17:04 UTC). No GitHub Actions workflow runs were returned for this commit. There is therefore no test or compile result to report. Static readback confirmed the committed fixture uses V2 schema strings, carries the required replacement/evidence records, includes the new test cases, and that both path guards contain the V2 decision-store path; this is not a substitute for execution.
 
-- Modify only the two audit guards and the V2 fixture/test cases listed above.
-- Run focused `pytest tests/test_s2_empirical_custody.py tests/test_s2_trusted.py tests/test_s2_controller.py tests/test_s2_protected_controller.py` and `python -m compileall src/thesis_lab tools tests` in an authorized nonprotected development environment. No protected paths, data, registry or host.
-- Verify source callsites for V2 lock, custody and TEST prerequisite; test V1 fail-closed and unchanged V1 control/decision-store bytes using synthetic fixtures only.
-- Separately document resource bound and enforce outer watchdog per fold before any researcher execution approval.
+## Authority and namespace assessment
 
-### Work actually performed
+Source review remains consistent with the earlier disposition:
+- V2 authority is bound to the fixed V2 control and decision-store namespaces and the exact second replacement attempt.
+- The V2 lock binds the replacement-authority digest and distinct researcher/ENG/RES identities.
+- The synthetic fixture now exercises V2 schemas and prerequisite commitment integrity rather than constructing the old V1 lock.
+- The V1 namespace remains rejected when presented as the V2 empirical control; generated protected mode is not interchangeable with empirical V2 mode.
+- TEST custody checks the all-five SHIFT closure/acceptance before TEST can proceed. The new synthetic test supplies only a fabricated TEST release candidate and expects rejection because no SHIFT closure exists.
+- These are source/test-fixture claims pending execution; do not treat them as independent integrated acceptance.
 
-Read-only GitHub source review only. No files modified, tests run, compile, server/SentinelX access, protected access, extraction, registry creation, deployment, physical execution, or TEST preparation. No empirical resource sufficiency or integrated acceptance is claimed.
+## Resource adequacy
+
+**CONDITIONAL/HOLD — 4 vCPU / 12288 MiB / 32 GiB / one guest / 1800 seconds is still a candidate, not an empirically cleared configuration.**
+
+Retained Q32 evidence records 4,916,844,824 scientific bytes, 28,584,865,792 bytes free after execution, 8,026,198,016-byte cgroup peak, 8,327,053,312-byte guest MemTotal and zero OOM events. This supports a storage stress observation and a measured worker envelope for that run. It does not bound peak memory for every development-derived worker, controller reconstruction, serialized artifact copies, extraction temporaries, harvest/sealing or host-side concurrency.
+
+The retained development TUNE peak of 516,169,728 bytes is not representative of the protected recovery path. No admissible development-derived maximum was established for the complete simultaneous worker/controller/artifact/extraction footprint. The controller's existing host headroom check only compares available host RAM with the guest allocation; it does not reserve a demonstrated additional host-side allowance. Keep resource clearance on HOLD. Do not infer adequacy from Q32 alone or rerun Q32.
+
+## External 2400-second per-fold watchdog
+
+**NOT VERIFIED.** The retained resource-correction handoff states sequential jobs with a 2400-second outer watchdog per fold and no shared 3600-second deadline. That is a documented requirement, not evidence that the external runner currently enforces it. The watchdog is not present in the repository tree inspected for this assignment, no GitHub Actions workflow exists at the reviewed commit, and the SentinelX host was offline. Do not claim operational enforcement until the external runner configuration and per-fold timeout behavior are inspected on the online host.
+
+## Restrictions respected
+
+No protected access, extraction, registry creation, experiments, V2 TEST preparation, physical execution, deployment, SentinelX command execution or V1/science modification occurred. Only repository source/handoff readback and Git object/ref updates were performed.
+
+## Required next disposition
+
+1. Run the exact focused pytest suite and compileall on an available nonprotected development runner.
+2. Resolve any failures before claiming V2 integrated verification PASS.
+3. Verify the external sequential 2400-second per-fold watchdog on the actual runner.
+4. Retain resource HOLD until admissible development-derived upper bounds and host/controller headroom are demonstrated.
+5. Keep TEST, custody release, deployment and execution unauthorized pending independent ENG/RES and researcher gates.
+
+**Final ENG disposition: preparation-test corrections committed; integrated verification HOLD; resource clearance HOLD; external watchdog NOT VERIFIED.**
