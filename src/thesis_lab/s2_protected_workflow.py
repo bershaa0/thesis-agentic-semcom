@@ -15,7 +15,7 @@ from .s1_pilot import LocalRisks
 from .s1_scope import canonical, identity, rational, sha
 from .s2_policy import loss_map, policies
 from .s2_protected import a1c, admit_fold, infer_streams
-from .s2_scope import PROTECTED_COHORT_SIZE, artifact_index, protected_cohort, protected_completion
+from .s2_scope import artifact_index, request_cohort, protected_completion
 from .scoring import Outcome, classify
 
 
@@ -357,7 +357,7 @@ def protected_outputs(request, settings, plan, rows, endpoints, upstream):
     models, reference, scopes, required, pred_plan = admit_fold(upstream, request, settings, plan)
     streams = infer_streams(rows, endpoints, plan, settings, models, pred_plan)
     engines = plan.role_engines
-    cohort = protected_cohort(plan, request.mode, PROTECTED_COHORT_SIZE)
+    cohort = request_cohort(plan, request)
     structural, reporting = protected_completion(cohort)
     binary = (a1c(streams["p_full"], endpoints, engines, rational(models[0]["binary_climatology"]), settings)
               if plan.role == "shift" else None)

@@ -3,13 +3,14 @@ import os
 from pathlib import Path
 import runpy
 import resource
+import sys
 from time import monotonic_ns, process_time_ns
 from thesis_lab.s1_scope import canonical, parse, regular_file, require_hash, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, fit_predictors, verify_oof
 from thesis_lab.s2_protected import UPSTREAM_FILES
 from thesis_lab.s2_protected_workflow import protected_outputs
-from thesis_lab.s2_scope import (PROTECTED_STAGES, FoldPlan, ProtectedPlan, S1_SETTINGS_HASH,
+from thesis_lab.s2_scope import (EMPIRICAL_PROTECTED, EmpiricalRequest, PROTECTED_STAGES, FoldPlan, ProtectedPlan, S1_SETTINGS_HASH,
                                  Settings, artifact_index, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import NO_QUOTA_FILE, SMOKE, measured_record, smoke_marker
 from thesis_lab.s2_trusted import Consumed, Release, SIDECAR, SERVICE, worker_record, verify_upstream
@@ -121,6 +122,8 @@ def work(input_root, output, settings, code, runtime):
     request = release.request
     if consumed != Consumed.for_release(release) or (request.code, request.runtime) != (code, runtime):
         raise PermissionError("worker lacks exact stage consume or pinned runtime")
+    if request.mode == EMPIRICAL_PROTECTED and type(request) is not EmpiricalRequest:
+        raise PermissionError("empirical worker requires a v2 custody binding")
     if request.stage in PROTECTED_STAGES:
         baseline = worker_snapshot()
         inventory(input_root, ("release.json", "consumed.json", "plan.json", "package", "upstream"))
@@ -192,7 +195,11 @@ def main():
     if os.path.lexists(INPUT/"smoke.json"):
         smoke(INPUT, OUTPUT, local["code"], sha(raw))
     else:
-        work(INPUT, OUTPUT, settings, local["code"], sha(raw))
+        try:
+            work(INPUT, OUTPUT, settings, local["code"], sha(raw))
+        except Exception:
+            # Never emit payload values, IDs or partial scientific output to the journal.
+            sys.exit("Stage failed. Private terminal reconciliation required.")
 
 
 if __name__ == "__main__":

@@ -123,7 +123,67 @@ class ProtectedRequest(Request):
             require_hash(getattr(self, field))
 
 
+EMPIRICAL_STUDY = "empirical-s2-20261207-68d7372"
+
+
+@dataclass(frozen=True)
+class EmpiricalRequest(ProtectedRequest):
+    schema: str = "s2-c-protected-request-v2"
+    custody: str = ""
+    authorized_roster_sha256: str = ""
+    source_manifest: str = ""
+
+    def __post_init__(self):
+        from .s2_protected import HISTORICAL_FOLDS, HISTORICAL_FREEZE, HISTORICAL_RUNTIME, HISTORICAL_SOURCE
+
+        if (self.schema != "s2-c-protected-request-v2" or self.authority != AUTHORITY
+                or self.study != EMPIRICAL_STUDY or self.mode != EMPIRICAL_PROTECTED
+                or self.a1b_confirmation != CONFIRMATION_HASH
+                or PROTECTED_STAGES.get(self.stage) != (self.role, self.purpose)
+                or type(self.fold) is not int or self.fold not in range(5)
+                or not isinstance(self.run, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", self.run)
+                or self.a1b_manifest != HISTORICAL_FOLDS[self.fold][0]
+                or (self.freeze, self.historical_source, self.historical_runtime)
+                != (HISTORICAL_FREEZE, HISTORICAL_SOURCE, HISTORICAL_RUNTIME)
+                or self.config != identity((SETTINGS_HASH, S1_SETTINGS_HASH))):
+            raise PermissionError("foreign empirical request")
+        for value in (self.parent_scope, self.prerequisite, self.data, self.plan, self.code, self.runtime,
+                      self.descriptor, self.upstream_manifest, self.prereg, self.custody,
+                      self.authorized_roster_sha256, self.source_manifest):
+            require_hash(value)
+
+
+def roster_digest(plan):
+    return identity(("s2-c-protected-ordered-roster-v1", plan.fold, plan.role,
+                     plan.a1b_manifest, plan.protected_plan, tuple(plan.role_engines)))
+
+
+def request_cohort(plan, request):
+    return protected_cohort(plan, request.mode, PROTECTED_COHORT_SIZE,
+                            authorized_roster_sha256=getattr(request, "authorized_roster_sha256", None))
+
+
+def certificate(plan, rows, endpoints, source, manifest, extraction_code, approval):
+    stage = "S2-" + plan.role.upper()
+    return dict(schema="s2-c-empirical-custody-v1", study=EMPIRICAL_STUDY, stage=stage, role=plan.role,
+                fold=plan.fold, source_sha256=require_hash(source), source_manifest=require_hash(manifest),
+                extraction_code=require_hash(extraction_code), approval=require_hash(approval),
+                confirmation=CONFIRMATION_HASH, a1b_manifest=plan.a1b_manifest, protected_plan=plan.protected_plan,
+                roster_sha256=roster_digest(plan), rows_sha256=sha(rows), endpoints_sha256=sha(endpoints),
+                row_count=rows.count(b"\n")-1, engine_count=len(plan.role_engines),
+                data=identity([sha(rows), sha(endpoints)]))
+
+
+def empirical_header(request, cert):
+    return canonical(dict(schema="s2-c-protected-payload-v2", scope=request.scope, role=request.role,
+                          source="certified-"+request.role, manifest=request.a1b_manifest, plan=request.plan,
+                          data=request.data, rows=cert["rows_sha256"], endpoints=cert["endpoints_sha256"],
+                          custody=cert, roster_sha256=request.authorized_roster_sha256))
+
+
 def request_from_mapping(value):
+    if isinstance(value, dict) and value.get("schema") == "s2-c-protected-request-v2":
+        return EmpiricalRequest.from_mapping(value)
     if isinstance(value, dict) and value.get("schema") == "s2-c-protected-request-v1":
         return ProtectedRequest.from_mapping(value)
     return Request.from_mapping(value)
@@ -135,9 +195,7 @@ PROTECTED_COHORT_SIZE = 20
 def protected_cohort(plan, mode, registry_size, *, authorized_roster_sha256=None):
     """Check a role cohort against an independently supplied ordered commitment.
 
-    The empirical branch only verifies candidate membership. ProtectedRequest
-    still denies empirical mode, and a future custodian must authenticate the
-    expected commitment outside of the candidate plan and payload.
+    Empirical authorization comes from a separately authenticated historical roster.
     """
     ids = integer_ids(plan.role_engines)
     if (type(registry_size) is not int or registry_size != PROTECTED_COHORT_SIZE
@@ -186,13 +244,17 @@ class ProtectedPlan:
 
     def verify(self, request, settings):
         if (
-            type(request) is not ProtectedRequest or self.schema != "s2-c-protected-local-plan-v1"
+            type(request) not in (ProtectedRequest, EmpiricalRequest) or self.schema != "s2-c-protected-local-plan-v1"
             or self.fold != request.fold or self.role != request.role
             or self.a1b_manifest != request.a1b_manifest or request.plan != identity(self)
             or request.config != settings.fingerprint
         ):
             raise PermissionError("wrong protected local plan or roster")
-        cohort = protected_cohort(self, request.mode, PROTECTED_COHORT_SIZE)
+        if type(request) is EmpiricalRequest:
+            from .s2_protected import HISTORICAL_FOLDS
+            if self.protected_plan != HISTORICAL_FOLDS[self.fold][4]:
+                raise PermissionError("historical protected plan mismatch")
+        cohort = request_cohort(self, request)
         size = cohort["engines"]
         assigned = tuple(i % 2 for i in range(size)) if self.role == "shift" else ()
         if (self.assignment != assigned or any(type(i) is not int for i in self.assignment)
@@ -209,6 +271,15 @@ def protected_payload(request, settings, plan, header, rows, endpoints):
     expected = {"schema": "s2-c-protected-payload-v1", "scope": request.scope, "role": request.role,
                 "source": "generated-protected", "manifest": request.a1b_manifest,
                 "plan": request.plan, "data": data, "rows": sha(rows), "endpoints": sha(endpoints)}
+    if type(request) is EmpiricalRequest:
+        from .data import FD001_TRAIN_SHA256
+        cert = parse(header)["custody"]
+        expected_cert = certificate(plan, rows, endpoints, FD001_TRAIN_SHA256, request.source_manifest,
+                                    cert["extraction_code"], cert["approval"])
+        if (identity(cert) != request.custody or canonical(cert) != canonical(expected_cert)
+                or header != empirical_header(request, cert) or data != request.data):
+            raise PermissionError("unbound empirical custody or package")
+        return validate_rows(rows, endpoints, plan.role_engines)
     if parse(header) != expected or data != request.data:
         raise PermissionError("protected package is unbound or substituted")
     return validate_rows(rows, endpoints, plan.role_engines)

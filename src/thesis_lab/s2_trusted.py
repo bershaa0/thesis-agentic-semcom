@@ -1,5 +1,6 @@
 """Stage-specific trusted-operator S2 journal and sealed local artifacts."""
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 import os
 import re
@@ -12,11 +13,12 @@ from .s1_scope import canonical, identity, parse, regular_file, require_hash, sh
 from .s1_trusted import TrustedLedger, exact_fields, sync_directory, write_private
 from .s2_predictor import PRED_FILES
 from .s2_scope import (ALL_STAGES, AUTHORITY, GENERATED_PROTECTED, PROTECTED_STAGES,
-                       PROTECTED_COHORT_SIZE, ProtectedPlan, ProtectedRequest, Request, STAGES, artifact_index,
-                       protected_cohort, protected_completion, request_from_mapping, verify_inventory)
+                       EMPIRICAL_PROTECTED, EMPIRICAL_STUDY, EmpiricalRequest, ProtectedPlan, ProtectedRequest, Request, STAGES, artifact_index,
+                       request_cohort, protected_completion, request_from_mapping, verify_inventory)
 from .s2_protected import PROTECTED_FILES, shift_disposition
 from .s2_workflow import TUNE_FILES
 
+EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected")
 CONTROL = Path("/home/iot/thesis-s2-c-control")
 ROOTS = {stage: Path(f"/home/iot/thesis-s2-c-{role}") for stage, (role, _) in ALL_STAGES.items()}
 INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES,
@@ -28,10 +30,11 @@ RESOURCE = "protected-resource.json"
 SERVICE = "/system.slice/s2-trusted.service"
 V2 = "s2-c-protected-seal-v2"
 SECOND = 10**9
+SCOPE_SECONDS = ContextVar("scope_seconds", default=1800)
 
 
 def remaining(start):
-    ns = start + 1800 * SECOND - monotonic_ns()
+    ns = start + min(SCOPE_SECONDS.get(), 1800) * SECOND - monotonic_ns()
     if ns <= 0:
         raise TimeoutError("protected whole-scope deadline expired")
     return ns / SECOND
@@ -133,6 +136,17 @@ def _canonical_path(raw):
 
 def namespace(control, stage, mode, root=None):
     """Check all paired namespaces before a lock or media can be created."""
+    if mode == EMPIRICAL_PROTECTED:
+        if stage not in PROTECTED_STAGES or _canonical_path(control) != EMPIRICAL_CONTROL:
+            raise PermissionError("wrong empirical namespace")
+        paths = [EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+"-"+role)
+                 for role, _ in PROTECTED_STAGES.values()]
+        expected = EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+"-"+PROTECTED_STAGES[stage][0])
+        if ((root is not None and _canonical_path(root) != expected)
+                or any(p.resolve() != p for p in (EMPIRICAL_CONTROL, *paths,
+                                                   *(d.with_name(d.name+"-media") for d in paths)))):
+            raise PermissionError("aliased empirical control or media")
+        return EMPIRICAL_CONTROL, expected
     stages = PROTECTED_STAGES if mode == GENERATED_PROTECTED else STAGES
     if stage not in stages or mode not in {"synthetic-audit", "empirical-development", GENERATED_PROTECTED}:
         raise PermissionError("wrong S2 stage or namespace mode")
@@ -146,7 +160,8 @@ def namespace(control, stage, mode, root=None):
         raise PermissionError("control, stage and role root do not match")
     spaces = (control, *roots.values(), *(p.with_name(p.name + "-media") for p in roots.values()))
     if not empirical:
-        reserved = (CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
+        reserved = (EMPIRICAL_CONTROL, *(EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+suffix)
+                    for suffix in ("-shift", "-test", "-shift-media", "-test-media")), CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
                     CONTROL.with_name(CONTROL.name+"-media"),
                     *(Path("/home/iot")/name for name in ("thesis-s1-c", "thesis-s1-c-media",
                                                          "thesis-s1-c-empirical", "thesis-s1-c-empirical-media")))
@@ -179,6 +194,10 @@ class Registry:
         protected = self.stage in PROTECTED_STAGES
         schema = "s2-c-protected-registry-v1" if protected else "s2-c-registry-v1"
         request_type = ProtectedRequest if protected else Request
+        if self.mode == EMPIRICAL_PROTECTED:
+            if not protected:
+                raise PermissionError("wrong empirical stage")
+            request_type = EmpiricalRequest
         if (self.schema != schema or self.authority != AUTHORITY or self.stage not in ALL_STAGES
                 or len(self.requests) != 5 or any(type(r) is not request_type for r in self.requests)
                 or [r.fold for r in self.requests] != list(range(5))
@@ -450,8 +469,10 @@ def generated_prerequisite(control, stage, lock):
 
 def protected_authority(control, registry, evidence):
     """Verify all five generated declarations and the locked mock PREREG before access."""
+    if registry.mode == EMPIRICAL_PROTECTED:
+        return empirical_authority(control, registry, evidence)
     if registry.mode != GENERATED_PROTECTED:
-        raise PermissionError("empirical protected custody unavailable")
+        raise PermissionError("unknown protected mode")
     req = registry.requests[0]
     folder = control/req.role
     record = parse(regular_file(folder, "protected-authority.json"))
@@ -493,7 +514,7 @@ class Release:
     authority: str = AUTHORITY
 
     def __post_init__(self):
-        if self.schema != "s2-c-release-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest}:
+        if self.schema != "s2-c-release-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest, EmpiricalRequest}:
             raise PermissionError("invalid stage release")
         for value in (self.registry, self.reviewer, self.researcher):
             require_hash(value)
@@ -518,7 +539,7 @@ class Consumed:
     authority: str = AUTHORITY
 
     def __post_init__(self):
-        if (self.schema != "s2-c-consumed-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest}
+        if (self.schema != "s2-c-consumed-v1" or self.authority != AUTHORITY or type(self.request) not in {Request, ProtectedRequest, EmpiricalRequest}
                 or self.scope != self.request.scope or self.consume != identity((self.schema, self.scope, self.release))):
             raise PermissionError("invalid exact consumed projection")
         require_hash(self.release)
@@ -546,7 +567,7 @@ def seal_record(consumed, files):
         result = parse(files["protected-result.json"])
         plan = parse(files["protected-plan.json"])
         local_plan = ProtectedPlan.from_bytes(canonical(plan["plan"]))
-        cohort = protected_cohort(local_plan, request.mode, PROTECTED_COHORT_SIZE)
+        cohort = request_cohort(local_plan, request)
         if (
             (result["schema"], result["stage"], result["role"], result["fold"], result["scope"],
              result["code"], result["runtime"]) !=
@@ -766,7 +787,7 @@ class StageLedger(TrustedLedger):
         if type(registry) is not Registry or (registry.stage, registry.mode) != (self.stage, self.mode):
             raise PermissionError("wrong stage registry")
         approvals(registry, evidence, self.control)
-        if registry.stage == "S2-TEST":
+        if registry.stage == "S2-TEST" and registry.mode == GENERATED_PROTECTED:
             recovery_parent(self.control)
         if registry.stage in PROTECTED_STAGES:
             protected_authority(self.control, registry, evidence)
@@ -804,7 +825,7 @@ class StageLedger(TrustedLedger):
         if type(fold) is not int or fold not in range(5) or registry.stage != self.stage:
             raise PermissionError("wrong fold or stage")
         reviewer, researcher = approvals(registry, events[0]["evidence"], self.control)
-        if registry.stage == "S2-TEST":
+        if registry.stage == "S2-TEST" and registry.mode == GENERATED_PROTECTED:
             recovery_parent(self.control)
         if registry.stage in PROTECTED_STAGES:
             protected_authority(self.control, registry, events[0]["evidence"])
@@ -1065,3 +1086,273 @@ def accepted_pred_closure(control, record, tune_registry):
     if canonical(events[-1]) != canonical({"event": "close", "summary": summary}):
         raise PermissionError("wrong exact PRED terminal summary")
     return registry, events_by_fold
+
+
+# Human decisions live outside the writable stage roots. Root attests the
+# provenance of the records. The operator cannot promote a candidate file.
+DECISIONS = Path("/etc/thesis-s2-protected")
+TUNE_REGISTRY = "2526fbf721dd0f5037c51ad098b898935de319d4f819d7c61031c97a47e2dfe7"
+TUNE_CHAIN = "b6f910fd4784765f4da22d9de7ec9278a20b86c134f2c035233f99120b4e63ca"
+DECISION_B = "fe67f8df6368f5b9759758096c8e078732fbaba9def68a322a0efaebf1ceaa5a"
+
+
+def attested(name):
+    import stat
+    path = DECISIONS/name
+    if path.resolve() != path or path.parent != DECISIONS or os.getuid() == 0:
+        raise PermissionError("independent decision store required")
+    for item in (DECISIONS, path):
+        st = item.lstat()
+        if (st.st_uid != 0 or st.st_mode & 0o022
+                or item == path and (not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_mode & 0o207)):
+            raise PermissionError("untrusted decision provenance")
+    raw = regular_file(DECISIONS, name)
+    return raw if name == "PREREG.md" else parse(raw)
+
+
+def named(*values):
+    if any(type(s) is not str or not s.strip() or s.strip().upper() in {"PENDING", "TBD", "HOLD"}
+           for s in values):
+        raise PermissionError("missing accountable decision")
+
+
+def official_lock(root):
+    from .s2_scope import PRODUCTION, SETTINGS_HASH, S1_SETTINGS_HASH
+    from .s2_protected import HISTORICAL_FOLDS, HISTORICAL_SOURCE, HISTORICAL_RUNTIME, HISTORICAL_FREEZE
+
+    lock = attested("prereg.json")
+    approval = exact_fields(attested("lock-decision.json"), "schema researcher status draft document date eng res")
+    named(approval["researcher"], approval["date"], approval["eng"], approval["res"])
+    if sha(attested("PREREG.md")) != require_hash(approval["document"]):
+        raise PermissionError("wrong official scientific document")
+    policy = attested("policy.json")
+    resources = exact_fields(attested("resources.json"),
+                             "vcpus memory output_bytes guests seconds sizing eng researcher base platforms")
+    named(resources["sizing"], resources["eng"], resources["researcher"])
+    require_hash(resources["base"])
+    for digest in exact_fields(resources["platforms"], "shift test").values():
+        require_hash(digest)
+    if (canonical([resources[k] for k in ("vcpus", "memory", "output_bytes", "guests")])
+            != canonical([4, 8192, 4*2**30, 1])
+            or type(resources["seconds"]) is not int or not 1 <= resources["seconds"] <= 1800
+            or resources["researcher"] != approval["researcher"]
+            or not _distinct_names(resources["eng"], approval["researcher"])):
+        raise PermissionError("unapproved capacity or incompatible controller ceiling")
+    runtime = regular_file(root, "runtime.json")
+    source = sha(regular_file(root, "source.sha256"))
+    draft = dict(schema="s2-c-empirical-prereg-v1", state="LOCKED", study=EMPIRICAL_STUDY,
+                 implementation=lock["implementation"], source=source, runtime=sha(runtime),
+                 settings=identity((SETTINGS_HASH, S1_SETTINGS_HASH)), freeze=HISTORICAL_FREEZE,
+                 historical_source=HISTORICAL_SOURCE, historical_runtime=HISTORICAL_RUNTIME,
+                 confirmation=PRODUCTION.confirmation, historical_registry=PRODUCTION.registry,
+                 historical_ledger=PRODUCTION.ledger, historical_terminal=PRODUCTION.terminal,
+                 scientific_contract="31abaa6c96dcea8d4f303932c0c2e941a14d9413",
+                 technical_contract="532aa2809c28ffec6ed746b8f97668eef20e3e47",
+                 custody_policy=identity(policy), role_plan_commitments=[f[4] for f in HISTORICAL_FOLDS],
+                 reporting_registry=TUNE_REGISTRY, resource_policy=identity(resources))
+    if (lock != dict(draft, researcher_approval=identity(approval))
+            or not re.fullmatch("[0-9a-f]{40}", lock["implementation"])
+            or approval["schema"] != "s2-c-lock-decision-v1" or approval["status"] != "APPROVED"
+            or approval["draft"] != identity(draft) or not _distinct_names(approval["eng"], approval["res"])
+            or parse(runtime)["code"] != source or parse(runtime)["settings"] != draft["settings"]):
+        raise PermissionError("missing exact approved empirical lock")
+    return lock, policy, resources, approval["researcher"]
+
+
+def historical_closure():
+    """Only accepted metadata and derived artifacts. Never open development packages."""
+    from .s2_scope import private_bytes
+    from .s2_protected import HISTORICAL_FOLDS, HISTORICAL_RUNTIME, HISTORICAL_SOURCE
+
+    for role, pin in (("pred", "b3118b1d2c0554558a7a58d05aefb022b6fc32a28405a3469e012eb4c5c139d6"),
+                      ("tune", "891b500c8ca6c4733970d0d42a26eb6a8b839dc62ba93578c7f3d2392dd73daf")):
+        if sha(private_bytes(CONTROL/(role+".sqlite"))) != pin:
+            raise PermissionError("wrong historical journal")
+    raw = private_bytes(CONTROL/"pred-acceptance.json")
+    if sha(raw) != "6a28ab2cda44d65bc0ae8d393d92e424bf293c390110f774f91cedf8be188eb8":
+        raise PermissionError("wrong historical acceptance")
+    events, chain = closed_events(CONTROL/"tune.sqlite")
+    tune = Registry.from_mapping(events[0]["registry"])
+    if (tune.fingerprint != TUNE_REGISTRY or chain != TUNE_CHAIN or len(events) != 27
+            or tune.mode != "empirical-development" or tune.study != EMPIRICAL_STUDY):
+        raise PermissionError("foreign historical closure")
+    pred, _ = accepted_pred_closure(CONTROL, parse(raw), tune)
+    eng, res = approvals(tune, events[0]["evidence"], CONTROL)
+    claims = CONTROL/"tune.claims"
+    if ({p.name for p in claims.iterdir()} != {"registry", *(r.scope for r in tune.requests)}
+            or parse(private_bytes(claims/"registry")) != tune.fingerprint):
+        raise PermissionError("wrong historical TUNE claims")
+    summary = []
+    for r, pins in zip(tune.requests, HISTORICAL_FOLDS, strict=True):
+        release = Release(r, tune.fingerprint, eng, res)
+        consumed = Consumed.for_release(release)
+        local = TrustedLedger._local(events, r.scope)
+        if ([e["event"] for e in local] != ["authorize", "consume", "input-sealed", "launch", "sealed"]
+                or local[0]["release"] != release.fingerprint or local[1]["consumed"] != consumed.fingerprint
+                or local[2]["iso"] != require_hash(local[3]["iso"]) or identity(local[3]["descriptor"]) != r.descriptor
+                or parse(private_bytes(claims/r.scope)) != consumed.fingerprint
+                or (r.a1b_manifest, r.code, r.runtime) != (pins[0], HISTORICAL_SOURCE, HISTORICAL_RUNTIME)
+                or local[4]["manifest"] != pins[1]):
+            raise PermissionError("wrong historical TUNE lineage")
+        summary.append(dict(fold=r.fold, status="SEALED", manifest=pins[1]))
+    if events[-1]["summary"] != summary:
+        raise PermissionError("historical TUNE incomplete")
+    index = dict(pred=pred.fingerprint, pred_chain=parse(raw)["journal"], pred_seals=parse(raw)["seals"],
+                 tune=tune.fingerprint, tune_chain=chain, tune_seals=[p[1] for p in HISTORICAL_FOLDS])
+    return identity(index), pred, tune
+
+
+def accepted_empirical_shift(control, lock):
+    events, chain = closed_events(control/"shift.sqlite")
+    registry = Registry.from_mapping(events[0]["registry"])
+    claims = control/"shift.claims"
+    if (registry.mode != EMPIRICAL_PROTECTED or registry.stage != "S2-SHIFT"
+            or {p.name for p in claims.iterdir()} != {"registry", *(r.scope for r in registry.requests)}
+            or parse(regular_file(claims, "registry")) != registry.fingerprint
+            or events[0].get("protected_seal") != V2 or len(events) != 27):
+        raise PermissionError("no complete empirical SHIFT")
+    eng, res = approvals(registry, events[0]["evidence"], control)
+    execution_decision(control, registry, events[0]["evidence"])
+    seconds = attested("resources.json")["seconds"]
+    _, root = namespace(control, registry.stage, registry.mode)
+    results, summary = [], []
+    for r in registry.requests:
+        release = Release(r, registry.fingerprint, eng, res)
+        consumed = Consumed.for_release(release)
+        folder = root/f"fold{r.fold}"/"sealed"
+        local = events[1+5*r.fold:6+5*r.fold]
+        if (r.prereg != identity(lock) or r.freeze != lock["freeze"]
+                or (r.code, r.runtime, r.config) != (lock["source"], lock["runtime"], lock["settings"])
+                or [e["event"] for e in local] != ["authorize", "consume", "input-sealed", "launch", "sealed"]
+                or any(e["scope"] != r.scope for e in local)
+                or local[0]["release"] != release.fingerprint or local[1]["consumed"] != consumed.fingerprint
+                or parse(regular_file(control/"shift.claims", r.scope)) != consumed.fingerprint
+                or identity(local[3]["descriptor"]) != r.descriptor or local[3]["descriptor"]["sealed"] != str(folder)
+                or local[2]["iso"] != require_hash(local[3]["iso"])):
+            raise PermissionError("invalid SHIFT admission")
+        seal = parse(regular_file(folder, "sealed.json"))
+        result = parse(regular_file(folder, "protected-result.json"))
+        witness = parse(regular_file(folder, "completion.json"))
+        if (witness["committed_ns"]-local[4]["started_ns"] >= seconds*SECOND
+                or seal["registry"] != registry.fingerprint or seal["consumed"] != consumed.fingerprint
+                or set(seal["artifacts"]) != set(PROTECTED_FILES) or set(seal["operational"]) != {RESOURCE, SIDECAR}
+                or parse(regular_file(folder.parent, RESOURCE))["execution"] != "physical"
+                or identity(seal) != local[4]["manifest"] or result["a1c"]["coverage_complete"] is not True
+                or (result["stage"], result["fold"], result["scope"], result["inventory"], result["fit_count"])
+                != ("S2-SHIFT", r.fold, r.scope, 1280, 0)
+                or result["cohort"] != dict(kind="empirical-full", engines=20, registry_engines=20,
+                                             registry_cohort_complete=True,
+                                             ordered_roster_sha256=r.authorized_roster_sha256)):
+            raise PermissionError("invalid SHIFT result")
+        results.append(result)
+        summary.append(dict(fold=r.fold, status="SEALED", manifest=identity(seal)))
+    record = attested("shift-acceptance.json")
+    hashes = [identity(r) for r in results]
+    reviews = {k: dict(name=k.upper(), status="PASS", chain=chain, results=hashes) for k in ("eng", "res")}
+    if (events[-1]["summary"] != summary or shift_disposition(results) != "PASS"
+            or record != dict(schema="s2-c-empirical-shift-acceptance-v1", registry=registry.fingerprint,
+                              prereg=identity(lock), freeze=lock["freeze"], chain=chain, results=hashes, **reviews)):
+        raise PermissionError("no exact independent all-five SHIFT PASS")
+    return identity(record)
+
+
+def custody_permission(control, stage):
+    from .data import FD001_TRAIN_SHA256
+    _, root = namespace(control, stage, EMPIRICAL_PROTECTED)
+    role = PROTECTED_STAGES[stage][0]
+    lock, policy, resources, researcher = official_lock(root)
+    exact_fields(policy, "schema source extraction_code custodian researcher res retention boundary "
+                         "no_analysis overlap conflict_acknowledged")
+    named(policy["custodian"], policy["retention"], policy["boundary"], policy["res"])
+    source = exact_fields(policy["source"], "path sha256 decision_b parser")
+    _canonical_path(source["path"])
+    if (policy["schema"] != "s2-c-custody-policy-v1" or policy["researcher"] != researcher
+            or not _distinct_names(researcher, policy["res"]) or policy["no_analysis"] is not True
+            or policy["conflict_acknowledged"] is not True
+            or policy["overlap"] != "RATIFIED" or source["sha256"] != FD001_TRAIN_SHA256
+            or source["decision_b"] != DECISION_B
+            or source["parser"] != sha(Path(__file__).with_name("data.py").read_bytes())
+            or resources["platforms"][role] != sha(regular_file(root, "platform.json"))):
+        raise PermissionError("unapproved custody boundary or platform")
+    require_hash(policy["extraction_code"])
+    approval = attested(role+"-custody.json")
+    previous = historical_closure()[0] if role == "shift" else accepted_empirical_shift(control, lock)
+    named(approval["reference"], approval["eng"])
+    if (not _distinct_names(approval["eng"], researcher)
+            or not _distinct_names(policy["custodian"], policy["res"])
+            or not _distinct_names(policy["custodian"], approval["eng"])
+            or not _distinct_names(policy["res"], approval["eng"])
+            or approval != dict(schema="s2-c-custody-release-v1", status="APPROVED", stage=stage,
+                                study=EMPIRICAL_STUDY, prereg=identity(lock), policy=identity(policy),
+                                custodian=policy["custodian"], researcher=researcher, res=policy["res"],
+                                eng=approval["eng"], reference=approval["reference"], previous=previous,
+                                destination=str(root), run=approval["run"])
+            or not re.fullmatch("[A-Za-z0-9_-]{1,48}", approval["run"])):
+        raise PermissionError("no exact custody release")
+    prerequisite = identity(("s2-c-empirical-"+role+"-v1", identity(lock), lock["freeze"], previous, identity(approval)))
+    return lock, policy, resources, approval, prerequisite
+
+
+def custody_receipt(control, stage):
+    from .s2_scope import private_bytes
+    lock, policy, resources, approval, prerequisite = custody_permission(control, stage)
+    role = PROTECTED_STAGES[stage][0]
+    claim = parse(private_bytes(control/(role+".custody")))
+    receipt = exact_fields(parse(private_bytes(control/(role+".complete"))), "claim entries completed_ns")
+    positive(claim["started_ns"], receipt["completed_ns"])
+    if (claim != dict(stage=stage, approval=identity(approval), prerequisite=prerequisite, started_ns=claim["started_ns"])
+            or receipt["claim"] != identity(claim) or len(receipt["entries"]) != 5
+            or receipt["completed_ns"] < claim["started_ns"] or os.path.lexists(control/(role+".failed"))):
+        raise PermissionError("uncompleted or changed custody")
+    return lock, policy, resources, approval, prerequisite, receipt
+
+
+def execution_decision(control, registry, evidence):
+    role = registry.requests[0].role
+    decision = attested(role+"-execution.json")
+    if (decision != dict(schema="s2-c-execution-decision-v1", stage=registry.stage, status="APPROVED",
+                         registry=registry.fingerprint, approvals=identity(evidence),
+                         receipt=sha(regular_file(control, role+".complete")))
+            or evidence["researcher"]["name"] != attested("lock-decision.json")["researcher"]):
+        raise PermissionError("missing separate registry execution authorization")
+
+
+def empirical_authority(control, registry, evidence):
+    from .s2_scope import private_bytes, protected_payload, Settings
+    _, root = namespace(control, registry.stage, registry.mode)
+    lock, policy, resources, approval, prerequisite, receipt = custody_receipt(control, registry.stage)
+    role = registry.requests[0].role
+    authority = parse(private_bytes(control/role/"protected-authority.json"))
+    entries = receipt["entries"]
+    if (authority != dict(schema="s2-c-empirical-protected-authority-v1", prereg=identity(lock),
+                          freeze=lock["freeze"], custody_approval=identity(approval),
+                          certificates=[e["certificate"] for e in entries], prerequisite=prerequisite)
+            or evidence["protocol"]["reference"] != identity(lock)
+            or not _distinct_names(evidence["reviewer"]["name"], policy["custodian"])
+            or evidence["target"]["platform"] != resources["platforms"][role]
+            or len({r.scope for r in registry.requests}) != 5):
+        raise PermissionError("wrong empirical stage authority")
+    execution_decision(control, registry, evidence)
+    configs = Path(__file__).resolve().parents[2]/"configs"
+    settings = Settings(*(regular_file(configs, f"{s}_prospective_settings.json") for s in ("s2", "s1")))
+    for r, entry in zip(registry.requests, entries, strict=True):
+        folder = root/f"fold{r.fold}"
+        plan = ProtectedPlan.from_bytes(private_bytes(folder/"plan.json"))
+        descriptor = parse(private_bytes(folder/"descriptor.json"))
+        if (r.run != approval["run"]+"-"+str(r.fold)
+                or (r.code, r.runtime, r.config) != (lock["source"], lock["runtime"], lock["settings"])
+                or (r.prereg, r.prerequisite, r.source_manifest) != (identity(lock), prerequisite, identity(policy["source"]))
+                or (r.custody, r.authorized_roster_sha256, r.upstream_manifest, r.parent_scope, r.plan)
+                != (entry["certificate"], entry["roster"], entry["upstream"], entry["parent"], entry["plan"])
+                or identity(descriptor) != r.descriptor or descriptor["base_hash"] != resources["base"]
+                or any(descriptor[k] != resources[k] for k in ("memory", "vcpus", "output_bytes"))):
+            raise PermissionError("substituted custody or execution scope")
+        header, rows, ends = (private_bytes(folder/"package"/n) for n in ("header.json", "rows.csv", "endpoints.json"))
+        cert = parse(header)["custody"]
+        if (sha(private_bytes(folder/"certificate.json")) != r.custody
+                or sha(private_bytes(folder/"prepare.json")) != entry["spec"]
+                or cert["approval"] != identity(approval) or cert["extraction_code"] != policy["extraction_code"]
+                or entry["payload"] != artifact_index({"rows.csv": rows, "endpoints.json": ends})):
+            raise PermissionError("changed certified extraction")
+        protected_payload(r, settings, plan, header, rows, ends)
+    return authority

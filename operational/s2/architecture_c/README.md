@@ -1,6 +1,8 @@
 # S2 trusted-operator Architecture C
 
-Generated software verification is the only authorized execution in this assignment. Keep the physical S1 base, scopes, ledgers and media as historical evidence. Guest qualification, PRED release, and TUNE extraction and release each require separate authority.
+Empirical access is on HOLD. The generated qualification and its recovery
+are closed. Their instructions below are historical. Do not rerun them.
+Use only the empirical procedure at the end after separate authorization.
 
 ## Code-only build and preparation
 
@@ -240,7 +242,155 @@ On failure preserve evidence, quarantine the scope, reconcile pending
 grants using the accepted cleanup path and verify shutdown. Never retry
 consumed work. Use the existing abort path before consumption.
 
-The empirical protected mode is denied during R3. Historical metadata
-authentication does not supply protected role custody. A separate exact
-researcher decision must establish the custody adapter and lawful exposure
-boundary before preparing or consuming a real payload.
+## Empirical protected operation
+
+**HOLD pending external decisions.** This section is a procedure for the
+trusted operator. It grants no access. Keep the host offline. No alternate
+B1, fitting, tuning, regenerated historical evidence or generated fallback
+is permitted. The only supported source is the authenticated original
+FD001 training file. Never use NASA test or RUL files.
+
+### Trust and input records
+
+Use the approved controller checkout and pinned interpreter. Export and
+rebuild the guest by the 45-file procedure above. Keep the custodian tool
+host-only. Check its separate SHA-256 against the approved policy. Retain
+the exact guest base, dependency, runtime, platform and media identities.
+Keep the historical S1 and S2 trees read-only at their accepted locations.
+If an identity, custody path or sizing argument cannot be authenticated, stop.
+
+The administrative trust anchor is `/etc/thesis-s2-protected`, owned by
+root with mode 0750 and a dedicated trusted operator group. Use root-owned
+0440 single-link files. The operator runs unprivileged. A separate
+administrator must authenticate the named decisions and their publication
+references out of band before installing records. JSON uses s1_scope.canonical
+with no trailing newline. identity means SHA-256 of those canonical bytes.
+The administrative files attest decisions under this trust assumption.
+There is no signature service or protection against a dishonest root.
+
+Install the following only after their corresponding decisions.
+
+* `policy.json` follows `custody_permission`. Its source object contains
+  the exact historical path, raw sha256, decision_b digest and parser
+  digest of src/thesis_lab/data.py. Confirm the path against retained
+  custody evidence. The file must be immutable, regular and single-link.
+  Bind the host extractor digest, named custodian, researcher and RES,
+  retention, trusted boundary, no_analysis true, overlap RATIFIED and
+  conflict_acknowledged true. Document conflicts explicitly if the researcher
+  acts as custodian. Custodian and independent reviewers must be distinct.
+* `resources.json` binds vcpus 4, memory 8192 MiB, output_bytes 4294967296,
+  guests 1, seconds, sizing evidence reference, eng, researcher, base SHA-256
+  and platforms keyed by shift and test. Both path-specific platform digests
+  can be computed without any roster. Require empirical sizing approval
+  including storage for harvest and sealing. The inherited maximum is
+  1800 seconds. A smaller approved deadline tightens it. No default
+  empirical authorization exists. Stop if that maximum cannot be justified.
+* `PREREG.md`, `prereg.json` and `lock-decision.json` bind the actual final
+  document, exact accepted implementation commit, both contract revisions,
+  generated-successor deployment identities, settings, original confirmation,
+  freeze, five opaque role-plan hashes and historical TUNE registry. Use the
+  exact fields in `official_lock`. The decision binds document byte SHA-256
+  and draft identity excluding researcher_approval. The latter field is the
+  decision identity. Require independent ENG and RES acceptance references,
+  date and explicit researcher APPROVED decision. No draft is authority.
+* For the currently authorized role only install `shift-custody.json` or
+  `test-custody.json` using the exact `s2-c-custody-release-v1` projection
+  in `custody_permission`. Use a fresh run prefix. SHIFT previous is
+  `historical_closure()[0]`, derived from the accepted metadata. TEST
+  previous is the identity of the separate SHIFT acceptance described below.
+  Require a new ENG clearance, RES concurrence and researcher authorization
+  for that role. A custody decision cannot authorize execution.
+
+Use private 0700 control, role and media directories with their fixed
+operator ownership and accepted ACLs. Set up only the current role.
+Install runtime.json, source.sha256, media-policy.json and platform.json
+in its root, the immutable 0400 base.qcow2 in its media sibling, and five
+empty 0700 fold0 through fold4 directories in each. Leave the control's
+role subdirectory absent for proposal. The fixed control is shared under
+one lock. Never initialize another control for a different run label.
+
+### One-time custody and preparation
+
+Run this block only on the authorized host after the decisions above.
+For TEST change both stage and role only after its gate below. Keep all
+operational output private. The source and membership reader is confined
+to the custodian. The source pass encounters foreign rows and cross-fold
+overlap. Protection applies per fold, role and operation. Never claim
+global nonexposure. Do not inspect, summarize or retain discarded rows,
+export IDs, expose sibling plans or derive changes from operational data.
+
+```bash
+set -euo pipefail
+umask 077
+export PYTHONPATH="$PWD/src:$PWD/tools" PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+PY=${PINNED_PYTHON:?approved controller interpreter}
+CONTROL=/home/iot/thesis-s2-c-protected
+STAGE=S2-SHIFT
+ROLE=shift
+ROOT="$CONTROL-$ROLE"
+controller() {
+    "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$STAGE" "$@"
+}
+"$PY" -B tools/prepare_s2_empirical_custody.py --stage "$STAGE" extract
+for fold in 0 1 2 3 4; do
+    controller prepare "$fold" --root "$ROOT"
+done
+"$PY" -B tools/prepare_s2_empirical_custody.py --stage "$STAGE" propose
+```
+
+The exclusive fsynced ROLE.custody record consumes approval before private
+allocation or source access. ROLE.complete binds that claim, extraction
+times, spec, plan, roster, payload hashes and sizes, projection and
+certificate identities. Preserve the access log, including any ROLE.failed
+or incomplete claim. Any failure or interruption stops the stage. Quarantine
+partial private files in place. Never delete markers, retry, replace a
+registry or reconstruct a missing completion. No execution registry is
+needed for extraction. The later proposal binds the five certificates
+and exact prepared descriptors. Only the same-fold certificate embedded
+in header.json travels with rows.csv and endpoints.json, the local plan,
+frozen projection, release and consumed receipt.
+
+### Separate physical execution and terminal review
+
+Review the exact registry.json, protected-authority.json, target-protocol.json
+and private custody receipt. Verify the approved role commitments against
+the authenticated custody record. Install the exact existing target,
+protocol, independent-eng PASS and distinct researcher APPROVED projections
+in `$CONTROL/$ROLE/approvals.json`. Both decisions must identify this
+registry and the researcher must bind the reviewer digest. The administrator
+then attests the exact approval bundle identity, registry fingerprint and
+ROLE.complete digest in `/etc/thesis-s2-protected/$ROLE-execution.json`
+using `execution_decision`. Keep the same researcher as the lock decision.
+No per-fold approval is needed.
+
+```bash
+controller precommit
+for fold in 0 1 2 3 4; do
+    controller execute "$fold"
+done
+controller close
+```
+
+Capture each actual invocation exit privately. All five scopes are physical.
+Use the accepted paused admission, telemetry, detached harvest, immutable
+seals and completion witnesses. No release of intermediate results, log
+details, timings or metadata to analysts or other folds. On a failure
+stop the loop, preserve evidence and reconcile the stage under its original
+control. For a known preconsume stop after precommit use
+`controller abort "$fold" "$REGISTRY_SHA256" "$SCOPE_SHA256"` with the exact
+next scope. After consumption use quarantine and `controller close` to
+reconcile pending grants and record terminal status. Verify shutdown.
+Never proceed on a technical stop or missing evidence.
+
+Only after all-five empirical SHIFT closure and independent technical and
+scientific review may the administrator install `shift-acceptance.json`.
+Use `s2-c-empirical-shift-acceptance-v1` with registry, prereg, freeze,
+chain and ordered result identities plus eng and res records named ENG
+and RES, each PASS on that chain and those results. Require all five
+strictly negative A1c means, complete coverage, J2, unchanged strict B1,
+full reporting and timely successful physical execution. No pooled rescue.
+Only then obtain distinct TEST custody authorization, set STAGE=S2-TEST,
+ROLE=test and ROOT="$CONTROL-$ROLE", and follow the two blocks with new
+TEST-specific records. Do not rerun SHIFT. Retain the TEST embargo until
+terminal closure and authorized review. No automatic publication follows.

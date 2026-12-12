@@ -21,10 +21,10 @@ from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, rebuild_predictor_evidence, verify_oof
 from thesis_lab.s2_protected import UPSTREAM_FILES, admit_fold
 from thesis_lab.s2_protected_workflow import protected_outputs
-from thesis_lab.s2_scope import (ALL_STAGES, GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, PRODUCTION,
+from thesis_lab.s2_scope import (ALL_STAGES, EMPIRICAL_PROTECTED, GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, PRODUCTION,
                                  ProtectedPlan, artifact_index, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import (
-    SMOKE, check_measurements, check_physical, smoke_marker, recovery_parent, verify_smoke,
+    EMPIRICAL_CONTROL, SCOPE_SECONDS, custody_receipt, SMOKE, check_measurements, check_physical, smoke_marker, recovery_parent, verify_smoke,
     SECOND, SIDECAR, coverage, check_worker, positive, remaining, CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
     namespace, protected_authority, protected_prerequisite,
 )
@@ -162,6 +162,8 @@ def verify_parent(control, root, registry, settings, evidence=None, *, precommit
 def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior):
     ledger.require_live(consumed, phase="consume")
     request = release.request
+    if request.mode == EMPIRICAL_PROTECTED and (ledger.mode != request.mode or ledger.stage != request.stage):
+        raise PermissionError("foreign physical consume")
     if request != consumed.request:
         raise PermissionError("foreign stage release")
     protected = request.stage in PROTECTED_STAGES
@@ -487,6 +489,8 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
     ledger._open_batch(ledger._read())
     request = release.request
     protected = request.stage in PROTECTED_STAGES
+    if request.mode == EMPIRICAL_PROTECTED:
+        namespace(ledger.control, request.stage, request.mode, root)
     if protected and request.mode == GENERATED_PROTECTED and request.fold:
         raise PermissionError("generated physical qualification is fold zero only")
     folder = check_descriptor(root, descriptor, request, runtime)
@@ -695,15 +699,18 @@ def main():
             sub.add_argument("scope_sha256", type=require_hash)
     args = parser.parse_args()
     protected = args.stage in PROTECTED_STAGES
+    empirical = args.control == str(EMPIRICAL_CONTROL)
+    if empirical and (not protected or args.action in {"execute-generated-logical", "telemetry-smoke", "smoke-cleanup"}):
+        raise PermissionError("empirical protected stages are physical only")
     if args.action == "execute-generated-logical" and not protected:
         raise PermissionError("generated logical operation applies only to protected qualification")
     if protected and args.control == str(CONTROL):
-        raise PermissionError("empirical protected custody has no approved adapter")
-    mode = (GENERATED_PROTECTED if protected else
+        raise PermissionError("development control cannot authorize protected access")
+    mode = (EMPIRICAL_PROTECTED if empirical else GENERATED_PROTECTED if protected else
             "empirical-development" if args.control == str(CONTROL) else "synthetic-audit")
     control, root = namespace(control=args.control, stage=args.stage, mode=mode,
                               root=args.root if args.action == "prepare" else None)
-    if args.stage == "S2-TEST" and args.action not in {"abort", "close"}:
+    if not empirical and args.stage == "S2-TEST" and args.action not in {"abort", "close"}:
         recovery_parent(control)
     if args.action in {"telemetry-smoke", "smoke-cleanup"}:
         if args.stage != "S2-TEST":
@@ -714,9 +721,10 @@ def main():
                 raise PermissionError("smoke requires a fresh control before precommit")
             return run_smoke(control, args.action == "smoke-cleanup")
     if args.action == "prepare":
-        if args.stage == "S2-TEST":
+        if not empirical and args.stage == "S2-TEST":
             protected_prerequisite(control, args.stage)
-        _prepare_spec(control, root, args.fold, args.stage, mode)
+        if not empirical:
+            _prepare_spec(control, root, args.fold, args.stage, mode)
     else:
         records = control/ALL_STAGES[args.stage][0]
         registry = Registry.from_mapping(parse(regular_file(records, "registry.json")))
@@ -729,6 +737,15 @@ def main():
         if args.action == "prepare":
             if ledger.path.exists() or ledger.claims.exists() or media.pending_media(root):
                 raise PermissionError("stage media preparation must precede an exact precommit")
+            if empirical:
+                _, _, resources, _, _, receipt = custody_receipt(control, args.stage)
+                entry = receipt["entries"][args.fold]
+                spec = _prepare_spec(control, root, args.fold, args.stage, mode)
+                folder, paths = media.media_paths(root, args.fold)
+                if (identity(spec) != entry["spec"] or sha(regular_file(folder, "plan.json")) != entry["plan"]
+                        or sha(regular_file(folder, "certificate.json")) != entry["certificate"]
+                        or media.file_hash(paths["base"]) != resources["base"]):
+                    raise PermissionError("prepared target differs from authorized custody")
             tools, _ = media.pinned_tools(root)
             runtime_hash, runtime, settings = config(root)
             prepare_descriptor(root, args.fold, args.stage, tools, runtime_hash, runtime, settings,
@@ -764,7 +781,7 @@ def main():
         runtime_hash, runtime, settings = config(root)
         if (registry.requests[0].code, registry.requests[0].runtime) != (runtime["code"], runtime_hash):
             raise PermissionError("stage runtime differs from its exact precommit")
-        if args.stage == "S2-TEST":
+        if not empirical and args.stage == "S2-TEST":
             _, smoke = verify_smoke(control, root)
             desc = media.record(root/"fold0", "descriptor.json")
             if (any(desc[key] != smoke[key] for key in ("base_hash", "vcpus", "memory", "output_bytes",
@@ -787,9 +804,20 @@ def main():
             if args.action == "execute-generated-logical":
                 execute_generated_logical(ledger, root, release, descriptor, tools, runtime, settings)
             else:
-                execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior)
+                seconds = custody_receipt(control, args.stage)[2]["seconds"] if empirical else 1800
+                token = SCOPE_SECONDS.set(seconds)
+                try:
+                    execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior)
+                finally:
+                    SCOPE_SECONDS.reset(token)
             print("Local S2 result sealed. Review remains embargoed until terminal stage closure.")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    try:
+        main()
+    except Exception:
+        if any(str(EMPIRICAL_CONTROL) in arg for arg in sys.argv):
+            raise SystemExit("Empirical stage stopped. Preserve evidence and reconcile privately.") from None
+        raise

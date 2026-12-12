@@ -13,7 +13,7 @@ from .s1_scope import canonical, identity, integer_ids, parse, rational, require
 from .s1_trusted import exact_fields
 from .s2_policy import _family_json, policies
 from .s2_predictor import MODELS, model_specs, predict, verify_models
-from .s2_scope import PROTECTED_COHORT_SIZE, FoldPlan, Request, artifact_index, parse_document
+from .s2_scope import EMPIRICAL_PROTECTED, PROTECTED_COHORT_SIZE, FoldPlan, Request, artifact_index, parse_document
 from .s2_workflow import reporting_registry
 from .scoring import Outcome
 
@@ -238,6 +238,12 @@ def registry_keys(registry, plan, selected, pred_plan, settings):
 
 def admit_fold(files, request, settings, plan):
     plan.verify(request, settings)
+    if request.mode == EMPIRICAL_PROTECTED:
+        pins = HISTORICAL_FOLDS[request.fold]
+        if (set(files) != set(UPSTREAM_FILES)
+                or tuple(sha(files[k]) for k in ("sealed.json", "frozen-fold.json", "reporting-registry.json")) != pins[1:4]
+                or artifact_index({k: files[k] for k in MODELS}) != HISTORICAL_MODELS[request.fold]):
+            raise PermissionError("foreign empirical TUNE seal, reporting registry or model")
     return _decode_frozen_fold(files, request, settings, plan)
 
 
