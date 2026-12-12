@@ -207,6 +207,38 @@ def approvals(registry, evidence, control):
     return identity(reviewer), identity(researcher)
 
 
+# Generated SHIFT accepted by ENG d640185 and RES ada923d. The successor
+# export differs from the ENG-reviewed 959749a export only in this module.
+ACCEPTED_SHIFT = ("d63c1c5e817ff6933b79df639ee685003b030cd010903fbbd12e5a9fbf2c8274",
+                  "32c31686994a71b9b69c4d4e11633fbed769dcd37c0c4bbf907ce4b122aeb439")
+TELEMETRY_EXPORT = "8d6e019dc9a1e62a2092a2cd74dd85b075be0a0662a68dac0acd87ae85014d0f"
+TELEMETRY_MODULE = "4470322ee5c35f44a21bd0f6f4a153fab21e42c4924dff5c0906ce5d2ff7ac0a"
+
+
+def _test_transition(target, accepted, original):
+    raw = regular_file(target, "runtime.json")
+    runtime = parse(raw)
+    if (runtime["schema"] != "s2-c-runtime-v1" or runtime["settings"] != original["settings"]
+            or identity(dict(runtime, code=original["code"])) != original["runtime"]):
+        raise PermissionError("TEST changed SHIFT settings or non-code runtime fields")
+    if ((accepted["registry"], accepted["chain"]) != ACCEPTED_SHIFT
+            or (accepted["eng"]["name"], accepted["res"]["name"]) != ("ENG", "RES")):
+        raise PermissionError("unauthorized generated SHIFT predecessor")
+    manifest = regular_file(target, "source.sha256")
+    # Reverse exactly one digest substitution to avoid embedding a hash of
+    # this file in itself. The controller also verifies every exported byte.
+    suffix = b"  src/thesis_lab/s2_trusted.py\n"
+    current = sha(Path(__file__).read_bytes()).encode() + suffix
+    baseline = manifest.replace(current, TELEMETRY_MODULE.encode() + suffix)
+    if (manifest.count(current) != 1 or sha(baseline) != TELEMETRY_EXPORT
+            or sha(manifest) != runtime["code"]):
+        raise PermissionError("unauthorized TEST source transition")
+    successor = dict(original, code=runtime["code"], runtime=sha(raw))
+    transition = identity(("s2-c-generated-shift-test-v1", identity(accepted),
+                           identity(original), identity(successor)))
+    return transition, identity(successor), original["freeze"]
+
+
 def protected_prerequisite(control, stage):
     """TEST sees an accepted terminal SHIFT projection, never a foreign worker payload."""
     if stage == "S2-SHIFT":
@@ -262,12 +294,17 @@ def protected_prerequisite(control, stage):
         raise PermissionError("unrecognized historical SHIFT lock")
     _, target = namespace(control, stage, GENERATED_PROTECTED)
     if os.path.lexists(target/"runtime.json"):
-        raw = regular_file(target, "runtime.json")
-        runtime = parse(raw)
-        if runtime["schema"] != "s2-c-runtime-v1" or runtime["settings"] != first.config:
-            raise PermissionError("changed generated settings")
-        lock.update(code=require_hash(runtime["code"]), runtime=sha(raw))
+        return _test_transition(target, accepted, lock)
     return identity(accepted), identity(lock), accepted["freeze"]
+
+
+def generated_prerequisite(control, stage, lock):
+    predecessor = protected_prerequisite(control, stage)
+    if predecessor is None:
+        return identity(lock)
+    if predecessor[1:] != (identity(lock), lock["freeze"]):
+        raise PermissionError("TEST lock differs from the authorized SHIFT transition")
+    return predecessor[0]
 
 
 def protected_authority(control, registry, evidence):
@@ -289,14 +326,12 @@ def protected_authority(control, registry, evidence):
         or evidence["protocol"]["reference"] != identity(lock)
     ):
         raise PermissionError("wrong or unlocked generated PREREG or frozen authority")
-    predecessor = protected_prerequisite(control, req.stage)
-    if predecessor is not None and predecessor[1:] != (identity(lock), identity(freeze)):
-        raise PermissionError("TEST changed the accepted SHIFT freeze or lock")
-    prerequisite = identity(lock) if predecessor is None else predecessor[0]
+    prerequisite = generated_prerequisite(control, req.stage, lock)
     for request, fold in zip(registry.requests, freeze["folds"], strict=True):
         exact_fields(fold, "fold manifest seal upstream")
         if (
-            (request.prereg, request.freeze, request.prerequisite, request.historical_source,
+            (request.code, request.runtime, request.config) != (lock["code"], lock["runtime"], lock["settings"])
+            or (request.prereg, request.freeze, request.prerequisite, request.historical_source,
              request.historical_runtime, request.a1b_confirmation)
             != (identity(lock), identity(freeze), prerequisite, freeze["source"], freeze["runtime"],
                 req.a1b_confirmation)

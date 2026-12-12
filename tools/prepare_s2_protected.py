@@ -18,7 +18,7 @@ from thesis_lab.s2_scope import (
     GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, ProtectedPlan, ProtectedRequest,
     Request, Settings, artifact_index, request_from_mapping,
 )
-from thesis_lab.s2_trusted import Registry, namespace, protected_prerequisite
+from thesis_lab.s2_trusted import Registry, generated_prerequisite, namespace, protected_authority
 from thesis_lab.s2_workflow import reporting_registry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -237,6 +237,7 @@ def propose_registry(control, root, role, lock):
                 "reference": identity(lock)}
     registry = Registry(req.study, req.stage, req.mode, identity(target), identity(protocol),
                         req.a1b_confirmation, requests, schema="s2-c-protected-registry-v1")
+    protected_authority(control, registry, {"protocol": protocol})
     write_private(folder/"registry.json", canonical(registry))
     write_private(folder/"target-protocol.json", canonical({"target": target, "protocol": protocol}))
     print(canonical({"registry": registry.fingerprint, "target": registry.target,
@@ -252,7 +253,6 @@ def main():
     args = parser.parse_args()
     control, root = namespace(args.control, args.stage, GENERATED_PROTECTED)
     role = PROTECTED_STAGES[args.stage][0]
-    predecessor = protected_prerequisite(control, args.stage)
     settings = approved_settings()
     if args.runtime_json != root/"runtime.json" or args.runtime_json.resolve() != args.runtime_json:
         raise PermissionError("runtime must be the exact same generated role runtime file")
@@ -263,9 +263,7 @@ def main():
     freeze = generated_freeze(settings, projections)
     lock = {"schema": "s2-c-generated-prereg-v1", "state": "LOCKED", "freeze": identity(freeze),
             "code": code, "runtime": runtime, "settings": settings.fingerprint}
-    if predecessor is not None and predecessor[1:] != (identity(lock), identity(freeze)):
-        raise PermissionError("TEST fixture differs from the accepted generated SHIFT lock")
-    prerequisite = identity(lock) if predecessor is None else predecessor[0]
+    prerequisite = generated_prerequisite(control, args.stage, lock)
     if args.phase == "registry":
         propose_registry(control, root, role, lock)
         return

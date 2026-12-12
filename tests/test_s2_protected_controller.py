@@ -536,6 +536,13 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(ledger.close_batch()[0]["status"], "STOP")
 
     def test_historical_shift_prerequisite_and_downgrade(self):
+        first = self.registry.requests[0]
+        old = dict(schema="s2-c-runtime-v1", settings=first.config, code=first.code, dependencies="f"*64)
+        lock = dict(schema="s2-c-generated-prereg-v1", state="LOCKED", settings=first.config,
+                    freeze=first.freeze, code=first.code, runtime=identity(old))
+        self.registry = replace(self.registry, requests=tuple(
+            replace(r, runtime=identity(old), prereg=identity(lock), prerequisite=identity(lock))
+            for r in self.registry.requests))
         results, summary = [], []
         for r in self.registry.requests:
             folder = self.root/f"fold{r.fold}"/"sealed"
@@ -567,14 +574,55 @@ class TelemetryTests(unittest.TestCase):
                              (identity(accepted), first.prereg, first.freeze))
             _, target = namespace(self.control, "S2-TEST", GENERATED_PROTECTED)
             target.mkdir()
-            write_private(target/"runtime.json", canonical(dict(schema="s2-c-runtime-v1",
-                                                               settings=first.config, code="e"*64)))
-            updated = protected_prerequisite(self.control, "S2-TEST")
-            self.assertEqual((updated[0], updated[2]), (identity(accepted), first.freeze))
-            self.assertNotEqual(updated[1], first.prereg)
+            _, manifest = self.source_manifest()
+            write_private(target/"source.sha256", manifest)
+            runtime = dict(old, code=sha(manifest))
+            write_private(target/"runtime.json", canonical(runtime))
+            successor = dict(lock, code=sha(manifest), runtime=identity(runtime))
+            with self.assertRaisesRegex(PermissionError, "unauthorized generated SHIFT"):
+                generated.generated_prerequisite(self.control, "S2-TEST", successor)
+            # Map only the two immutable deployment pins to this synthetic ledger.
+            with patch.object(trusted, "ACCEPTED_SHIFT", (self.registry.fingerprint, chain)):
+                transition = generated.generated_prerequisite(self.control, "S2-TEST", successor)
+                self.assertEqual(transition, identity(("s2-c-generated-shift-test-v1", identity(accepted),
+                                                       first.prereg, identity(successor))))
+                for change in (dict(freeze="2"*64), dict(settings="3"*64), dict(code="4"*64),
+                               dict(runtime="5"*64), dict(state="UNLOCKED"), lock):
+                    with self.assertRaises(PermissionError):
+                        generated.generated_prerequisite(self.control, "S2-TEST", dict(successor, **change))
+                requests = tuple(replace(r, stage="S2-TEST", role="test",
+                                         purpose=generated.PROTECTED_STAGES["S2-TEST"][1],
+                                         code=successor["code"], runtime=successor["runtime"],
+                                         prereg=identity(successor), prerequisite=transition)
+                                 for r in self.registry.requests)
+                registry = replace(self.registry, stage="S2-TEST", requests=requests)
+                authority = dict(schema="s2-c-generated-protected-authority-v1",
+                                 freeze=self.freeze, prereg=successor)
+                write_private(self.control/"test/protected-authority.json", canonical(authority))
+                evidence = {"protocol": {"reference": identity(successor)}}
+                self.assertEqual(controller.protected_authority(self.control, registry, evidence), authority)
+                for field in ("prerequisite", "code", "runtime", "freeze"):
+                    wrong = replace(requests[-1], **{field: "1"*64})
+                    with self.assertRaises(PermissionError):
+                        controller.protected_authority(self.control, replace(
+                            registry, requests=(*requests[:-1], wrong)), evidence)
+                for change in (dict(dependencies="0"*64), dict(settings="1"*64), dict(code="2"*64), old):
+                    with self.assertRaises(PermissionError):
+                        with patch.object(trusted, "regular_file", side_effect=[canonical(dict(runtime, **change)), manifest]):
+                            trusted._test_transition(target, accepted, lock)
+                altered = b"0"*64 + manifest[64:]
+                with patch.object(trusted, "regular_file", side_effect=[
+                        canonical(dict(runtime, code=sha(altered))), altered]), self.assertRaises(PermissionError):
+                    trusted._test_transition(target, accepted, lock)
+                with patch.object(trusted, "closed_events", return_value=(events, "0"*64)), self.assertRaises(PermissionError):
+                    protected_prerequisite(self.control, "S2-TEST")
+                seal = self.root/"fold4/sealed/sealed.json"
+                seal.unlink()
+                write_private(seal, canonical({"schema": "s2-c-seal-v1"}))
+                with self.assertRaisesRegex(PermissionError, "closed seal"):
+                    protected_prerequisite(self.control, "S2-TEST")
 
-    def test_exact_source_inventory(self):
-        import platform
+    def source_manifest(self):
         root = Path(__file__).resolve().parents[1]
         names = set((root/"src/thesis_lab").glob("*.py"))
         for stage in ("s1", "s2"):
@@ -585,6 +633,11 @@ class TelemetryTests(unittest.TestCase):
                                             "handoffs/CDX_phase_2_correction_constraints.txt"))
         self.assertEqual(len(names), 45)
         raw = "".join(f"{sha(p.read_bytes())}  {p.relative_to(root)}\n" for p in sorted(names)).encode()
+        return root, raw
+
+    def test_exact_source_inventory(self):
+        import platform
+        root, raw = self.source_manifest()
         deps = worker.runpy.run_path(str(root/"tools/run_s1_trusted.py"))["dependency_inventory"]()
         local = dict(python=platform.python_version(), dependencies=sha(deps), code=sha(raw))
         worker.verify_code_runtime(local, root, raw)
