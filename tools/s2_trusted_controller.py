@@ -407,7 +407,7 @@ def headroom(descriptor):
 def detached_disk(descriptor, tools):
     path = Path(descriptor["output"])
     info = path.stat()
-    raw = tools.call("guestfish", "--ro", "--format=raw", "-a", path, "tune2fs-l", "/dev/sda")
+    raw = tools.call("guestfish", "--ro", "--format=raw", "-a", path, "run", ":", "tune2fs-l", "/dev/sda")
     fields = dict(line.split(": ", 1) for line in raw.decode().splitlines() if ": " in line)
     size = int(fields["Block size"])
     capacity, free = (int(fields[k])*size for k in ("Block count", "Free blocks"))

@@ -207,12 +207,12 @@ def approvals(registry, evidence, control):
     return identity(reviewer), identity(researcher)
 
 
-# Generated SHIFT accepted by ENG d640185 and RES ada923d. The successor
-# export differs from the ENG-reviewed 959749a export only in this module.
+# Generated SHIFT accepted by ENG d640185 and RES ada923d. The baseline
+# pins the c30a383 export with only the detached_disk controller fix applied.
 ACCEPTED_SHIFT = ("d63c1c5e817ff6933b79df639ee685003b030cd010903fbbd12e5a9fbf2c8274",
                   "32c31686994a71b9b69c4d4e11633fbed769dcd37c0c4bbf907ce4b122aeb439")
-TELEMETRY_EXPORT = "8d6e019dc9a1e62a2092a2cd74dd85b075be0a0662a68dac0acd87ae85014d0f"
-TELEMETRY_MODULE = "4470322ee5c35f44a21bd0f6f4a153fab21e42c4924dff5c0906ce5d2ff7ac0a"
+TELEMETRY_EXPORT = "da27ef099cf5ebae94a0161d37b6eccc92d7b1666f76144aed962f9bcad86af4"
+TELEMETRY_MODULE = "65e2f12845d62b7c2a2a32f875ecf10d517115988c1497ac9a77d700f50c726b"
 
 
 def _test_transition(target, accepted, original):

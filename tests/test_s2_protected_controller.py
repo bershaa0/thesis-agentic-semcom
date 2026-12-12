@@ -411,6 +411,8 @@ class TelemetryTests(unittest.TestCase):
         tools.call.return_value = (b"Filesystem state: clean\nFilesystem volume name: S1_OUTPUT\n"
                                    b"Filesystem features: has_journal\nBlock size: 1024\nBlock count: 4\nFree blocks: 1")
         self.assertEqual(controller.detached_disk(descriptor, tools)["free_bytes"], 1024)
+        tools.call.assert_called_once_with("guestfish", "--ro", "--format=raw", "-a", disk,
+                                           "run", ":", "tune2fs-l", "/dev/sda")
         tools.call.return_value = tools.call.return_value.replace(b"clean", b"dirty")
         with self.assertRaises(ValueError):
             controller.detached_disk(descriptor, tools)
