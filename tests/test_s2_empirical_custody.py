@@ -26,7 +26,7 @@ def guard():
     active = True
 
     def audit(event, args):
-        if active and event == "open" and str(args[0]).startswith(("/home/iot/", "/etc/thesis-s2-protected/")):
+        if active and event == "open" and str(args[0]).startswith(("/home/iot/", "/etc/thesis-s2-protected/", "/etc/thesis-s2-protected-v2/", "/home/iot/thesis-s2-c-protected-v2")):
             calls["protected_opens"] += 1
             raise AssertionError("real path")
 
@@ -82,14 +82,14 @@ def local(tmp_path, monkeypatch, mixed):
     policy = dict(schema="s2-c-custody-policy-v1", source=source, extraction_code=sha(Path(custody.__file__).read_bytes()),
                   custodian="operator", researcher="owner", res="res", retention="private", boundary="trusted",
                   no_analysis=True, overlap="RATIFIED", conflict_acknowledged=True)
-    resources = dict(vcpus=4, memory=8192, output_bytes=4*2**30, guests=1, seconds=1800, sizing="fixture only",
+    resources = dict(vcpus=4, memory=12288, output_bytes=32*2**30, guests=1, seconds=1800, sizing="fixture only",
                      eng="eng", researcher="owner", base=H, platforms=dict(shift=sha(b"platform"), test=sha(b"test platform")))
     (root/"platform.json").write_bytes(b"platform")
     (root/"source.sha256").write_bytes(b"fixture")
     runtime = dict(code=sha(b"fixture"), settings=settings.fingerprint)
     (root/"runtime.json").write_bytes(canonical(runtime))
     pins1 = scope.PRODUCTION
-    draft = dict(schema="s2-c-empirical-prereg-v1", state="LOCKED", study=scope.EMPIRICAL_STUDY,
+    document = sha(b"fixture draft")\n    v1_disposition = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    exposure = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    resource_acceptance = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    replacement = dict(schema="s2-c-replacement-authority-v2", status="APPROVED", attempt=2,\n        previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",\n        previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",\n        previous_status="FAILED", supplement_candidate="7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa",\n        document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,\n        v1_disposition=identity(v1_disposition), exposure=identity(exposure),\n        resource_acceptance=identity(resource_acceptance))\n    draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=scope.EMPIRICAL_STUDY,\n                 replacement_authority=identity(replacement),
                  implementation="a"*40, source=runtime["code"], runtime=identity(runtime),
                  settings=settings.fingerprint, freeze=frozen.HISTORICAL_FREEZE,
                  historical_source=frozen.HISTORICAL_SOURCE, historical_runtime=frozen.HISTORICAL_RUNTIME,
@@ -442,3 +442,57 @@ def test_source_links_and_interrupted_claim(local):
     (x.control/"shift.custody").touch()
     with pytest.raises(FileExistsError):
         custody.consume_custody(x.control, STAGE, x.release, H, lambda: pytest.fail("retry"))
+
+
+def test_v2_replacement_authority_positive_and_fail_closed(local):
+    x = local
+    lock, _, resources, researcher = t.official_lock(x.root)
+    assert lock["schema"] == "s2-c-empirical-prereg-v2"
+    assert lock["replacement_authority"] == identity(x.store["replacement.json"])
+    assert researcher == "owner"
+    assert (resources["vcpus"], resources["memory"], resources["output_bytes"], resources["guests"]) == (4, 12288, 32*2**30, 1)
+
+    saved = x.store["replacement.json"]
+    del x.store["replacement.json"]
+    with pytest.raises(KeyError):
+        t.official_lock(x.root)
+    x.store["replacement.json"] = saved
+
+    for field, value in (("attempt", 1), ("previous_status", "ACCEPTED"),
+                         ("previous_lock", H), ("previous_registry", H),
+                         ("supplement_candidate", H), ("document", H),
+                         ("researcher", "eng"), ("no_v3", False)):
+        changed = dict(saved, **{field: value})
+        x.store["replacement.json"] = changed
+        with pytest.raises(PermissionError):
+            t.official_lock(x.root)
+    x.store["replacement.json"] = saved
+
+    for name in ("v1-disposition.json", "exposure-attestations.json", "resource-acceptance.json"):
+        evidence = x.store[name]
+        x.store[name] = dict(evidence, reference="modified")
+        with pytest.raises(PermissionError):
+            t.official_lock(x.root)
+        x.store[name] = evidence
+
+    # A V1 lock/decision cannot be replayed as a V2 registration.
+    x.store["prereg.json"] = dict(lock, schema="s2-c-empirical-prereg-v1")
+    with pytest.raises(PermissionError):
+        t.official_lock(x.root)
+
+
+def test_v2_namespace_and_test_before_shift_rejection(local):
+    x = local
+    control, expected = t.namespace(x.control, STAGE, MODE)
+    assert control == x.control and expected == x.root
+    with pytest.raises(PermissionError):
+        t.namespace(t.V1_EMPIRICAL_CONTROL, STAGE, MODE)
+    with pytest.raises(PermissionError):
+        t.namespace(x.control, STAGE, scope.GENERATED_PROTECTED)
+    test_root = x.tmp_path/"private-test"
+    test_root.mkdir(mode=0o700)
+    for i in range(5):
+        (test_root/f"fold{i}").mkdir(mode=0o700)
+    with pytest.raises((FileNotFoundError, PermissionError, KeyError)):
+        t.custody_permission(x.control, "S2-TEST")
+    assert not (x.control/"test.custody").exists()
