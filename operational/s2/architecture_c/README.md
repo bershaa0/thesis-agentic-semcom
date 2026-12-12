@@ -107,14 +107,7 @@ run_approved_role() {
     "$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage "$stage" close
 }
 
-prepare_role S2-SHIFT shift
-# Run only after exact named approvals are present in "$CONTROL/shift/approvals.json".
-# run_approved_role S2-SHIFT
-
-# Once terminal SHIFT closes and ENG/RES approve its generated result:
-# prepare_role S2-TEST test
-# Run only after distinct exact approvals are present in "$CONTROL/test/approvals.json".
-# run_approved_role S2-TEST
+# Recovery02 uses these functions only after the code-only smoke below.
 ```
 
 For each role, `approvals.json` contains the exact `target` and `protocol`
@@ -123,12 +116,89 @@ the checked `s2-c-review-v1` and `s2-c-decision-v1` schemas. Bind the exact
 registry, target and protocol SHA-256 identities emitted by the proposal.
 The named researcher decision binds the canonical reviewer hash, and the
 protocol reference binds the generated lock. Before any TEST preparation,
-the independent reviewers supply `test/shift-acceptance.json` in the checked
+retain the original reviewers’ `test/shift-acceptance.json` in the checked
 `s2-c-generated-shift-acceptance-v1` schema. It binds the SHIFT registry,
 generated lock, frozen projection, terminal chain and ordered five
 `protected-result.json` hashes. Each named ENG and RES PASS record binds that
 same chain and result list. The controller checks the seals and all-five
 directional, coverage, reporting and structural results independently.
+
+### Recovery02 code-only telemetry smoke
+
+Recovery01 job `job_b23b05ed7983` consumed generated TEST fold 0 and
+quarantined it before science. Preserve its journal, claims, approvals,
+overlay, detached disk and all other evidence in place. If still open,
+reconcile pending grants and close once under the original authorized
+controller and custody procedure. Never reopen a closed journal. Require
+STOP followed by four NOT_ATTEMPTED dispositions, no seal and restored
+ACLs. Any mismatch stops recovery. Do not copy or rerun SHIFT.
+
+Use the reviewed 45-file export and rebuild a fresh code-only base with
+the builder above. Keep the approved kernel, systemd, CPython, dependencies,
+mounts and domain policy. Use the same frozen base bytes later for TEST.
+Use a unified cgroup v2 guest. The unit requests default CPU weight, CPU
+accounting and memory accounting. Only ENOENT on the service's cpu.max
+means quota information is unavailable. It never means unlimited or zero.
+A readable file must contain a valid quota or max and period. An unreadable
+file, capability drift or malformed value stops qualification.
+
+Before **any** new TEST plans or registry, use the actual offline KVM host.
+Set RECOVERY01_CONTROL to the absolute original generated control path.
+Use the pinned controller interpreter, environment and umask above. Create
+the private 0700 sibling directories once as the approved operator.
+
+```bash
+CONTROL="${RECOVERY01_CONTROL:?original generated control}-recovery02"
+SMOKE="$CONTROL-smoke"
+mkdir -m 0700 "$CONTROL" "$SMOKE" "$SMOKE-media"
+for i in 0 1 2 3 4; do
+    mkdir -m 0700 "$SMOKE/fold$i" "$SMOKE-media/fold$i"
+done
+```
+
+Install the approved immutable base as `$SMOKE-media/base.qcow2` (0400)
+and the exact guest runtime.json and source.sha256 in `$SMOKE`. Supply
+the normal platform.json and media-policy.json there with the exact smoke
+media path and corresponding policy hash. The TEST platform must match
+apart from its own path-specific policy digest. No input package, plan,
+release, consumed claim, registry, approval or scientific files belong on
+smoke media. From the verified controller checkout run once.
+
+```bash
+"$PY" -B tools/s2_trusted_controller.py --control "$CONTROL" --stage S2-TEST telemetry-smoke
+```
+
+This launches the real service on a fresh overlay with one challenge on
+the read-only ISO. The worker verifies mounts, identity, code and runtime,
+samples before and after a CPU and memory probe with a synced 2 MiB file,
+then validates and syncs its sidecar. Both snapshots require a dedicated
+child-free invocation, boot ID, PID/start ticks, UID/GID, CPU count and
+affinity, physical RAM, CPU usage, memory limit/current/peak/events,
+process CPU, RSS high-water and monotonic time. Missing mandatory fields,
+nonpositive deltas, regressing counters or OOM stop the run.
+
+The controller uses the physical headroom checks, paused XML and PID
+admission, QEMU sampling, poweroff and detachment, ACL restoration, clean
+ext4 accounting, read-only exact harvest and journal correlation. It
+recomputes the probe and validates worker and host measurements. Keep the
+whole private smoke tree including smoke-launch.json, worker-telemetry.json,
+smoke-resource.json, smoke-complete.json and media records under fold0.
+Require exit zero, printed receipt SHA-256, independent inspection of the
+actual measurements and any unavailable reasons, and completion within
+1,800 seconds. Never use a local unit test or a stale receipt as admission.
+On failure preserve everything and stop. For a pending smoke grant only,
+use the same command with `smoke-cleanup` in place of `telemetry-smoke`.
+It only reconciles the recorded launch.
+
+Only after successful review provision fresh `$CONTROL-test` and
+`$CONTROL-test-media` with the same base, runtime, manifest and approved
+envelope. Use `prepare_role S2-TEST test` above. The prerequisite binds
+the immutable original SHIFT acceptance, the exact code-only transition,
+the stopped Recovery01 registry, chain and claim, and the smoke receipt.
+Obtain new independent ENG and researcher decisions for the exact proposed
+five-fold registry before any precommit. Only one Recovery02 batch is in
+scope, physical fold 0 then logical folds 1–4 in order. Any new technical
+stop ends this authority. No empirical access or official lock is implied.
 
 ### Prospective protected telemetry
 

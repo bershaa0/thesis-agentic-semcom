@@ -18,7 +18,7 @@ from thesis_lab.s2_scope import (
     GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, ProtectedPlan, ProtectedRequest,
     Request, Settings, artifact_index, request_from_mapping,
 )
-from thesis_lab.s2_trusted import Registry, generated_prerequisite, namespace, protected_authority
+from thesis_lab.s2_trusted import Registry, generated_prerequisite, namespace, protected_authority, recovery_parent
 from thesis_lab.s2_workflow import reporting_registry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -252,6 +252,8 @@ def main():
     parser.add_argument("--phase", choices=("plans", "packages", "registry"), required=True)
     args = parser.parse_args()
     control, root = namespace(args.control, args.stage, GENERATED_PROTECTED)
+    if args.stage == "S2-TEST":
+        recovery_parent(control)
     role = PROTECTED_STAGES[args.stage][0]
     settings = approved_settings()
     if args.runtime_json != root/"runtime.json" or args.runtime_json.resolve() != args.runtime_json:

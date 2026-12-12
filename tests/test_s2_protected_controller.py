@@ -365,6 +365,65 @@ class TelemetryTests(unittest.TestCase):
         ledger.launch_once(consumed, self.descriptor, "e"*64)
         return ledger, release, consumed
 
+    def test_quota_absence_is_distinct_from_unlimited_and_usage_is_required(self):
+        group = self.folder
+        absent = worker.cpu_limit(group)
+        self.assertEqual(absent, {"unavailable": "cpu.max absent (ENOENT)"})
+        before, after = [dict(row, cpu_max=absent) for row in snapshots()]
+        record = trusted.measured_record({}, before, after)
+        self.assertEqual(record["service_cpu_usec"], 100)
+        for literal in ("max 100000", "200000 100000"):
+            (group/"cpu.max").write_text(literal+"\n")
+            self.assertEqual(worker.cpu_limit(group), literal)
+            with self.assertRaises(ValueError):
+                trusted.measured_record({}, before, dict(after, cpu_max=literal))
+        for bad in ("", "unavailable", "max 0", "0 100000", {"unavailable": "unknown"}, None):
+            with self.assertRaises(ValueError):
+                trusted.measured_record({}, dict(before, cpu_max=bad), dict(after, cpu_max=bad))
+        for key in ("usage_usec", "peak_bytes", "current_bytes", "events", "memory_max",
+                    "cpu_ns", "rss_hwm_bytes", "monotonic_ns", "invocation", "boot"):
+            with self.assertRaises(ValueError):
+                trusted.measured_record({}, before, {k: v for k, v in after.items() if k != key})
+        with self.assertRaises(ValueError):
+            trusted.measured_record({}, before, dict(after, usage_usec=before["usage_usec"]))
+        with self.assertRaises(FileNotFoundError):
+            worker.counters(group/"cpu.stat")
+        (group/"cpu.stat").write_text("usage_usec 10\nusage_usec 20\n")
+        with self.assertRaises(ValueError):
+            worker.counters(group/"cpu.stat")
+
+    def test_code_only_launch_is_exclusive_and_rejects_mixed_inputs(self):
+        token = controller.SmokeLaunch(self.folder, self.descriptor, "f"*64)
+        with self.assertRaises(PermissionError):
+            token.launch_once(token, self.descriptor, "e"*64)
+        token.launch_once(token, self.descriptor, "f"*64)
+        self.assertTrue(token.launch_recorded(token.scope, self.descriptor))
+        self.assertFalse(token.launch_recorded("b"*64, self.descriptor))
+        with self.assertRaises(PermissionError):
+            token.launch_once(token, self.descriptor, "f"*64)
+        challenge = dict(kind=trusted.SMOKE, scope=token.scope, code="a"*64, runtime="e"*64)
+        inputs = self.folder/"input"
+        inputs.mkdir()
+        write_private(inputs/"smoke.json", canonical(challenge))
+        write_private(inputs/"release.json", b"unexpected")
+        with self.assertRaisesRegex(PermissionError, "inventory"):
+            worker.smoke(inputs, self.folder, challenge["code"], challenge["runtime"])
+
+    def test_recovery_requires_single_sibling_and_real_receipt(self):
+        control = self.control.with_name("control-recovery02")
+        self.assertEqual(trusted.recovery_parent(control), self.control)
+        for invalid in (self.control, self.control.with_name("control-recovery02-recovery02")):
+            with self.assertRaises(PermissionError):
+                trusted.recovery_parent(invalid)
+        with self.assertRaises(FileNotFoundError):
+            trusted.verify_smoke(control, self.root)
+        metrics = physical("scope")
+        descriptor = dict(self.descriptor, uuid=DOMAIN)
+        trusted.check_physical(metrics, "scope", descriptor)
+        for change in (dict(unavailable=""), dict(unavailable="missing", cpu_ns=0), dict(cpu_ns=-1)):
+            with self.assertRaises(ValueError):
+                trusted.check_physical(dict(metrics, worker_systemd=change), "scope", descriptor)
+
     def test_worker_units_identity_oom_and_tamper(self):
         _, _, consumed = self.launch_fixture()
         files = {"example": b"data"}

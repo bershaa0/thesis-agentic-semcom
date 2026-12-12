@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from run_s2_trusted import PACKAGE_FILES, UPSTREAM_META, inventory, local_runtime, read_upstream, verify_code_runtime
 import s1_trusted_controller as media
@@ -24,6 +24,7 @@ from thesis_lab.s2_protected_workflow import protected_outputs
 from thesis_lab.s2_scope import (ALL_STAGES, GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, PRODUCTION,
                                  ProtectedPlan, artifact_index, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import (
+    SMOKE, check_measurements, check_physical, smoke_marker, recovery_parent, verify_smoke,
     SECOND, SIDECAR, coverage, check_worker, positive, remaining, CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
     namespace, protected_authority, protected_prerequisite,
 )
@@ -431,6 +432,17 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None)
         physical["restored"] = media.record(folder, media.RESTORED)
         if media._active_thesis(tools):
             raise PermissionError("active guest after cleanup")
+    files = read_outputs(descriptor, folder, tools, paths, physical is not None)
+    if physical is None:
+        return ledger.seal_rebuilt(consumed, files, rebuild)
+    worker = files.pop(SIDECAR)
+    row = check_worker(worker, consumed, files, descriptor)
+    systemd_metrics(physical, tools, descriptor, row, folder)
+    return ledger.seal_rebuilt(consumed, files, rebuild, start=tools.start, worker=worker,
+                               metrics=physical)
+
+
+def read_outputs(descriptor, folder, tools, paths, physical):
     image = ("--ro", "--format=raw", "-a", descriptor["output"], "-m", "/dev/sda")
     members = tools.call("guestfish", *image, "ls", "/").decode().splitlines()
     if sorted(members) != sorted((*paths, "lost+found")) or tools.call(
@@ -444,21 +456,20 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None)
             if (tools.call("guestfish", *image, "is-symlink", guest).strip() != b"false"
                     or tools.call("guestfish", *image, "is-file", guest).strip() != b"true"):
                 raise PermissionError("unsafe stage result member")
-            if physical is not None:
+            if physical:
                 stat = tools.call("guestfish", *image, "stat", guest)
                 if b"nlink: 1" not in stat.splitlines():
                     raise PermissionError("linked stage member")
             tools.call("guestfish", *image, "download", guest, work/name)
         files = {name: regular_file(work, name) for name in paths}
-        if physical is None:
-            return ledger.seal_rebuilt(consumed, files, rebuild)
-        worker = files.pop(SIDECAR)
-        row = check_worker(worker, consumed, files, descriptor)
-        physical["worker_systemd"] = guest_cpu(tools, descriptor, row, work)
-        physical["qemu_systemd"] = journal_cpu(tools.start, physical["qemu"]["target"]["boot"],
-                                                tools.observer.unit)
-    return ledger.seal_rebuilt(consumed, files, rebuild, start=tools.start, worker=worker,
-                               metrics=physical)
+        return files
+
+
+def systemd_metrics(physical, tools, descriptor, row, folder):
+    with TemporaryDirectory(dir=folder) as temp:
+        physical["worker_systemd"] = guest_cpu(tools, descriptor, row, Path(temp))
+    physical["qemu_systemd"] = journal_cpu(tools.start, physical["qemu"]["target"]["boot"],
+                                            tools.observer.unit)
 
 
 def bind_upstream(folder, request, prior, settings):
@@ -577,12 +588,101 @@ def execute_generated_logical(ledger, root, release, descriptor, tools, runtime,
         raise
 
 
+class SmokeLaunch:
+    """One durable code-only launch. No stage release, consume or seal API."""
+
+    def __init__(self, folder, descriptor, digest):
+        self.folder = folder
+        self.scope = identity(descriptor)
+        self.intent = dict(scope=self.scope, descriptor=descriptor, iso=digest)
+
+    def require_live(self, token, *, phase):
+        if token is not self or phase != "input-sealed" or os.path.lexists(self.folder/"smoke-launch.json"):
+            raise PermissionError("invalid or reused smoke launch")
+
+    def launch_once(self, token, descriptor, iso_hash):
+        self.require_live(token, phase="input-sealed")
+        if self.intent != dict(scope=self.scope, descriptor=descriptor, iso=iso_hash):
+            raise PermissionError("changed smoke media")
+        media._durable_record(self.folder, "smoke-launch.json", self.intent)
+
+    def launch_recorded(self, scope, descriptor):
+        return (scope == self.scope == identity(descriptor)
+                and media.record(self.folder, "smoke-launch.json") == self.intent)
+
+
+def run_smoke(control, cleanup):
+    root = control.with_name(control.name+"-smoke")
+    folder, paths = media.media_paths(root, 0)
+    original, platform = media.pinned_tools(root)
+    if cleanup:
+        launch = media.record(folder, "smoke-launch.json")
+        desc = launch["descriptor"]
+        token = SmokeLaunch(folder, desc, launch["iso"])
+        if desc["stage"] != SMOKE or media.pending_media(root) != [0]:
+            raise PermissionError("no exact outstanding smoke grant")
+        media.restore_media(folder, token.scope, desc, token, original, stop=True, schema=SCHEMA)
+        return
+    runtime_hash, runtime, settings = config(root)
+    media.media_inventory(root, original)
+    if (media._active_thesis(original) or any(folder.iterdir()) or media.pending_media(root)
+            or any(any((Path(paths["base"]).parent/f"fold{k}").iterdir()) for k in range(5))):
+        raise PermissionError("fresh isolated smoke media required")
+    media.prepare_media(root, paths, 4*2**30, runtime, original)
+    desc = dict(paths, schema=SCHEMA, stage=SMOKE, fold=0, uuid=str(uuid4()), name="s1c-telemetry-smoke",
+                code=runtime["code"], runtime=runtime_hash, config=settings.fingerprint, platform=platform,
+                vcpus=4, memory=8192, output_bytes=4*2**30, template=media.file_hash(media.TEMPLATE),
+                media_policy=media.policy_record(root)[1], base_hash=media.file_hash(paths["base"]),
+                overlay_hash=media.file_hash(paths["overlay"]), output_hash=media.file_hash(paths["output"]))
+    challenge = dict(kind=SMOKE, scope=identity(desc), code=desc["code"], runtime=runtime_hash)
+    start = monotonic_ns()
+    metrics = dict(execution="physical", headroom=headroom(desc))
+    tools = BudgetTools(**vars(original), start=start, observer=Observer(folder, desc, challenge["scope"]))
+    image = Path(paths["input"])
+    with TemporaryDirectory(dir=folder) as temp:
+        write_private(Path(temp)/"smoke.json", canonical(challenge))
+        tools.call("xorriso", "-as", "mkisofs", "-R", "-V", "S1_RESERVE", "-uid", "0", "-gid", "0",
+                   "-file-mode", "0444", "-dir-mode", "0555", "-o", image, temp)
+    image.chmod(0o400)
+    digest = media.file_hash(image)
+    token = SmokeLaunch(folder, desc, digest)
+    metrics["launch_headroom"] = headroom(desc)
+    try:
+        metrics["qemu"] = observed_launch(token, token, desc, folder, digest, tools)
+        media.verify_shutdown(desc, tools)
+        media.restore_media(folder, token.scope, desc, token, tools, schema=SCHEMA)
+    except BaseException:
+        if 0 in media.pending_media(root):
+            media.restore_media(folder, token.scope, desc, token, original, stop=True, schema=SCHEMA)
+        raise
+    if media.pending_media(root) or media._active_thesis(tools):
+        raise PermissionError("incomplete smoke cleanup")
+    metrics["restored"] = media.record(folder, media.RESTORED)
+    metrics["disk"] = detached_disk(desc, tools)
+    files = read_outputs(desc, folder, tools, ("probe.bin", SIDECAR), True)
+    worker = files.pop(SIDECAR)
+    if files != smoke_marker(challenge):
+        raise PermissionError("wrong code-only probe")
+    row = check_measurements(worker, dict(challenge, outputs=artifact_index(files)), desc)
+    systemd_metrics(metrics, tools, desc, row, folder)
+    check_physical(metrics, token.scope, desc)
+    write_private(folder/SIDECAR, worker)
+    receipt = dict(schema=SMOKE, launch=token.intent, metrics=metrics, worker=sha(worker),
+                   start_ns=start, elapsed_ns=monotonic_ns()-start)
+    media._durable_record(folder, "smoke-resource.json", receipt)
+    verify_smoke(control, root)
+    remaining(start)
+    media._durable_record(folder, "smoke-complete.json", dict(receipt=identity(receipt), end_ns=monotonic_ns()))
+    remaining(start)
+    print(identity(receipt))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--control", required=True)
     parser.add_argument("--stage", choices=tuple(ROOTS), required=True)
     actions = parser.add_subparsers(dest="action", required=True)
-    for name in ("precommit", "close"):
+    for name in ("precommit", "close", "telemetry-smoke", "smoke-cleanup"):
         actions.add_parser(name)
     prepare = actions.add_parser("prepare")
     prepare.add_argument("fold", type=int, choices=range(5))
@@ -603,6 +703,16 @@ def main():
             "empirical-development" if args.control == str(CONTROL) else "synthetic-audit")
     control, root = namespace(control=args.control, stage=args.stage, mode=mode,
                               root=args.root if args.action == "prepare" else None)
+    if args.stage == "S2-TEST" and args.action not in {"abort", "close"}:
+        recovery_parent(control)
+    if args.action in {"telemetry-smoke", "smoke-cleanup"}:
+        if args.stage != "S2-TEST":
+            raise PermissionError("code-only TEST telemetry only")
+        os.umask(0o077)
+        with StageLedger(control, args.stage, mode=mode) as ledger:
+            if ledger.path.exists() or ledger.claims.exists():
+                raise PermissionError("smoke requires a fresh control before precommit")
+            return run_smoke(control, args.action == "smoke-cleanup")
     if args.action == "prepare":
         if args.stage == "S2-TEST":
             protected_prerequisite(control, args.stage)
@@ -654,6 +764,13 @@ def main():
         runtime_hash, runtime, settings = config(root)
         if (registry.requests[0].code, registry.requests[0].runtime) != (runtime["code"], runtime_hash):
             raise PermissionError("stage runtime differs from its exact precommit")
+        if args.stage == "S2-TEST":
+            _, smoke = verify_smoke(control, root)
+            desc = media.record(root/"fold0", "descriptor.json")
+            if (any(desc[key] != smoke[key] for key in ("base_hash", "vcpus", "memory", "output_bytes",
+                                                         "code", "runtime", "template", "config"))
+                    or desc["uuid"] == smoke["uuid"]):
+                raise PermissionError("physical TEST differs from the qualified smoke guest")
         if args.action == "precommit":
             descriptors = [parse(regular_file(root/f"fold{r.fold}", "descriptor.json")) for r in registry.requests]
             if len({d["uuid"] for d in descriptors}) != 5:

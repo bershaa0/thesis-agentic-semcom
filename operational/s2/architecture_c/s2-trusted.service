@@ -6,6 +6,9 @@ OnFailure=poweroff.target
 
 [Service]
 Type=oneshot
+CPUAccounting=yes
+CPUWeight=100
+MemoryAccounting=yes
 User=s1-worker
 Group=s1-worker
 WorkingDirectory=/var/lib/s1-worker

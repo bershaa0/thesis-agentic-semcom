@@ -4,14 +4,14 @@ from pathlib import Path
 import runpy
 import resource
 from time import monotonic_ns, process_time_ns
-from thesis_lab.s1_scope import canonical
-from thesis_lab.s1_scope import parse, regular_file, sha
+from thesis_lab.s1_scope import canonical, parse, regular_file, require_hash, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, fit_predictors, verify_oof
 from thesis_lab.s2_protected import UPSTREAM_FILES
 from thesis_lab.s2_protected_workflow import protected_outputs
 from thesis_lab.s2_scope import (PROTECTED_STAGES, FoldPlan, ProtectedPlan, S1_SETTINGS_HASH,
-                                 Settings, load_local_payload, protected_payload)
+                                 Settings, artifact_index, load_local_payload, protected_payload)
+from thesis_lab.s2_trusted import NO_QUOTA_FILE, SMOKE, measured_record, smoke_marker
 from thesis_lab.s2_trusted import Consumed, Release, SIDECAR, SERVICE, worker_record, verify_upstream
 from thesis_lab.s2_workflow import build_tune_outputs
 
@@ -30,7 +30,6 @@ def local_runtime(raw, source):
         "s2-c-runtime-v1", settings.fingerprint, 2111, 2111,
     ):
         raise PermissionError("wrong S2 worker runtime")
-    from thesis_lab.s1_scope import canonical
     shared = runpy.run_path(str(Path(__file__).with_name("run_s1_trusted.py")))
     shared["guest_runtime"](canonical({**local, "schema": "s1-c-runtime-v1", "settings": S1_SETTINGS_HASH}))
     return local, settings
@@ -78,13 +77,22 @@ def counters(path):
     return result
 
 
+def cpu_limit(group):
+    # cpu.stat usage exists independently of bandwidth control on cgroup v2.
+    try:
+        return (group/"cpu.max").read_text().strip()
+    except FileNotFoundError:
+        return dict(NO_QUOTA_FILE)
+
+
 def worker_snapshot():
     proc = Path("/proc/self")
     group = Path("/sys/fs/cgroup") / SERVICE.lstrip("/")
     pid = os.getpid()
-    if ((proc/"cgroup").read_text().strip() != "0::"+SERVICE
+    tasks = list((proc/"task").iterdir())
+    if (not tasks or (proc/"cgroup").read_text().strip() != "0::"+SERVICE
             or (group/"cgroup.procs").read_text().split() != [str(pid)]
-            or any(path.read_text().strip() for path in (proc/"task").glob("*/children"))):
+            or any((task/"children").read_text().strip() for task in tasks)):
         raise PermissionError("worker requires a dedicated service without children")
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
     if children.ru_utime or children.ru_stime or children.ru_maxrss:
@@ -96,7 +104,7 @@ def worker_snapshot():
         "invocation": os.environ["INVOCATION_ID"], "children_cpu_ns": 0,
         "vcpus": os.cpu_count(), "affinity": len(os.sched_getaffinity(0)),
         "mem_total_bytes": os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"),
-        "cpu_max": (group/"cpu.max").read_text().strip(),
+        "cpu_max": cpu_limit(group),
         "memory_max": (group/"memory.max").read_text().strip(),
         "usage_usec": counters(group/"cpu.stat")["usage_usec"],
         "current_bytes": int((group/"memory.current").read_text()),
@@ -153,6 +161,24 @@ def work(input_root, output, settings, code, runtime):
         sync_directory(output)
 
 
+def smoke(input_root, output, code, runtime):
+    inventory(input_root, ("smoke.json",))
+    inventory(output, ("lost+found",))
+    challenge = exact_fields(parse(regular_file(input_root, "smoke.json")), "kind code runtime scope")
+    require_hash(challenge["scope"])
+    if (challenge["kind"], challenge["code"], challenge["runtime"]) != (SMOKE, code, runtime):
+        raise PermissionError("foreign smoke challenge")
+    before = worker_snapshot()
+    files = smoke_marker(challenge)
+    for name, raw in files.items():
+        write_private(output/name, raw)
+    sync_directory(output)
+    after = worker_snapshot()
+    record = measured_record(dict(challenge, outputs=artifact_index(files)), before, after)
+    write_private(output/SIDECAR, canonical(record))
+    sync_directory(output)
+
+
 def main():
     if (os.getuid(), os.getgid()) != (2111, 2111):
         raise PermissionError("S2 requires the exact unprivileged worker")
@@ -163,7 +189,10 @@ def main():
     raw = regular_file(INSTALL, "runtime.json")
     local, settings = local_runtime(raw, INSTALL/"source")
     verify_code_runtime(local, INSTALL/"source", regular_file(INSTALL, "source.sha256"))
-    work(INPUT, OUTPUT, settings, local["code"], sha(raw))
+    if os.path.lexists(INPUT/"smoke.json"):
+        smoke(INPUT, OUTPUT, local["code"], sha(raw))
+    else:
+        work(INPUT, OUTPUT, settings, local["code"], sha(raw))
 
 
 if __name__ == "__main__":

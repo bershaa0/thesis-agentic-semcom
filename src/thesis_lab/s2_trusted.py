@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import os
+import re
 from pathlib import Path
 import sqlite3
 from time import monotonic_ns
@@ -48,7 +49,23 @@ def positive(*values):
         raise ValueError("positive integer measurement required")
 
 
+NO_QUOTA_FILE = {"unavailable": "cpu.max absent (ENOENT)"}
+SMOKE = "s2-c-code-only-telemetry-v1"
+
+
+def smoke_marker(challenge):
+    # Exercise process CPU, memory and a real output write without any stage input.
+    block = canonical(challenge) * 4096
+    for _ in range(64):
+        block = sha(block).encode() * 32768
+    return {"probe.bin": block}
+
+
 def worker_record(consumed, files, before, after):
+    return measured_record(binding(consumed, files), before, after)
+
+
+def measured_record(context, before, after):
     fixed = ("pid start_ticks uid gid cgroup boot invocation children_cpu_ns vcpus affinity "
              "mem_total_bytes cpu_max memory_max")
     for row in (before, after):
@@ -63,11 +80,16 @@ def worker_record(consumed, files, before, after):
                 or not {"low", "high", "max", "oom", "oom_kill"} <= events.keys()
                 or any(type(n) is not int or n < 0 or n and key.startswith("oom") for key, n in events.items())):
             raise ValueError("invalid worker identity, memory or OOM evidence")
-        quota, period = row["cpu_max"].split()
-        positive(int(period))
-        if quota != "max":
-            positive(int(quota))
+        if row["cpu_max"] != NO_QUOTA_FILE:
+            if not isinstance(row["cpu_max"], str) or not re.fullmatch(r"(max|[0-9]+) [0-9]+", row["cpu_max"]):
+                raise ValueError("invalid cpu.max")
+            quota, period = row["cpu_max"].split()
+            positive(int(period))
+            if quota != "max":
+                positive(int(quota))
         if row["memory_max"] != "max":
+            if not isinstance(row["memory_max"], str) or not re.fullmatch("[0-9]+", row["memory_max"]):
+                raise ValueError("invalid memory.max")
             positive(int(row["memory_max"]))
             if int(row["memory_max"]) < row["peak_bytes"]:
                 raise ValueError("worker exceeded service limit")
@@ -80,16 +102,21 @@ def worker_record(consumed, files, before, after):
     positive(elapsed, cpu, usage)
     if elapsed > 1800*SECOND or cpu > elapsed*after["vcpus"] + SECOND:
         raise ValueError("impossible worker interval")
-    return {**binding(consumed, files), "schema": "s2-c-worker-telemetry-v2",
-            "method": "protected entry through science sync, process_time, Linux RUSAGE_SELF KiB x 1024, cgroup v2",
+    interval = "probe through probe sync" if context.get("kind") == SMOKE else "protected entry through science sync"
+    return {**context, "schema": "s2-c-worker-telemetry-v2",
+            "method": interval + ", process_time, Linux RUSAGE_SELF KiB x 1024, cgroup v2",
             "before": before, "after": after, "elapsed_ns": elapsed, "process_cpu_ns": cpu,
             "service_cpu_usec": usage}
 
 
 def check_worker(raw, consumed, files, descriptor):
+    return check_measurements(raw, binding(consumed, files), descriptor)
+
+
+def check_measurements(raw, context, descriptor):
     record = parse(raw)
     row = record["after"]
-    if (raw != canonical(worker_record(consumed, files, record["before"], row))
+    if (raw != canonical(measured_record(context, record["before"], row))
             or row["vcpus"] != descriptor["vcpus"] or row["affinity"] != row["vcpus"]
             or row["mem_total_bytes"] > descriptor["memory"]*2**20
             or row["peak_bytes"] > descriptor["memory"]*2**20):
@@ -208,11 +235,11 @@ def approvals(registry, evidence, control):
 
 
 # Generated SHIFT accepted by ENG d640185 and RES ada923d. The baseline
-# pins the c30a383 export with only the detached_disk controller fix applied.
+# normalizes only this module to its 1053f85 digest to avoid self-reference.
 ACCEPTED_SHIFT = ("d63c1c5e817ff6933b79df639ee685003b030cd010903fbbd12e5a9fbf2c8274",
                   "32c31686994a71b9b69c4d4e11633fbed769dcd37c0c4bbf907ce4b122aeb439")
-TELEMETRY_EXPORT = "da27ef099cf5ebae94a0161d37b6eccc92d7b1666f76144aed962f9bcad86af4"
-TELEMETRY_MODULE = "65e2f12845d62b7c2a2a32f875ecf10d517115988c1497ac9a77d700f50c726b"
+TELEMETRY_EXPORT = "f82c65838cd432df04aac2d620c89abb974a3d07744d5a107056da11e510a671"
+TELEMETRY_MODULE = "3b3e339b7ee02e6aa1512332be6f17c2420456e549bd239b4c6054d2d8660ca3"
 
 
 def _test_transition(target, accepted, original):
@@ -239,12 +266,121 @@ def _test_transition(target, accepted, original):
     return transition, identity(successor), original["freeze"]
 
 
+RECOVERY_SUFFIX = "-recovery02"
+RECOVERY01_EXPORT = "89355aa3ce24c4a13524ba7b13c223b5d221b70aaed9d8b8e53aca6d5327ed47"
+
+
+def recovery_parent(control):
+    if not control.name.endswith(RECOVERY_SUFFIX):
+        raise PermissionError("only one fresh Recovery02 sibling is admitted")
+    parent = control.with_name(control.name.removesuffix(RECOVERY_SUFFIX))
+    if parent.name.endswith(RECOVERY_SUFFIX):
+        raise PermissionError("no cascading recovery")
+    namespace(parent, "S2-TEST", GENERATED_PROTECTED)
+    return parent
+
+
+def stopped_test(parent, original, accepted):
+    events, chain = closed_events(parent/"test.sqlite")
+    first = events[0]
+    registry = Registry.from_mapping(first["registry"])
+    if ([e["event"] for e in events] != ["precommit", "authorize", "consume", "input-sealed",
+                                         "launch", "quarantine", "close"]
+            or first.get("protected_seal") != V2
+            or (registry.stage, registry.mode) != ("S2-TEST", GENERATED_PROTECTED)):
+        raise PermissionError("Recovery01 must be closed after one failed physical launch")
+    reviewer, researcher = approvals(registry, first["evidence"], parent)
+    req = registry.requests[0]
+    release = Release(req, registry.fingerprint, reviewer, researcher)
+    consumed = Consumed.for_release(release)
+    claims = parent/"test.claims"
+    _, root = namespace(parent, registry.stage, registry.mode)
+    runtime = parse(regular_file(root, "runtime.json"))
+    old = dict(original, code=RECOVERY01_EXPORT, runtime=identity(runtime))
+    prior = identity(("s2-c-generated-shift-test-v1", identity(accepted), identity(original), identity(old)))
+    summary = [dict(fold=i, status="NOT_ATTEMPTED" if i else "STOP", manifest=None) for i in range(5)]
+    launch = events[4]
+    folder = root/"fold0"
+    intent = parse(regular_file(folder, "media-acl-intent.json"))
+    if (runtime["code"] != RECOVERY01_EXPORT or sha(regular_file(root, "source.sha256")) != RECOVERY01_EXPORT
+            or identity(dict(runtime, code=original["code"])) != original["runtime"]
+            or any((r.code, r.runtime, r.freeze, r.prereg, r.prerequisite, r.config) !=
+                   (old["code"], old["runtime"], old["freeze"], identity(old), prior, old["settings"])
+                   for r in registry.requests)
+            or any(e["scope"] != req.scope for e in events[1:-1])
+            or first["evidence"]["protocol"]["reference"] != identity(old)
+            or events[1]["release"] != release.fingerprint or events[2]["consumed"] != consumed.fingerprint
+            or {p.name for p in claims.iterdir()} != {"registry", req.scope}
+            or parse(regular_file(claims, "registry")) != registry.fingerprint
+            or parse(regular_file(claims, req.scope)) != consumed.fingerprint
+            or identity(launch["descriptor"]) != req.descriptor or launch["iso"] != require_hash(events[3]["iso"])
+            or intent["payload"]["immutable"]["input"] != launch["iso"]
+            or intent["payload"]["scope"] != req.scope or intent["payload"]["descriptor"] != req.descriptor
+            or intent["sha256"] != identity(intent["payload"])
+            or parse(regular_file(folder, "media-acl-restored.json")) != {"intent": identity(intent)}
+            or os.path.lexists(folder/"sealed") or events[5]["reason"] != "failed-stage-execution"
+            or events[-1]["summary"] != summary):
+        raise PermissionError("invalid consumed Recovery01 quarantine or custody")
+    return identity(("job_b23b05ed7983", registry.fingerprint, chain, consumed.fingerprint, identity(intent)))
+
+
+def verify_smoke(control, target):
+    root = control.with_name(control.name+"-smoke")
+    folder = root/"fold0"
+    receipt = parse(regular_file(folder, "smoke-resource.json"))
+    launch = parse(regular_file(folder, "smoke-launch.json"))
+    d = launch["descriptor"]
+    scope = identity(d)
+    worker = regular_file(folder, SIDECAR)
+    metrics = receipt["metrics"]
+    runtime = regular_file(target, "runtime.json")
+    platform = parse(regular_file(root, "platform.json"))
+    candidate = parse(regular_file(target, "platform.json"))
+    challenge = dict(kind=SMOKE, scope=scope, code=parse(runtime)["code"], runtime=sha(runtime))
+    intent = parse(regular_file(folder, "media-acl-intent.json"))
+    positive(receipt["start_ns"], receipt["elapsed_ns"])
+    start = receipt["start_ns"]
+    qemu = metrics["qemu"]
+    if (receipt["schema"] != SMOKE or launch != receipt["launch"] or launch["scope"] != scope
+            or d["stage"] != SMOKE or d["platform"] != identity(platform)
+            or d["code"] != challenge["code"] or d["runtime"] != challenge["runtime"]
+            or (d["vcpus"], d["memory"], d["output_bytes"]) != (4, 8192, 4*2**30)
+            or d["base"] != str(root.with_name(root.name+"-media")/"base.qcow2")
+            or not (start <= qemu["observer_start_ns"] <= qemu["domain_absent_ns"] <= start + receipt["elapsed_ns"])
+            or regular_file(root, "runtime.json") != runtime
+            or sha(regular_file(root, "source.sha256")) != d["code"]
+            or qemu["process"]["emulator_sha256"] != platform["versions"]["qemu_emulator_sha256"]
+            or receipt["worker"] != sha(worker) or not 0 < receipt["elapsed_ns"] < 1800*SECOND
+            or metrics["qemu"]["effective_xml_sha256"] != sha(regular_file(folder, "effective-domain.xml"))
+            or metrics["qemu"]["process"] != parse(regular_file(folder, "media-process.json"))
+            or metrics["restored"] != parse(regular_file(folder, "media-acl-restored.json"))
+            or metrics["restored"] != {"intent": identity(intent)} or intent["sha256"] != identity(intent["payload"])
+            or intent["payload"]["descriptor"] != scope or intent["payload"]["scope"] != scope
+            or intent["payload"]["immutable"] != {"base": d["base_hash"], "input": require_hash(launch["iso"])}
+            or platform["versions"].pop("media_policy_sha256") != sha(regular_file(root, "media-policy.json"))
+            or candidate["versions"].pop("media_policy_sha256") != sha(regular_file(target, "media-policy.json"))
+            or platform != candidate):
+        raise PermissionError("missing or foreign physical smoke evidence")
+    check_measurements(worker, dict(challenge, outputs=artifact_index(smoke_marker(challenge))), d)
+    check_physical(metrics, scope, d)
+    if target != root:
+        witness = parse(regular_file(folder, "smoke-complete.json"))
+        if (witness["receipt"] != identity(receipt)
+                or not receipt["elapsed_ns"] <= witness["end_ns"]-receipt["start_ns"] < 1800*SECOND):
+            raise PermissionError("missing or late smoke witness")
+    return identity(receipt), d
+
+
 def protected_prerequisite(control, stage):
     """TEST sees an accepted terminal SHIFT projection, never a foreign worker payload."""
     if stage == "S2-SHIFT":
         return None
     if stage != "S2-TEST":
         raise PermissionError("unknown protected stage")
+    successor = control
+    recovery = control.name.endswith(RECOVERY_SUFFIX)
+    if recovery:
+        control = recovery_parent(successor)
     journal = control/"shift.sqlite"
     if not journal.is_file():
         raise PermissionError("TEST requires a closed generated SHIFT ledger")
@@ -292,7 +428,12 @@ def protected_prerequisite(control, stage):
                 settings=first.config, code=first.code, runtime=first.runtime)
     if identity(lock) != accepted["prereg"]:
         raise PermissionError("unrecognized historical SHIFT lock")
-    _, target = namespace(control, stage, GENERATED_PROTECTED)
+    _, target = namespace(successor, stage, GENERATED_PROTECTED)
+    if recovery:
+        transition, prereg, freeze = _test_transition(target, accepted, lock)
+        stopped = stopped_test(control, lock, accepted)
+        smoke, _ = verify_smoke(successor, target)
+        return identity(("s2-c-recovery02-v1", transition, stopped, smoke)), prereg, freeze
     if os.path.lexists(target/"runtime.json"):
         return _test_transition(target, accepted, lock)
     return identity(accepted), identity(lock), accepted["freeze"]
@@ -464,11 +605,50 @@ def coverage(target, samples, started, admitted, gone, detached):
     first, last = samples[0]["at_ns"], samples[-1]["at_ns"]
     if first-admitted > SECOND or gone-last > 2*SECOND:
         raise ValueError("QEMU admission or exit observation gap")
+    frequency = os.sysconf("SC_CLK_TCK")
+    positive(frequency)
     return dict(target=target, samples=samples, target_interval_ns=SECOND, intervals_ns=gaps,
-                ticks_per_second=os.sysconf("SC_CLK_TCK"), observed_max_rss_bytes=max(s["rss_bytes"] for s in samples),
+                ticks_per_second=frequency, observed_max_rss_bytes=max(s["rss_bytes"] for s in samples),
                 observer_start_ns=started, admission_seen_ns=admitted, process_end_bound_ns=gone,
                 domain_absent_ns=detached, startup_blind_ns=first-started, teardown_blind_ns=detached-last,
                 covered_ns=last-first, cgroup_memory="unavailable, optional host charge not collected")
+
+
+def check_physical(metrics, scope, descriptor):
+    exact_fields(metrics, "execution headroom launch_headroom qemu disk restored worker_systemd qemu_systemd")
+    if (metrics["execution"] != "physical" or metrics["qemu"]["target"]["scope"] != scope
+            or metrics["qemu"]["target"]["uuid"] != descriptor["uuid"]
+            or not metrics["qemu"]["samples"] or metrics["disk"]["state"] != "clean"
+            or metrics["disk"]["logical_bytes"] != descriptor["output_bytes"]):
+        raise ValueError("missing physical evidence")
+    qemu = metrics["qemu"]
+    computed = coverage(qemu["target"], qemu["samples"], qemu["observer_start_ns"],
+                        qemu["admission_seen_ns"], qemu["process_end_bound_ns"], qemu["domain_absent_ns"])
+    if any(qemu[k] != v for k, v in computed.items()):
+        raise ValueError("inconsistent observation coverage")
+    require_hash(qemu["effective_xml_sha256"])
+    process = qemu["process"]
+    require_hash(process["emulator_sha256"])
+    if any(process[k] != qemu["target"][k] for k in ("scope", "pid", "start")):
+        raise PermissionError("foreign paused process")
+    for key in ("headroom", "launch_headroom"):
+        room = metrics[key]
+        if (room["available_memory_bytes"] < descriptor["memory"]*2**20
+                or room["media_free_bytes"] < descriptor["output_bytes"]
+                or room["evidence_free_bytes"] < 2*descriptor["output_bytes"]):
+            raise ValueError("insufficient headroom")
+    disk = metrics["disk"]
+    positive(disk["allocated_bytes"], disk["free_bytes"])
+    if not disk["free_bytes"] < disk["capacity_bytes"] <= disk["logical_bytes"]:
+        raise ValueError("invalid filesystem capacity")
+    require_hash(metrics["restored"]["intent"])
+    for name in ("worker_systemd", "qemu_systemd"):
+        entry = metrics[name]
+        if "unavailable" in entry:
+            if "cpu_ns" in entry or not isinstance(entry["unavailable"], str) or not entry["unavailable"].strip():
+                raise ValueError("ambiguous systemd availability")
+        elif type(entry["cpu_ns"]) is not int or not 0 <= entry["cpu_ns"] < 2**64-1:
+            raise ValueError("invalid systemd CPU")
 
 
 def telemetry_index(consumed, registry, descriptor, files, start, metrics, worker):
@@ -481,33 +661,7 @@ def telemetry_index(consumed, registry, descriptor, files, start, metrics, worke
         if worker is not None or metrics["execution"] != "generated-logical":
             raise ValueError("unexpected physical measurements")
     else:
-        exact_fields(metrics, "execution headroom launch_headroom qemu disk restored worker_systemd qemu_systemd")
-        if (metrics["execution"] != "physical" or metrics["qemu"]["target"]["scope"] != r.scope
-                or metrics["qemu"]["target"]["uuid"] != descriptor["uuid"]
-                or not metrics["qemu"]["samples"] or metrics["disk"]["state"] != "clean"
-                or metrics["disk"]["logical_bytes"] != descriptor["output_bytes"]):
-            raise ValueError("missing physical evidence")
-        qemu = metrics["qemu"]
-        computed = coverage(qemu["target"], qemu["samples"], qemu["observer_start_ns"],
-                            qemu["admission_seen_ns"], qemu["process_end_bound_ns"], qemu["domain_absent_ns"])
-        if any(qemu[k] != v for k, v in computed.items()):
-            raise ValueError("inconsistent observation coverage")
-        require_hash(qemu["effective_xml_sha256"])
-        process = qemu["process"]
-        require_hash(process["emulator_sha256"])
-        if any(process[k] != qemu["target"][k] for k in ("scope", "pid", "start")):
-            raise PermissionError("foreign paused process")
-        for key in ("headroom", "launch_headroom"):
-            room = metrics[key]
-            if (room["available_memory_bytes"] < descriptor["memory"]*2**20
-                    or room["media_free_bytes"] < descriptor["output_bytes"]
-                    or room["evidence_free_bytes"] < 2*descriptor["output_bytes"]):
-                raise ValueError("insufficient headroom")
-        disk = metrics["disk"]
-        positive(disk["allocated_bytes"], disk["free_bytes"])
-        if not disk["free_bytes"] < disk["capacity_bytes"] <= disk["logical_bytes"]:
-            raise ValueError("invalid filesystem capacity")
-        require_hash(metrics["restored"]["intent"])
+        check_physical(metrics, r.scope, descriptor)
         check_worker(worker, consumed, files, descriptor)
         operational[SIDECAR] = worker
     scientific = sum(map(len, files.values()))
@@ -612,6 +766,8 @@ class StageLedger(TrustedLedger):
         if type(registry) is not Registry or (registry.stage, registry.mode) != (self.stage, self.mode):
             raise PermissionError("wrong stage registry")
         approvals(registry, evidence, self.control)
+        if registry.stage == "S2-TEST":
+            recovery_parent(self.control)
         if registry.stage in PROTECTED_STAGES:
             protected_authority(self.control, registry, evidence)
         verify_parent(registry)
@@ -648,6 +804,8 @@ class StageLedger(TrustedLedger):
         if type(fold) is not int or fold not in range(5) or registry.stage != self.stage:
             raise PermissionError("wrong fold or stage")
         reviewer, researcher = approvals(registry, events[0]["evidence"], self.control)
+        if registry.stage == "S2-TEST":
+            recovery_parent(self.control)
         if registry.stage in PROTECTED_STAGES:
             protected_authority(self.control, registry, events[0]["evidence"])
         return Release(registry.requests[fold], registry.fingerprint, reviewer, researcher)
