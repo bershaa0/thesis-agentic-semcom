@@ -493,6 +493,12 @@ def test_v2_replacement_authority_positive_and_fail_closed(local):
     x.store["prereg.json"] = dict(lock, schema="s2-c-empirical-prereg-v1")
     with pytest.raises(PermissionError):
         t.official_lock(x.root)
+    x.store["prereg.json"] = lock
+    decision = x.store["lock-decision.json"]
+    x.store["lock-decision.json"] = dict(decision, document=H)
+    with pytest.raises(PermissionError):
+        t.official_lock(x.root)
+    x.store["lock-decision.json"] = decision
 
 
 def test_v2_namespace_and_test_before_shift_rejection(local):
@@ -505,6 +511,9 @@ def test_v2_namespace_and_test_before_shift_rejection(local):
         t.namespace(x.control, STAGE, scope.GENERATED_PROTECTED)
     test_root = x.tmp_path/"private-test"
     test_root.mkdir(mode=0o700)
+    (test_root/"source.sha256").write_bytes((x.root/"source.sha256").read_bytes())
+    (test_root/"runtime.json").write_bytes((x.root/"runtime.json").read_bytes())
+    (test_root/"platform.json").write_bytes(b"test platform")
     for i in range(5):
         (test_root/f"fold{i}").mkdir(mode=0o700)
     with pytest.raises((FileNotFoundError, PermissionError, KeyError)):
