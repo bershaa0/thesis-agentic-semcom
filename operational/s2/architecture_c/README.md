@@ -130,18 +130,45 @@ generated lock, frozen projection, terminal chain and ordered five
 same chain and result list. The controller checks the seals and all-five
 directional, coverage, reporting and structural results independently.
 
-Read back six canonical worker artifacts per fold plus the host descriptor,
-durable consume, resource record and seal. For the physical representative,
-ENG captures the existing Architecture C evidence for effective XML, ACL
-restoration, emulator identity, journal records, worker cgroup CPU/elapsed
-time and peak memory/RSS, QEMU peak samples, detached output allocation and
-free space, and exact artifact bytes. The controller resource record captures
-elapsed host time and output size. The external journal and process
-measurements are required before physical qualification can pass. On error,
-stop at the affected scope, preserve private evidence, restore grants using
-the accepted close/cleanup path and verify the guest has exited. Use the exact
-abort path for a known preconsume stop. Do not retry or use physical results
-from another study.
+### Prospective protected telemetry
+
+New protected precommits require `s2-c-protected-seal-v2`. Historical v1
+seals remain readable. The accepted generated SHIFT chain, results, original
+lock, settings and freeze remain fixed. When the verified TEST runtime is
+present, the prospective generated lock substitutes only its code and runtime
+hashes. The new target still requires its own approvals.
+
+For the physical representative, retain the six scientific artifacts and
+`worker-telemetry.json` on the output disk. The worker samples its dedicated
+service at protected dispatch and after syncing science. Process CPU and
+monotonic elapsed are interval deltas. Linux ru_maxrss is process lifetime
+KiB converted to bytes. Service usage_usec is a delta. memory.peak is
+cgroup charge to date. Finalization lies outside this interval. OOM events,
+children, missing counters or identity drift stop qualification.
+
+The read-only observer starts before launch and polls the existing PID
+record. The paused process evidence and effective XML bind the observations.
+Allow one second from observed admission to first sample and at most two
+seconds between live observations or to process disappearance. Record actual
+intervals and blind bounds. Sampled RSS maxima are lower bounds only.
+Retain exact invocation systemd CPU where readable and explicit reasons
+otherwise. No TASKSTATS or separate collector qualification is required.
+
+Check available host memory and disk before release and again before launch.
+Reserve space for the output and two copies for harvest and sealing. Verify
+the detached clean filesystem, allocation, free space and restored ACLs.
+Keep `protected-resource.json` and the physical worker sidecar privately
+beside the sealed directory. Generated logical folds use only host process
+CPU, elapsed, process lifetime RSS high-water and exact output accounting.
+
+The seal indexes science and operational files separately. The ledger
+projects a protected commit to SEALED only with its matching completion
+witness in the published directory. Check successful invocation exit as well
+as the closed ledger. The 1,800-second qualification deadline includes
+attachment through final sync. Blocking kernel calls may return late.
+On failure preserve evidence, quarantine the scope, reconcile pending
+grants using the accepted cleanup path and verify shutdown. Never retry
+consumed work. Use the existing abort path before consumption.
 
 The empirical protected mode is denied during R3. Historical metadata
 authentication does not supply protected role custody. A separate exact

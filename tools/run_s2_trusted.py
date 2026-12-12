@@ -2,6 +2,9 @@
 import os
 from pathlib import Path
 import runpy
+import resource
+from time import monotonic_ns, process_time_ns
+from thesis_lab.s1_scope import canonical
 from thesis_lab.s1_scope import parse, regular_file, sha
 from thesis_lab.s1_trusted import exact_fields, sync_directory, write_private
 from thesis_lab.s2_predictor import PRED_FILES, fit_predictors, verify_oof
@@ -9,7 +12,7 @@ from thesis_lab.s2_protected import UPSTREAM_FILES
 from thesis_lab.s2_protected_workflow import protected_outputs
 from thesis_lab.s2_scope import (PROTECTED_STAGES, FoldPlan, ProtectedPlan, S1_SETTINGS_HASH,
                                  Settings, load_local_payload, protected_payload)
-from thesis_lab.s2_trusted import Consumed, Release, verify_upstream
+from thesis_lab.s2_trusted import Consumed, Release, SIDECAR, SERVICE, worker_record, verify_upstream
 from thesis_lab.s2_workflow import build_tune_outputs
 
 INPUT = Path("/run/s1/input")
@@ -67,6 +70,43 @@ def read_upstream(root, request):
     return pred.request, plan, files
 
 
+def counters(path):
+    pairs = [line.split() for line in path.read_text().splitlines()]
+    result = {key: int(value) for key, value in pairs}
+    if len(result) != len(pairs):
+        raise ValueError("duplicate kernel counter")
+    return result
+
+
+def worker_snapshot():
+    proc = Path("/proc/self")
+    group = Path("/sys/fs/cgroup") / SERVICE.lstrip("/")
+    pid = os.getpid()
+    if ((proc/"cgroup").read_text().strip() != "0::"+SERVICE
+            or (group/"cgroup.procs").read_text().split() != [str(pid)]
+            or any(path.read_text().strip() for path in (proc/"task").glob("*/children"))):
+        raise PermissionError("worker requires a dedicated service without children")
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    if children.ru_utime or children.ru_stime or children.ru_maxrss:
+        raise PermissionError("unexpected completed child process")
+    return {
+        "pid": pid, "start_ticks": int((proc/"stat").read_text().rsplit(")", 1)[1].split()[19]),
+        "uid": os.getuid(), "gid": os.getgid(), "cgroup": SERVICE,
+        "boot": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+        "invocation": os.environ["INVOCATION_ID"], "children_cpu_ns": 0,
+        "vcpus": os.cpu_count(), "affinity": len(os.sched_getaffinity(0)),
+        "mem_total_bytes": os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"),
+        "cpu_max": (group/"cpu.max").read_text().strip(),
+        "memory_max": (group/"memory.max").read_text().strip(),
+        "usage_usec": counters(group/"cpu.stat")["usage_usec"],
+        "current_bytes": int((group/"memory.current").read_text()),
+        "peak_bytes": int((group/"memory.peak").read_text()),
+        "events": counters(group/"memory.events"),
+        "rss_hwm_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+        "cpu_ns": process_time_ns(), "monotonic_ns": monotonic_ns(),
+    }
+
+
 def work(input_root, output, settings, code, runtime):
     release = Release.from_mapping(parse(regular_file(input_root, "release.json")))
     consumed = Consumed.from_mapping(parse(regular_file(input_root, "consumed.json")))
@@ -74,6 +114,7 @@ def work(input_root, output, settings, code, runtime):
     if consumed != Consumed.for_release(release) or (request.code, request.runtime) != (code, runtime):
         raise PermissionError("worker lacks exact stage consume or pinned runtime")
     if request.stage in PROTECTED_STAGES:
+        baseline = worker_snapshot()
         inventory(input_root, ("release.json", "consumed.json", "plan.json", "package", "upstream"))
         plan = ProtectedPlan.from_bytes(regular_file(input_root, "plan.json"))
         plan.verify(request, settings)
@@ -106,6 +147,10 @@ def work(input_root, output, settings, code, runtime):
     for name, raw in files.items():
         write_private(output/name, raw)
     sync_directory(output)
+    if request.stage in PROTECTED_STAGES:
+        record = worker_record(consumed, files, baseline, worker_snapshot())
+        write_private(output/SIDECAR, canonical(record))
+        sync_directory(output)
 
 
 def main():

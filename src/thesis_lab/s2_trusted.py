@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import sqlite3
+from time import monotonic_ns
+from uuid import UUID
 
 from .s1_scope import canonical, identity, parse, regular_file, require_hash, sha
 from .s1_trusted import TrustedLedger, exact_fields, sync_directory, write_private
@@ -18,6 +20,81 @@ CONTROL = Path("/home/iot/thesis-s2-c-control")
 ROOTS = {stage: Path(f"/home/iot/thesis-s2-c-{role}") for stage, (role, _) in ALL_STAGES.items()}
 INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES,
                **dict.fromkeys(PROTECTED_STAGES, PROTECTED_FILES)}
+
+
+SIDECAR = "worker-telemetry.json"
+RESOURCE = "protected-resource.json"
+SERVICE = "/system.slice/s2-trusted.service"
+V2 = "s2-c-protected-seal-v2"
+SECOND = 10**9
+
+
+def remaining(start):
+    ns = start + 1800 * SECOND - monotonic_ns()
+    if ns <= 0:
+        raise TimeoutError("protected whole-scope deadline expired")
+    return ns / SECOND
+
+
+def binding(consumed, files):
+    r = consumed.request
+    return dict(stage=r.stage, mode=r.mode, fold=r.fold, scope=r.scope, request=identity(r),
+                release=consumed.release, consumed=consumed.fingerprint, descriptor=r.descriptor,
+                code=r.code, runtime=r.runtime, outputs=artifact_index(files))
+
+
+def positive(*values):
+    if any(type(n) is not int or n <= 0 for n in values):
+        raise ValueError("positive integer measurement required")
+
+
+def worker_record(consumed, files, before, after):
+    fixed = ("pid start_ticks uid gid cgroup boot invocation children_cpu_ns vcpus affinity "
+             "mem_total_bytes cpu_max memory_max")
+    for row in (before, after):
+        exact_fields(row, fixed+" usage_usec current_bytes peak_bytes events rss_hwm_bytes cpu_ns monotonic_ns")
+        positive(*(row[k] for k in ("pid", "start_ticks", "vcpus", "affinity", "mem_total_bytes",
+                                    "usage_usec", "current_bytes", "peak_bytes", "rss_hwm_bytes",
+                                    "cpu_ns", "monotonic_ns")))
+        events = row["events"]
+        if (row["cgroup"] != SERVICE or (row["uid"], row["gid"]) != (2111, 2111)
+                or row["children_cpu_ns"] != 0 or row["peak_bytes"] < row["current_bytes"]
+                or str(UUID(row["boot"])) != row["boot"] or UUID(row["invocation"]).hex != row["invocation"]
+                or not {"low", "high", "max", "oom", "oom_kill"} <= events.keys()
+                or any(type(n) is not int or n < 0 or n and key.startswith("oom") for key, n in events.items())):
+            raise ValueError("invalid worker identity, memory or OOM evidence")
+        quota, period = row["cpu_max"].split()
+        positive(int(period))
+        if quota != "max":
+            positive(int(quota))
+        if row["memory_max"] != "max":
+            positive(int(row["memory_max"]))
+            if int(row["memory_max"]) < row["peak_bytes"]:
+                raise ValueError("worker exceeded service limit")
+    if (any(before[k] != after[k] for k in fixed.split())
+            or before["events"].keys() != after["events"].keys()
+            or any(after["events"][k] < v for k, v in before["events"].items())
+            or any(after[k] < before[k] for k in ("peak_bytes", "rss_hwm_bytes"))):
+        raise ValueError("unstable worker or regressed counters")
+    elapsed, cpu, usage = (after[k]-before[k] for k in ("monotonic_ns", "cpu_ns", "usage_usec"))
+    positive(elapsed, cpu, usage)
+    if elapsed > 1800*SECOND or cpu > elapsed*after["vcpus"] + SECOND:
+        raise ValueError("impossible worker interval")
+    return {**binding(consumed, files), "schema": "s2-c-worker-telemetry-v2",
+            "method": "protected entry through science sync, process_time, Linux RUSAGE_SELF KiB x 1024, cgroup v2",
+            "before": before, "after": after, "elapsed_ns": elapsed, "process_cpu_ns": cpu,
+            "service_cpu_usec": usage}
+
+
+def check_worker(raw, consumed, files, descriptor):
+    record = parse(raw)
+    row = record["after"]
+    if (raw != canonical(worker_record(consumed, files, record["before"], row))
+            or row["vcpus"] != descriptor["vcpus"] or row["affinity"] != row["vcpus"]
+            or row["mem_total_bytes"] > descriptor["memory"]*2**20
+            or row["peak_bytes"] > descriptor["memory"]*2**20):
+        raise PermissionError("foreign worker telemetry or wrong guest envelope")
+    return row
 
 
 def _canonical_path(raw):
@@ -165,7 +242,8 @@ def protected_prerequisite(control, stage):
         folder = root/f"fold{request.fold}"/"sealed"
         seal = parse(regular_file(folder, "sealed.json"))
         raw = regular_file(folder, "protected-result.json")
-        if (identity(seal) != finish["manifest"] or seal["scope"] != request.scope
+        expected = V2 if events[0].get("protected_seal") == V2 else "s2-c-seal-v1"
+        if (seal["schema"] != expected or identity(seal) != finish["manifest"] or seal["scope"] != request.scope
                 or artifact_index({"protected-result.json": raw})["protected-result.json"]
                 != seal["artifacts"]["protected-result.json"]):
             raise PermissionError("SHIFT accepted science differs from its closed seal")
@@ -175,7 +253,21 @@ def protected_prerequisite(control, stage):
         results.append(result)
     if accepted["results"] != [identity(result) for result in results] or shift_disposition(results) != "PASS":
         raise PermissionError("SHIFT did not pass all-five strict A1c and structural criteria")
-    return identity(accepted), accepted["prereg"], accepted["freeze"]
+    # The acceptance always binds the original lock. Only the implementation
+    # identities may change when deriving the separately approved TEST lock.
+    first = registry.requests[0]
+    lock = dict(schema="s2-c-generated-prereg-v1", state="LOCKED", freeze=first.freeze,
+                settings=first.config, code=first.code, runtime=first.runtime)
+    if identity(lock) != accepted["prereg"]:
+        raise PermissionError("unrecognized historical SHIFT lock")
+    _, target = namespace(control, stage, GENERATED_PROTECTED)
+    if os.path.lexists(target/"runtime.json"):
+        raw = regular_file(target, "runtime.json")
+        runtime = parse(raw)
+        if runtime["schema"] != "s2-c-runtime-v1" or runtime["settings"] != first.config:
+            raise PermissionError("changed generated settings")
+        lock.update(code=require_hash(runtime["code"]), runtime=sha(raw))
+    return identity(accepted), identity(lock), accepted["freeze"]
 
 
 def protected_authority(control, registry, evidence):
@@ -312,6 +404,133 @@ def verify_upstream(request, pred, consumed, seal, files):
     verify_inventory(files, PRED_FILES, seal["artifacts"])
 
 
+def coverage(target, samples, started, admitted, gone, detached):
+    positive(target["pid"], target["start"], started, admitted, gone, detached)
+    for key in ("uuid", "boot"):
+        if str(UUID(target[key])) != target[key]:
+            raise ValueError("invalid observer identity")
+    if not samples or not started <= admitted <= samples[0]["at_ns"] <= samples[-1]["at_ns"] <= gone <= detached:
+        raise ValueError("missing or inverted QEMU coverage")
+    gaps = []
+    previous = None
+    for sample in samples:
+        positive(sample["rss_bytes"], sample["at_ns"])
+        ticks = sample["cpu_ticks"]
+        if (any(sample[k] != v for k, v in target.items()) or type(ticks) is not int or ticks < 0
+                or sample["observed_hwm_bytes"] != "unavailable"
+                and sample["observed_hwm_bytes"] < sample["rss_bytes"]):
+            raise ValueError("foreign or invalid QEMU sample")
+        if previous:
+            gap = sample["at_ns"] - previous["at_ns"]
+            if not 0 < gap <= 2*SECOND or ticks < previous["cpu_ticks"]:
+                raise ValueError("live sample gap or CPU regression")
+            gaps.append(gap)
+        previous = sample
+    first, last = samples[0]["at_ns"], samples[-1]["at_ns"]
+    if first-admitted > SECOND or gone-last > 2*SECOND:
+        raise ValueError("QEMU admission or exit observation gap")
+    return dict(target=target, samples=samples, target_interval_ns=SECOND, intervals_ns=gaps,
+                ticks_per_second=os.sysconf("SC_CLK_TCK"), observed_max_rss_bytes=max(s["rss_bytes"] for s in samples),
+                observer_start_ns=started, admission_seen_ns=admitted, process_end_bound_ns=gone,
+                domain_absent_ns=detached, startup_blind_ns=first-started, teardown_blind_ns=detached-last,
+                covered_ns=last-first, cgroup_memory="unavailable, optional host charge not collected")
+
+
+def telemetry_index(consumed, registry, descriptor, files, start, metrics, worker):
+    r = consumed.request
+    logical = r.mode == GENERATED_PROTECTED and r.fold != 0
+    operational = {}
+    if logical:
+        exact_fields(metrics, "execution pid boot process_cpu_ns elapsed_ns rss_hwm_bytes method")
+        positive(metrics["pid"], metrics["process_cpu_ns"], metrics["elapsed_ns"], metrics["rss_hwm_bytes"])
+        if worker is not None or metrics["execution"] != "generated-logical":
+            raise ValueError("unexpected physical measurements")
+    else:
+        exact_fields(metrics, "execution headroom launch_headroom qemu disk restored worker_systemd qemu_systemd")
+        if (metrics["execution"] != "physical" or metrics["qemu"]["target"]["scope"] != r.scope
+                or metrics["qemu"]["target"]["uuid"] != descriptor["uuid"]
+                or not metrics["qemu"]["samples"] or metrics["disk"]["state"] != "clean"
+                or metrics["disk"]["logical_bytes"] != descriptor["output_bytes"]):
+            raise ValueError("missing physical evidence")
+        qemu = metrics["qemu"]
+        computed = coverage(qemu["target"], qemu["samples"], qemu["observer_start_ns"],
+                            qemu["admission_seen_ns"], qemu["process_end_bound_ns"], qemu["domain_absent_ns"])
+        if any(qemu[k] != v for k, v in computed.items()):
+            raise ValueError("inconsistent observation coverage")
+        require_hash(qemu["effective_xml_sha256"])
+        process = qemu["process"]
+        require_hash(process["emulator_sha256"])
+        if any(process[k] != qemu["target"][k] for k in ("scope", "pid", "start")):
+            raise PermissionError("foreign paused process")
+        for key in ("headroom", "launch_headroom"):
+            room = metrics[key]
+            if (room["available_memory_bytes"] < descriptor["memory"]*2**20
+                    or room["media_free_bytes"] < descriptor["output_bytes"]
+                    or room["evidence_free_bytes"] < 2*descriptor["output_bytes"]):
+                raise ValueError("insufficient headroom")
+        disk = metrics["disk"]
+        positive(disk["allocated_bytes"], disk["free_bytes"])
+        if not disk["free_bytes"] < disk["capacity_bytes"] <= disk["logical_bytes"]:
+            raise ValueError("invalid filesystem capacity")
+        require_hash(metrics["restored"]["intent"])
+        check_worker(worker, consumed, files, descriptor)
+        operational[SIDECAR] = worker
+    scientific = sum(map(len, files.values()))
+    if scientific + len(worker or b"") > descriptor["output_bytes"]:
+        raise ValueError("protected output exceeds capacity")
+    operational[RESOURCE] = canonical({
+        **binding(consumed, files), **metrics, "registry": registry,
+        "schema": "s2-c-protected-host-resource-v2", "host_start_ns": start,
+        "host_elapsed_ns": monotonic_ns()-start, "scientific_output_bytes": scientific,
+        "output_capacity": descriptor["output_bytes"], "worker": artifact_index(operational),
+    })
+    return operational
+
+
+def terminal_events(events, *, verify=False):
+    """Only a witnessed, timely v2 commit projects to a successful sealed event."""
+    if not events or "protected_seal" not in events[0]:
+        if any(event["event"] == "protected-commit" for event in events):
+            raise PermissionError("unversioned protected commit")
+        return events
+    if events[0]["protected_seal"] != V2:
+        raise PermissionError("unsupported protected seal")
+    result = []
+    launches = {}
+    for event in events:
+        if event["event"] == "launch":
+            launches[event["scope"]] = event["descriptor"]
+        if event["event"] == "sealed":
+            raise PermissionError("protected seal downgrade")
+        if event["event"] == "protected-commit":
+            folder = Path(launches[event["scope"]]["sealed"])
+            try:
+                witness = parse(regular_file(folder, "completion.json"))
+            except FileNotFoundError:
+                if events[-1]["event"] == "close" and not any(
+                        e["event"] == "quarantine" and e["scope"] == event["scope"] for e in events):
+                    raise PermissionError("missing protected invocation witness")
+            else:
+                if (witness["commit"] != identity(event)
+                        or not event["started_ns"] <= witness["committed_ns"] < event["started_ns"]+1800*SECOND):
+                    raise PermissionError("invalid or late protected invocation")
+                if verify:
+                    seal = parse(regular_file(folder, "sealed.json"))
+                    if (identity(seal) != event["manifest"] or seal["schema"] != V2
+                            or seal["scope"] != event["scope"]):
+                        raise PermissionError("changed protected seal")
+                    names = set(seal["artifacts"]) | {"completion.json", "sealed.json"}
+                    if {p.name for p in folder.iterdir()} != names:
+                        raise PermissionError("changed sealed inventory")
+                    for base, index in ((folder, seal["artifacts"]), (folder.parent, seal["operational"])):
+                        for name, entry in index.items():
+                            if artifact_index({name: regular_file(base, name)})[name] != entry:
+                                raise PermissionError("changed protected evidence")
+                event = dict(event, event="sealed")
+        result.append(event)
+    return result
+
+
 class StageLedger(TrustedLedger):
     """Reuse the accepted SQLite hash chain, locking and terminal disposition."""
 
@@ -327,6 +546,13 @@ class StageLedger(TrustedLedger):
         if not events or events[0]["event"] != "precommit":
             raise PermissionError("no precommitted S2 registry")
         return Registry.from_mapping(events[0]["registry"])
+
+    def _read(self):
+        return terminal_events(super()._read())
+
+    def close_batch(self):
+        terminal_events(super()._read(), verify=True)
+        return super().close_batch()
 
     def _recover(self):
         events = self._read()
@@ -372,7 +598,8 @@ class StageLedger(TrustedLedger):
             db.execute("CREATE TABLE events(seq INTEGER PRIMARY KEY,digest TEXT UNIQUE NOT NULL,data BLOB NOT NULL)")
         finally:
             db.close()
-        self._append({"event": "precommit", "registry": parse(canonical(registry)), "evidence": evidence},
+        version = {"protected_seal": V2} if registry.stage in PROTECTED_STAGES else {}
+        self._append({"event": "precommit", **version, "registry": parse(canonical(registry)), "evidence": evidence},
                      lambda events: None)
 
     def verify_precommit(self, registry, evidence):
@@ -395,7 +622,10 @@ class StageLedger(TrustedLedger):
             raise PermissionError("wrong exact stage release")
         scope = release.request.scope
         def check(events):
+            events = terminal_events(events)
             self._open_batch(events)
+            if self.stage in PROTECTED_STAGES and events[0].get("protected_seal") != V2:
+                raise PermissionError("historical protected journals are read-only")
             if self._local(events, scope) or [e["fold"] for e in events if e["event"] == "sealed"] != list(range(release.request.fold)):
                 raise PermissionError("duplicate authority or out-of-order fold")
         self._append({"event": "authorize", "scope": scope, "release": release.fingerprint}, check)
@@ -453,8 +683,11 @@ class StageLedger(TrustedLedger):
             raise PermissionError("launch descriptor or ISO differs from exact stage scope")
         self._advance(consumed, "input-sealed", {"event": "launch", "descriptor": descriptor, "iso": iso_hash})
 
-    def seal_rebuilt(self, consumed, files, rebuild):
+    def seal_rebuilt(self, consumed, files, rebuild, *, start=None, metrics=None, worker=None):
         self.require_live(consumed, phase="launch")
+        protected = consumed.request.stage in PROTECTED_STAGES
+        if protected and start is not None:
+            remaining(start)
         checked = rebuild(files)
         if checked != files:
             raise ValueError("multi-file worker output differs from authoritative reconstruction")
@@ -463,16 +696,54 @@ class StageLedger(TrustedLedger):
         destination = Path(descriptor["sealed"])
         if destination.exists() or destination.is_symlink():
             raise PermissionError("no replacement of a consumed output")
+        if protected:
+            if start is None or metrics is None or self._read()[0].get("protected_seal") != V2:
+                raise PermissionError("new protected execution requires v2 evidence")
+            remaining(start)
+            registry = self._registry(self._read()).fingerprint
+            operational = telemetry_index(consumed, registry, descriptor, files, start, metrics, worker)
+            for name, raw in operational.items():
+                write_private(destination.parent/name, raw)
+            sync_directory(destination.parent)
+            manifest.update(schema=V2, operational=artifact_index(operational), registry=registry)
         staging = destination.with_name(".s2-seal-staging")
         staging.mkdir(mode=0o700)
         for name, raw in sorted(files.items()):
             write_private(staging/name, raw)
         write_private(staging/"sealed.json", canonical(manifest))
         sync_directory(staging)
+        event = {"event": "sealed", "fold": consumed.request.fold, "manifest": identity(manifest)}
+        if protected:
+            for folder, contents in ((staging, files), (destination.parent, operational)):
+                if any(regular_file(folder, name) != raw for name, raw in contents.items()):
+                    raise PermissionError("changed evidence during sealing")
+            if regular_file(staging, "sealed.json") != canonical(manifest):
+                raise PermissionError("changed staged seal")
+            event.update(event="protected-commit", started_ns=start, scope=consumed.scope)
+            def check(events):
+                self._open_batch(events)
+                if self._local(events, consumed.scope)[-1]["event"] != "launch":
+                    raise PermissionError("unexpected phase before commit")
+                remaining(start)
+            self._append(event, check)
+            remaining(start)
+            write_private(staging/"completion.json", canonical({
+                "commit": identity(event), "committed_ns": monotonic_ns(),
+            }))
+            sync_directory(staging)
+            remaining(start)
         staging.rename(destination)
-        sync_directory(destination.parent)
-        self._advance(consumed, "launch", {"event": "sealed", "fold": consumed.request.fold,
-                                           "manifest": identity(manifest)})
+        try:
+            sync_directory(destination.parent)
+            if protected:
+                remaining(start)
+            else:
+                self._advance(consumed, "launch", event)
+        except BaseException:
+            if protected:
+                destination.rename(staging)
+                sync_directory(destination.parent)
+            raise
         self._live = None
         return manifest
 
@@ -491,7 +762,7 @@ def closed_events(journal):
         db.close()
     if not events or events[0]["event"] != "precommit" or events[-1]["event"] != "close":
         raise PermissionError("upstream journal must close before release")
-    return events, digest
+    return terminal_events(events, verify=True), digest
 
 
 def historical_admission(root, confirmation_root, terminal_path, s1_settings):

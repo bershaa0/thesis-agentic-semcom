@@ -6,7 +6,7 @@ import sys
 from contextlib import ExitStack
 from unittest.mock import patch
 
-import pytest
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +31,10 @@ def main():
     sys.addaudithook(audit)
     nodes = sys.argv[1:] or [str(path.relative_to(ROOT)) for path in sorted((ROOT/"tests").glob("test_s2_*.py"))
                             if not path.name.startswith("test_s2_protected_")]
-    protected = any("test_s2_protected_" in name for name in nodes)
+    focused = nodes == ["--telemetry"]
+    if not focused:
+        import pytest
+    protected = focused or any("test_s2_protected_" in name for name in nodes)
     if not protected:
         return pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
     from sklearn.ensemble import GradientBoostingClassifier
@@ -55,7 +58,19 @@ def main():
         ):
             for name in names:
                 stack.enter_context(patch.object(target, name, deny))
-        result = pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
+        if focused:
+            guard.pytest_sessionstart(None)
+            try:
+                case = runpy.run_path("tests/test_s2_protected_controller.py",
+                                      run_name="offline_telemetry")["TelemetryTests"]
+                suite = unittest.defaultTestLoader.loadTestsFromTestCase(case)
+                result = int(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
+            finally:
+                guard.pytest_sessionfinish(type("Session", (), {})(), result if "result" in locals() else 1)
+            print(f"S0 guard: {len(guard.attempts)} protected access attempts")
+            result = 1 if guard.attempts else result
+        else:
+            result = pytest.main(["-o", "addopts=", "-p", "no:cacheprovider", "-vv", *nodes], plugins=[guard])
     print(f"R3 guard: {len(fit_attempts)} prohibited fit, reconstruction or reselection attempts")
     return 1 if fit_attempts else result
 

@@ -1,5 +1,13 @@
 """Private S2 host admission, input staging and detached output harvest."""
 import argparse
+from dataclasses import dataclass
+import json
+import re
+import resource
+import shutil
+import subprocess
+from threading import Event, Thread
+from time import process_time_ns
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,7 +24,7 @@ from thesis_lab.s2_protected_workflow import protected_outputs
 from thesis_lab.s2_scope import (ALL_STAGES, GENERATED_PROTECTED, PROTECTED_STAGES, FoldPlan, PRODUCTION,
                                  ProtectedPlan, artifact_index, load_local_payload, protected_payload)
 from thesis_lab.s2_trusted import (
-    CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
+    SECOND, SIDECAR, coverage, check_worker, positive, remaining, CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
     namespace, protected_authority, protected_prerequisite,
 )
 from thesis_lab.s2_workflow import verify_tune_outputs
@@ -206,11 +214,223 @@ def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools,
     return digest, rows, ends, upstream
 
 
-def harvest(ledger, consumed, descriptor, folder, tools, rebuild):
+def boot_id():
+    return str(UUID(Path("/proc/sys/kernel/random/boot_id").read_text().strip()))
+
+
+def kib(text, key):
+    line, = (line for line in text.splitlines() if line.startswith(key+":"))
+    _, value, unit = line.split()
+    if unit != "kB":
+        raise ValueError("unexpected proc units")
+    positive(int(value))
+    return int(value)*1024
+
+
+def sample_process(target):
+    proc = Path("/proc")/str(target["pid"])
+    stat = (proc/"stat").read_text().rsplit(")", 1)[1].split()
+    if int(stat[19]) != target["start"] or boot_id() != target["boot"]:
+        raise PermissionError("QEMU PID reused or boot changed")
+    if stat[0] == "Z":
+        raise ProcessLookupError("QEMU exited")
+    status = (proc/"status").read_text()
+    if media._proc_start(target["pid"]) != target["start"]:
+        raise PermissionError("QEMU PID changed during sample")
+    return {**target, "at_ns": monotonic_ns(), "rss_bytes": kib(status, "VmRSS"),
+            "cpu_ticks": int(stat[11])+int(stat[12]),
+            "observed_hwm_bytes": kib(status, "VmHWM") if "VmHWM:" in status else "unavailable"}
+
+
+def scope_identity(pid):
+    try:
+        path = (Path("/proc")/str(pid)/"cgroup").read_text().strip().removeprefix("0::")
+        unit, = [part for part in Path(path).parts if part.endswith(".scope")]
+        invocation = os.readlink(Path("/run/systemd/units")/("invocation:"+unit))
+        return unit, UUID(invocation).hex
+    except (OSError, ValueError):
+        return None
+
+
+class Observer:
+    def __init__(self, folder, descriptor, scope):
+        self.folder, self.descriptor, self.scope = folder, descriptor, scope
+        self.stop = Event()
+        self.ready = Event()
+        self.thread = Thread(target=self.observe, daemon=True)
+        self.samples = []
+        self.error = self.gone = self.unit = None
+
+    def observe(self):
+        try:
+            self.started = monotonic_ns()
+            boot = boot_id()
+            self.ready.set()
+            while not self.stop.is_set():
+                try:
+                    record = media._optional_record(self.folder, media.PID)
+                except json.JSONDecodeError:  # launcher may still be writing
+                    record = None
+                if record is not None:
+                    break
+                self.stop.wait(.02)
+            else:
+                return
+            self.admitted = monotonic_ns()
+            exact_fields(record, "scope pid start")
+            if record["scope"] != self.scope:
+                raise PermissionError("wrong launch scope")
+            self.target = dict(record, boot=boot, uuid=self.descriptor["uuid"])
+            while not self.stop.is_set():
+                try:
+                    sample = sample_process(self.target)
+                except (FileNotFoundError, ProcessLookupError):
+                    self.gone = monotonic_ns()
+                    return
+                self.samples.append(sample)
+                if len(self.samples) == 1:
+                    self.unit = scope_identity(record["pid"])
+                self.stop.wait(max(0, 1-(monotonic_ns()-sample["at_ns"])/SECOND))
+        except BaseException as error:
+            self.error = error
+        finally:
+            self.ready.set()
+
+    def check(self):
+        if self.error:
+            raise self.error
+
+    def finish(self, detached, tools):
+        self.check()
+        if not self.samples:
+            raise ValueError("no valid QEMU samples")
+        pid = media.record(self.folder, media.PID)
+        process = media.record(self.folder, media.PROCESS)
+        xml = regular_file(self.folder, "effective-domain.xml")
+        media.effective_domain(xml, self.descriptor)
+        if (pid != {k: self.target[k] for k in ("scope", "pid", "start")}
+                or any(process[k] != v for k, v in pid.items())
+                or process["emulator_sha256"] != tools.emulator_sha256 or boot_id() != self.target["boot"]):
+            raise PermissionError("changed paused process or host identity")
+        return {**coverage(self.target, self.samples, self.started, self.admitted,
+                           min(self.gone or detached, detached), detached),
+                "effective_xml_sha256": sha(xml), "process": process}
+
+
+@dataclass(frozen=True)
+class BudgetTools(media.MediaTools):
+    start: int
+    observer: Observer
+
+    def call(self, kind, *args):
+        self.observer.check()
+        program = getattr(self, kind)
+        if not Path(program).is_absolute():
+            raise PermissionError("absolute pinned binary required")
+        return subprocess.run((program, *map(str, args)), check=True, capture_output=True,
+                              env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C"},
+                              timeout=remaining(self.start)).stdout
+
+
+def observed_launch(ledger, consumed, descriptor, folder, digest, tools):
+    observer = tools.observer
+    observer.thread.start()
+    try:
+        if not observer.ready.wait(remaining(tools.start)):
+            raise TimeoutError("observer startup")
+        observer.check()
+        media.launch(ledger, consumed, descriptor, folder, digest, tools, schema=SCHEMA)
+        media.verify_shutdown(descriptor, tools, seconds=remaining(tools.start))
+        detached = monotonic_ns()
+    finally:
+        observer.stop.set()
+        observer.thread.join(timeout=2)
+        if observer.thread.is_alive():
+            raise TimeoutError("observer failed to terminate")
+    return observer.finish(detached, tools)
+
+
+def journal_cpu(start, boot, unit, files=()):
+    if unit is None:
+        return {"unavailable": "no authenticated scope invocation"}
+    name, invocation = unit
+    source = dict(source="systemd journal", boot=boot, unit=name, invocation=invocation)
+    try:
+        # Only manager records for this boot and invocation can corroborate CPU.
+        raw = subprocess.run(("/usr/bin/journalctl", "--no-pager", "-o", "json",
+                              *(f"--file={p}" for p in files), "_PID=1", "_UID=0",
+                              "_BOOT_ID="+UUID(boot).hex, "UNIT="+name, "INVOCATION_ID="+invocation),
+                             capture_output=True, check=True, timeout=min(5, remaining(start))).stdout
+        records = [json.loads(line) for line in raw.splitlines()]
+        values = [int(r["CPU_USAGE_NSEC"]) for r in records if "CPU_USAGE_NSEC" in r
+                  and r["_BOOT_ID"] == UUID(boot).hex and r["_PID"] == "1" and r["_UID"] == "0"
+                  and r["UNIT"] == name and r["INVOCATION_ID"] == invocation]
+        if len(values) == 1 and 0 <= values[0] < 2**64-1:
+            return dict(source, cpu_ns=values[0])
+    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError) as error:
+        return dict(source, unavailable=type(error).__name__)
+    return dict(source, unavailable="no unique matching CPU_USAGE_NSEC")
+
+
+def guest_cpu(tools, descriptor, worker, work):
+    image = ("--ro", "--format=qcow2", "-a", descriptor["overlay"], "-i")
+    unit = ("s2-trusted.service", worker["invocation"])
+    try:
+        names = tools.call("guestfish", *image, "glob-expand", "/var/log/journal/*/system*.journal")
+        paths = []
+        for name in names.decode().splitlines():
+            if not re.fullmatch(r"/var/log/journal/[0-9a-f]{32}/system[@a-f0-9-]*\.journal", name):
+                raise ValueError("unexpected journal path")
+            path = work/f"{len(paths)}.journal"
+            tools.call("guestfish", *image, "download", name, path)
+            paths.append(path)
+        if paths:
+            return journal_cpu(tools.start, worker["boot"], unit, paths)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        return {"unavailable": type(error).__name__}
+    return {"unavailable": "no readable persistent guest system journal"}
+
+
+def headroom(descriptor):
+    memory = kib(Path("/proc/meminfo").read_text(), "MemAvailable")
+    media_path = Path(descriptor["output"])
+    evidence_path = Path(descriptor["sealed"]).parent
+    disk, evidence = (shutil.disk_usage(path).free for path in (media_path, evidence_path))
+    capacity = descriptor["output_bytes"]
+    shared = media_path.stat().st_dev == evidence_path.stat().st_dev
+    if (memory < descriptor["memory"]*2**20 or disk < capacity*(3 if shared else 1)
+            or evidence < 2*capacity):
+        raise PermissionError("insufficient host memory or free disk for output, harvest and sealing")
+    return dict(available_memory_bytes=memory, media_free_bytes=disk, evidence_free_bytes=evidence)
+
+
+def detached_disk(descriptor, tools):
+    path = Path(descriptor["output"])
+    info = path.stat()
+    raw = tools.call("guestfish", "--ro", "--format=raw", "-a", path, "tune2fs-l", "/dev/sda")
+    fields = dict(line.split(": ", 1) for line in raw.decode().splitlines() if ": " in line)
+    size = int(fields["Block size"])
+    capacity, free = (int(fields[k])*size for k in ("Block count", "Free blocks"))
+    if (fields["Filesystem state"] != "clean" or fields["Filesystem volume name"] != "S1_OUTPUT"
+            or "needs_recovery" in fields["Filesystem features"].split()
+            or info.st_size != descriptor["output_bytes"] or not 0 < free < capacity <= info.st_size
+            or info.st_blocks <= 0):
+        raise ValueError("unclean or invalid detached filesystem")
+    return dict(logical_bytes=info.st_size, allocated_bytes=info.st_blocks*512,
+                capacity_bytes=capacity, free_bytes=free, state="clean")
+
+
+def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None):
     ledger.require_live(consumed, phase="launch")
     media.verify_shutdown(descriptor, tools)
     media.restore_media(folder, consumed.scope, descriptor, ledger, tools, schema=SCHEMA)
     paths = INVENTORIES[consumed.request.stage]
+    if consumed.request.stage in PROTECTED_STAGES:
+        paths = (*paths, SIDECAR)
+        physical["disk"] = detached_disk(descriptor, tools)
+        physical["restored"] = media.record(folder, media.RESTORED)
+        if media._active_thesis(tools):
+            raise PermissionError("active guest after cleanup")
     image = ("--ro", "--format=raw", "-a", descriptor["output"], "-m", "/dev/sda")
     members = tools.call("guestfish", *image, "ls", "/").decode().splitlines()
     if sorted(members) != sorted((*paths, "lost+found")) or tools.call(
@@ -224,9 +444,21 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild):
             if (tools.call("guestfish", *image, "is-symlink", guest).strip() != b"false"
                     or tools.call("guestfish", *image, "is-file", guest).strip() != b"true"):
                 raise PermissionError("unsafe stage result member")
+            if physical is not None:
+                stat = tools.call("guestfish", *image, "stat", guest)
+                if b"nlink: 1" not in stat.splitlines():
+                    raise PermissionError("linked stage member")
             tools.call("guestfish", *image, "download", guest, work/name)
         files = {name: regular_file(work, name) for name in paths}
-        return ledger.seal_rebuilt(consumed, files, rebuild)
+        if physical is None:
+            return ledger.seal_rebuilt(consumed, files, rebuild)
+        worker = files.pop(SIDECAR)
+        row = check_worker(worker, consumed, files, descriptor)
+        physical["worker_systemd"] = guest_cpu(tools, descriptor, row, work)
+        physical["qemu_systemd"] = journal_cpu(tools.start, physical["qemu"]["target"]["boot"],
+                                                tools.observer.unit)
+    return ledger.seal_rebuilt(consumed, files, rebuild, start=tools.start, worker=worker,
+                               metrics=physical)
 
 
 def bind_upstream(folder, request, prior, settings):
@@ -243,6 +475,9 @@ def bind_upstream(folder, request, prior, settings):
 def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior):
     ledger._open_batch(ledger._read())
     request = release.request
+    protected = request.stage in PROTECTED_STAGES
+    if protected and request.mode == GENERATED_PROTECTED and request.fold:
+        raise PermissionError("generated physical qualification is fold zero only")
     folder = check_descriptor(root, descriptor, request, runtime)
     plan = _plan(root, request, settings)
     media.media_inventory(root, tools)
@@ -251,18 +486,28 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         raise PermissionError("existing thesis guest blocks stage launch")
     if request.role == "tune":
         bind_upstream(folder, request, prior, settings)
+    original = tools
+    physical = None
+    started = monotonic_ns()
+    if protected:
+        physical = {"execution": "physical", "headroom": headroom(descriptor)}
+        tools = BudgetTools(**vars(original), start=started, observer=Observer(folder, descriptor, request.scope))
     ledger.authorize(release)
     consumed = ledger.consume_once(release)
-    started = monotonic_ns()
     try:
+        if protected:
+            remaining(started)
         digest, rows, ends, upstream = attach(ledger, release, consumed, descriptor, folder,
                                               settings, plan, tools, prior)
         check_descriptor(root, descriptor, request, runtime, has_iso=True)
         if initial != media.media_binding(descriptor, has_iso=False):
             raise PermissionError("stage media changed after consume")
-        media.launch(ledger, consumed, descriptor, folder, digest, tools, schema=SCHEMA)
-        protected = request.stage in PROTECTED_STAGES
-        media.verify_shutdown(descriptor, tools, seconds=1800 if protected else 7200)
+        if protected:
+            physical["launch_headroom"] = headroom(descriptor)
+            physical["qemu"] = observed_launch(ledger, consumed, descriptor, folder, digest, tools)
+        else:
+            media.launch(ledger, consumed, descriptor, folder, digest, tools, schema=SCHEMA)
+            media.verify_shutdown(descriptor, tools, seconds=7200)
         if protected:
             def rebuild(files):
                 # Reread only under the live consumed scope. A changed input cannot be sealed.
@@ -274,21 +519,7 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
                 if local_ends != ends or not local_rows.equals(rows):
                     raise PermissionError("protected package changed after attach")
                 rebuilt = protected_outputs(request, settings, plan, local_rows, local_ends, stored)
-                if rebuilt == files:
-                    elapsed = monotonic_ns() - started
-                    if elapsed > 1800 * 10**9:
-                        raise TimeoutError("protected qualification exhausted its 1800-second scope ceiling")
-                    output_bytes = sum(len(raw) for raw in files.values())
-                    if output_bytes > descriptor["output_bytes"]:
-                        raise ValueError("protected worker output exceeds descriptor capacity")
-                    write_private(folder/"protected-resource.json", canonical({
-                        "schema": "s2-c-protected-host-resource-v1", "scope": request.scope,
-                        "descriptor": request.descriptor, "host_elapsed_ns": elapsed,
-                        "vcpus": descriptor["vcpus"], "memory_mib": descriptor["memory"],
-                        "output_capacity": descriptor["output_bytes"], "scientific_output_bytes": output_bytes,
-                        "execution": "physical", "outputs": artifact_index(files),
-                    }))
-                    sync_directory(folder)
+                remaining(started)
                 return rebuilt
         elif request.role == "pred":
             def rebuild(files):
@@ -296,11 +527,11 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         else:
             def rebuild(files):
                 return verify_tune_outputs(files, request, settings, plan, rows, ends, *upstream)
-        return harvest(ledger, consumed, descriptor, folder, tools, rebuild)
+        return harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical)
     except BaseException:
         ledger.quarantine(consumed.scope, "failed-stage-execution")
         if media._optional_record(folder, media.INTENT) is not None and media._optional_record(folder, media.RESTORED) is None:
-            media.restore_media(folder, consumed.scope, descriptor, ledger, tools, stop=True, schema=SCHEMA)
+            media.restore_media(folder, consumed.scope, descriptor, ledger, original, stop=True, schema=SCHEMA)
         raise
 
 
@@ -315,9 +546,9 @@ def execute_generated_logical(ledger, root, release, descriptor, tools, runtime,
     if media._active_thesis(tools):
         raise PermissionError("active thesis guest blocks generated logical qualification")
     plan = _plan(root, request, settings)
+    started, cpu = monotonic_ns(), process_time_ns()
     ledger.authorize(release)
     consumed = ledger.consume_once(release)
-    started = monotonic_ns()
     try:
         ledger.require_live(consumed, phase="consume")
         inventory(folder/"package", PACKAGE_FILES)
@@ -336,14 +567,11 @@ def execute_generated_logical(ledger, root, release, descriptor, tools, runtime,
         if (inputs != tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
                 or upstream != {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}):
             raise PermissionError("generated logical inputs changed after consumption")
-        write_private(folder/"protected-resource.json", canonical({
-            "schema": "s2-c-protected-host-resource-v1", "scope": request.scope,
-            "descriptor": request.descriptor, "host_elapsed_ns": elapsed,
-            "scientific_output_bytes": scientific, "execution": "generated-logical",
-            "outputs": artifact_index(files),
-        }))
-        sync_directory(folder)
-        return ledger.seal_rebuilt(consumed, files, lambda _: files)
+        metrics = dict(execution="generated-logical", pid=os.getpid(), boot=boot_id(),
+                       process_cpu_ns=process_time_ns()-cpu, elapsed_ns=monotonic_ns()-started,
+                       rss_hwm_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                       method="process_time through input recheck, process lifetime Linux RUSAGE_SELF KiB x 1024")
+        return ledger.seal_rebuilt(consumed, files, lambda _: files, start=started, metrics=metrics)
     except BaseException:
         ledger.quarantine(consumed.scope, "failed-generated-logical-execution")
         raise
