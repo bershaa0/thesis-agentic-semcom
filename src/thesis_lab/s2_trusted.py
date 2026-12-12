@@ -1133,7 +1133,7 @@ def official_lock(root):
     for digest in exact_fields(resources["platforms"], "shift test").values():
         require_hash(digest)
     if (canonical([resources[k] for k in ("vcpus", "memory", "output_bytes", "guests")])
-            != canonical([4, 8192, 4*2**30, 1])
+            != canonical([4, 8192, 32*2**30, 1])
             or type(resources["seconds"]) is not int or not 1 <= resources["seconds"] <= 1800
             or resources["researcher"] != approval["researcher"]
             or not _distinct_names(resources["eng"], approval["researcher"])):
