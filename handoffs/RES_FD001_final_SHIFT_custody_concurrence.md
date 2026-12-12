@@ -1,0 +1,11 @@
+# RES — Final SHIFT custody concurrence
+
+2026-12-12. **CONCUR — one-time SHIFT custody extraction and registry preparation only.**
+
+Official lock publication 3c540c8db58ea78fe37724026553e8cabed6750c; actual lock 45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833; custody policy 3758a2d2d30eac152db27adfd596a0c7b9be7084405aa60b32684fb66513195a; resource policy 0aad42eff1515fa74917d8b87a7db9d11759b9be0dbf4e5a5447d3ad87fc4513; historical closure c3dee41905022e845a9f94367c4ea762c1f31e643ec5078a8fb50d5c5e8e8f11. Reuse RES acceptance bea6b1c31d19bff418e91497f365becd1d697c50 and ENG clearance c39a38e2a704c2d53b9a41cca5ce068e6abff4ba for implementation 03d0a6ca8384e09d703399af00d4ade46a8ee337. Researcher's explicit ratification and SHIFT extraction/preparation authorization are supplied in the current assignment.
+
+Concurrence covers exactly folds 0–4, each original authorized SHIFT20 roster, ordered commitment independently derived from authenticated historical plans, and same-fold frozen projection. Trusted custodian may authenticate and stream the immutable mixed train_FD001 source only after the exact role-specific release is installed and durably consumed. Cross-fold overlap and researcher custody conflict are acknowledged; no global unseen-engine claim, foreign-fold scientific use, discarded-row analysis, TEST extraction or release. Preserve private custody, retention and embargo under the locked policy. No changes to historical science, no fitting or retuning. Stop on mismatch or interruption; no retry.
+
+No material scientific blocker to the authorized custody step identified. This is prospective documentary concurrence, not certification of actual package contents or source bytes. The exact custody release still must be installed and consumed under the accepted interface; package/registry identities arise only from authorized preparation. Stop after registry preparation for independent exact registry clearance and separate researcher execution approval. No physical SHIFT execution or TEST release authorized by this report.
+
+Reviewed only the two pinned publication records; reused accepted scientific review. No server or protected access, new verification runs, methodology reopening, execution, lock modification or merge. RES STOP.
