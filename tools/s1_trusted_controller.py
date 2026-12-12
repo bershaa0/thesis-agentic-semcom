@@ -250,14 +250,14 @@ def media_inventory(root, tools, *, current=None, live=False, exclude=None):
     return snapshot
 
 
-def check_spec(spec, *, output_cap=4*1024**3):
+def check_spec(spec, *, output_cap=4*1024**3, memory_cap=8192):
     exact_fields(spec, SPEC)
     if (spec["schema"] != "s1-c-descriptor-v2" or spec["mode"] not in {"synthetic-audit", "empirical-pilot"}
             or str(UUID(spec["uuid"])) != spec["uuid"]
             or any(not isinstance(spec[key], str) or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", spec[key]) is None
                    for key in ("study", "run"))
             or any(type(spec[key]) is not int or not 1 <= spec[key] <= cap
-                   for key, cap in (("vcpus", 4), ("memory", 8192), ("output_bytes", output_cap)))):
+                   for key, cap in (("vcpus", 4), ("memory", memory_cap), ("output_bytes", output_cap)))):
         raise PermissionError("descriptor exceeds the approved target or identity scope")
     require_hash(spec["data"])
 

@@ -57,7 +57,8 @@ def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings
     # Use the same typed resource and identity ceilings as the qualified S1 recipe.
     media.check_spec({**spec, "schema": "s1-c-descriptor-v2",
                       "mode": "synthetic-audit" if spec["mode"] in {"synthetic-audit", GENERATED_PROTECTED} else "empirical-pilot"},
-                     output_cap=32*1024**3 if stage in PROTECTED_STAGES else 4*1024**3)
+                     output_cap=32*1024**3 if stage in PROTECTED_STAGES else 4*1024**3,
+                     memory_cap=12288 if stage in PROTECTED_STAGES else 8192)
     plan_type = ProtectedPlan if stage in PROTECTED_STAGES else FoldPlan
     plan = plan_type.from_bytes(regular_file(folder, "plan.json"))
     role = ALL_STAGES[stage][0]
@@ -89,7 +90,7 @@ def check_descriptor(root, record, request, runtime, *, has_iso=False):
             or any(record[k] != paths[k] for k in paths)
             or str(UUID(record["uuid"])) != record["uuid"]
             or any(type(record[key]) is not int or not 1 <= record[key] <= cap
-                   for key, cap in (("vcpus", 4), ("memory", 8192), ("output_bytes", 32*1024**3 if request.stage in PROTECTED_STAGES else 4*1024**3)))):
+                   for key, cap in (("vcpus", 4), ("memory", 12288 if request.stage in PROTECTED_STAGES else 8192), ("output_bytes", 32*1024**3 if request.stage in PROTECTED_STAGES else 4*1024**3)))):
         raise PermissionError("invalid or foreign exact stage media descriptor")
     media._policy_binding(root, record, schema=SCHEMA)
     sibling = Path(record["base"]).parent
