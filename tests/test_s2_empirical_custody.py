@@ -89,7 +89,19 @@ def local(tmp_path, monkeypatch, mixed):
     runtime = dict(code=sha(b"fixture"), settings=settings.fingerprint)
     (root/"runtime.json").write_bytes(canonical(runtime))
     pins1 = scope.PRODUCTION
-    document = sha(b"fixture draft")\n    v1_disposition = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    exposure = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    resource_acceptance = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)\n    replacement = dict(schema="s2-c-replacement-authority-v2", status="APPROVED", attempt=2,\n        previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",\n        previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",\n        previous_status="FAILED", supplement_candidate="7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa",\n        document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,\n        v1_disposition=identity(v1_disposition), exposure=identity(exposure),\n        resource_acceptance=identity(resource_acceptance))\n    draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=scope.EMPIRICAL_STUDY,\n                 replacement_authority=identity(replacement),
+    document = sha(b"fixture draft")
+    v1_disposition = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    exposure = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    resource_acceptance = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    replacement = dict(schema="s2-c-replacement-authority-v2", status="APPROVED", attempt=2,
+        previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",
+        previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",
+        previous_status="FAILED", supplement_candidate="7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa",
+        document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,
+        v1_disposition=identity(v1_disposition), exposure=identity(exposure),
+        resource_acceptance=identity(resource_acceptance))
+    draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=scope.EMPIRICAL_STUDY,
+                 replacement_authority=identity(replacement),
                  implementation="a"*40, source=runtime["code"], runtime=identity(runtime),
                  settings=settings.fingerprint, freeze=frozen.HISTORICAL_FREEZE,
                  historical_source=frozen.HISTORICAL_SOURCE, historical_runtime=frozen.HISTORICAL_RUNTIME,
@@ -98,14 +110,16 @@ def local(tmp_path, monkeypatch, mixed):
                  technical_contract="532aa2809c28ffec6ed746b8f97668eef20e3e47", custody_policy=identity(policy),
                  role_plan_commitments=[f[4] for f in pins], reporting_registry=t.TUNE_REGISTRY,
                  resource_policy=identity(resources))
-    decision = dict(schema="s2-c-lock-decision-v1", researcher="owner", status="APPROVED", draft=identity(draft),
-                    document=sha(b"fixture draft"), date="fixture", eng="eng", res="res")
+    decision = dict(schema="s2-c-lock-decision-v2", researcher="owner", status="APPROVED", draft=identity(draft),
+                    document=document, date="fixture", eng="eng", res="res")
     lock = dict(draft, researcher_approval=identity(decision))
     release = dict(schema="s2-c-custody-release-v1", status="APPROVED", stage=STAGE, study=scope.EMPIRICAL_STUDY,
                    prereg=identity(lock), policy=identity(policy), custodian="operator", researcher="owner",
                    res="res", eng="eng", reference="fixture", previous=H, destination=str(root), run="fixture")
     store = {"PREREG.md": b"fixture draft", "prereg.json": lock, "lock-decision.json": decision, "policy.json": policy,
-             "resources.json": resources, "shift-custody.json": release}
+             "resources.json": resources, "shift-custody.json": release, "replacement.json": replacement,
+             "v1-disposition.json": v1_disposition, "exposure-attestations.json": exposure,
+             "resource-acceptance.json": resource_acceptance}
     monkeypatch.setattr(t, "attested", store.__getitem__)
     monkeypatch.setattr(t, "historical_closure", lambda: (H, None, None))
     return SimpleNamespace(**locals())
