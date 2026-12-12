@@ -1,0 +1,21 @@
+# ENG — Final empirical deployment clearance
+2026-12-12. CONDITIONAL PASS deployment and SHIFT custody readiness; resource ceiling APPROVED. Official HOLD until separate researcher lock and custody release.
+Reviewed exact PLNR unlocked PREREG 15969f9b23cd8b2ec1dfda56308214a6eb57df20, handoffs/PLNR_FD001_PREREG_final_unlocked.md §11, which explicitly supersedes earlier pending placeholders. Accepted implementation 03d0a6ca8384e09d703399af00d4ade46a8ee337; ENG b9faddab9082072547c78d3aa451ca6f4ccbde72; RES bea6b1c31d19bff418e91497f365becd1d697c50; reconciliation 057cab6c176e7bf483e8ed9c138f268408e70206. Workspace /home/iot/fd001-empirical-03d0a6c-build.
+Accepted PLNR operator evidence: actual build exit0, serial PASS, qemu-img clean, all45 source members and host extractor verified, historical closure and both platform definitions PASS. No independent physical reinspection.
+Exact deployment pins:
+- source 8fb81e813224e885ed7f045437d4732df704bd4b5be48961f72c4498580ce7fc
+- runtime 51351cfe00739e899bbdb226f3766f6dc749bbbac48756fdc93fcb50de4e6d37
+- base e98d1c0f6a4bc556aefb79f112fec087657750a7cfd63f08f33046c1fa27dbd4
+- historical closure c3dee41905022e845a9f94367c4ea762c1f31e643ec5078a8fb50d5c5e8e8f11
+- SHIFT platform 4c9b87059b733a5fffbf65f6d3cca5853d39a91616354c9d96b977dc02e05004
+- TEST platform cf647f4fbcdeadd9e212f5baef03e02731b792e19ae5fb2aba44d0397664f029
+- SHIFT media policy 95ce2f152496e2d3d327f0bed69cfe6c714066bcfab99529a65fe83e6cbb602e
+- TEST media policy 3405744f0c34fc1a05b180fd5d04f6c6e54f3a9648dda7e7efa626a857bc1b2b
+- extractor 5000ac520224ad72cd56a4868224daebde84454587bf1011753ad64515c26ae2
+- expected source digest 963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8
+- Decision B fe67f8df6368f5b9759758096c8e078732fbaba9def68a322a0efaebf1ceaa5a
+- extraction certificate efd7b1fa74a5f2e7ee485fbc4169274c1638322ff7e0e8b9dfc08e1398a6179a
+- parser 64c9f083e8696c53f4706521115162a1184206fbd4b13a0db2a27596625cda9f
+Source path authenticated by PLNR from retained certificate; expected digest historical not fresh measurement. Canonical regular single-link metadata reported mode0664. Before lock authorized administrator remove all write bits (chmod a-w -- "$AUTHENTICATED_SOURCE_PATH", expected0444), verify canonical path, regular single-link and no write bits using metadata only; preserve owner/read access and evidence. No source hash/read before consumed custody.
+Resource approval: 4 vCPU,8192 MiB,4294967296 output bytes, one guest,1800 seconds maximum whole physical invocation per fold. Historical TUNE acceptance 7c75bb32bae59b1dbbc3f523f9df979885661e95 as reported in supplement: max247.393s, worker cgroup peak516169728 bytes, min output free4061921280 bytes. Generated Recovery02 physical91.770s, peak437727232 bytes. Host available RAM61103009792 and disk714132967424 bytes at PLNR check. SHIFT doubles TEST replay streams and uses actual trajectories; evidence supports provisional ceiling, not worst-case guarantee. ENG accepts sizing without new benchmark or custody-only capacity certificate. Mandatory live headroom, existing telemetry, full invocation timing, external successful exits, output capacity/integrity and fail-closed no-retry controls unchanged. Researcher must ratify exact resource policy.
+Before lock: source metadata correction, named accountable custodian and administrator, retention/access/conflict/overlap and no-analysis policy, exact final document and researcher lock decision. Root-owned decision records per accepted implementation; bind exact clearance and RES acceptance. Conditional SHIFT custody clearance only after these conditions and distinct exact researcher SHIFT custody release, prior historical closure and durable consume before source or membership access. Registry preparation then STOP for independent exact registry review and separate researcher execution authorization. TEST not released; only after accepted all-five empirical SHIFT and separate clearance. No further implementation, generated qualification, telemetry review or broad regression requested. No server access, protected source/membership access, experiments, fitting, retuning, official lock or merge. Earlier pending placeholders superseded only by §11 established identities and this clearance, not future authorizations. ENG STOP.
