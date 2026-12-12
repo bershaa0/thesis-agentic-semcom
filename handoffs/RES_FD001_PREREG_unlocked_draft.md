@@ -1,4 +1,4 @@
-# FD001 A1+B1 PREREGISTRATION — UNLOCKED SCIENTIFIC DRAFT
+# FD001 A1+B1 PREREGISTRATION — FINAL UNLOCKED SCIENTIFIC DRAFT
 
 **Repository:** `bershaa0/thesis-agentic-semcom`  
 **Status:** DRAFT / UNLOCKED — not a lock, release, or execution authorization  
@@ -27,10 +27,24 @@
 
 Settings-file bindings: approved S1 settings file SHA256 `c1b392d28520278965f39605d5de2a5a2202d4d327abc16e9b5f02954b799f62`; S2 settings file `configs/s2_prospective_settings.json` Git blob SHA `47fc07d164da0af5f4adfca3120e5955d6d8292b`; S1 settings file `configs/s1_prospective_settings.json` Git blob SHA `c1c8b3edc67bf0de134756de31bfcad83cffb0bd`. The S2 settings record is marked `empirical_active=false`; its values are approved frozen settings, not an execution authorization.
 
-The protected-stage implementation does not yet exist as an accepted identity. Bind only after separate implementation, testing and ENG/RES acceptance:
+The generated-qualified protected-stage baseline is established. Empirical admission/custody implementation and its exact deployment bindings remain pending; generated qualification does not authorize empirical admission.
 
-- Protected-stage source commit: **PENDING**
-- Protected-stage source manifest SHA256: **PENDING**
+| Established binding | Identity |
+|---|---|
+| Scientific protected-stage contract | `5171cf8ae47cfc00059dd7490015f92c415fb2ea` |
+| Accepted generated-qualified implementation | `bf92e4ce81cc2d36d95a1ed68289a3bb476a7ee3` |
+| Final R3 scientific acceptance | `2e583303625c07132521908af1b27dda3656afb6` |
+| Generated SHIFT RES acceptance | `ada923d4d31520bd98084a99b31028a623f0edd7` |
+| Recovery02 ENG acceptance | `862ddb0981d23a2e26f2261081b9fb17e8a8d62e` |
+| Recovery02 RES acceptance | `2600fdd9a5c95e51e52362e6e0b89b7c5aba83a1` |
+| PLNR generated reconciliation | `4c05d617de383cb4d5456edc3ef65518faf2d41f` |
+| Generated TEST registry | `4bcd43627246882b29b743c2ddb990d29b6917ccf77e806e216b0ae3c49df657` |
+| Generated TEST terminal chain | `532a3d350244f97598c3143a4d61d5c0e168f0e0d4b85b9b67ee3d095aa788cc` |
+
+Generated qualification is closed and accepted; no rerun. Generated rosters, mock PREREG, runtime and freeze identities must not substitute for empirical identities. Historical scientific freeze remains unchanged. The following bindings are genuinely future empirical dependencies:
+
+- Empirical admission/custody implementation commit (accepted delta from the generated-qualified baseline), source/allowlist acceptance and independent ENG/RES acceptance identities: **PENDING**
+- Empirical protected-stage source manifest SHA256, authenticated canonical mixed-source identity and exact custody authorization/roster commitment interface: **PENDING** (reuse accepted canonical source identity, do not invent a new dataset or split)
 - Runtime/dependency manifest SHA256: **PENDING**
 - Platform/host qualification identity: **PENDING**
 - Exact PREREG final commit and lock date: **PENDING**
@@ -93,6 +107,23 @@ Accepted SHIFT support/coverage:
 - (eta_{shift}=1/8); with 20 complete engines, (2/20=1/10leq1/8).
 - Original B1 matched support (n_{min}=5) distinct engines; class/bin breadth 5 where applicable.
 These are fixed-score finite-cohort support/influence conditions, not population precision or power guarantees.
+
+### 3.1 Binding scientific exposure policy — trusted custody, not scientific release
+
+The canonical train_FD001 is a mixed-role source. Protection is defined by fold × role × authorized operation, not by whether a byte has ever been read anywhere. The same persistent engine may be PRED/TUNE in one fold and SHIFT/TEST in another. Within-fold roles are disjoint; cross-fold roles overlap. Do not claim global engine independence or that all TEST engines have never been seen in any development role. Earlier lawful local development exposure does not authorize foreign reuse. Each fold's frozen predictor, comparator, estimator and decisions may depend only on its authorized local streams and precommitted outcome-free constants (normative §§ on J4, D-015, lines 345–346, 542–543 and 621). No global selection or outcome-derived cross-fold feedback.
+
+**Custody is a separate trusted operational role.** Subject to explicit researcher authorization and accepted empirical custody implementation, a deterministic custodian may read the entire authenticated mixed source solely to verify canonical source identity, parse and validate identifiers/trajectory integrity, match the immutable allocation, and extract the currently authorized fold-local role. Physical mixed-source parsing necessarily encounters foreign rows; this is not scientific access if confined to that purpose. No discretionary inspection, exploratory statistics, model inference, scientific scoring, class/endpoint/length summaries or foreign metadata release. Custodian must not participate in scientific selection using observed payloads. Prefer machine-only handling; human operator sees only allowed operational status. Trusted operator/root capability is a stated assumption, not cryptographic proof of non-exposure. Record source authentication, purpose, exact permissions, program identity, role commitment, audit and terminal disposition. Do not persist foreign rows or derived foreign metadata outside the canonical source; do not stage TEST role packages during SHIFT or in advance of TEST release. Fail closed on mismatch without disclosing offending foreign values. Exact private roster commitments use the accepted ordered roster domain, fold, role, confirmed A1b manifest, protected-plan identity and exactly 20 ordered engines; independently authenticated against confirmed allocation, not self-certified from an extraction. No raw membership lists or payload-dependent metadata in GitHub or shared scientific context.
+
+| Phase | Custodian / operational visibility | Scientific worker and reviewer visibility |
+|---|---|---|
+| Before SHIFT | Existing accepted development evidence, opaque commitments, outcome-free configuration and authorized implementation/technical checks only. No new mixed-source parse or protected extraction until separately authorized; lock alone does not grant access. | Accepted historical scientific reports and frozen bindings only; no new SHIFT/TEST trajectories, endpoints, labels, risks, row counts, class balance, metrics or outcome-bearing metadata. |
+| During SHIFT | After lock and distinct clearance, consume one-use scope before first protected access; authenticated deterministic extraction of only that fold's SHIFT20; transient mixed-source traversal under custody as above. Controller may see necessary operational success/failure and opaque commitments; no scientific feedback to other folds. | Each isolated fold receives only its own SHIFT role package and same-fold frozen artifacts; scorer may see local endpoints/labels only for authorized evaluation, not runtime decisions. Full and assigned inner streams, A1c and mandatory diagnostics remain sealed locally. No researcher/RES/ENG scientific outcome inspection until all scopes are terminally closed; no foreign PASS bits or counts. TEST not released. |
+| After terminal SHIFT | Verify exact ledger, sealed outputs and terminal status; release only authorized closed SHIFT evidence to independent ENG/RES reviewers and researcher. | All-five terminal A1c and J2/B1/reporting review, including required per-engine and fold measurements, may be observed for acceptance/reporting only. No foreign feedback into any fold's model, configuration, policy or TEST decision. Terminal aggregate may stop the study; it cannot change local decisions. FAIL/INCONCLUSIVE/structural failure stops before TEST. No TEST payload or metadata release on SHIFT PASS alone. |
+| During final TEST | Only after accepted SHIFT PASS and separate ENG/researcher TEST clearance, consume exact one-use TEST scope and extract only its fold-local TEST20 under same custody rules. | Isolated worker receives same-fold frozen artifacts and own TEST role only; full-fit stream, paired six-policy evaluation and mandatory reports; labels/endpoints confined to scorer, no scientific feedback between folds. Seal until terminal closure; then authorized independent reviewers and researcher may receive final required evidence for reporting. No further tuning, selection or rerun. |
+
+Scientific exposure includes indirect disclosure through logs, filenames, exceptions, counts, timing or resource summaries when they reveal foreign outcomes or cohort characteristics. Operational diagnostics necessary for safe execution remain restricted to controller/custody personnel, minimized and not passed to fold workers or used in scientific choices. Terminal authorized release may include required local row counts, denominators, scores and engine-level contributions only after the stage embargo ends. Public reporting is limited to approved scientific outputs; retain private role evidence under custody. No cross-fold engine lookup, joining local scientific data to foreign roles, or transferring learned information through a human reviewer. Historical development artifacts remain frozen and no post-SHIFT adaptation is allowed. Report finite fold-specific systems and persistent-engine contributions without treating overlapping training sets or repeated configurations as independent replications.
+
+Any unauthorized exposure, broken membership, invalid source, or compromised isolation is a structural stop; preserve evidence and close accessed scope, no retry. If trusted custody cannot be implemented and independently accepted with this separation, empirical readiness remains HOLD. This policy specifies the scientific boundary; it is not itself permission to read the source.
 
 ## 4. Frozen scientific settings
 
@@ -273,9 +304,9 @@ The accepted prospective registry binds 3,984 required keys per fold (3,318 SHIF
 
 ## 9. One-time access, custody, no-retry and approval sequence
 
-1. **R2 documentary contract:** RES scientific contract and this unlocked draft; ENG technical delta/allowlist/custody/verification contract; PLNR consolidates once.
-2. **R3 implementation:** no CDX source change until separate explicit researcher approval of exact allowlist and implementation base.
-3. **R3 verification:** generated-only acceptance, independent ENG technical and RES scientific review, proportionate operational qualification; no real protected payloads.
+1. **R2 documentary contract:** accepted scientific contract and this final unlocked draft; PLNR consolidates with empirical custody/technical readiness.
+2. **R3 implementation:** generated-qualified baseline accepted; any empirical admission/custody delta requires separate explicit researcher approval of exact allowlist and implementation base.
+3. **R3 verification:** generated SHIFT and Recovery02 TEST accepted; reuse unchanged evidence. Only affected empirical admission/custody interfaces require bounded verification and independent acceptance before lock; no protected payloads for verification.
 4. **R4 freeze/readiness:** exact protected-stage source/runtime/platform identity, accepted S2 artifacts, five fold/frozen-fold/registry/protected-plan hashes, full reporting applicability and technical clearance. Separate researcher decision to lock PREREG.
 5. **R5 SHIFT:** after lock, distinct ENG and researcher clearance; exact one-use fold-local SHIFT release. Consume authorization before reading; immutable inputs/outputs; no foreign feedback; terminal aggregate only after fold-local close. One run only.
 6. **R6 TEST:** only after accepted all-five A1c/J2/B1 SHIFT PASS and distinct ENG/researcher TEST clearance; TEST plan/key binding remains deferred until that release. One run only.
@@ -288,9 +319,10 @@ Technical clearance, researcher PREREG lock, SHIFT release, and TEST release are
 | Decision | Required identity | Status |
 |---|---|---|
 | R1/R2 documentary resumption | Approved roadmap `1adc7c5ec3defcd2d6e3c2ee241f9eee485e411a` | Approved, documentary only |
-| CDX implementation authorization | Exact researcher approval and bounded allowlist | PENDING |
-| ENG technical clearance | Future protected-stage implementation/review identity | PENDING |
-| RES scientific implementation review | Future implementation/review identity | PENDING |
+| Generated qualification | Reconciliation `4c05d617de383cb4d5456edc3ef65518faf2d41f` | ACCEPTED |
+| Empirical admission/custody implementation authorization | Exact researcher approval and bounded allowlist | PENDING |
+| ENG technical clearance | Empirical custody/admission and deployment acceptance identity | PENDING |
+| RES scientific implementation review | Generated acceptance established; affected empirical delta acceptance identity | PENDING |
 | Researcher PREREG lock | Exact locked PREREG commit, date and approval | PENDING — UNLOCKED |
 | SHIFT one-use release | Exact registry, authorization and release identity | PENDING |
 | SHIFT terminal acceptance | Actual run identity and independent ENG/RES verdicts | PENDING |
@@ -300,10 +332,10 @@ Technical clearance, researcher PREREG lock, SHIFT release, and TEST release are
 
 ## 10. Deviations and current status
 
-Any post-lock deviation must be documented with reason, affected frozen choice, exact version and separate researcher approval before any affected action. No post-outcome change is allowed.
+Any pre-access correction to a locked binding requires documented reason, affected identity, independent acceptance and separate researcher approval; no change to frozen scientific choices. After protected access, no scientific modification, retry or reopening is allowed.
 
 - PREREG state: **UNLOCKED**.
-- Protected-stage implementation identity: **PENDING**.
+- Generated-qualified implementation: `bf92e4ce81cc2d36d95a1ed68289a3bb476a7ee3` ACCEPTED; empirical admission/custody identity **PENDING**.
 - SHIFT and TEST payload access: **NOT AUTHORIZED**.
 - Execution: **HOLD**.
 - D-013: **DORMANT / UNAPPROVED**.
@@ -312,4 +344,4 @@ Any post-lock deviation must be documented with reason, affected frozen choice, 
 - Phase 3B: **NOT AUTHORIZED**.
 - Additional dataset integration: **NO-GO FOR NOW / DEFERRED**.
 
-**This is a complete scientific draft, not a locked preregistration or execution approval.**
+**Scientific drafting complete; CONDITIONAL lock readiness.** Pending empirical implementation/custody, deployment and acceptance bindings must be resolved before researcher lock. Stage-specific authorization and terminal result identities are necessarily future records, not fabricated pre-lock results. No scientific choice remains open; no new experiment or protected access is authorized.
