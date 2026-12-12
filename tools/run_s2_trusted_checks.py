@@ -23,7 +23,8 @@ def main():
                 raise PermissionError("generated-only run prohibits physical tools and signing keys")
         if event == "open" and isinstance(args[0], (str, bytes)):
             path = os.fsdecode(args[0])
-            if path.startswith(("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",\n                             "/etc/thesis-s2-protected-v2", "/etc/thesis-s2-protected/")):
+            if path.startswith(("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
+                             "/etc/thesis-s2-protected-v2", "/etc/thesis-s2-protected/")):
                 guard.attempts.append("protected deployment path")
                 raise PermissionError("generated-only run prohibits empirical custody paths")
         guard.audit(event, args)
