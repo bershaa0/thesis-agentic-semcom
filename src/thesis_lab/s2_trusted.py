@@ -18,7 +18,8 @@ from .s2_scope import (ALL_STAGES, AUTHORITY, GENERATED_PROTECTED, PROTECTED_STA
 from .s2_protected import PROTECTED_FILES, shift_disposition
 from .s2_workflow import TUNE_FILES
 
-EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected")
+V1_EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected")
+EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected-v2")
 CONTROL = Path("/home/iot/thesis-s2-c-control")
 ROOTS = {stage: Path(f"/home/iot/thesis-s2-c-{role}") for stage, (role, _) in ALL_STAGES.items()}
 INVENTORIES = {"S2-PRED": PRED_FILES, "S2-TUNE": TUNE_FILES,
@@ -160,8 +161,9 @@ def namespace(control, stage, mode, root=None):
         raise PermissionError("control, stage and role root do not match")
     spaces = (control, *roots.values(), *(p.with_name(p.name + "-media") for p in roots.values()))
     if not empirical:
-        reserved = (EMPIRICAL_CONTROL, *(EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+suffix)
-                    for suffix in ("-shift", "-test", "-shift-media", "-test-media")), CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
+        reserved = (V1_EMPIRICAL_CONTROL, EMPIRICAL_CONTROL,
+                    *(p.with_name(p.name+suffix) for p in (V1_EMPIRICAL_CONTROL, EMPIRICAL_CONTROL)
+                      for suffix in ("-shift", "-test", "-shift-media", "-test-media")), CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
                     CONTROL.with_name(CONTROL.name+"-media"),
                     *(Path("/home/iot")/name for name in ("thesis-s1-c", "thesis-s1-c-media",
                                                          "thesis-s1-c-empirical", "thesis-s1-c-empirical-media")))
@@ -1090,7 +1092,7 @@ def accepted_pred_closure(control, record, tune_registry):
 
 # Human decisions live outside the writable stage roots. Root attests the
 # provenance of the records. The operator cannot promote a candidate file.
-DECISIONS = Path("/etc/thesis-s2-protected")
+DECISIONS = Path("/etc/thesis-s2-protected-v2")
 TUNE_REGISTRY = "2526fbf721dd0f5037c51ad098b898935de319d4f819d7c61031c97a47e2dfe7"
 TUNE_CHAIN = "b6f910fd4784765f4da22d9de7ec9278a20b86c134f2c035233f99120b4e63ca"
 DECISION_B = "fe67f8df6368f5b9759758096c8e078732fbaba9def68a322a0efaebf1ceaa5a"
@@ -1116,6 +1118,43 @@ def named(*values):
         raise PermissionError("missing accountable decision")
 
 
+def replacement_authority(approval):
+    """V2-only root-attested admission; never read or mutate V1 stage roots.
+
+    Evidence references are root-attested commitments, not independent proof
+    of the assertions. Independent review must establish their factual basis.
+    """
+    record = exact_fields(attested("replacement.json"),
+        "schema status attempt previous_lock previous_registry previous_status "
+        "supplement_candidate document researcher eng res no_v3 no_adaptation "
+        "v1_disposition exposure resource_acceptance")
+    if (record["schema"] != "s2-c-replacement-authority-v2"
+            or record["status"] != "APPROVED" or type(record["attempt"]) is not int
+            or record["attempt"] != 2 or record["previous_status"] != "FAILED"
+            or record["previous_lock"] != "45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833"
+            or record["previous_registry"] != "0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23"
+            or record["supplement_candidate"] != "7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa"
+            or record["document"] != approval["document"]
+            or any(record[k] != approval[k] for k in ("researcher", "eng", "res"))
+            or record["no_v3"] is not True or record["no_adaptation"] is not True
+            or not all(_distinct_names(record[a], record[b]) for a, b in
+                       (("researcher", "eng"), ("researcher", "res"), ("eng", "res")))):
+        raise PermissionError("missing exact prospective V2 authority")
+    for field, filename in (
+        ("v1_disposition", "v1-disposition.json"),
+        ("exposure", "exposure-attestations.json"),
+        ("resource_acceptance", "resource-acceptance.json"),
+    ):
+        evidence = attested(filename)
+        if (require_hash(record[field]) != identity(evidence)
+                or evidence.get("status") != "ACCEPTED"
+                or evidence.get("eng") != record["eng"]
+                or evidence.get("res") != record["res"]
+                or evidence.get("researcher") != record["researcher"]):
+            raise PermissionError("missing accepted V2 prerequisite: "+field)
+    return identity(record)
+
+
 def official_lock(root):
     from .s2_scope import PRODUCTION, SETTINGS_HASH, S1_SETTINGS_HASH
     from .s2_protected import HISTORICAL_FOLDS, HISTORICAL_SOURCE, HISTORICAL_RUNTIME, HISTORICAL_FREEZE
@@ -1125,6 +1164,7 @@ def official_lock(root):
     named(approval["researcher"], approval["date"], approval["eng"], approval["res"])
     if sha(attested("PREREG.md")) != require_hash(approval["document"]):
         raise PermissionError("wrong official scientific document")
+    replacement = replacement_authority(approval)
     policy = attested("policy.json")
     resources = exact_fields(attested("resources.json"),
                              "vcpus memory output_bytes guests seconds sizing eng researcher base platforms")
@@ -1140,7 +1180,8 @@ def official_lock(root):
         raise PermissionError("unapproved capacity or incompatible controller ceiling")
     runtime = regular_file(root, "runtime.json")
     source = sha(regular_file(root, "source.sha256"))
-    draft = dict(schema="s2-c-empirical-prereg-v1", state="LOCKED", study=EMPIRICAL_STUDY,
+    draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=EMPIRICAL_STUDY,
+                 replacement_authority=replacement,
                  implementation=lock["implementation"], source=source, runtime=sha(runtime),
                  settings=identity((SETTINGS_HASH, S1_SETTINGS_HASH)), freeze=HISTORICAL_FREEZE,
                  historical_source=HISTORICAL_SOURCE, historical_runtime=HISTORICAL_RUNTIME,
@@ -1152,7 +1193,7 @@ def official_lock(root):
                  reporting_registry=TUNE_REGISTRY, resource_policy=identity(resources))
     if (lock != dict(draft, researcher_approval=identity(approval))
             or not re.fullmatch("[0-9a-f]{40}", lock["implementation"])
-            or approval["schema"] != "s2-c-lock-decision-v1" or approval["status"] != "APPROVED"
+            or approval["schema"] != "s2-c-lock-decision-v2" or approval["status"] != "APPROVED"
             or approval["draft"] != identity(draft) or not _distinct_names(approval["eng"], approval["res"])
             or parse(runtime)["code"] != source or parse(runtime)["settings"] != draft["settings"]):
         raise PermissionError("missing exact approved empirical lock")
