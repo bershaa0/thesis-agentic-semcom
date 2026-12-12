@@ -516,6 +516,9 @@ def test_v2_namespace_and_test_before_shift_rejection(local):
     (test_root/"platform.json").write_bytes(b"test platform")
     for i in range(5):
         (test_root/f"fold{i}").mkdir(mode=0o700)
+    # Supply a fabricated TEST release candidate; the gate must still stop
+    # because the all-five SHIFT closure/acceptance is absent.
+    x.store["test-custody.json"] = {"eng": "eng", "reference": "fixture"}
     with pytest.raises((FileNotFoundError, PermissionError, KeyError)):
         t.custody_permission(x.control, "S2-TEST")
     assert not (x.control/"test.custody").exists()
