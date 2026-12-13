@@ -57,3 +57,96 @@ Final RES supplement remains CONDITIONAL PASS / NOT LOCK-READY. It documents fol
 6. Only after independent ENG/RES acceptance and researcher adoption may a separate V2 lock decision be considered. Custody release, registry and SHIFT execution remain separate later gates. TEST remains inaccessible pending successful accepted all-five SHIFT.
 
 No protected payload inspection, outcome access, deployment, registry creation, execution, TEST preparation, V1 mutation or main merge.
+
+## Server recovery and latest workstream reconciliation — 2026-12-13
+
+### SentinelX reconnection and read-only host evidence
+
+The existing enrolled host reconnected successfully:
+- Host ID: `host_1681c0106c31b35e`
+- Hostname: `rancher-server`
+- SentinelX agent: `0.23.60`
+- Kernel: `6.11.0-26-generic`
+- SentinelX state and capability calls both returned `ok=true`.
+- Host uptime at first state response: 53.41 seconds.
+
+ENG's exact prepared read-only script was retrieved from commit `00633931e2cbff3648bdd4acc4f952ac0e972518`, blob `722a8a6f7fcf43fcde7d56b712f423780709af66`, and executed on the enrolled host using the previously qualified iot execution pattern. No protected files were opened, no guest was launched, and no data was changed.
+
+Observed:
+- MemTotal: 64,978,284 kB.
+- MemAvailable: 59,634,616 kB on the prepared-script snapshot.
+- MemFree: 58,238,796 kB.
+- Swap: 0.
+- Root filesystem: 982,240,026,624 bytes total; 689,351,233,536 bytes available; 27% used.
+- System cgroup memory.current: 4,919,054,336 bytes; memory.peak: 4,922,961,920 bytes; memory.max unlimited; cpu.max unlimited; OOM and OOM-kill counters zero.
+- System libvirt inventory via `virsh -c qemu:///system`: only `minikube`, shut off. No active guest.
+- No QEMU process, FD001 worker, or FD001 controller process observed.
+- No `s2-trusted.service` cgroup metrics available.
+- No matching FD001/S2 runner or watchdog service file found; the bounded candidate scan returned only unrelated `udisks2.service`.
+- No external runner config or benign cancellation record was supplied to the script. Neither was found in the inspected candidate service locations.
+- The V2 output filesystem mountpoint and external runner config path were not identified, so the exact output volume was not asserted. A prior metadata-only `df` check showed `/home/iot` shares the root filesystem; `/home/iot/thesis-s2-c-protected-v2` did not exist at inspection time.
+- The unprivileged iot context cannot use passwordless sudo (`sudo: a password is required`). This did not prevent the read-only inventory above, but it limits access to root-only deployment/configuration evidence.
+
+Connectivity issue: none. Do not repeat connectivity attempts while SentinelX remains online. The host was freshly booted; the FD001 execution guest/workload is not provisioned/running in the observed state.
+
+### ENG latest resource handoff
+
+Branch head: `00633931e2cbff3648bdd4acc4f952ac0e972518`.
+Handoff: `handoffs/ENG_FD001_V2_minimum_resource_closure.md`.
+
+ENG measured the available isolated nonprotected runner and found it materially undersized: overlay total 33,770,192,896 bytes (below 32 GiB output allocation), 4 GiB cgroup memory limit, and 6.24 GB host-visible RAM. No maximum-envelope fixture was run; no phase storage trace or worker/controller workload high-water is claimed. This is a valid runner limitation, not a failed scientific test.
+
+The handoff adds the exact read-only host reconnection script described above. The live snapshot now establishes host RAM and root filesystem headroom, but does not establish FD001 output-volume capacity, effective guest allocation, worker/controller limits, QEMU high-water, or host reserve under the target workload. The independent 2,400-second watchdog remains unverified; the named external scheduler owner remains open.
+
+ENG disposition: **HOLD**. Q32 reused, not repeated.
+
+### CDX latest generated supplement binding
+
+Branch head: `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+Handoff: `handoffs/CDX_FD001_V2_final_supplement_binding.md`.
+
+CDX added mandatory exact final supplement Git commit and blob bindings while preserving the historical candidate identity and the separate PREREG SHA-256 document digest. Selected synthetic tests: 15 collected, 15 passed, zero skipped/failed; compileall and diff checks exit 0. No full focused suite or factual attestation was performed.
+
+CDX disposition: generated documentary binding checks PASS; **HOLD pending independent ENG and RES review of this exact delta**.
+
+### RES latest identity reconciliation
+
+Branch head: `899ef03f8c035f7dce0c2df544b591d2a194ef6a`.
+Addendum: `handoffs/RES_FD001_V2_supplement_identity_reconciliation_addendum.md`.
+
+RES independently confirms:
+- historical candidate: `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`;
+- final supplement commit: `a0ec954e41c73cb8e7deab2608fe41eb74881284`;
+- final supplement blob: `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`;
+- PREREG `document` remains a separate SHA-256 digest of exact PREREG.md bytes.
+
+RES has not yet reviewed or approved the CDX correction. Factual custody/exposure HOLD is unchanged. Existing requests remain DRAFTED / NOT DELIVERED / NOT RETURNED; no signed factual responses have been received.
+
+### Consolidated current gate state
+
+| Gate | Current evidence | Disposition |
+|---|---|---|
+| SentinelX connectivity | Successful state/capabilities and script execution | ONLINE |
+| Host-level RAM/root filesystem | Live read-only snapshot | Observed; not workload qualification |
+| Effective FD001 guest resources | No active FD001 guest; only stopped minikube domain | NOT VERIFIED |
+| FD001 output filesystem | Exact mountpoint unavailable | NOT VERIFIED |
+| Worker/controller/QEMU high-water | No FD001 workload/process/cgroup present | NOT VERIFIED |
+| External per-fold 2,400s watchdog | No config hash or benign cancellation record | NOT VERIFIED |
+| ENG resource adequacy | Maximum-envelope fixture and live workload evidence absent | HOLD |
+| CDX supplement identity binding | 15/15 selected synthetic tests; compileall/diff pass | Generated PASS; independent review pending |
+| RES review of CDX delta | Not yet performed | PENDING |
+| RES custody/exposure | No verified roster/corroborating records or signed returns | HOLD |
+| Researcher adoption / V2 lock | Not performed | PENDING / NOT AUTHORIZED |
+| Custody release / registry / SHIFT | Not performed | NOT AUTHORIZED |
+| TEST | Remains gated on accepted all-five SHIFT and separate clearance | GATED |
+
+### Next actions
+
+1. ENG: identify the exact approved V2 output filesystem mountpoint and any external runner configuration/cancellation record path from the deployment administrator; then rerun only the read-only script with those exact paths supplied. No password bypass or privilege escalation.
+2. ENG: obtain a representative nonprotected runner with adequate output disk and host memory for a generated maximum-envelope fixture; bind phase storage and worker/controller/QEMU memory high-water to source and fixture hashes. Do not repeat Q32.
+3. External scheduler administrator: provide actual runner config/hash and per-fold 2,400-second, concurrency=1, retry=0, no-shared-3,600-second-parent evidence plus benign cancellation record. Name the accountable individual.
+4. CDX: submit the exact new binding commit to ENG and RES for independent review; do not merge or deploy.
+5. RES: review the actual CDX commit/diff/tests against its committed checklist; continue factual custody/exposure HOLD until private individual evidence is received.
+6. PLNR: reconcile new branch heads and produce one consolidated decision package. No repeated SentinelX connectivity attempts are needed while the current host remains online.
+
+No Q32 repetition, protected data access, extraction, deployment, registry, SHIFT, TEST, V1 mutation or main merge occurred.
