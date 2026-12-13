@@ -274,3 +274,14 @@ New review findings:
 - Root-attested SHA references enforce binding shape, not independent proof of human identity, signatures or factual truth. Actual records and individual attestations remain required.
 
 **Final RES disposition remains HOLD.** Same-cohort V2 is conditional in principle but not cleared. The final supplement remains unlocked and unchanged. V1 STOP, scientific embargo and all later adoption/lock/custody/registry/SHIFT/TEST gates remain unchanged.
+
+
+## 15. Final supplement identity reconciliation addendum — 2026-12-13
+
+Published bounded RES addendum: `handoffs/RES_FD001_V2_supplement_identity_reconciliation_addendum.md`, commit `baa01f500cad8379cffce8fd73cb85f440712547`.
+
+Independent finding: the historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` are distinct identities. Preserve the historical `supplement_candidate` field unchanged; add mandatory exact `supplement_commit` and `supplement_blob` fields to replacement authority and matching researcher lock/adoption binding. Keep `document` separately defined as the SHA-256 digest of the exact PREREG.md bytes. Do not conflate Git blob identity with PREREG content digest.
+
+The addendum contains the normative field meaning and exact independent RES checklist for CDX's forthcoming generated correction, including positive synthetic and fail-closed negative tests. No correction has been reviewed or approved; RES must inspect the actual future commit, diff and tests first.
+
+Factual custody/exposure HOLD is unchanged. Existing six forms and send pack are reused; no duplicate forms created. No verified private delivery route or new private evidence was available. Request states remain DRAFTED / NOT DELIVERED / NOT RETURNED. No supplement adoption, lock, custody release, registry, protected access, SHIFT, TEST, V1 change or main merge.
