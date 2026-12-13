@@ -12,7 +12,7 @@ Scope: authorized preparation only. Repository dispatch/commit is distinguished 
 | CDX generated integration | cdx/fd001-v2-generated-integration | 8bf9aad3c809e48733ccdfd74b78d3e9782a2194 | Restricted generated verification: 61 passed, 50 skipped, compileall and diff-check pass; full focused suite not run |
 | RES registration finalization | res/fd001-v2-registration-finalization | a132c36a1b25a35b904b23c39c70a5c6b70bed00 | Final unlocked supplement candidate preserved |
 | RES attestation reconciliation | res/fd001-v2-attestation-reconciliation | bf6f03c59197a42c0573244d546a0f5389f6541a | Send pack and evidence register updated; no request evidenced delivered |
-| PLNR roadmap | plnr/fd001-v2-roadmap-reconciliation | ca62678d9bbbe800b78eda6631d7abcb6b5d31cb | This update is next PLNR commit |
+| PLNR roadmap | plnr/fd001-v2-roadmap-reconciliation | 78aaf433a3a131855b8faf6f1b95c6319d5f6376 | Prior ownership update; this dispatch record supersedes it |
 
 ## Completed by PLNR in this continuation
 
@@ -87,3 +87,26 @@ No protected access, extraction, registry creation, deployment, execution, V1 mu
 ## Next PLNR action
 
 Continue retrieving branch heads and reconcile newly committed evidence without asking researcher for hashes. If no verified private contact route becomes available, the single external communication action is for researcher to send the existing RES administrator prompt through the already-approved private admin channel.
+
+## 2026-12-13 — Direct role prompts dispatched
+
+PLNR posted three separate actionable prompts as comments on private coordination Issue #10. These are repository-side assignment dispatches, not proof that a human has read or accepted the assignment.
+
+| Role | Issue comment ID | Scope dispatched |
+|---|---:|---|
+| ENG | 7670990601 | Storage/temp-copy high-water; worker/controller/QEMU/host memory; effective allocations; external per-fold 2,400-second watchdog; remaining integrated checks |
+| CDX | 7670991075 | Authority-binding review; V1/V2 namespace and audit guards; stale/modified/replayed approvals; one-use and TEST-before-SHIFT; resource-bound interfaces; smallest safe additional generated checks |
+| RES | 7670991525 | Administrator and role-lead factual roster requests via already-approved private channels; iot/privileged mapping; custodian appointment; reviewer/recipient coverage; quarantine and TEST non-release records; individual requests only after verified identity and route |
+
+All three prompts explicitly prohibit protected payload/outcome inspection, V1 mutation, deployment, registry creation, SHIFT/TEST execution, TEST preparation and main merge. They instruct each role to reuse unchanged evidence, commit its result on its existing branch, and not ask the researcher for a SHA.
+
+**Dispatch status:** comments successfully created on Issue #10. Human acknowledgement, receipt and task completion remain unverified until branch updates or responses appear.
+
+## Current action queue
+
+1. ENG: return measured resource envelope and external watchdog proof; keep HOLD for any unmeasured bound.
+2. CDX: return exact remaining generated verification and cross-role review; do not repeat the 61-pass set absent invalidation.
+3. RES: establish verified natural-person roster and deliver individual forms only through confirmed private routes; no claim of delivery without evidence.
+4. PLNR: monitor the existing branches, retrieve new heads directly, reconcile actual evidence and prepare the next combined researcher decision only after technical and factual prerequisites are satisfied.
+
+The only known researcher-dependent external action remains sending the existing administrator prompt through the researcher's approved private administrator channel if no verified administrator route is otherwise established. Routine ENG/CDX/RES work does not require another researcher approval.
