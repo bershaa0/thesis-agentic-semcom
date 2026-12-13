@@ -155,3 +155,25 @@ No Q32 repetition, protected data access, extraction, deployment, registry, SHIF
 ### Additional read-only script safety note
 
 The existing coordination record identifies a non-emergency hardening issue in ENG's prepared reconnect script: optional external-runner-config and cancellation-record paths are read without canonical-path/symlink rejection. For this host recovery, PLNR executed the script with both optional path variables unset; no arbitrary config or cancellation path was supplied or read. The bounded systemd/cron filename scan stayed within the listed system directories. Before supplying any future optional path, ENG must add fail-closed realpath/path-boundary checks against protected custody roots and focused tests, then publish the revised script identity. No repeated host connectivity attempt is needed.
+
+
+## Post-recovery continuation dispatch — 2026-12-13
+
+Researcher standing authorization for routine preparation was applied. No duplicate approval was requested.
+
+Fresh Issue #10 assignments:
+- ENG: comment 7676284834 — correct optional-path canonicalization/symlink guard; identify V2 output mount and effective allocation from existing deployment records; complete generated-only max-envelope storage and simultaneous worker/controller/QEMU/host memory measurement only on a sufficiently capable nonprotected runner; obtain external watchdog config/hash and benign cancellation evidence; independently review exact CDX commit.
+- CDX: comment 7676285214 — preserve existing 15/15 selected generated tests, compileall and diff-check; address only bounded independent review findings; no unfiltered full suite or unsupported claims.
+- RES: comment 7676285602 — independently review exact CDX commit and continue private factual collection only via verified routes; preserve DRAFTED / NOT DELIVERED / NOT RETURNED unless actual delivery and signed returns are evidenced.
+
+Current observed branch heads at dispatch:
+- ENG integrated: `3befba3fc72e301143efcd0346bcc7fbfb19b39a`
+- ENG resource: `00633931e2cbff3648bdd4acc4f952ac0e972518`
+- CDX: `c8560ed6db06e3dc48cd68feabce23469cf8d025`
+- RES registration: `a132c36a1b25a35b904b23c39c70a5c6b70bed00`
+- RES attestation: `899ef03f8c035f7dce0c2df544b591d2a194ef6a`
+- PLNR: `ca6f79b7d6651acbab1c89fca7d9b39285055aaf`
+
+These comments are task dispatches, not evidence that agents have executed them. No new ENG/CDX/RES result has yet been observed after dispatch. Host remains SentinelX ONLINE; no further connection attempt needed. The live read-only host observations and limits are recorded above.
+
+No protected access, Q32 rerun, deployment, registry, SHIFT, TEST, V1 modification, adoption, lock or main merge. Existing HOLD gates remain until evidence is returned and independently reconciled.
