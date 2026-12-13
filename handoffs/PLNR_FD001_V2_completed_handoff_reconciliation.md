@@ -1,0 +1,30 @@
+## PLNR update — 2026-12-13: completed ENG/CDX/RES handoffs reconciled
+
+This update supersedes the earlier assignment-pending status. Preparation remains active; all protected and execution gates remain closed.
+
+### Exact evidence reviewed
+
+- **CDX:** `8bf9aad3c809e48733ccdfd74b78d3e9782a2194`. Restricted generated verification: 111 collected, 61 passed, 50 skipped, 0 failures; compileall and git diff --check passed. A temporary collection filter was used because the unfiltered tests can construct protected fixtures, write journals, extract rows, fit models or generate scientific outputs. Full focused suite was not run. Synthetic authority evidence now has purpose, attempt=2 and document-digest bindings; V1/V2 namespace, simulated open-audit, one-use marker, TEST-before-SHIFT and resource-boundary cases were exercised. Mocked decision-store/provider; no actual root provenance, signatures, factual attestations, durable SQLite crash recovery, live mount/kernel enforcement, guest allocation or watchdog proof. Immutable approvals can be reread; one-use execution is a separate control. ENG and RES must review new evidence bindings.
+- **ENG:** `3739d0f6680db98beda8a1566c3d7254315c139e`. Resource disposition CONDITIONAL/HOLD. Source-level effective tuple is 4 vCPU, 12,288 MiB, 32 GiB, one guest, internal max 1,800 s; nonprotected ceilings remain 8,192 MiB/4 GiB. Q32 observed generated output 4,916,844,824 bytes, guest free 28,584,865,792 bytes, worker cgroup peak 8,026,198,016 bytes, guest MemTotal 8,327,053,312 bytes, zero OOM, QEMU sampled RSS 8,584,511,488 bytes. Its conditional envelope 19,137,697,920 bytes is below the 25.6 GiB reserve threshold but assumes an exact generated stimulus and is not a universal bound. Concurrent reconstruction dictionaries could total 38,275,395,840 bytes at that envelope before other memory. Controller high-water, host QEMU cgroup charge, phase high-water, current host headroom and live external watchdog remain unverified. Host was offline at ENG assessment. External 2,400 s per-fold watchdog NOT VERIFIED; no runner workflow evidence.
+- **RES:** `522b82cacffec405e0935e9fb6d62d95de97a6b3`. Final supplement binding review says all five original fold rows match V1 draft exactly. No signed factual custody/exposure attestations found. Human roster incomplete: researcher designation Amir only; `iot` is an account, not a human; natural-person operator/root administrator, named custodian, ENG/RES reviewers and every direct/onward metadata recipient are unidentified. Six individual request forms are prepared but NOT DELIVERED. RES disposition HOLD; same-cohort V2 is conditional in principle, not cleared. Adoption not ready to sign; supplement remains unlocked.
+
+### Owners and smallest next actions
+
+1. **Researcher Amir — required factual input:** identify the full natural-person identity/contact route for the appointed custodian; the humans behind `iot` and every privileged/root session; ENG and RES reviewers who received V1 material; and all direct/onward recipients, dashboard/log viewers, exports and copies. Provide verified delivery routes/access periods where known. Return unknowns explicitly.
+2. **Administrator/operator + custodian — after roster identification:** provide non-outcome access/session logs, dashboard/log viewer and export/copy records, ACL history, quarantine inventory/hash/retention/access history and evidence that TEST was not staged/released. Do not open scientific payloads or outcomes.
+3. **RES — after roster and records:** deliver one request to each identified person; collect signed, dated factual statements; reconcile contradictions and missing logs; retain HOLD if any recipient or exposure window remains unresolved.
+4. **ENG — storage:** smallest nonprotected measurement is a retained development/generated maximum-envelope fixture with phase-by-phase disk high-water for package/ISO, output, extraction, reconstruction, staging/seal and cleanup; show <=25.6 GiB peak. No Q32 rerun.
+5. **ENG — memory:** on the same development-only envelope measure worker cgroup, QEMU host RSS/cgroup, controller RSS/cgroup and simultaneous host high-water while both reconstruction dictionaries and input/extraction temporaries coexist; record OOM and host reserve. Do not use protected data.
+6. **ENG/runner owner — watchdog:** provide actual external runner config and hash showing sequential concurrency=1, timeout=2400 seconds independently per fold, retry=0 and no shared 3600-second parent deadline; supply a benign cancellation/timeout record.
+7. **ENG + RES — CDX authority bindings:** review purpose-specific evidence fields and document/attempt bindings; identify any remaining semantic/schema mismatch. Synthetic PASS does not authenticate real attestations.
+8. **PLNR:** retrieve branch heads automatically, review all diffs and consolidate. No request for researcher-supplied SHAs.
+
+### Researcher form and requested input
+
+Existing form: `handoffs/attestations/requests/RES_V2_request_Amir_researcher.md`. It is NOT delivered or signed. It requests direct access/dissemination; scientific outcome exposure; indirect operational metadata; outcome/metadata-guided adaptation; quarantine and TEST facts; acknowledgements of Fold0 access/cross-fold/custody limitations; evidence basis, exceptions, full identity, access period, signature and date.
+
+### Gate separation
+
+Accepted/reused: historical V1 terminal STOP; PRED/TUNE; scientific freeze; original A1+B1; five-fold membership and commitments; Q32 generated qualification. CDX restricted generated checks only partially pass. V2 resource acceptance HOLD; full suite NOT RUN; external watchdog NOT VERIFIED; actual factual attestations NOT RECEIVED; RES concurrence HOLD; researcher adoption NOT SIGNED; V2 lock NOT AUTHORIZED; custody release/registry/SHIFT NOT AUTHORIZED. TEST only after accepted all-five SHIFT and separate clearance.
+
+No V1 change, protected access, deployment, registry, SHIFT, TEST, main merge or adoption/lock performed.
