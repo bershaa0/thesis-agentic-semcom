@@ -32,7 +32,7 @@ shared 39690240; buff/cache 2139283456; available 61042716672
 Swap total=0 used=0 free=0
 ```
 
-Conversions: MemTotal=66,539,810,816 bytes (61.97 GiB); MemAvailable=61,043,740,672 bytes (56.85 GiB); MemFree=59,608,? bytes (the exact raw kB value above is authoritative).
+Conversions: MemTotal=66,539,810,816 bytes (61.97 GiB); MemAvailable=61,043,740,672 bytes (56.85 GiB); MemFree=59,608,788,992 bytes.
 
 ### Memory pressure and OOM
 
