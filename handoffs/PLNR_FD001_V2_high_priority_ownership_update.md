@@ -125,3 +125,63 @@ Latest branch heads retrieved after the confirmation:
 The RES update records all recipient classes as DRAFTED but NOT DELIVERED / NOT RETURNED. It explicitly requires the researcher to use verified existing private routes for administrator, ENG lead and RES lead messages; individual recipient requests await identity and route corroboration. Do not infer human receipt from prompt dispatch.
 
 Next PLNR action: continue monitoring all three branches concurrently; retrieve and assess each new head as it appears; reconcile evidence across roles; update the decision package without waiting for one workstream to finish before checking another. Researcher action is needed only for verified private-channel delivery or personal factual attestation/signature.
+
+
+## 2026-12-13 — Three final handoffs reconciled; targeted follow-ups dispatched
+
+### Exact current branch heads
+
+| Role | Branch | Current head | Result |
+|---|---|---|---|
+| ENG | eng/fd001-v2-resource-adequacy | b07f3da064f114f8b09da0388d09088e7c3a1ced | Final technical report; overall HOLD |
+| CDX | cdx/fd001-v2-generated-integration | 1743894820d296299bb3e22d584c06327cde622a | 9 selected generated metadata tests PASS; overall HOLD pending independent review and exact supplement binding |
+| RES | res/fd001-v2-attestation-reconciliation | 6629a24e8417244e8221b1df17b9343eb6cde71b | Final factual/scientific reconciliation; HOLD |
+
+### ENG result
+
+- Reused Q32; no repeat.
+- Q32 one-fold generated observations: 4,916,844,824 scientific artifact bytes; 32 GiB logical output; 28,584,865,792 bytes free after execution; modeled conditional envelope 19,137,697,920 bytes, below the 25.6 GiB reserve threshold.
+- This is one generated fold and a conditional envelope, not a universal maximum.
+- Worker cgroup peak 8,026,198,016 bytes; guest MemTotal 8,327,053,312 bytes; QEMU sampled RSS 8,584,511,488 bytes; zero worker OOM events. Controller and QEMU host cgroup simultaneous high-water were not retained.
+- Source-level exact V2 4 vCPU / 12,288 MiB / 32 GiB / one guest and internal 1,800-second cap: PASS at source/test level only.
+- Live effective domain allocation: HOLD.
+- External independent per-fold 2,400-second watchdog: HOLD; no actual scheduler configuration or benign cancellation evidence.
+- Enrolled host was offline; no physical host command was run.
+
+### CDX result
+
+- Baseline retained: 61 passed, 50 skipped, zero failures; compileall and diff-check PASS. Full focused suite NOT RUN.
+- New targeted delta: 9 selected cases passed, 0 skipped/failed in 4.37 seconds; compileall and diff-check PASS.
+- Tests cover review commitments, subject binding, symlink/alias audit callbacks, exact V2 resource descriptor, single-guest policy and TEST-before-SHIFT pre-lock rejection.
+- 50 skips remain intentionally excluded due protected fixture/journal/extraction/fitting/scientific side effects.
+- Synthetic/in-memory evidence does not prove root provenance, signatures, factual attestations, kernel isolation, durable crash recovery or live resource enforcement.
+- Material unresolved issue: source hardcodes historical supplement_candidate=7d7f5427f9aa8bedc0e2adbedb8b426be1694fa, but final supplement identity is commit a0ec954e41c73cb8e7deab2608fe41eb74881284, blob ad99f34b6bb0c145cfa9e1453b571ee91339c08d. Current replacement authority lacks explicit final supplement commit/blob fields. Must correct and test before V2 lock.
+
+### RES result
+
+- Final supplement commit/blob verified; all five original fold commitment rows and scientific freeze remain unchanged.
+- Human roster is not verified: Amir remains an unverified researcher/custodian/operator/recipient lead; ENG/RES remain role labels, not named individuals.
+- No admin/custodian audit records, signed responses, authenticated reviewer roster, access periods, complete recipient list, quarantine inventory/hash/ACL/read-copy history, or verified private delivery routes.
+- Requests remain DRAFTED only; zero delivered/returned; zero signed responses.
+- Same-cohort V2 is conditional in principle but NOT currently cleared. This is factual/governance HOLD, not a scientific outcome FAIL.
+- No inference of universal non-exposure; no protected payload/outcome inspected.
+
+### Targeted follow-up prompts dispatched to Issue #10
+
+| Role | Issue comment ID | Exact purpose |
+|---|---:|---|
+| ENG | 7671548633 | One bounded generated maximum-envelope disk/memory measurement if an available nonprotected runner exists; prepare exact host-reconnect read-only evidence collection; do not retry offline host |
+| CDX | 7671549025 | Preserve historical candidate identity while adding explicit final supplement commit/blob binding; add negative/positive generated tests; request independent ENG/RES review |
+| RES | 7671549579 | Specify normative exact supplement identity binding and prepare targeted review checklist; retain factual HOLD and do not duplicate forms |
+
+These comments are successfully created on Issue #10. They are repository-side dispatches; human acknowledgement/completion is not assumed.
+
+### Next decisions and restrictions
+
+- Current overall V2: HOLD.
+- Next technical closure: CDX corrects exact final supplement identity; ENG obtains only available generated envelope evidence and awaits host/runner records for physical gates.
+- Next scientific/governance closure: RES reviews the corrected CDX delta and continues factual collection only via verified private routes.
+- Researcher adoption, V2 lock, custody release, registry approval and SHIFT execution remain distinct gates and unauthorized.
+- TEST remains gated on accepted all-five SHIFT and separate clearance.
+- V1 terminal STOP and frozen science remain unchanged.
+- No protected access, extraction, registry creation, deployment, execution, V1 mutation or main merge occurred.
