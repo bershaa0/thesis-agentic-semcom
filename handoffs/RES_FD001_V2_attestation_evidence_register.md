@@ -224,3 +224,39 @@ The copy-paste messages and per-recipient delivery prerequisites are maintained 
 ## 12. Current RES disposition
 
 The researcher leads have been recorded, but they do not close any factual gap. No request is yet evidenced as delivered. RES remains HOLD pending administrator/custodian corroboration, named reviewer/recipient roster, individual signed statements and supporting non-outcome records. V1 STOP, scientific embargo and all separate V2 adoption/lock/custody-release/registry/SHIFT/TEST gates remain unchanged.
+
+
+## 13. PLNR dispatch preparation update — 2026-12-13
+
+Researcher leads: custodian = Amir; human operator/root administrator behind iot = Amir; ENG reviewers = role label ENG; RES reviewers = role label RES; other known recipients = Amir; no access periods or contact routes supplied. These leads are UNVERIFIED. The researcher has not confirmed whether the same natural person held researcher, custodian, operator and recipient roles. “Other recipients: Amir” is not evidence that Amir was the only recipient.
+
+The existing send pack handoffs/RES_FD001_V2_attestation_send_pack.md was reviewed and is ready for use. It contains copy-paste messages in this order: (1) administrator, (2) ENG lead, (3) RES lead, (4) researcher self-attestation, (5) individually addressed requests after recipient verification. The six existing individual request forms remain the controlling factual questionnaire templates.
+
+### Per-recipient request tracker
+
+| Recipient class | Drafted | Delivered | Returned | Current blocker / who supplies it |
+|---|---|---|---|---|
+| Administrator (host/account audit owner) | YES — send-pack message | NOT EVIDENCED | NO | Amir/project owner must use existing approved private contact route; no route supplied here |
+| ENG lead | YES — send-pack message | NOT EVIDENCED | NO | Existing ENG private channel/lead route must be used; ENG lead supplies named reviewers and human recipients |
+| RES lead | YES — send-pack message | NOT EVIDENCED | NO | Existing RES private channel/lead route must be used; RES lead supplies named reviewers and human recipients |
+| Amir — researcher | YES — existing individual form | NOT EVIDENCED | NO | Self-completion possible now through approved private return channel; full identity, access period, evidence basis and signature/date still required |
+| Amir — proposed custodian | YES — custodian form | NOT EVIDENCED | NO | Administrator/project owner must verify appointment, identity, authority, custody period and private route; Amir must confirm whether this is same person as researcher |
+| Amir — proposed operator/root admin | YES — operator form | NOT EVIDENCED | NO | Administrator must corroborate iot/sudo/root session mapping and all other privileged humans/access periods; separate request per human |
+| Each ENG reviewer | YES — ENG reviewer form | NOT EVIDENCED | NO | ENG lead supplies each full natural-person identity, evidence received, period and verified private route |
+| Each RES reviewer | YES — RES reviewer form | NOT EVIDENCED | NO | RES lead supplies each full natural-person identity, evidence received, period and verified private route |
+| Every other direct/onward recipient | YES — duplicate additional-recipient form per person | NOT EVIDENCED | NO | Administrator/custodian plus ENG/RES provide complete access, viewer, copy/export, backup, message and onward-recipient records |
+
+“Drafted” means the form/message exists in the private repository. No delivery or return is claimed. No contact details are guessed. Personal identities, access/session mappings and signed responses must remain in the approved private channel, not a public issue.
+
+### Exact private messages
+
+The exact administrator, ENG lead, RES lead, researcher self-completion and addressed individual request messages are in the send pack. Administrator, ENG and RES lead messages are sendable now only if Amir already has the corresponding approved private contact route. The researcher form is available for self-completion now. Individual custodian/operator/reviewer/additional-recipient attestation requests remain blocked until the natural person and verified private delivery route are established.
+
+### Immediate owner actions
+
+1. Amir: send the administrator, ENG and RES lead messages using existing approved private channels; complete the researcher form and return it privately. Confirm whether custodian/operator roles are the same person as researcher, or explicitly identify differences/unknowns. Supply no guessed access periods.
+2. Administrator: map all login, sudo/root-equivalent, delegated and service-administration sessions to humans and access periods; verify custodian appointment; enumerate V1 operational metadata viewers and recipients from existing records; preserve logs and identify gaps.
+3. ENG/RES leads: identify each natural-person reviewer and recipient, exact material received, receipt/access period, human involvement in AI-assisted workflows and verified private contact route; explicitly state if no human reviewer performed a task.
+4. RES: issue one individual request per verified person; record delivery evidence and returned signed/date-stamped statements separately; retain HOLD for missing or contradictory coverage.
+
+No request is marked DELIVERED or RETURNED by this update. RES remains HOLD; V1 STOP and scientific embargo remain unchanged. V2 adoption, lock, protected access, custody release, registry, SHIFT and TEST remain unauthorized.
