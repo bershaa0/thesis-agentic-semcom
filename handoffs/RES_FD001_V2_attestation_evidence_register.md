@@ -184,3 +184,43 @@ Do not mark any request as issued/received until the actual recipient and delive
 - No researcher adoption or V2 lock performed.
 
 **RES STOP pending the named-person/access evidence package.**
+
+
+## 9. Researcher-provided roster leads — recorded 2026-12-13 (UNVERIFIED)
+
+Source: direct researcher message to PLNR. These are leads only; they are not independent attestations, identity proof, complete recipient enumeration, or corroborating administrative evidence.
+
+| Role / population | Researcher lead | Current evidence state | Required corroboration / missing detail |
+|---|---|---|---|
+| Researcher | Amir | Lead received; existing individual form prepared | Full natural-person identity, verified private delivery route, access period, signed/date-stamped statement |
+| Named custodian | Amir | Lead received; appointment not evidenced | Custodian appointment/authority, full identity, custody period, verified route, access/delegate records; administrator/project owner supplies appointment and ACL evidence |
+| Human operator/root administrator behind Unix account iot | Amir | Lead received; human-to-account mapping not corroborated | Every human with login/sudo/root-equivalent or delegated access, access periods/timezone, session-to-human mapping, administrator audit records; administrator supplies mapping and records |
+| ENG reviewers | ENG (role label) | No natural-person identity | Names of each human who reviewed/received V1 evidence, what each received, receipt/access period, verified route; ENG lead supplies |
+| RES reviewers | RES (role label) | No natural-person identity | Names of each human who reviewed/received V1 evidence, what each received, receipt/access period, verified route; RES lead supplies |
+| Other direct/onward recipients, viewers and copy recipients | Amir named; completeness unknown | Not established that Amir was sole recipient | Enumerated viewers of logs/dashboards/repository, message recipients, downloads/exports/backups/copies and onward recipients, with periods; administrator/custodian plus ENG/RES supply corroboration |
+| Access periods/contact routes | None supplied | UNKNOWN | Exact start/end/timezone per person and verified private delivery route |
+
+The lead Amir in the custodian and operator fields does not establish that the same natural person held each role, nor does it establish that there were no other operators or recipients. ENG and RES are functional labels, not deliverable identities. No contact route is invented. No request is marked DELIVERED or RETURNED.
+
+## 10. Request status tracker — current state
+
+Statuses are tracked per individual, not per role. Current statuses as of this update:
+
+| Individual / request class | Drafted | Delivered | Returned | Blocked / next owner |
+|---|---|---|---|---|
+| Amir — researcher | YES; existing form RES_V2_request_Amir_researcher.md | NO | NO | BLOCKED: Amir to provide full identity, private contact/delivery route and access period; then self-complete/sign |
+| Amir — proposed custodian | YES; RES_V2_request_named_custodian.md | NO | NO | BLOCKED: administrator/project owner to confirm appointment, identity and contact route; Amir to confirm whether same person as researcher |
+| Amir — proposed iot operator/root admin | YES; RES_V2_request_iot_operator_root_admin.md | NO | NO | BLOCKED: administrator to corroborate human-to-account mapping, all privileged users and access periods; each human needs separate request |
+| ENG reviewer(s) | YES; RES_V2_request_ENG_reviewer.md | NO | NO | BLOCKED: ENG lead to name each human reviewer/recipient and provide verified route and receipt period |
+| RES reviewer(s) | YES; RES_V2_request_RES_reviewer.md | NO | NO | BLOCKED: RES lead to name each human reviewer/recipient and provide verified route and receipt period |
+| Additional recipients | YES; RES_V2_request_each_additional_recipient.md | NO | NO | BLOCKED: administrator/custodian/ENG/RES to establish complete direct and onward recipient list and routes |
+
+Drafted means the private repository contains a request template. It does not mean the request was sent. Returned requires an actual signed/date-stamped response and receipt record. Do not mark any person DELIVERED or RETURNED without evidence.
+
+## 11. Ready-to-send coordination messages
+
+The copy-paste messages and per-recipient delivery prerequisites are maintained in handoffs/RES_FD001_V2_attestation_send_pack.md. This file contains no invented contact details. Send via the project's approved private channel only; do not post identities or access logs in public issues or public repositories.
+
+## 12. Current RES disposition
+
+The researcher leads have been recorded, but they do not close any factual gap. No request is yet evidenced as delivered. RES remains HOLD pending administrator/custodian corroboration, named reviewer/recipient roster, individual signed statements and supporting non-outcome records. V1 STOP, scientific embargo and all separate V2 adoption/lock/custody-release/registry/SHIFT/TEST gates remain unchanged.
