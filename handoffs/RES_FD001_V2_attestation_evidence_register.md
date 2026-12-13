@@ -1,0 +1,186 @@
+# RES — FD001 V2 custody/exposure evidence register and binding reconciliation
+
+**Review date:** 2026-12-13  
+**Branch:** `res/fd001-v2-attestation-reconciliation`  
+**Starting commit:** `a132c36a1b25a35b904b23c39c70a5c6b70bed00`  
+**Final unlocked supplement:** commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, Git blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`  
+**ENG integrated handoff:** `3befba3fc72e301143efcd0346bcc7fbfb19b39a`  
+**PLNR V2 authority candidate:** `1b8a134f15fca6d809aafeec3d7104abf633cbc9`  
+**Scientific freeze:** `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`
+
+## 1. Independent RES disposition
+
+<**HOLD — factual custody/exposure clearance not established**>
+
+The prospective same-cohort V2 replacement remains **scientifically conditionally admissible in principle, but not factually cleared**. Repository records do not identify the human operator/root administrator, appointed custodian, ENG/RES reviewer natural persons, or complete list of recipients who could access V1 Fold0 partial artifacts and operational metadata. No individual signed non-exposure attestation or corroborating access/custody/quarantine log was supplied in the reviewed repository records.
+
+The available evidence establishes that Fold0 computation occurred and was quarantined, folds1–4 were not attempted, and the V1 job failed during persistence. It does **not** establish who accessed which artifacts, who received indirect metadata, whether any person inferred or used scientific information, whether copies/exports exist, or whether the quarantine remains intact. “No comparative outcome inspection documented” is not personal non-exposure evidence. No inference of non-exposure is made.
+
+This is not a scientific FAIL based on observed outcomes; no outcomes were inspected. It is a governance/evidence HOLD. If the eventual factual record shows comparative outcome exposure or outcome-guided adaptation, the same-cohort replacement must be reassessed and may be inadmissible. A new V2 registry does not restore independence or erase Fold0 access.
+
+## 2. Scope and source register
+
+Only repository documents, Git commit metadata and coordination records were reviewed. No server, protected payload, protected result, V1 quarantine contents, raw data, access-control system or scientific output was opened. No extraction, registry, execution, TEST preparation, V1 change or main merge occurred.
+
+| Source | Exact identity / location | What it establishes | Limit |
+|---|---|---|---|
+| Final unlocked supplement | `a0ec954e41c73cb8e7deab2608fe41eb74881284`; blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`; `handoffs/RES_FD001_prospective_V2_registration_supplement.md` | V2 proposed policy, exact scientific/fold bindings, candidate labels, outstanding attestations and separate gates | Not adoption, lock, custody release or execution authority |
+| V1 unlocked scientific draft | `15969f9b23cd8b2ec1dfda56308214a6eb57df20`; blob `823f859c78033116716637a8b2f4fd55089b2558` | Canonical original five-fold commitment table and frozen scientific bindings | No new evidence of human access |
+| ENG integrated handoff | `3befba3fc72e301143efcd0346bcc7fbfb19b39a`; `handoffs/ENG_FD001_V2_integrated_verification.md` on ENG branch; blob `6f0e2dabe04c1240c749b26a08f6e01687f7c3a4` | Fixture/audit-guard changes; focused tests and compileall NOT RUN; resource HOLD; external watchdog NOT VERIFIED | Does not identify natural persons or provide custody access logs |
+| PLNR authority handoff | `263c95906f433dc5251e1382ef4e5acfb992d1fb`; `handoffs/PLNR_FD001_V2_authority_preparation.md`; blob `ee0b6942477001a994b2d03117bf94c8cb2ea815` | V2 authority is a non-deployed candidate; attestation records are commitments, not proof; tests/callsite audit pending | No actual attestations; no deployment |
+| PLNR roadmap reconciliation | `handoffs/PLNR_FD001_V2_roadmap_reconciliation.md`; blob `c877356bb60b8c889f204c3dfad45282e4cb6a48` | Cross-role branch assignments and reported state; RES attestation gate remains outstanding | Coordination summary, not primary access records |
+| Coordination issue | GitHub issue [#10](https://github.com/bershaa0/thesis-agentic-semcom/issues/10), created 2026-12-13 | Assigns this RES task and identifies role-level workstreams | No comments, no person roster or attestations |
+| RES assignment | `handoffs/RES_FD001_V2_attestation_reconciliation_assignment.md`; blob `cf8ef51648383323ac02a22cc0dbf6c1083dd603` | Exact requested scope and required attestation fields | Assignment is not evidence that requests were received |
+| ENG resource assignment | `eng/fd001-v2-resource-adequacy`, `handoffs/ENG_FD001_V2_resource_adequacy_assignment.md`; blob `addf1c2beb3295561f62cbd3a5e972c98dc760ae` | Resource evidence required | Resource branch is only one commit ahead with assignment added; no result handoff found |
+
+The current ENG integrated branch is identical to the supplied integrated handoff commit `3befba3fc72e301143efcd0346bcc7fbfb19b39a`. The ENG resource branch is one commit ahead of that base, adding only its assignment; no completed resource assessment was found. The PLNR authority-preparation branch is identical to `263c95906f433dc5251e1382ef4e5acfb992d1fb`.
+
+## 3. Natural-person identity and factual evidence register
+
+**No signed factual custody/exposure attestation was found.** Repository commit metadata for the reviewed ENG and PLNR candidate commits identifies GitHub login `bershaa0` with natural-name and email fields null. That account is not accepted as proof of the human operator, ENG reviewer, RES reviewer or custodian. The Unix account `iot` is an account identifier, not a human identity.
+
+| Required role/person set | What is actually identified | Evidence/source | Status on 2026-12-13 | Missing / contradictory items |
+|---|---|---|---|---|
+| Researcher | “Amir” is named as researcher in the PLNR authority handoff and this task | PLNR handoff `263c959...`; task assignment | **PENDING** | Full natural-person identity, verified delivery route, access period, own factual statement and signature/date |
+| Operator/root administrator | Unix account `iot`; no human mapping | V1 job context and RES assignment | **PENDING** | Every human who operated, sudoed, administered, supported or held root-equivalent access; account/session mapping; access period; audit records |
+| Named custodian | No natural person named | Supplement and PLNR handoff require one; no appointment record found | **PENDING** | Appointment, authority, custody period, source/quarantine locations, delegates and access logs |
+| ENG reviewer(s) | ENG role and handoff exist; no natural-person reviewer named | ENG handoff `3befba3...`; Git commit author metadata | **PENDING** | Each reviewer's identity, actual receipt/access period, evidence basis and signed statement |
+| RES reviewer(s) | RES role and supplement exist; no natural-person reviewer named | RES supplement `a0ec954...`; Git commit author metadata | **PENDING** | Each reviewer's identity, actual receipt/access period, evidence basis and signed statement |
+| Every V1 artifact/metadata recipient | No complete recipient, export, copy or onward-disclosure list | ENG and PLNR handoffs; no access/export audit supplied | **PENDING — critical** | Enumerated humans, recipient chains, access windows, copies/exports/backups, dashboard/log viewers and indirect recipients |
+| Quarantine integrity/access | V1 evidence described as quarantined | ENG failure reconciliation `59d6421342344ef573d5802181c13c236e251ab9`; RES disposition `7f9e71045fd7ef85daf4028d98804616c59e9a4c` | **PENDING** | Current inventory/hash, location, ACL history, read/copy audit, retention and proof of no salvage/use |
+| TEST non-release | V1 report says folds1–4 not attempted and TEST not released | ENG failure reconciliation and supplement | **Documentary statement only** | Custody/registry/access records confirming no TEST staging, release or access |
+| Comparative outcome non-exposure | “No comparative outcome inspection documented” | V1 failure/RES documentary dispositions | **NOT ESTABLISHED** | Individual statements from all people with relevant access plus corroborating audit records |
+| Indirect metadata exposure | Failure metadata is present in published handoffs | ENG V1 failure reconciliation, supplement and PLNR reconciliation | **PARTIAL FACTS; recipients unknown** | Who saw/shared it, when, downstream inferences, and any influence on scientific or operational choices |
+| Outcome-guided adaptation | No adaptation is reported in the reviewed handoffs | Supplement asserts no adaptation as a required attestation; no personal statements found | **NOT ESTABLISHED** | Each accountable person's factual answer and change/decision history |
+
+### 3.1 Known V1 operational metadata — disclosure is real, audience is unresolved
+
+The documentary record states: job `job_15989b627486`; Fold0 was consumed/quarantined; folds1–4 were not attempted; execution exited 1 after approximately 894.15 seconds; the 4 GiB output filesystem had 16 MiB remaining; diagnostic evidence occupied 3.11 GiB; exact ENOSPC confirmation is unavailable because of generic exception suppression.
+
+These are operational facts, not comparative scientific results. They were reproduced in repository handoffs. The repository records reviewed do not identify every human who viewed those handoffs, the underlying dashboards/logs, or onward recipients. Nor do they establish whether timing/failure-position/resource metadata was used to infer scientific information or influence a candidate/operational choice. The existence of a report is not evidence that only its author saw it.
+
+### 3.2 Required per-person requests
+
+Separate role-specific factual request documents have been committed under `handoffs/attestations/requests/`. Each contains the same six mandatory factual topics, evidence-basis fields, signature/date fields and an explicit NOT RECEIVED status.
+
+| Request artifact | Intended recipient | Delivery status |
+|---|---|---|
+| `RES_V2_request_Amir_researcher.md` | Amir, researcher | Prepared; not delivered to a verified contact |
+| `RES_V2_request_iot_operator_root_admin.md` | Each human operator/root admin mapped to `iot` and privileged sessions | Prepared; human recipient(s) unidentified; not delivered |
+| `RES_V2_request_named_custodian.md` | Appointed natural-person custodian and each relevant delegate | Prepared; custodian unidentified; not delivered |
+| `RES_V2_request_ENG_reviewer.md` | Each ENG reviewer who received/reviewed V1 evidence | Prepared; reviewer(s) unidentified; not delivered |
+| `RES_V2_request_RES_reviewer.md` | Each RES reviewer who received/reviewed V1 evidence | Prepared; reviewer(s) unidentified; not delivered |
+| `RES_V2_request_each_additional_recipient.md` | One separately duplicated request for every additional human recipient/onward recipient | Prepared as template; recipient roster unavailable; not delivered |
+
+These are request drafts committed to the project repository, **not proof that a request reached a person**. No statement has been received. Do not treat repository account names or role labels as natural-person identities.
+
+## 4. Exact supplement-binding reconciliation
+
+### 4.1 Scientific and historical bindings
+
+| Binding | Identity | Reconciliation |
+|---|---|---|
+| Normative specification | `09f81a6b2ad320ec99b3a8c07246a579554eb4c7` | Accepted; unchanged |
+| V1 official PREREG lock | `45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833` | Historical lock; unchanged |
+| V1 registry | `0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23` | Historical; consumed Fold0 claim preserved |
+| Historical scientific freeze | `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72` | Accepted; exact |
+| Scientific protected-stage contract | `5171cf8ae47cfc00059dd7490015f92c415fb2ea` | Accepted; exact |
+| PRED scientific acceptance | `1ca3cef0cde71324c27bc09cce56c6e3a86af877` | Accepted; reused |
+| TUNE scientific acceptance | `f81d9f46a6a6478f031d655731e8d16aafac9296` | Accepted; reused |
+| TUNE result | `6aa9b5234b96f96288ed41d89c977c4d7649ffb6d086eae4321cdd8bb3a028d5` | Accepted; unchanged |
+| TUNE registry / chain | `2526fbf721dd0f5037c51ad098b898935de319d4f819d7c61031c97a47e2dfe7` / `b6f910fd4784765f4da22d9de7ec9278a20b86c134f2c035233f99120b4e63ca` | Accepted; unchanged |
+| R3 scientific acceptance | `2e583303625c07132521908af1b27dda3656afb6` | Accepted; reused |
+| Generated qualification reconciliation | `4c05d617de383cb4d5456edc3ef65518faf2d41f` | Accepted generated evidence only |
+| Generated-qualified implementation | `bf92e4ce81cc2d36d95a1ed68289a3bb476a7ee3` | Generated qualification only |
+| Q32 final generated physical qualification | `115e3f457c9ec5f92ac71a738c9c1febb62e6054` | Accepted generated qualification only; not empirical resource adequacy |
+
+The supplement's five fold rows (manifest, frozen-fold, TUNE seal, reporting registry and opaque protected-plan commitments) were compared with the V1 unlocked scientific draft at `15969f9b23cd8b2ec1dfda56308214a6eb57df20`. **All five complete rows match exactly.** No membership or commitment change detected.
+
+| Fold | Manifest SHA256 | Frozen-fold SHA256 | TUNE seal SHA256 | Reporting registry SHA256 | Protected-plan SHA256 |
+|---:|---|---|---|---|---|
+| 0 | `3503d56d2572c08b003e527731a594d6758bdf58f0f1fd5a942c15f23848bf81` | `ed5a69e6c2cc041ad2b3a97e7c7e72c9d8b2b783bf708d28b187f56668f16939` | `9637cfca30e5ed57ea7474511b952282ee0476981cdeaa19c7f49de8389b6026` | `a86e6fc67ebf6f092b7dbe90705b4c148a3ca0222b17a2fa243e014f5ff77c0f` | `32baace8b819c3101b6f00e6f8b1a8832f5b09f1d356de2f71ccd2c4b3d7a793` |
+| 1 | `84bf4f2ac676a40741c6fcd6b5a5493d8dd2d7fe327347c19326b305cb86b1b5` | `c16ba2cdb05bd6377dad193cf5e17c028105f935256e921db52d77e2ab41a309` | `4c06b26fb76920a9ed47b42de666a4c6960bdc404db478e2f6c5ab4a7066f573` | `c86a38845d3c2d9099a08ac317d2a6b37b467e69f2f05ddba54c4060e1f950fe` | `42c482f9d4224cd59963d59d7d336b3a1b0674c514aa80b0323e07546b8e2501` |
+| 2 | `3db29587a549e37c723e1be4e98971b0ae3e5c04353fafe635faea8e5614aea7` | `68cb76953403e3c2eb08201958dd2b31e6476e938048f7a4e203f3f88c270f24` | `75eef2016263f8e6b3e047ff0f523348a6d6e1736a298042e3baecbc7bdc3bde` | `61c7856b752af4d30c3027c546177faa8d4663d9d5728d84c380c439ffb9eab4` | `46dc4b95fffbf8f83568142259748f01c4ae8be9c7abc2e3492f5c3351a67822` |
+| 3 | `3c390075cce78f1ac02c842dae08b039ca0ec97ce048b7498601429ae729ce4d` | `bc426b3d360426e32cea8a45cc8c750fd5629269db9d9f5bcef480f42d4cc533` | `af51b227b7f33dbdd9035891e8eb0213f1e57e172c52905465ca060704de2f49` | `62c6ab9c0a05ee9872021e98945a61deb5d1a47a76af6b86a2a06404accfa0cf` | `12b64b0aff41367a641a321af2d64b0b412c1714e04707adab6291cce048ec9b` |
+| 4 | `7e1587c13680b9073e8051ed2ad05bd443bfb2a0d38fbec0062a18f79f449f6f` | `c4aba78031c4924c1f432f423c64f15baa913d522304b2f0004c1d7fbfabd0cb` | `fe84ca3472bb7e5bc721e18306774be1aab89fa6d948e6022fddfb5621a0869a` | `9abc2623826b26192f420e9801886a248ce4131f654a5896da60e128c132441b` | `a6553ab77527701bd762acecc91c34317f69277c2c1946fd417b0343ecbd8a2b` |
+
+### 4.2 V1 failure and STOP disclosure
+
+| Binding | Identity | Status |
+|---|---|---|
+| ENG V1 failure reconciliation | `59d6421342344ef573d5802181c13c236e251ab9` | Historical failure record; preserved |
+| RES V1 failure disposition | `7f9e71045fd7ef85daf4028d98804616c59e9a4c` | Historical documentary disposition; preserved |
+| V1 job | `job_15989b627486` | Failed during output persistence |
+| V1 status | Fold0 consumed/quarantined; folds1–4 not attempted; no terminal scientific acceptance; TEST not released | Permanent V1 STOP; unchanged |
+
+The supplement permanently discloses these facts. It does not characterize V1 as a scientific PASS or claim exact ENOSPC confirmation.
+
+### 4.3 Candidate versus accepted operational identities
+
+| Identity | Classification | Reconciliation |
+|---|---|---|
+| `d36a5c35781622d1421b987cf993783ea4b1c75e` recovery implementation | **CANDIDATE** | Not accepted deployment |
+| `b0862abb74f3276a0633d2a9385bfc3443647ca3` ENG implementation | **CANDIDATE** | ENG integrated verification not complete |
+| `1b8a134f15fca6d809aafeec3d7104abf633cbc9` V2 authority implementation | **CANDIDATE / NOT DEPLOYED** | PLNR handoff explicitly says candidate not deployable; tests/callsite audit pending |
+| `e4abdf79c2a9a3ec49a424053e059992bb5b8d94` ENG resource clearance | **CONDITIONAL / HOLD** | Not final resource acceptance |
+| `f2d21fbc82ce1df8e701789208dbb5c1a7dcfad9` prior RES scientific clearance | **CONDITIONAL DOCUMENTARY CLEARANCE** | Does not resolve actual factual attestations in this review |
+| `3befba3fc72e301143efcd0346bcc7fbfb19b39a` ENG integrated handoff | **HOLD RECORD** | Focused pytest/compileall NOT RUN; external 2400-second watchdog NOT VERIFIED |
+| `115e3f457c9ec5f92ac71a738c9c1febb62e6054` Q32 | **ACCEPTED GENERATED QUALIFICATION** | Does not establish empirical worst-case storage/memory/runtime or custody |
+
+The ENG integrated branch head matches `3befba3...`. Its handoff says the focused pytest suite and compileall were NOT RUN, resource adequacy remains HOLD, and external per-fold watchdog enforcement is NOT VERIFIED. The PLNR V2 authority source separates V1/V2 namespaces and adds a replacement-authority digest gate, but explicitly treats records as root-attested commitments rather than proof of their factual assertions; the code candidate is not deployed and required tests/callsite audit remain pending.
+
+### 4.4 Approval and execution gate reconciliation
+
+| Gate | Required distinct act | Current state |
+|---|---|---|
+| Factual custody/exposure attestations | Individual authenticated statements plus corroborating records | **PENDING — none received** |
+| ENG technical/implementation acceptance | Final source, deployment, namespace and guard verification | **PENDING / HOLD** |
+| ENG resource acceptance | Evidence-backed storage, worker/controller/host memory, effective allocation and watchdog adequacy | **PENDING / HOLD** |
+| RES scientific concurrence | Review actual factual evidence and unchanged science | **HOLD — this review** |
+| Researcher adoption | Amir's explicit adoption of exact final supplement identity | **PENDING / NOT SIGNED** |
+| V2 PREREG lock | Separate researcher lock decision after ENG and RES acceptance | **PENDING / NOT LOCKED** |
+| Custody release | Exact V2 lock plus named custodian and one-use role-specific release | **PENDING / NOT AUTHORIZED** |
+| Registry clearance | Exact registry/target/protocol/descriptor/scope plus independent ENG/RES clearance | **PENDING / NOT AUTHORIZED** |
+| SHIFT execution | Separate researcher execution grant after all preceding gates | **PENDING / NOT AUTHORIZED** |
+| TEST clearance/execution | Only after accepted all-five SHIFT PASS, then separate ENG/researcher approval and TEST custody/registry | **PENDING / NOT AUTHORIZED** |
+
+The supplement correctly keeps these decisions separate. No stage authorization is inferred from preparation or from the V2 candidate code.
+
+## 5. Researcher adoption statement — identity checked, NOT READY TO SIGN
+
+The unsigned adoption template is in supplement §8. The exact final supplement identities are:
+
+- Commit: `a0ec954e41c73cb8e7deab2608fe41eb74881284`
+- Git blob: `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`
+
+The template's two placeholders should ultimately resolve to those exact values in a **separate signed adoption record**. Do not edit the supplement to insert its own final commit/blob identities: doing so would change the document identity and recreate the placeholder problem.
+
+**Not ready for signature.** The factual exposure roster/attestations, corroborating quarantine/access evidence, final ENG implementation/deployment acceptance and final ENG resource acceptance are unresolved. RES concurrence is therefore withheld. Amir's prior authorization was preparation-only and does not constitute adoption. No one may sign or lock on Amir's behalf.
+
+## 6. Per-person request issuance status
+
+Six separate request artifacts were committed. They each ask for identity, role, access period, evidence basis, all six factual topics, exceptions, signature and date. **They are prepared repository requests, not delivered requests.** Delivery is blocked by missing verified natural-person identities/contact routes for every role other than the project designation “Amir”; even Amir's full identity/contact route is not established by the repository.
+
+Do not mark any request as issued/received until the actual recipient and delivery are evidenced. After the roster is established, create one individually addressed request per human recipient; duplicate the additional-recipient template for every direct and onward recipient.
+
+## 7. Smallest remaining closure action
+
+1. **Researcher/PLNR action:** provide the named custodian and the complete human operator/root-admin, ENG/RES reviewer, dashboard/log viewer and recipient roster; map the `iot` account and every privileged session to natural persons and access periods. Identify a verified delivery route for each.
+2. **Custodian/operator action:** provide existing non-outcome access, runner, dashboard, repository, copy/export, quarantine inventory/hash, ACL/history and retention records covering V1 Fold0 and its operational metadata. Do not open scientific payloads or outcomes. Identify every direct and onward recipient.
+3. **Individual responses:** issue each separate request to each identified person; obtain signed/date-stamped statements and reconcile contradictions against records. Missing logs or incomplete recipient coverage remain explicit gaps.
+4. **ENG evidence review:** authenticate log provenance/completeness, V1 quarantine integrity, V1 no-TEST-release evidence, final V2 implementation/deployment and resource acceptance. Current ENG state is HOLD.
+5. **RES final adjudication:** only after items 1–4, decide whether any material outcome exposure/adaptation occurred and whether same-cohort V2 remains admissible. Then, and only then, consider separate researcher adoption and later lock.
+
+**Smallest immediate blocker:** an authenticated identity-and-access roster from the responsible administrator/custodian, including the human mapping for `iot` and all V1 metadata recipients. Without it, requests cannot be individually delivered and non-exposure cannot be established.
+
+## 8. Final restrictions and disposition
+
+- Final V2 supplement remains **UNLOCKED and unchanged**.
+- Current RES disposition: **HOLD — factual custody/exposure evidence incomplete**.
+- Same-cohort V2: **CONDITIONAL in principle; not cleared on current evidence**.
+- V1: permanently failed/STOP, unchanged and quarantined.
+- No protected access or payload/result inspection.
+- No registry creation, extraction, execution, TEST preparation, V1 modification, scientific adaptation or main merge.
+- No researcher adoption or V2 lock performed.
+
+**RES STOP pending the named-person/access evidence package.**
