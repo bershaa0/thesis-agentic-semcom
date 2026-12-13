@@ -11,13 +11,24 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+GUARDED_ROOTS = ("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
+                 "/etc/thesis-s2-protected")
+
+
+def protected_open(path, extra=()):
+    raw = os.fsdecode(path)
+    prefixes = GUARDED_ROOTS + extra
+    # Short-circuit direct paths. Resolve the original spelling so symlink/..
+    # cannot be collapsed before resolving the symlink.
+    return (("/" + os.path.abspath(raw).lstrip("/")).startswith(prefixes)
+            or os.path.realpath(raw).startswith(prefixes))
+
+
 def guard_open(event, args, attempts):
-    if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
-        path = "/" + os.path.abspath(os.fsdecode(args[0])).lstrip("/")
-        if path.startswith(("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
-                            "/etc/thesis-s2-protected")):
-            attempts.append("protected deployment path")
-            raise PermissionError("generated-only run prohibits empirical custody paths")
+    if (event == "open" and isinstance(args[0], (str, bytes, os.PathLike))
+            and protected_open(args[0])):
+        attempts.append("protected deployment path")
+        raise PermissionError("generated-only run prohibits empirical custody paths")
 
 
 def main():

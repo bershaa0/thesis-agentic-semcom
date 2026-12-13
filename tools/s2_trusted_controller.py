@@ -26,7 +26,7 @@ from thesis_lab.s2_scope import (ALL_STAGES, EMPIRICAL_PROTECTED, GENERATED_PROT
 from thesis_lab.s2_trusted import (
     EMPIRICAL_CONTROL, SCOPE_SECONDS, custody_receipt, SMOKE, check_measurements, check_physical, smoke_marker, recovery_parent, verify_smoke,
     SECOND, SIDECAR, coverage, check_worker, positive, remaining, CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
-    namespace, protected_authority, protected_prerequisite,
+    namespace, protected_authority, protected_prerequisite, v2_allocation,
 )
 from thesis_lab.s2_workflow import verify_tune_outputs
 
@@ -53,6 +53,8 @@ def _prepare_spec(control, root, fold, stage, mode):
                       "mode": "synthetic-audit" if spec["mode"] in {"synthetic-audit", GENERATED_PROTECTED} else "empirical-pilot"},
                      output_cap=32*1024**3 if stage in PROTECTED_STAGES else 4*1024**3,
                      memory_cap=12288 if stage in PROTECTED_STAGES else 8192)
+    if mode == EMPIRICAL_PROTECTED:
+        v2_allocation(spec)
     return spec
 
 
@@ -92,6 +94,8 @@ def _descriptor_metadata(root, record, request, runtime):
             or any(type(record[key]) is not int or not 1 <= record[key] <= cap
                    for key, cap in (("vcpus", 4), ("memory", 12288 if request.stage in PROTECTED_STAGES else 8192), ("output_bytes", 32*1024**3 if request.stage in PROTECTED_STAGES else 4*1024**3)))):
         raise PermissionError("invalid or foreign exact stage media descriptor")
+    if request.mode == EMPIRICAL_PROTECTED:
+        v2_allocation(record)
     return folder, paths
 
 

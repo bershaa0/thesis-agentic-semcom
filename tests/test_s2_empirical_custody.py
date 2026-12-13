@@ -24,8 +24,7 @@ MODE = scope.EMPIRICAL_PROTECTED
 
 def custody_guard(event, args, calls):
     if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
-        path = "/" + os.path.abspath(os.fsdecode(args[0])).lstrip("/")
-        if path.startswith(("/home/iot/", "/etc/thesis-s2-protected")):
+        if checks.protected_open(args[0], ("/home/iot/",)):
             calls["protected_opens"] += 1
             raise AssertionError("real path")
 
@@ -58,6 +57,11 @@ def guard():
 def mixed():
     return b"".join((f"{e} {c} " + " ".join([str(e/10)]*24) + "\n").encode()
                     for e in range(1, 101) for c in (1, 2))
+
+
+def synthetic_reviews(subject):
+    return {role: dict(name=role, status="PASS", subject=identity((role, subject)),
+                       reference=identity(("SYNTHETIC ONLY", role, subject))) for role in ("eng", "res")}
 
 
 @pytest.fixture
@@ -116,6 +120,12 @@ def local(tmp_path, monkeypatch, mixed):
         document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,
         v1_disposition=identity(v1_disposition), exposure=identity(exposure),
         resource_acceptance=identity(resource_acceptance))
+    resource_acceptance["resource_policy"] = identity(resources)
+    previous = tuple(replacement[k] for k in ("previous_lock", "previous_registry", "previous_status",
+                                              "supplement_candidate"))
+    for item in (v1_disposition, exposure, resource_acceptance):
+        item["reviews"] = synthetic_reviews((previous, item))
+        replacement[item["purpose"]] = identity(item)
     draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=scope.EMPIRICAL_STUDY,
                  replacement_authority=identity(replacement),
                  implementation="a"*40, source=runtime["code"], runtime=identity(runtime),
@@ -356,12 +366,12 @@ def test_physical_adapter_and_terminal_gate(prepared, monkeypatch):
     events, chain = t.closed_events(x.control/"shift.sqlite")
     assert len(events) == 27
     hashes = [sha((x.root/f"fold{i}/sealed/protected-result.json").read_bytes()) for i in range(5)]
-    acceptance = dict(schema="s2-c-empirical-shift-acceptance-v1", registry=x.registry.fingerprint,
-                      prereg=identity(x.lock), freeze=x.lock["freeze"], chain=chain, results=hashes,
-                      **{k: dict(name=k.upper(), status="PASS", chain=chain, results=hashes) for k in ("eng", "res")})
+    acceptance = dict(schema="s2-c-empirical-shift-acceptance-v2", registry=x.registry.fingerprint,
+                      prereg=identity(x.lock), freeze=x.lock["freeze"], chain=chain, results=hashes)
+    acceptance["reviews"] = synthetic_reviews(acceptance)
     x.store["shift-acceptance.json"] = acceptance
     assert t.accepted_empirical_shift(x.control, x.lock) == identity(acceptance)
-    for change in (dict(chain=H), dict(results=hashes[::-1]), dict(freeze=H), dict(eng=acceptance["res"]),
+    for change in (dict(chain=H), dict(results=hashes[::-1]), dict(freeze=H), dict(reviews=dict(acceptance["reviews"], eng=acceptance["reviews"]["res"])),
                    dict(schema="s2-c-generated-shift-acceptance-v1")):
         x.store["shift-acceptance.json"] = dict(acceptance, **change)
         with pytest.raises(PermissionError):
@@ -536,6 +546,7 @@ def test_v2_namespace_and_test_before_shift_rejection(local, monkeypatch):
     def snapshot():
         return {p: p.read_bytes() if p.is_file() else None for p in x.tmp_path.rglob("*")}
     before = snapshot()
+    monkeypatch.setattr(os, "umask", lambda *_: pytest.fail("changed umask before acceptance"))
     for module, argv in ((custody, ["--stage", "S2-TEST", "propose"]),
                          (host, ["--control", str(x.control), "--stage", "S2-TEST",
                                  "prepare", "0", "--root", str(test_root)])):
@@ -566,10 +577,10 @@ def test_v2_rebound_attestation(local, field, name):
         local.store[name] = dict(record, **change)
         local.replacement[field] = identity(local.store[name])
         with pytest.raises(PermissionError, match="missing accepted V2 prerequisite: "+field):
-            t.replacement_authority(local.decision)
+            t.replacement_authority(local.decision, identity(local.resources))
     local.store[name] = record
     local.replacement[field] = identity(record)
-    assert t.replacement_authority(local.decision) == identity(local.replacement)
+    assert t.replacement_authority(local.decision, identity(local.resources)) == identity(local.replacement)
 
 
 def test_v2_replayed_decision(local):
@@ -710,3 +721,100 @@ def test_v2_mount_target_rejection(local, monkeypatch):
         monkeypatch.setattr(t, "_mount_targets", lambda: (target,))
         with pytest.raises(PermissionError, match="aliased V2"):
             t.namespace(local.control, STAGE, MODE)
+
+
+def test_final_review_commitments(local):
+    x = local
+    assert t.official_lock(x.root)[0] == x.lock
+    original = x.exposure["reviews"]
+    for role in ("eng", "res"):
+        other = "eng" if role == "res" else "res"
+        review = original[role]
+        for changed in (None, dict(review, name="unrelated"), dict(review, status="HOLD"),
+                        dict(review, reference=""), dict(review, subject=H),
+                        dict(review, reference=original[other]["reference"]),
+                        x.v1_disposition["reviews"][role], original[other]):
+            refs = original.copy()
+            if changed is None:
+                del refs[role]
+            else:
+                refs[role] = changed
+            x.exposure["reviews"] = refs
+            # Rebind the outer commitment to exercise the review gate itself.
+            x.replacement["exposure"] = identity(x.exposure)
+            with pytest.raises(PermissionError, match="acceptance reference"):
+                t.official_lock(x.root)
+    x.exposure["reviews"] = original
+    x.replacement["exposure"] = identity(x.exposure)
+    x.resources["sizing"] = "changed synthetic assessment"
+    with pytest.raises(PermissionError, match="stale resource acceptance"):
+        t.official_lock(x.root)
+
+
+def test_final_review_subject(local):
+    # Synthetic terminal commitment only. No journal, registry or result.
+    body = dict(schema="s2-c-empirical-shift-acceptance-v2", registry=identity("fabricated"),
+                prereg=identity(local.lock), freeze=H, chain=identity("synthetic chain"),
+                results=[identity(i) for i in range(5)])
+    reviews = synthetic_reviews(body)
+    t._review_references(reviews, local.decision, body, set())
+    for change in (dict(schema="s2-c-empirical-shift-acceptance-v1"),
+                   dict(registry=H), dict(prereg=H), dict(chain=H), dict(results=body["results"][::-1])):
+        with pytest.raises(PermissionError, match="acceptance reference"):
+            t._review_references(reviews, local.decision, dict(body, **change), set())
+
+
+def test_final_alias_audit(tmp_path, monkeypatch):
+    # Substitute only temporary roots for symlink resolution. Never stat live paths.
+    roots = (tmp_path/"v2-control", tmp_path/"v2-store")
+    monkeypatch.setattr(checks, "GUARDED_ROOTS", checks.GUARDED_ROOTS + tuple(str(p)+"/" for p in roots))
+    for root in roots:
+        (root/"child").mkdir(parents=True)
+        alias = tmp_path/(root.name+"-link")
+        alias.symlink_to(root/"child")
+        attempts, calls = [], {"protected_opens": 0}
+        for path in (alias/"record", os.fsencode(alias/".."/"record")):
+            with pytest.raises(PermissionError, match="custody paths"):
+                checks.guard_open("open", (path,), attempts)
+            with pytest.raises(AssertionError, match="real path"):
+                custody_guard("open", (path,), calls)
+        checks.guard_open("open", (tmp_path/"sibling",), attempts)
+        assert len(attempts) == calls["protected_opens"] == 2
+
+
+def test_final_v2_exact_resources(local):
+    x = local
+    spec = dict(schema=host.SCHEMA, uuid="b0000000-0000-4000-8000-000000000002",
+                fold=0, mode=MODE, study="fixture", run="generated", data=H,
+                memory=12288, output_bytes=32*2**30, vcpus=4)
+    folder, paths = host.media.media_paths(x.root, 0)
+    runtime = dict(uid=2111, gid=2111)
+    for change in ({}, dict(vcpus=3), dict(memory=12287), dict(output_bytes=32*2**30-1)):
+        candidate = dict(spec, **change)
+        (folder/"prepare.json").write_bytes(canonical(candidate))
+        d = dict(candidate, **paths, **runtime, name="s1c-fixture-generated", stage=STAGE,
+                 template=host.media.file_hash(host.media.TEMPLATE), media_policy=H,
+                 base_hash=H, overlay_hash=H, output_hash=H, code=H, runtime=H, config=H, plan=H)
+        req = SimpleNamespace(**d, descriptor=identity(d))
+        if not change:
+            assert host._prepare_spec(x.control, x.root, 0, STAGE, MODE) == spec
+            assert host._descriptor_metadata(x.root, d, req, runtime) == (folder, paths)
+        else:
+            with pytest.raises(PermissionError, match="wrong exact V2 allocation"):
+                host._prepare_spec(x.control, x.root, 0, STAGE, MODE)
+            with pytest.raises(PermissionError, match="wrong exact V2 allocation"):
+                host._descriptor_metadata(x.root, d, req, runtime)
+            with pytest.raises(PermissionError, match="wrong exact V2 allocation"):
+                t.check_measurements(b"", dict(mode=MODE), d)
+
+
+def test_final_single_guest(local):
+    for change in (dict(guests=0), dict(guests=True), dict(guests=2), dict(vcpus=5)):
+        local.store["resources.json"] = dict(local.resources, **change)
+        with pytest.raises(PermissionError, match="unapproved capacity"):
+            t.official_lock(local.root)
+    # Construct only path metadata. Never enter, create or recover a ledger.
+    locks = [t.StageLedger(local.control, stage, mode=MODE).lock_path for stage in scope.PROTECTED_STAGES]
+    assert locks == [local.control/"s2.lock"]*2 and not locks[0].exists()
+    listing = SimpleNamespace(vm=lambda *args: b"s1c-synthetic-busy\n")
+    assert host.media._active_thesis(listing) == ["s1c-synthetic-busy"]

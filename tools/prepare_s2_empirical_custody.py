@@ -229,11 +229,11 @@ def main():
     parser.add_argument("--stage", required=True, choices=PROTECTED_STAGES)
     parser.add_argument("action", choices=("extract", "propose"))
     args = parser.parse_args()
-    os.umask(0o077)
     stage = args.stage
     control, root = namespace(EMPIRICAL_CONTROL, stage, EMPIRICAL_PROTECTED)
     if stage == "S2-TEST":
         custody_permission(control, stage)  # Reject before creating even the admission lock.
+    os.umask(0o077)
     with StageLedger(control, stage, mode=EMPIRICAL_PROTECTED) as ledger:
         if ledger.path.exists() or ledger.claims.exists():
             raise PermissionError("execution already bound")

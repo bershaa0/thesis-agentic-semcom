@@ -118,7 +118,14 @@ def check_worker(raw, consumed, files, descriptor):
     return check_measurements(raw, binding(consumed, files), descriptor)
 
 
+def v2_allocation(record):
+    if canonical([record[k] for k in ("vcpus", "memory", "output_bytes")]) != canonical([4, 12288, 32*2**30]):
+        raise PermissionError("wrong exact V2 allocation")
+
+
 def check_measurements(raw, context, descriptor):
+    if context.get("mode") == EMPIRICAL_PROTECTED:
+        v2_allocation(descriptor)
     record = parse(raw)
     row = record["after"]
     if (raw != canonical(measured_record(context, record["before"], row))
@@ -1142,7 +1149,20 @@ def named(*values):
         raise PermissionError("missing accountable decision")
 
 
-def replacement_authority(approval):
+def _review_references(reviews, people, subject, seen):
+    """Check role-specific commitments. Factual verification stays independent."""
+    if type(reviews) is not dict or set(reviews) != {"eng", "res"}:
+        raise PermissionError("missing ENG/RES acceptance references")
+    for role, review in reviews.items():
+        digest = review.get("reference") if type(review) is dict else None
+        if (type(digest) is not str or not re.fullmatch("[0-9a-f]{64}", digest)
+                or digest in seen or review != dict(name=people[role], status="PASS",
+                                                    subject=identity((role, subject)), reference=digest)):
+            raise PermissionError("invalid or reused "+role+" acceptance reference")
+        seen.add(digest)
+
+
+def replacement_authority(approval, resource_policy):
     """V2-only root-attested admission; never read or mutate V1 stage roots.
 
     Evidence references are root-attested commitments, not independent proof
@@ -1164,6 +1184,9 @@ def replacement_authority(approval):
             or not all(_distinct_names(record[a], record[b]) for a, b in
                        (("researcher", "eng"), ("researcher", "res"), ("eng", "res")))):
         raise PermissionError("missing exact prospective V2 authority")
+    seen = set()
+    predecessor = (record["previous_lock"], record["previous_registry"], record["previous_status"],
+                   record["supplement_candidate"])
     for field, filename in (
         ("v1_disposition", "v1-disposition.json"),
         ("exposure", "exposure-attestations.json"),
@@ -1179,6 +1202,10 @@ def replacement_authority(approval):
                 or evidence.get("res") != record["res"]
                 or evidence.get("researcher") != record["researcher"]):
             raise PermissionError("missing accepted V2 prerequisite: "+field)
+        if field == "resource_acceptance" and evidence.get("resource_policy") != resource_policy:
+            raise PermissionError("stale resource acceptance")
+        body = {k: v for k, v in evidence.items() if k != "reviews"}
+        _review_references(evidence.get("reviews"), record, (predecessor, body), seen)
     return identity(record)
 
 
@@ -1191,7 +1218,6 @@ def official_lock(root):
     named(approval["researcher"], approval["date"], approval["eng"], approval["res"])
     if sha(attested("PREREG.md")) != require_hash(approval["document"]):
         raise PermissionError("wrong official scientific document")
-    replacement = replacement_authority(approval)
     policy = attested("policy.json")
     resources = exact_fields(attested("resources.json"),
                              "vcpus memory output_bytes guests seconds sizing eng researcher base platforms")
@@ -1205,6 +1231,7 @@ def official_lock(root):
             or resources["researcher"] != approval["researcher"]
             or not _distinct_names(resources["eng"], approval["researcher"])):
         raise PermissionError("unapproved capacity or incompatible controller ceiling")
+    replacement = replacement_authority(approval, identity(resources))
     runtime = regular_file(root, "runtime.json")
     source = sha(regular_file(root, "source.sha256"))
     draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=EMPIRICAL_STUDY,
@@ -1318,11 +1345,14 @@ def accepted_empirical_shift(control, lock):
         summary.append(dict(fold=r.fold, status="SEALED", manifest=identity(seal)))
     record = attested("shift-acceptance.json")
     hashes = [identity(r) for r in results]
-    reviews = {k: dict(name=k.upper(), status="PASS", chain=chain, results=hashes) for k in ("eng", "res")}
+    body = dict(schema="s2-c-empirical-shift-acceptance-v2", registry=registry.fingerprint,
+                prereg=identity(lock), freeze=lock["freeze"], chain=chain, results=hashes)
+    decision = attested("lock-decision.json")
     if (events[-1]["summary"] != summary or shift_disposition(results) != "PASS"
-            or record != dict(schema="s2-c-empirical-shift-acceptance-v1", registry=registry.fingerprint,
-                              prereg=identity(lock), freeze=lock["freeze"], chain=chain, results=hashes, **reviews)):
+            or identity(decision) != lock["researcher_approval"]
+            or type(record) is not dict or record != dict(body, reviews=record.get("reviews"))):
         raise PermissionError("no exact independent all-five SHIFT PASS")
+    _review_references(record["reviews"], decision, body, set())
     return identity(record)
 
 
