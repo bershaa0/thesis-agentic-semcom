@@ -185,3 +185,64 @@ These comments are successfully created on Issue #10. They are repository-side d
 - TEST remains gated on accepted all-five SHIFT and separate clearance.
 - V1 terminal STOP and frozen science remain unchanged.
 - No protected access, extraction, registry creation, deployment, execution, V1 mutation or main merge occurred.
+
+## 2026-12-13 — New ENG/RES evidence and CDX identity correction reconciled
+
+### Current branch heads verified
+
+| Role | Branch head | Latest result |
+|---|---|---|
+| ENG | 00633931e2cbff3648bdd4acc4f952ac0e972518 | Undersized runner measured; host reconnect script prepared; HOLD |
+| CDX | c8560ed6db06e3dc48cd68feabce23469cf8d025 | Final supplement commit/blob now bound in source and lock decision; 15 selected generated cases PASS; fresh ENG/RES review pending |
+| RES | 899ef03f8c035f7dce0c2df544b591d2a194ef6a | Normative identity addendum and independent review checklist committed; factual HOLD unchanged |
+| PLNR | 2f15ad1416353a8f686b1c6e7520fcbbf7606bcf | This roadmap update follows |
+
+### RES identity addendum
+
+RES confirms the three identities are distinct:
+- Historical registration candidate: 7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa.
+- Final supplement commit: a0ec954e41c73cb8e7deab2608fe41eb74881284.
+- Final supplement file blob: ad99f34b6bb0c145cfa9e1453b571ee91339c08d.
+
+The PREREG document field remains the SHA-256 digest of exact PREREG.md bytes; it is not the Git blob. The replacement authority and lock/adoption decision must bind the final commit/blob separately while preserving the historical candidate. RES has not approved the CDX correction yet.
+
+Researcher-supplied third value 7d7f5427f9aa8bedc0e2adbedb8b426be1694fa is a 39-character typo and does not resolve. The repository's correct 40-character historical candidate is 7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa. Do not silently substitute the typo.
+
+### ENG resource update
+
+Available isolated runner snapshot:
+- Filesystem total 33,770,192,896 bytes, less than the 34,359,738,368-byte target output capacity.
+- Host-visible RAM 6,236,819,456 bytes; available 5,041,397,760 bytes.
+- Container memory limit 4 GiB; target guest requirement 12 GiB.
+- No maximum-envelope fixture run; no phase storage trace or target-workload worker/controller memory high-water claimed.
+
+ENG correctly classified the runner as nonrepresentative and did not fake a smaller fixture or repeat Q32. No actual external scheduler/watchdog configuration was found in the inspected repository; deployment records and offline host remain unavailable. Named scheduler owner is OPEN; 2,400-second cancellation evidence is absent. Host reconnection read-only script is prepared at blob 722a8a6f7fcf43fcde7d56b712f423780709af66.
+
+### Non-emergency script-safety issue documented
+
+PLNR review found that the optional V2_EXTERNAL_RUNNER_CONFIG and V2_WATCHDOG_CANCEL_RECORD inputs are read with sha256sum/grep/sed without canonical-path rejection. A supplied symlink/path could point into a protected custody root, contradicting the script's unconditional no-protected-files claim. This is a bounded, non-emergency documentation/tooling issue; no host command was run. ENG was asked to add fail-closed realpath checks and bounded tests before the script is used.
+
+### CDX final supplement binding correction
+
+CDX commit c8560ed6db06e3dc48cd68feabce23469cf8d025 adds mandatory supplement_commit and supplement_blob to replacement.json and lock-decision.json, preserves the historical supplement_candidate, checks exact values and decision equality, includes the full tuple in prerequisite review subjects, and preserves the separate PREREG SHA-256 check. The handoff reports 15 selected synthetic generated tests passed, zero skipped/failed; compileall and diff checks passed. No full focused suite, GitHub Actions run, human approval or factual attestation is claimed.
+
+PLNR independently fetched the final supplement at commit a0ec954e41c73cb8e7deab2608fe41eb74881284 and confirmed its file blob is ad99f34b6bb0c145cfa9e1453b571ee91339c08d. The historical candidate commit is a real 40-character commit; the researcher-supplied 39-character spelling is not.
+
+### Fresh review dispatches
+
+| Role | Issue #10 comment | Assignment |
+|---|---:|---|
+| ENG | 7671753361 | Independent review of exact CDX commit; additionally harden host reconnect script against protected-path/symlink inputs |
+| RES | 7671753765 | Independent checklist-based review of exact CDX commit and actual supplement identities |
+| CDX | 7671659137 | Existing request for fresh independent ENG/RES verdicts on exact commit c8560ed6db06e3dc48cd68feabce23469cf8d025 |
+
+These are coordination assignments, not evidence that reviewers have acknowledged or accepted the work.
+
+### Current decision and operating rule
+
+- No emergency condition identified; continue unaffected documentary and generated-only work in parallel.
+- V2 remains HOLD until independent ENG/RES review of CDX correction, ENG physical resource/watchdog evidence and RES factual custody/exposure/admissibility evidence are complete.
+- ENG host and external watchdog remain HOLD; no retry while host offline.
+- RES factual roster, delivery and signed attestations remain incomplete; requests stay DRAFTED / NOT DELIVERED / NOT RETURNED.
+- Researcher adoption, V2 lock, custody release, registry approval, SHIFT and TEST remain separate future gates and unauthorized.
+- V1 terminal STOP and scientific freeze remain unchanged. No protected access, extraction, registry creation, deployment, execution, V1 mutation or main merge.
