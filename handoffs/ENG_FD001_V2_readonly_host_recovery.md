@@ -102,7 +102,7 @@ Repository source baseline: `b07f3da064f114f8b09da0388d09088e7c3a1ced`.
 - Worker service template blob: `10ebade04e345c566847e34d0029623d9ac88b11`
 - Prior read-only reconnection helper blob: `722a8a6f7fcf43fcde7d56b712f423780709af66`
 - Detailed evidence file Git blob SHA: `ef47df1f3022482420d8a53dd4f63a1669a41cb2` (Git blob SHA).
-- Evidence file SHA-256: See SHA-256 in the evidence package metadata after verification.
+- Evidence identity: Git blob SHA `ef47df1f3022482420d8a53dd4f63a1669a41cb2` (content-addressed Git object). No separate SHA-256 claim is made.
 
 The detailed evidence file preserves the timestamp, exact raw values and source identities. It intentionally excludes paths from protected/historical directories surfaced by filename-only discovery.
 
