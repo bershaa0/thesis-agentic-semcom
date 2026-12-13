@@ -150,3 +150,8 @@ RES has not yet reviewed or approved the CDX correction. Factual custody/exposur
 6. PLNR: reconcile new branch heads and produce one consolidated decision package. No repeated SentinelX connectivity attempts are needed while the current host remains online.
 
 No Q32 repetition, protected data access, extraction, deployment, registry, SHIFT, TEST, V1 mutation or main merge occurred.
+
+
+### Additional read-only script safety note
+
+The existing coordination record identifies a non-emergency hardening issue in ENG's prepared reconnect script: optional external-runner-config and cancellation-record paths are read without canonical-path/symlink rejection. For this host recovery, PLNR executed the script with both optional path variables unset; no arbitrary config or cancellation path was supplied or read. The bounded systemd/cron filename scan stayed within the listed system directories. Before supplying any future optional path, ENG must add fail-closed realpath/path-boundary checks against protected custody roots and focused tests, then publish the revised script identity. No repeated host connectivity attempt is needed.
