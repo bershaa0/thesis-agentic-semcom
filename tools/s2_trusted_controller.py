@@ -48,17 +48,17 @@ def _prepare_spec(control, root, fold, stage, mode):
     if (spec["schema"] != SCHEMA or type(spec["fold"]) is not int or spec["fold"] != fold
             or spec["mode"] != mode):
         raise PermissionError("wrong stage preparation scope")
+    # Use the same typed resource and identity ceilings as the qualified S1 recipe.
+    media.check_spec({**spec, "schema": "s1-c-descriptor-v2",
+                      "mode": "synthetic-audit" if spec["mode"] in {"synthetic-audit", GENERATED_PROTECTED} else "empirical-pilot"},
+                     output_cap=32*1024**3 if stage in PROTECTED_STAGES else 4*1024**3,
+                     memory_cap=12288 if stage in PROTECTED_STAGES else 8192)
     return spec
 
 
 def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings, *, control, mode):
     spec = _prepare_spec(control, root, fold, stage, mode)
     folder, paths = media.media_paths(root, fold)
-    # Use the same typed resource and identity ceilings as the qualified S1 recipe.
-    media.check_spec({**spec, "schema": "s1-c-descriptor-v2",
-                      "mode": "synthetic-audit" if spec["mode"] in {"synthetic-audit", GENERATED_PROTECTED} else "empirical-pilot"},
-                     output_cap=32*1024**3 if stage in PROTECTED_STAGES else 4*1024**3,
-                     memory_cap=12288 if stage in PROTECTED_STAGES else 8192)
     plan_type = ProtectedPlan if stage in PROTECTED_STAGES else FoldPlan
     plan = plan_type.from_bytes(regular_file(folder, "plan.json"))
     role = ALL_STAGES[stage][0]
@@ -78,7 +78,7 @@ def prepare_descriptor(root, fold, stage, tools, runtime_hash, runtime, settings
     sync_directory(folder)
 
 
-def check_descriptor(root, record, request, runtime, *, has_iso=False):
+def _descriptor_metadata(root, record, request, runtime):
     exact_fields(record, STAGE_DESCRIPTOR)
     folder, paths = media.media_paths(root, request.fold)
     if (record["schema"] != SCHEMA or identity(record) != request.descriptor
@@ -92,6 +92,11 @@ def check_descriptor(root, record, request, runtime, *, has_iso=False):
             or any(type(record[key]) is not int or not 1 <= record[key] <= cap
                    for key, cap in (("vcpus", 4), ("memory", 12288 if request.stage in PROTECTED_STAGES else 8192), ("output_bytes", 32*1024**3 if request.stage in PROTECTED_STAGES else 4*1024**3)))):
         raise PermissionError("invalid or foreign exact stage media descriptor")
+    return folder, paths
+
+
+def check_descriptor(root, record, request, runtime, *, has_iso=False):
+    folder, paths = _descriptor_metadata(root, record, request, runtime)
     media._policy_binding(root, record, schema=SCHEMA)
     sibling = Path(record["base"]).parent
     for role in ("base", "overlay", "output"):
@@ -723,6 +728,8 @@ def main():
                 raise PermissionError("smoke requires a fresh control before precommit")
             return run_smoke(control, args.action == "smoke-cleanup")
     if args.action == "prepare":
+        if empirical and args.stage == "S2-TEST":
+            custody_receipt(control, args.stage)  # Rechecked under the lock below.
         if not empirical and args.stage == "S2-TEST":
             protected_prerequisite(control, args.stage)
         if not empirical:

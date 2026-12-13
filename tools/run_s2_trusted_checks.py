@@ -11,6 +11,15 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def guard_open(event, args, attempts):
+    if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
+        path = "/" + os.path.abspath(os.fsdecode(args[0])).lstrip("/")
+        if path.startswith(("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
+                            "/etc/thesis-s2-protected")):
+            attempts.append("protected deployment path")
+            raise PermissionError("generated-only run prohibits empirical custody paths")
+
+
 def main():
     os.chdir(ROOT)
     guard = runpy.run_path("tools/run_s0_checks.py")["SyntheticOnly"]()
@@ -21,12 +30,7 @@ def main():
                                       "xorriso", "mkfs.ext4", "ssh-keygen"} or "genpkey" in command:
                 guard.attempts.append("physical tool or signing key generation")
                 raise PermissionError("generated-only run prohibits physical tools and signing keys")
-        if event == "open" and isinstance(args[0], (str, bytes)):
-            path = os.fsdecode(args[0])
-            if path.startswith(("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
-                             "/etc/thesis-s2-protected-v2", "/etc/thesis-s2-protected/")):
-                guard.attempts.append("protected deployment path")
-                raise PermissionError("generated-only run prohibits empirical custody paths")
+        guard_open(event, args, guard.attempts)
         guard.audit(event, args)
 
     sys.addaudithook(audit)

@@ -705,3 +705,65 @@ class TelemetryTests(unittest.TestCase):
         print("45-member GNU source manifest SHA-256", sha(raw))
         with self.assertRaises(PermissionError):
             worker.verify_code_runtime(local, root, raw.split(b"\n", 1)[1])
+
+
+def test_v2_shared_scope_claim_without_journal(tmp_path, monkeypatch):
+    for interrupt in (False, True):
+        base = tmp_path/str(interrupt)
+        base.mkdir(mode=0o700)
+        with monkeypatch.context() as patches:
+            _check_marker(base, patches, interrupt)
+
+
+def _check_marker(tmp_path, monkeypatch, interrupt):
+    """Unit check of exclusive marker and recovery with a fabricated journal view."""
+    from test_s2_trusted import records
+    registry, evidence = records(tmp_path)
+    ledger = StageLedger(tmp_path, registry.stage)
+    events = [dict(event="precommit", registry=parse(canonical(registry)), evidence=evidence)]
+    monkeypatch.setattr(ledger, "_read", lambda: events)
+    release = ledger.release_for(0)
+    scope = release.request.scope
+    events.append(dict(event="authorize", scope=scope, release=release.fingerprint))
+    ledger._authorized.add(scope)
+    ledger.claims.mkdir(mode=0o700)
+    write_private(ledger.claims/"registry", canonical(registry.fingerprint))
+    stops = []
+    monkeypatch.setattr(ledger, "quarantine", lambda s, reason: stops.append((s, reason)))
+
+    def append(event, check):
+        check(events)
+        assert event["event"] == "consume"
+        assert parse((ledger.claims/scope).read_bytes()) == event["consumed"]
+        if interrupt:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(ledger, "_append", append)
+    if interrupt:
+        with pytest.raises(KeyboardInterrupt):
+            ledger.consume_once(release)
+        assert stops == [(scope, "uncertain-consume")]
+        with pytest.raises(FileExistsError):
+            ledger.consume_once(release)
+    else:
+        consumed = ledger.consume_once(release)
+        with pytest.raises(PermissionError, match="one-use consume"):
+            ledger.consume_once(release)
+        events.append(dict(event="consume", scope=scope, consumed=consumed.fingerprint))
+    ledger._recover()
+    assert stops[-1] == (scope, "restart-or-uncertain-consumption")
+    assert not ledger.path.exists()
+
+
+def test_v2_effective_worker_memory_limit():
+    limit = 12288 * 2**20
+    descriptor = dict(memory=12288, vcpus=4)
+    for field in ("mem_total_bytes", "peak_bytes"):
+        for delta in (0, 1):
+            before, after = [dict(row, **{field: limit+delta}) for row in snapshots()]
+            raw = canonical(trusted.measured_record({}, before, after))
+            if delta:
+                with pytest.raises(PermissionError, match="wrong guest envelope"):
+                    trusted.check_measurements(raw, {}, descriptor)
+            else:
+                assert trusted.check_measurements(raw, {}, descriptor)[field] == limit

@@ -18,6 +18,7 @@ from .s2_scope import (ALL_STAGES, AUTHORITY, GENERATED_PROTECTED, PROTECTED_STA
 from .s2_protected import PROTECTED_FILES, shift_disposition
 from .s2_workflow import TUNE_FILES
 
+V1_DECISIONS = Path("/etc/thesis-s2-protected")
 V1_EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected")
 EMPIRICAL_CONTROL = Path("/home/iot/thesis-s2-c-protected-v2")
 CONTROL = Path("/home/iot/thesis-s2-c-control")
@@ -135,11 +136,33 @@ def _canonical_path(raw):
     return path
 
 
+def _overlap(left, right):
+    return left.is_relative_to(right) or right.is_relative_to(left)
+
+
+def _mount_targets():
+    for line in Path("/proc/self/mountinfo").read_bytes().splitlines():
+        target = os.fsdecode(line.split()[4])
+        yield Path(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), target))
+
+
+def _isolate_v2():
+    suffixes = ("", "-shift", "-test", "-shift-media", "-test-media")
+    old = [V1_EMPIRICAL_CONTROL.with_name(V1_EMPIRICAL_CONTROL.name+s) for s in suffixes]
+    current = [EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+s) for s in suffixes]
+    if (any(_overlap(a, b) for a in (*current, DECISIONS) for b in (*old, V1_DECISIONS))
+            or any(_overlap(a, DECISIONS) for a in current)
+            or DECISIONS.resolve() != DECISIONS
+            or any(m.is_relative_to(p) for m in _mount_targets() for p in (*current, DECISIONS))):
+        raise PermissionError("overlapping or aliased V2 authority paths")
+
+
 def namespace(control, stage, mode, root=None):
     """Check all paired namespaces before a lock or media can be created."""
     if mode == EMPIRICAL_PROTECTED:
         if stage not in PROTECTED_STAGES or _canonical_path(control) != EMPIRICAL_CONTROL:
             raise PermissionError("wrong empirical namespace")
+        _isolate_v2()
         paths = [EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+"-"+role)
                  for role, _ in PROTECTED_STAGES.values()]
         expected = EMPIRICAL_CONTROL.with_name(EMPIRICAL_CONTROL.name+"-"+PROTECTED_STAGES[stage][0])
@@ -161,7 +184,7 @@ def namespace(control, stage, mode, root=None):
         raise PermissionError("control, stage and role root do not match")
     spaces = (control, *roots.values(), *(p.with_name(p.name + "-media") for p in roots.values()))
     if not empirical:
-        reserved = (V1_EMPIRICAL_CONTROL, EMPIRICAL_CONTROL,
+        reserved = (V1_DECISIONS, DECISIONS, V1_EMPIRICAL_CONTROL, EMPIRICAL_CONTROL,
                     *(p.with_name(p.name+suffix) for p in (V1_EMPIRICAL_CONTROL, EMPIRICAL_CONTROL)
                       for suffix in ("-shift", "-test", "-shift-media", "-test-media")), CONTROL, *ROOTS.values(), *(p.with_name(p.name + "-media") for p in ROOTS.values()),
                     CONTROL.with_name(CONTROL.name+"-media"),
@@ -1100,6 +1123,7 @@ DECISION_B = "fe67f8df6368f5b9759758096c8e078732fbaba9def68a322a0efaebf1ceaa5a"
 
 def attested(name):
     import stat
+    _isolate_v2()
     path = DECISIONS/name
     if path.resolve() != path or path.parent != DECISIONS or os.getuid() == 0:
         raise PermissionError("independent decision store required")
@@ -1147,6 +1171,9 @@ def replacement_authority(approval):
     ):
         evidence = attested(filename)
         if (require_hash(record[field]) != identity(evidence)
+                or type(evidence) is not dict or evidence.get("purpose") != field
+                or type(evidence.get("attempt")) is not int or evidence["attempt"] != record["attempt"]
+                or evidence.get("document") != record["document"]
                 or evidence.get("status") != "ACCEPTED"
                 or evidence.get("eng") != record["eng"]
                 or evidence.get("res") != record["res"]
@@ -1244,6 +1271,8 @@ def historical_closure():
 
 
 def accepted_empirical_shift(control, lock):
+    if not (control/"shift.sqlite").is_file():
+        raise PermissionError("missing empirical SHIFT closure")
     events, chain = closed_events(control/"shift.sqlite")
     registry = Registry.from_mapping(events[0]["registry"])
     claims = control/"shift.claims"

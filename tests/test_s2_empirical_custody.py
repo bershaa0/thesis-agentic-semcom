@@ -2,6 +2,7 @@
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
+import os
 import sys
 from types import SimpleNamespace
 
@@ -14,10 +15,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
 import prepare_s2_empirical_custody as custody
 import s2_trusted_controller as host
 import run_s2_trusted as worker
+import run_s2_trusted_checks as checks
 
 STAGE = "S2-SHIFT"
 H = "a"*64
 MODE = scope.EMPIRICAL_PROTECTED
+
+
+def custody_guard(event, args, calls):
+    if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
+        path = "/" + os.path.abspath(os.fsdecode(args[0])).lstrip("/")
+        if path.startswith(("/home/iot/", "/etc/thesis-s2-protected")):
+            calls["protected_opens"] += 1
+            raise AssertionError("real path")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -26,9 +36,8 @@ def guard():
     active = True
 
     def audit(event, args):
-        if active and event == "open" and str(args[0]).startswith(("/home/iot/", "/etc/thesis-s2-protected/", "/etc/thesis-s2-protected-v2/", "/home/iot/thesis-s2-c-protected-v2")):
-            calls["protected_opens"] += 1
-            raise AssertionError("real path")
+        if active:
+            custody_guard(event, args, calls)
 
     def denied(*args, **kwargs):
         calls["fits"] += 1
@@ -56,6 +65,9 @@ def local(tmp_path, monkeypatch, mixed):
     control = tmp_path/"private"
     control.mkdir(mode=0o700)
     monkeypatch.setattr(t, "EMPIRICAL_CONTROL", control)
+    monkeypatch.setattr(t, "V1_EMPIRICAL_CONTROL", tmp_path/"old")
+    monkeypatch.setattr(t, "DECISIONS", tmp_path/"decisions")
+    monkeypatch.setattr(t, "V1_DECISIONS", tmp_path/"old-decisions")
     monkeypatch.setattr(data, "FD001_TRAIN_SHA256", sha(mixed))
     root = tmp_path/"private-shift"
     root.mkdir(mode=0o700)
@@ -74,7 +86,7 @@ def local(tmp_path, monkeypatch, mixed):
     for module in (frozen, custody):
         monkeypatch.setattr(module, "HISTORICAL_FOLDS", pins)
     plans = custody.role_plans(history, "shift")
-    path = tmp_path/"train_FD001.txt"
+    path = tmp_path/"fabricated-rows.txt"
     path.write_bytes(mixed)
     path.chmod(0o400)
     source = dict(path=str(path), sha256=sha(mixed), decision_b=t.DECISION_B,
@@ -90,9 +102,13 @@ def local(tmp_path, monkeypatch, mixed):
     (root/"runtime.json").write_bytes(canonical(runtime))
     pins1 = scope.PRODUCTION
     document = sha(b"fixture draft")
-    v1_disposition = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
-    exposure = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
-    resource_acceptance = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    # In-memory assertions only. No human attestations or decision files.
+    def fabricated(purpose):
+        return dict(purpose=purpose, attempt=2, document=document, status="ACCEPTED",
+                    researcher="owner", eng="eng", res="res", reference="SYNTHETIC ONLY: "+purpose)
+    v1_disposition = fabricated("v1_disposition")
+    exposure = fabricated("exposure")
+    resource_acceptance = fabricated("resource_acceptance")
     replacement = dict(schema="s2-c-replacement-authority-v2", status="APPROVED", attempt=2,
         previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",
         previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",
@@ -176,7 +192,7 @@ def test_namespace_and_early_test(local):
     for control, mode in ((local.control, scope.GENERATED_PROTECTED), (local.root, MODE)):
         with pytest.raises(PermissionError):
             t.namespace(control, STAGE, mode)
-    with pytest.raises(Exception, match="unable to open"):
+    with pytest.raises(PermissionError, match="missing empirical SHIFT closure"):
         t.accepted_empirical_shift(local.control, local.lock)
     local.release["stage"] = "S2-TEST"
     with pytest.raises(PermissionError):
@@ -501,7 +517,7 @@ def test_v2_replacement_authority_positive_and_fail_closed(local):
     x.store["lock-decision.json"] = decision
 
 
-def test_v2_namespace_and_test_before_shift_rejection(local):
+def test_v2_namespace_and_test_before_shift_rejection(local, monkeypatch):
     x = local
     control, expected = t.namespace(x.control, STAGE, MODE)
     assert control == x.control and expected == x.root
@@ -514,8 +530,183 @@ def test_v2_namespace_and_test_before_shift_rejection(local):
     (test_root/"source.sha256").write_bytes((x.root/"source.sha256").read_bytes())
     (test_root/"runtime.json").write_bytes((x.root/"runtime.json").read_bytes())
     (test_root/"platform.json").write_bytes(b"test platform")
-    for i in range(5):
-        (test_root/f"fold{i}").mkdir(mode=0o700)
-    with pytest.raises((FileNotFoundError, PermissionError, KeyError)):
-        t.custody_permission(x.control, "S2-TEST")
-    assert not (x.control/"test.custody").exists()
+    x.store["test-custody.json"] = dict(x.release, stage="S2-TEST", destination=str(test_root))
+    monkeypatch.setattr(custody, "EMPIRICAL_CONTROL", x.control)
+    monkeypatch.setattr(host, "EMPIRICAL_CONTROL", x.control)
+    def snapshot():
+        return {p: p.read_bytes() if p.is_file() else None for p in x.tmp_path.rglob("*")}
+    before = snapshot()
+    for module, argv in ((custody, ["--stage", "S2-TEST", "propose"]),
+                         (host, ["--control", str(x.control), "--stage", "S2-TEST",
+                                 "prepare", "0", "--root", str(test_root)])):
+        monkeypatch.setattr(sys, "argv", ["fixture", *argv])
+        with pytest.raises(PermissionError, match="missing empirical SHIFT closure"):
+            module.main()
+        assert snapshot() == before
+
+
+@pytest.mark.parametrize("name", ["lock-decision.json", "prereg.json", "PREREG.md", "replacement.json",
+                                  "v1-disposition.json", "resource-acceptance.json", "exposure-attestations.json"])
+def test_v2_missing_record(local, name):
+    t.official_lock(local.root)
+    del local.store[name]
+    with pytest.raises(KeyError) as error:
+        t.official_lock(local.root)
+    assert error.value.args == (name,)
+
+
+@pytest.mark.parametrize("field,name", [("exposure", "exposure-attestations.json"),
+                                        ("resource_acceptance", "resource-acceptance.json"),
+                                        ("v1_disposition", "v1-disposition.json")])
+def test_v2_rebound_attestation(local, field, name):
+    # Recompute the commitment so the semantic validation itself must fail.
+    record = local.store[name]
+    for change in (dict(attempt=1), dict(attempt=2.0), dict(document=H),
+                   dict(purpose="another"), dict(eng="foreign"), dict(status="PENDING")):
+        local.store[name] = dict(record, **change)
+        local.replacement[field] = identity(local.store[name])
+        with pytest.raises(PermissionError, match="missing accepted V2 prerequisite: "+field):
+            t.replacement_authority(local.decision)
+    local.store[name] = record
+    local.replacement[field] = identity(record)
+    assert t.replacement_authority(local.decision) == identity(local.replacement)
+
+
+def test_v2_replayed_decision(local):
+    for change in (dict(schema="s2-c-lock-decision-v1"), dict(draft=H), dict(status="PENDING")):
+        prior = dict(local.decision, **change)
+        local.store["lock-decision.json"] = prior
+        local.lock["researcher_approval"] = identity(prior)
+        with pytest.raises(PermissionError, match="missing exact approved empirical lock"):
+            t.official_lock(local.root)
+
+
+@pytest.mark.parametrize("old", ["V1_EMPIRICAL_CONTROL", "V1_DECISIONS"])
+@pytest.mark.parametrize("current", ["EMPIRICAL_CONTROL", "DECISIONS"])
+def test_v2_overlap_and_alias(local, monkeypatch, old, current):
+    previous = getattr(t, old)
+    previous.mkdir()
+    for path in (previous, previous/"nested", previous.parent):
+        with monkeypatch.context() as m:
+            m.setattr(t, current, path)
+            with pytest.raises(PermissionError, match="overlapping"):
+                t.namespace(t.EMPIRICAL_CONTROL, STAGE, MODE)
+    alias = local.tmp_path/"alias"
+    alias.symlink_to(previous, target_is_directory=True)
+    monkeypatch.setattr(t, current, alias)
+    with pytest.raises(PermissionError, match="aliased"):
+        t.namespace(t.EMPIRICAL_CONTROL, STAGE, MODE)
+    with pytest.raises(PermissionError, match="overlaps"):
+        t.namespace(previous/"nested", STAGE, scope.GENERATED_PROTECTED)
+
+
+@pytest.mark.parametrize("root", [t.EMPIRICAL_CONTROL, t.DECISIONS, t.V1_EMPIRICAL_CONTROL, t.V1_DECISIONS])
+@pytest.mark.parametrize("encode", [str, os.fsencode])
+def test_v2_guard_events(root, encode, tmp_path):
+    # Direct audit callback inputs only. Never open or resolve production paths.
+    attempts, calls = [], {"protected_opens": 0}
+    for path in (root, root/"fixture", root/"sub"/".."/"record"):
+        with pytest.raises(PermissionError, match="custody paths"):
+            checks.guard_open("open", (encode(path),), attempts)
+        with pytest.raises(AssertionError, match="real path"):
+            custody_guard("open", (encode(path),), calls)
+    checks.guard_open("open", (encode(tmp_path),), attempts)
+    custody_guard("open", (encode(tmp_path),), calls)
+    assert len(attempts) == calls["protected_opens"] == 3
+
+
+def test_v2_completed_claim_is_final(local):
+    calls = []
+    def metadata():
+        calls.append(True)
+        return [{"fabricated": i} for i in range(5)]
+    custody.consume_custody(local.control, STAGE, local.release, H, metadata)
+    marker = local.control/"shift.custody"
+    assert parse((local.control/"shift.complete").read_bytes())["claim"] == sha(marker.read_bytes())
+    with pytest.raises(PermissionError, match="prior stage evidence"):
+        custody.consume_custody(local.control, STAGE, local.release, H, metadata)
+    assert calls == [True]
+
+
+@pytest.mark.parametrize("stage,memory,output", [
+    ("S2-SHIFT", 12288, 32*2**30), ("S2-TEST", 12288, 32*2**30),
+    ("S2-PRED", 8192, 4*2**30), ("S2-TUNE", 8192, 4*2**30)])
+def test_v2_resource_bounds(tmp_path, stage, memory, output):
+    import xml.etree.ElementTree as ET
+    mode = scope.GENERATED_PROTECTED if stage in scope.PROTECTED_STAGES else "synthetic-audit"
+    control, root = t.namespace(tmp_path/"generated", stage, mode)
+    root.mkdir(mode=0o700)
+    folder = root/"fold0"
+    folder.mkdir(mode=0o700)
+    _, paths = host.media.media_paths(root, 0)
+    runtime = dict(uid=2111, gid=2111)
+    spec = dict(schema=host.SCHEMA, uuid="b0000000-0000-4000-8000-000000000002", fold=0, mode=mode,
+                study="fixture", run="generated", data=H, memory=memory, output_bytes=output, vcpus=4)
+    for change in ({}, dict(memory=memory+1), dict(output_bytes=output+1), dict(vcpus=5)):
+        candidate = dict(spec, **change)
+        (folder/"prepare.json").write_bytes(canonical(candidate))
+        descriptor = dict(candidate, **paths, **runtime, name="s1c-fixture-generated", stage=stage,
+                          template=host.media.file_hash(host.media.TEMPLATE), media_policy=H,
+                          base_hash=H, overlay_hash=H, output_hash=H, code=H, runtime=H, config=H, plan=H)
+        request = SimpleNamespace(**descriptor, descriptor=identity(descriptor))
+        if change:
+            with pytest.raises(PermissionError, match="descriptor exceeds"):
+                host._prepare_spec(control, root, 0, stage, mode)
+            with pytest.raises(PermissionError, match="invalid or foreign exact stage"):
+                host._descriptor_metadata(root, descriptor, request, runtime)
+        else:
+            assert host._prepare_spec(control, root, 0, stage, mode) == candidate
+            assert host._descriptor_metadata(root, descriptor, request, runtime) == (folder, paths)
+            xml = ET.fromstring(host.media.render_domain(descriptor))
+            for tag in ("memory", "currentMemory"):
+                assert xml.find(tag).get("unit") == "MiB" and int(xml.findtext(tag)) == memory
+            assert xml.findtext("vcpu") == "4"
+
+
+@pytest.mark.parametrize("field,limit", [("memory", 12288), ("output_bytes", 32*2**30)])
+def test_v2_lock_ceiling(local, field, limit):
+    assert t.official_lock(local.root)[2][field] == limit
+    local.resources[field] += 1
+    with pytest.raises(PermissionError, match="unapproved capacity"):
+        t.official_lock(local.root)
+
+
+def test_v2_execution_decision_binding(local):
+    # Synthetic metadata only, no execution registry or custody operation.
+    registry = SimpleNamespace(stage=STAGE, requests=[SimpleNamespace(role="shift")],
+                               fingerprint=identity("fabricated registry"))
+    evidence = {"researcher": {"name": "owner"}, "reviewer": {"name": "synthetic reviewer"}}
+    receipt = b"fabricated completion digest input"
+    (local.control/"shift.complete").write_bytes(receipt)
+    name = "shift-execution.json"
+    with pytest.raises(KeyError) as missing:
+        t.execution_decision(local.control, registry, evidence)
+    assert missing.value.args == (name,)
+    decision = dict(schema="s2-c-execution-decision-v1", stage=STAGE, status="APPROVED",
+                    registry=registry.fingerprint, approvals=identity(evidence), receipt=sha(receipt))
+    local.store[name] = decision
+    t.execution_decision(local.control, registry, evidence)
+    for change in (dict(status="PENDING"), dict(stage="S2-TEST"), dict(registry=H),
+                   dict(approvals=H), dict(receipt=H)):
+        local.store[name] = dict(decision, **change)
+        with pytest.raises(PermissionError, match="separate registry execution authorization"):
+            t.execution_decision(local.control, registry, evidence)
+
+
+def test_v2_stale_document_and_cross_purpose_replay(local):
+    local.store["PREREG.md"] = b"new synthetic draft"
+    with pytest.raises(PermissionError, match="wrong official scientific document"):
+        t.official_lock(local.root)
+    local.store["PREREG.md"] = b"fixture draft"
+    local.store["resource-acceptance.json"] = local.exposure
+    local.replacement["resource_acceptance"] = identity(local.exposure)
+    with pytest.raises(PermissionError, match="missing accepted V2 prerequisite: resource_acceptance"):
+        t.official_lock(local.root)
+
+
+def test_v2_mount_target_rejection(local, monkeypatch):
+    # Synthetic mount inventory, no mount operation.
+    for target in (t.DECISIONS, local.root/"fold0", local.control, local.tmp_path/"private-test-media"):
+        monkeypatch.setattr(t, "_mount_targets", lambda: (target,))
+        with pytest.raises(PermissionError, match="aliased V2"):
+            t.namespace(local.control, STAGE, MODE)
