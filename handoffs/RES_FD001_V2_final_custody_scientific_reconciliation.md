@@ -1,0 +1,170 @@
+# RES ONLY — FD001 V2 final custody and scientific reconciliation
+
+**Review date:** 2026-12-13  
+**Mandatory branch:** `res/fd001-v2-attestation-reconciliation`  
+**Reviewed RES baseline:** `e113bf22df28d96309f67bdc59ef7475d8d2ce15` (includes the prior evidence register, six request templates, send pack and researcher-lead tracker)  
+**Final V2 supplement:** commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`; blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`  
+**CDX candidate delta:** `1743894820d296299bb3e22d584c06327cde622a`  
+**V2 authority implementation candidate:** `1b8a134f15fca6d809aafeec3d7104abf633cbc9`  
+**Scientific freeze:** `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`
+
+## 1. Final RES disposition
+
+# HOLD — factual custody/exposure and final authority binding not established
+
+The researcher-provided leads have been recorded, the existing six individual forms and send pack are present, and the CDX authority-binding delta has been reviewed at source/handoff level. They do not establish human identity, actual access, non-exposure, quarantine integrity or delivery/receipt of attestations.
+
+No administrator/custodian records, individual signed responses, authenticated reviewer roster or corroborating access/quarantine records were present in the Git evidence reviewed. No approved private delivery route was supplied in the repository. Consequently no request is marked DELIVERED or RETURNED.
+
+Same-cohort prospective V2 remains **conditional in principle but not currently admissible/cleared on the available factual record**. This is a governance/evidence HOLD, not a scientific FAIL based on outcomes. No protected payload or comparative outcome was inspected in this review. No inference of universal non-exposure is made.
+
+## 2. Scope and method
+
+GitHub repository evidence only, as requested. Reviewed the existing RES register, lead record, six individual request templates, ready-to-send pack, final unlocked supplement, ENG handoff, PLNR authority/roadmap handoffs, CDX final generated-integration handoff and source/test delta, relevant Git commit metadata, available PR review metadata and coordination issue records.
+
+No Gmail, SentinelX, host, shell, server, private messaging, protected path, protected payload, comparative scientific result, quarantine contents or external access-control system was accessed. No message was sent because no verified private route is recorded and the instruction was Git-only. No request delivery is claimed.
+
+## 3. Human roster — verified status
+
+Researcher-provided leads are not independent factual attestations.
+
+| Role / population | Current lead or Git attribution | Verification result |
+|---|---|---|
+| Researcher | Amir | **UNVERIFIED LEAD**. No full authenticated identity, access period, signed statement or verified private return route in Git. |
+| Proposed custodian | Amir | **UNVERIFIED LEAD**. No appointment, authority, custody period, delegate list or signed statement. |
+| Proposed `iot` operator/root administrator | Amir | **UNVERIFIED LEAD**. No account/session-to-human mapping, sudo/root audit or privileged access period. |
+| ENG reviewers | “ENG” | **NOT IDENTIFIED**. Functional label only; no named natural person or review/receipt period. |
+| RES reviewers | “RES” | **NOT IDENTIFIED**. Functional label only; no named natural person or review/receipt period. |
+| Other reported recipient | Amir | **UNVERIFIED / INCOMPLETE**. Does not prove Amir was the only viewer or recipient. |
+| Additional dashboard/log viewers, exports, copies, backups and onward recipients | Unknown | **NOT IDENTIFIED**. No complete access or dissemination roster. |
+| CDX commit author | Git author display attribution “Sofia Brooks” on `1743894820d296299bb3e22d584c06327cde622a` | Commit authorship only; not proof of reviewer identity, human review, role, access or attestation. |
+| Other reviewed ENG/RES/PLNR commits and PR metadata | GitHub login `bershaa0`; name/email fields absent in retrieved metadata | Account attribution only; not accepted as a natural-person identity or proof of human review. |
+
+Available PR review submissions for the inspected PRs (#2, #6, #7 and #9) contained no review submissions. Issue #10 is a coordination issue, not a PR review record. Its coordination comments do not establish an independent human ENG/RES sign-off. The CDX handoff explicitly says independent ENG and RES reviews of its delta remain pending.
+
+Human participation in AI-assisted or automated work remains unknown. Git author metadata and an AI/agent output must not be treated as a human reviewer. No role is silently consolidated.
+
+## 4. Custody, exposure and quarantine evidence
+
+| Required evidence | Git evidence actually available | Disposition |
+|---|---|---|
+| Human identity behind `iot` | Researcher lead “Amir” only | **NOT CORROBORATED** |
+| All privileged/root sessions and periods | No authentication, sudo, session or delegated-admin records | **MISSING** |
+| Named custodian appointment and authority | Researcher lead “Amir” only; no appointment record | **MISSING** |
+| Direct access to Fold0 artifacts, logs, manifests, ledger, quarantine and dashboards | V1 narrative reports Fold0 consumed/quarantined; no human access log | **NOT ESTABLISHED** |
+| Copies, exports, downloads, backups and onward disclosure | No inventory or transfer/access records | **MISSING** |
+| All dashboard/log/metadata recipients | No complete viewer/recipient list | **MISSING** |
+| Comparative outcome exposure or non-exposure | Prior record says no comparative outcome inspection is documented; no personal statements | **NOT ESTABLISHED** |
+| Indirect operational metadata | V1 job/failure/resource metadata is reproduced in handoffs | **Known content exists; actual audience and use unknown** |
+| Outcome-guided adaptation | No signed individual statements or complete decision/change history | **NOT ESTABLISHED** |
+| Current quarantine location/inventory/hash | Narrative says quarantined; no current inventory/hash or location attestation | **NOT CORROBORATED** |
+| Quarantine ACL, read/copy history, retention and integrity | No administrative records | **MISSING** |
+| TEST not staged/released/accessed | V1 handoff states folds1–4 not attempted and TEST not released | **Documentary assertion only; no independent custody/registry/access corroboration** |
+
+Known V1 operational metadata in the supplement includes job `job_15989b627486`, Fold0 consumption/quarantine, folds1–4 not attempted, exit 1 after about 894.15 seconds, a 4 GiB output filesystem with 16 MiB remaining and 3.11 GiB diagnostics. Exact ENOSPC confirmation is unavailable. These are operational facts, not comparative scientific results. The Git record does not enumerate every person who saw them or whether anyone used them to infer scientific outcomes or guide decisions.
+
+Missing logs or undocumented inspection are gaps, not proof of no access. No conclusion that Amir was the only operator, custodian or recipient is supported.
+
+## 5. Individual request delivery and signed responses
+
+The existing six request templates and the existing ready-to-send message pack were reused; no duplicate forms were created.
+
+| Request class | Status | Delivery/receipt evidence |
+|---|---|---|
+| Administrator prompt | DRAFTED | NOT SENT / NOT DELIVERED — no verified route in Git |
+| ENG lead prompt | DRAFTED | NOT SENT / NOT DELIVERED — no verified lead route in Git |
+| RES lead prompt | DRAFTED | NOT SENT / NOT DELIVERED — no verified lead route in Git |
+| Amir researcher form | DRAFTED | NOT DELIVERED / NOT RETURNED |
+| Proposed custodian form | DRAFTED | NOT DELIVERED / NOT RETURNED; identity and appointment unverified |
+| Proposed `iot` operator/root-admin form | DRAFTED | NOT DELIVERED / NOT RETURNED; human mapping unverified |
+| Each ENG reviewer form | DRAFTED | NOT DELIVERED / NOT RETURNED; no individuals identified |
+| Each RES reviewer form | DRAFTED | NOT DELIVERED / NOT RETURNED; no individuals identified |
+| Each additional-recipient form | DRAFTED template | NOT DELIVERED / NOT RETURNED; recipient population unknown |
+
+**Signed factual responses received: zero.** No response was present in the reviewed branch. Do not upload signed personal statements or access/session identifiers into public issues. Use only the approved private channel once a verified route is established; record delivery and receipt evidence privately.
+
+## 6. Exact final supplement reconciliation
+
+Final unlocked supplement identity remains:
+- Commit: `a0ec954e41c73cb8e7deab2608fe41eb74881284`
+- Git blob: `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`
+
+Verified documentary invariants:
+- All five original fold commitment rows match the original V1 scientific draft exactly.
+- Historical scientific freeze `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72` remains unchanged.
+- Accepted PRED/TUNE and generated Q32 qualification identities are preserved in their correct categories; Q32 is generated qualification, not empirical resource adequacy.
+- V1 failure/STOP, Fold0 computational access, quarantine, indirect metadata exposure, cross-fold role overlap and trusted-custody conflict remain disclosed.
+- The adoption statement binds the exact final supplement commit/blob placeholders but remains unsigned.
+- Researcher adoption, V2 lock, custody release, registry clearance, SHIFT execution and later TEST clearance/execution remain separate gates.
+
+No supplement edit, adoption, lock or concurrence is made by this report.
+
+## 7. CDX V2 authority-binding review
+
+Reviewed source at CDX commit `1743894820d296299bb3e22d584c06327cde622a`, including `src/thesis_lab/s2_trusted.py`, `tests/test_s2_empirical_custody.py` and `handoffs/CDX_FD001_V2_final_integrated_verification.md`.
+
+### 7.1 Candidate controls positively observed
+
+- V1 and V2 control namespaces are distinct; V1 paths remain reserved from generated workloads.
+- V2 decision-store path is distinct: `/etc/thesis-s2-protected-v2`; V2 control path is `/home/iot/thesis-s2-c-protected-v2`.
+- Replacement authority binds attempt 2, historical V1 FAILED status, exact V1 lock and registry, a fixed supplement-candidate identity, document digest, distinct researcher/ENG/RES names, no-V3 and no-adaptation flags.
+- CDX added role-specific ENG/RES review objects to each of V1 disposition, exposure and resource-acceptance evidence. Each object binds role name, PASS status, a subject derived from predecessor plus evidence body, and a distinct 64-hex reference. Resource acceptance additionally binds the canonical resource-policy digest.
+- Terminal SHIFT acceptance schema v2 binds registry, prereg lock, freeze, chain and ordered result hashes, with separate ENG/RES review references tied to the lock-decision principals.
+- Candidate tests cover missing/substituted/duplicate/cross-purpose/non-PASS review commitments, stale resource evidence, changed terminal subjects, aliases and exact resource boundaries.
+
+### 7.2 Material unresolved binding mismatch
+
+The finalized supplement §7/§8 requires the **final supplement commit and exact document/blob identity** to be bound before V2 lock. The candidate code's replacement record instead hardcodes:
+
+`supplement_candidate = 7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`
+
+The final unlocked supplement under review is commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. The candidate record has no explicit fields for this final supplement commit and Git blob. Its `document` field is checked against `approval["document"]` and the root-attested `PREREG.md` digest; that is not, by itself, proof that the final supplement Git commit/blob is bound.
+
+This is an unresolved exact-identity reconciliation issue. Do not assume the old `supplement_candidate` value and the PREREG document digest jointly prove the final supplement commit/blob binding. CDX/PLNR must either demonstrate the intended, exact mapping from existing immutable records or make a bounded candidate correction and add synthetic tests that reject a wrong final supplement commit/blob. No deployment or lock is permitted while this remains unresolved.
+
+### 7.3 Evidence-reference limitation
+
+The source explicitly describes the evidence references as root-attested commitments, not independent proof. `_review_references` checks role, status, subject, digest format and digest uniqueness; it does not itself authenticate a natural-person signature or establish the factual contents/existence of the referenced external evidence. The code therefore enforces binding shape and integrity, not the truth of exposure, custody or resource assertions. Actual signed statements, source records and independent reviewer verification remain mandatory.
+
+### 7.4 Actual CDX check status
+
+CDX reports a bounded selected run on Codex Cloud: 9 selected cases passed, 0 skipped, 0 failed in 4.37 seconds; compileall and `git diff --check` exited 0. This was a targeted metadata/interface run, not the full focused suite. The previously filtered baseline reported 61 passed and 50 skipped; the full four-file focused suite remains NOT RUN. The 50 exclusions include fixture/extraction/journal/controller/telemetry cases intentionally not activated. No protected path or payload was opened.
+
+CDX's disposition is conditional for the verified metadata interfaces and overall HOLD. Independent ENG and RES reviews of the new delta are pending. The synthetic review tests do not constitute human sign-off or actual custody attestations.
+
+## 8. Scientific admissibility
+
+The five-fold membership and frozen scientific identities are unchanged. V1 remains permanently failed/STOP; no V1 retry or TEST release is authorized. No outcome-guided adaptation is established or ruled out by the evidence currently available.
+
+Because the complete recipient population, personal outcome exposure, indirect metadata use and adaptation history are unresolved, **same-cohort V2 replacement is not presently cleared**. A new V2 registry cannot restore independence after any prior outcome exposure. If material comparative outcomes were viewed, inferred, disclosed or used, RES must reassess whether same-cohort replacement is scientifically admissible; a clean new registry does not cure that fact. Even if exposure is later excluded with adequate corroboration, the report must retain the finite-cohort/cross-fold-overlap limits and must not claim independent replication or population generalization.
+
+## 9. Consolidated result
+
+| Required output | RES result |
+|---|---|
+| Exact branch and commit | Existing branch; baseline `e113bf22df28d96309f67bdc59ef7475d8d2ce15`; this package committed on the same branch |
+| Verified human roster | **NONE fully verified**; Amir leads unverified; ENG/RES reviewer identities unknown |
+| Custody/quarantine evidence | **INSUFFICIENT**; no authenticated access/session, inventory/hash, ACL/read/copy or retention records |
+| Individual request delivery | **DRAFTED only**; none delivered/receipted |
+| Signed responses | **0 received** |
+| Outstanding factual gaps | Operator identity/sessions, custodian appointment, recipient/viewer roster, exposure/adaptation statements, quarantine integrity, TEST access corroboration |
+| Scientific admissibility | **CONDITIONAL IN PRINCIPLE; NOT CLEARED** |
+| Supplement bindings | Five folds/freeze/V1 disclosure match; exact final supplement commit/blob not explicitly represented in current candidate authority code |
+| Final RES disposition | **HOLD** |
+| Remaining researcher decision | Use the already-approved private channels to send the existing administrator/ENG/RES prompts if routes are known; return Amir's own signed statement; confirm whether researcher/custodian/operator/recipient leads are the same person; provide or arrange verified routes and access-period evidence. Do not self-certify other people's exposure. |
+
+## 10. Smallest remaining closure sequence
+
+1. Researcher/project owner supplies the administrator, ENG lead and RES lead using already-established approved private routes. No address or route is guessed. If no route exists, the corresponding request stays NOT SENT.
+2. Administrator supplies a person-by-person `iot`/privileged-session map and existing non-outcome authentication, sudo, audit, ACL, dashboard, copy/export/backup, runner and quarantine records; identifies missing periods and recipients.
+3. Custodian supplies appointment/authority, custody period, quarantine location/inventory/hash, access/ACL/read/copy history, retention and TEST non-release evidence.
+4. ENG/RES leads identify each human reviewer and recipient, distinguish human work from AI/automation, state what each person received and when, and provide corroborating review/receipt evidence and verified private routes.
+5. Issue one existing form per verified natural person; record DRAFTED, DELIVERED and RETURNED separately; obtain signed/date-stamped statements and reconcile contradictions.
+6. CDX/PLNR reconcile the final supplement commit/blob against the exact replacement-authority record; ENG independently accepts implementation and resources; RES then re-adjudicates actual factual exposure and same-cohort admissibility.
+7. Only after all factual/technical prerequisites are resolved may Amir decide adoption of the exact final supplement. Lock, custody release, registry, SHIFT and TEST remain separate later decisions.
+
+## 11. Restrictions preserved
+
+Final supplement remains unlocked and unchanged. V1 remains terminal STOP and unchanged. No protected outcome inspection, V1 mutation, registry creation, V2 lock, custody release, SHIFT, TEST, deployment or main merge occurred. No personal signed attestations or sensitive access records are placed in Git by this package.
+
+**Final RES decision: HOLD.**
