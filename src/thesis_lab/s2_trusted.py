@@ -1170,7 +1170,8 @@ def replacement_authority(approval, resource_policy):
     """
     record = exact_fields(attested("replacement.json"),
         "schema status attempt previous_lock previous_registry previous_status "
-        "supplement_candidate document researcher eng res no_v3 no_adaptation "
+        "supplement_candidate supplement_commit supplement_blob "
+        "document researcher eng res no_v3 no_adaptation "
         "v1_disposition exposure resource_acceptance")
     if (record["schema"] != "s2-c-replacement-authority-v2"
             or record["status"] != "APPROVED" or type(record["attempt"]) is not int
@@ -1178,15 +1179,19 @@ def replacement_authority(approval, resource_policy):
             or record["previous_lock"] != "45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833"
             or record["previous_registry"] != "0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23"
             or record["supplement_candidate"] != "7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa"
+            or record["supplement_commit"] != "a0ec954e41c73cb8e7deab2608fe41eb74881284"
+            or record["supplement_blob"] != "ad99f34b6bb0c145cfa9e1453b571ee91339c08d"
             or record["document"] != approval["document"]
-            or any(record[k] != approval[k] for k in ("researcher", "eng", "res"))
+            or any(record[k] != approval[k] for k in (
+                "researcher", "eng", "res", "supplement_commit", "supplement_blob"))
             or record["no_v3"] is not True or record["no_adaptation"] is not True
             or not all(_distinct_names(record[a], record[b]) for a, b in
                        (("researcher", "eng"), ("researcher", "res"), ("eng", "res")))):
         raise PermissionError("missing exact prospective V2 authority")
     seen = set()
     predecessor = (record["previous_lock"], record["previous_registry"], record["previous_status"],
-                   record["supplement_candidate"])
+                   record["supplement_candidate"], record["supplement_commit"],
+                   record["supplement_blob"])
     for field, filename in (
         ("v1_disposition", "v1-disposition.json"),
         ("exposure", "exposure-attestations.json"),
@@ -1214,7 +1219,8 @@ def official_lock(root):
     from .s2_protected import HISTORICAL_FOLDS, HISTORICAL_SOURCE, HISTORICAL_RUNTIME, HISTORICAL_FREEZE
 
     lock = attested("prereg.json")
-    approval = exact_fields(attested("lock-decision.json"), "schema researcher status draft document date eng res")
+    approval = exact_fields(attested("lock-decision.json"),
+                            "schema researcher status draft document date eng res supplement_commit supplement_blob")
     named(approval["researcher"], approval["date"], approval["eng"], approval["res"])
     if sha(attested("PREREG.md")) != require_hash(approval["document"]):
         raise PermissionError("wrong official scientific document")

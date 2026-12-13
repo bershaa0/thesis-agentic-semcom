@@ -117,12 +117,15 @@ def local(tmp_path, monkeypatch, mixed):
         previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",
         previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",
         previous_status="FAILED", supplement_candidate="7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa",
+        supplement_commit="a0ec954e41c73cb8e7deab2608fe41eb74881284",
+        supplement_blob="ad99f34b6bb0c145cfa9e1453b571ee91339c08d",
         document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,
         v1_disposition=identity(v1_disposition), exposure=identity(exposure),
         resource_acceptance=identity(resource_acceptance))
     resource_acceptance["resource_policy"] = identity(resources)
     previous = tuple(replacement[k] for k in ("previous_lock", "previous_registry", "previous_status",
-                                              "supplement_candidate"))
+                                              "supplement_candidate", "supplement_commit",
+                                              "supplement_blob"))
     for item in (v1_disposition, exposure, resource_acceptance):
         item["reviews"] = synthetic_reviews((previous, item))
         replacement[item["purpose"]] = identity(item)
@@ -137,7 +140,8 @@ def local(tmp_path, monkeypatch, mixed):
                  role_plan_commitments=[f[4] for f in pins], reporting_registry=t.TUNE_REGISTRY,
                  resource_policy=identity(resources))
     decision = dict(schema="s2-c-lock-decision-v2", researcher="owner", status="APPROVED", draft=identity(draft),
-                    document=document, date="fixture", eng="eng", res="res")
+                    document=document, date="fixture", eng="eng", res="res",
+                    supplement_commit=replacement["supplement_commit"], supplement_blob=replacement["supplement_blob"])
     lock = dict(draft, researcher_approval=identity(decision))
     release = dict(schema="s2-c-custody-release-v1", status="APPROVED", stage=STAGE, study=scope.EMPIRICAL_STUDY,
                    prereg=identity(lock), policy=identity(policy), custodian="operator", researcher="owner",
@@ -818,3 +822,92 @@ def test_final_single_guest(local):
     assert locks == [local.control/"s2.lock"]*2 and not locks[0].exists()
     listing = SimpleNamespace(vm=lambda *args: b"s1c-synthetic-busy\n")
     assert host.media._active_thesis(listing) == ["s1c-synthetic-busy"]
+
+
+def test_supplement_digest_chain(local):
+    assert t.replacement_authority(local.decision, identity(local.resources)) == identity(local.replacement)
+    lock, *_ = t.official_lock(local.root)
+    assert lock["replacement_authority"] == identity(local.replacement)
+    assert local.decision["draft"] == identity(local.draft)
+    assert lock["researcher_approval"] == identity(local.decision)
+    for field in ("supplement_commit", "supplement_blob"):
+        old = local.replacement.copy()
+        del old[field]
+        stale = dict(local.draft, replacement_authority=identity(old))
+        assert identity(stale) != local.decision["draft"]
+        decision = dict(local.decision, draft=identity(stale))
+        local.store["lock-decision.json"] = decision
+        local.lock["researcher_approval"] = identity(decision)
+        with pytest.raises(PermissionError, match="missing exact approved empirical lock"):
+            t.official_lock(local.root)
+
+
+@pytest.mark.parametrize("change", [
+    {"supplement_commit": "a"*40},
+    {"supplement_blob": "4f926eb0f74d34304f7e3cf34f83c04aaa3f1ba9"},
+    {"supplement_commit": None},
+    {"supplement_blob": None},
+    {"supplement_commit": None, "supplement_blob": None},
+    {"supplement_commit": "7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa"},
+    {"supplement_candidate": "ad99f34b6bb0c145cfa9e1453b571ee91339c08d"},
+    {"supplement_candidate": "f"*40},
+    {"supplement_candidate": "a0ec954e41c73cb8e7deab2608fe41eb74881284"},
+    {"supplement_commit": "ad99f34b6bb0c145cfa9e1453b571ee91339c08d",
+     "supplement_blob": "a0ec954e41c73cb8e7deab2608fe41eb74881284"},
+], ids=["wrong-commit", "old-blob", "missing-commit", "missing-blob", "legacy",
+        "stale-candidate", "blob-as-candidate", "wrong-candidate", "relabelled-candidate", "swapped-objects"])
+def test_supplement_exact_identity(local, change):
+    for field, value in change.items():
+        if value is None:
+            del local.replacement[field]
+        else:
+            local.replacement[field] = value
+            if field in local.decision:
+                local.decision[field] = value
+    # Reject at the authority gate itself, independently of downstream digest mismatches.
+    if None in change.values():
+        with pytest.raises(ValueError, match="expected exactly these record fields"):
+            t.replacement_authority(local.decision, identity(local.resources))
+    else:
+        with pytest.raises(PermissionError, match="missing exact prospective V2 authority"):
+            t.replacement_authority(local.decision, identity(local.resources))
+
+
+def test_supplement_rejects_candidate_only_reviews(local):
+    body = {k: v for k, v in local.exposure.items() if k != "reviews"}
+    local.exposure["reviews"] = synthetic_reviews((local.previous[:4], body))
+    local.replacement["exposure"] = identity(local.exposure)
+    with pytest.raises(PermissionError, match="acceptance reference"):
+        t.replacement_authority(local.decision, identity(local.resources))
+
+
+@pytest.mark.parametrize("field", ["supplement_commit", "supplement_blob"])
+def test_supplement_adoption(local, field):
+    original = local.replacement[field]
+    for record in (local.replacement, local.decision):
+        record["unexpected"] = original
+        with pytest.raises(ValueError, match="expected exactly these record fields"):
+            t.official_lock(local.root)
+        del record["unexpected"]
+    del local.decision[field]
+    with pytest.raises(ValueError, match="expected exactly these record fields"):
+        t.official_lock(local.root)
+    for value in (original[:12], "z"*40, original.upper(), "b"*40):
+        local.decision[field] = value
+        local.lock["researcher_approval"] = identity(local.decision)
+        with pytest.raises(PermissionError, match="missing exact prospective V2 authority"):
+            t.official_lock(local.root)
+        local.replacement[field] = value
+        with pytest.raises(PermissionError, match="missing exact prospective V2 authority"):
+            t.replacement_authority(local.decision, identity(local.resources))
+        local.replacement[field] = original
+
+
+def test_supplement_separate_document(local):
+    local.store["PREREG.md"] = b"changed fixture"
+    with pytest.raises(PermissionError, match="wrong official scientific document"):
+        t.official_lock(local.root)
+    local.store["PREREG.md"] = b"fixture draft"
+    local.decision["document"] = local.replacement["document"] = local.replacement["supplement_blob"]
+    with pytest.raises(ValueError, match="expected SHA-256 identity"):
+        t.official_lock(local.root)
