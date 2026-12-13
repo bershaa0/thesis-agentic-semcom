@@ -260,3 +260,17 @@ The exact administrator, ENG lead, RES lead, researcher self-completion and addr
 4. RES: issue one individual request per verified person; record delivery evidence and returned signed/date-stamped statements separately; retain HOLD for missing or contradictory coverage.
 
 No request is marked DELIVERED or RETURNED by this update. RES remains HOLD; V1 STOP and scientific embargo remain unchanged. V2 adoption, lock, protected access, custody release, registry, SHIFT and TEST remain unauthorized.
+
+
+## 14. Final RES custody/scientific reconciliation — 2026-12-13
+
+The consolidated decision package is committed at `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md` (publication commit `621a8aff4b004665cd46e8424f6bd26a458e1185`). It reuses this register, the six existing request templates and `handoffs/RES_FD001_V2_attestation_send_pack.md`; no duplicate forms were created.
+
+New review findings:
+- Researcher leads remain unverified: Amir is proposed for researcher, custodian, `iot` operator/root administrator and known recipient; ENG/RES remain role labels without named reviewers. No verified human roster, access periods, private delivery routes, administrator records or signed responses were found.
+- No request is marked DELIVERED or RETURNED. All existing prompts/forms remain DRAFTED only. Git-only execution did not send private messages; no verified route was present.
+- CDX commit `1743894820d296299bb3e22d584c06327cde622a` reports 9 selected metadata cases passed, compileall and diff-check passed; full focused suite remains NOT RUN and independent ENG/RES review of the delta remains pending.
+- CDX source review found an unresolved final-document binding issue: candidate replacement authority hardcodes supplement candidate `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`, while the finalized supplement is commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. The current candidate record does not explicitly bind the final supplement commit/blob. See §7 of the consolidated decision package.
+- Root-attested SHA references enforce binding shape, not independent proof of human identity, signatures or factual truth. Actual records and individual attestations remain required.
+
+**Final RES disposition remains HOLD.** Same-cohort V2 is conditional in principle but not cleared. The final supplement remains unlocked and unchanged. V1 STOP, scientific embargo and all later adoption/lock/custody/registry/SHIFT/TEST gates remain unchanged.
