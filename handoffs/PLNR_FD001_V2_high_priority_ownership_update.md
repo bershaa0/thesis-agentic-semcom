@@ -110,3 +110,18 @@ All three prompts explicitly prohibit protected payload/outcome inspection, V1 m
 4. PLNR: monitor the existing branches, retrieve new heads directly, reconcile actual evidence and prepare the next combined researcher decision only after technical and factual prerequisites are satisfied.
 
 The only known researcher-dependent external action remains sending the existing administrator prompt through the researcher's approved private administrator channel if no verified administrator route is otherwise established. Routine ENG/CDX/RES work does not require another researcher approval.
+
+
+## Researcher confirms parallel dispatch — 2026-12-13
+
+The researcher confirmed that the ENG, CDX and RES copy/paste prompts were sent in parallel. Treat all three workstreams as concurrently active; do not sequence ENG completion before CDX or RES work. Do not resend duplicate prompts absent a material change.
+
+Latest branch heads retrieved after the confirmation:
+- ENG integrated: `3befba3fc72e301143efcd0346bcc7fbfb19b39a` (unchanged; no new result yet).
+- ENG resource: `3739d0f6680db98beda8a1566c3d7254315c139e` (unchanged; no new result yet).
+- CDX: `8bf9aad3c809e48733ccdfd74b78d3e9782a2194` (unchanged; no new result yet).
+- RES attestation: `e113bf22df28d96309f67bdc59ef7475d8d2ce15` (newer evidence-register/dispatch tracker update; still no request delivery or signed response evidenced).
+
+The RES update records all recipient classes as DRAFTED but NOT DELIVERED / NOT RETURNED. It explicitly requires the researcher to use verified existing private routes for administrator, ENG lead and RES lead messages; individual recipient requests await identity and route corroboration. Do not infer human receipt from prompt dispatch.
+
+Next PLNR action: continue monitoring all three branches concurrently; retrieve and assess each new head as it appears; reconcile evidence across roles; update the decision package without waiting for one workstream to finish before checking another. Researcher action is needed only for verified private-channel delivery or personal factual attestation/signature.
