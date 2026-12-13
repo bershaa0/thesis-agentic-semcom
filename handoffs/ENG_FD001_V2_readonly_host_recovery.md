@@ -22,7 +22,8 @@ Detailed sanitized evidence package: `handoffs/evidence/FD001_V2_host_recovery_2
 Observed `/proc/meminfo`:
 - MemTotal: **64,978,284 kB** (61.97 GiB)
 - MemAvailable: **59,612,028 kB** (56.85 GiB)
-- MemFree: **58,211,708 kB**
+- MemFree: **58,211,708 kB** (55.52 GiB)
+- Used (from `free -b`): **5,495,046,144 bytes** (5.12 GiB; approximately 8.3% of total)
 - Swap: **0**
 - Available memory at snapshot: **92%** of total, approximately.
 
