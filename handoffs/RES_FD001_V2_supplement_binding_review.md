@@ -22,11 +22,11 @@ The reviewed candidate `852467f205d00c0eefc4448b6c03fef1c40edbbf` is seven commi
 
 | Field | Exact required identity | Code result |
 |---|---|---|
-| Historical `supplement_candidate` | `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa` | Retained and exact-value checked |
+| Historical `supplement_candidate` | `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa` | Retained and exact-value checked |
 | Final `supplement_commit` | `a0ec954e41c73cb8e7deab2608fe41eb74881284` | Mandatory and exact-value checked |
 | Final `supplement_blob` | `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` | Mandatory and exact-value checked |
 
-The CDX handoff records the final supplement commit/blob pair and reports ancestry, final tree entry and independently rehashed file-byte agreement. The source preserves the historical candidate as a distinct field; it does not relabel or overwrite it with either final supplement identity.
+The CDX handoff records the final supplement commit/blob pair. RES independently resolved the historical candidate commit `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa` and final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`; GitHub comparison confirms the historical candidate is an ancestor (3 commits ahead, 0 behind, merge base equal to the historical candidate). Fetching `handoffs/RES_FD001_prospective_V2_registration_supplement.md` at the final supplement commit returns blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. The source preserves the valid historical candidate as a distinct field; it does not relabel or overwrite it with either final supplement identity.
 
 ## 3. Authority, adoption and digest chain — PASS by source inspection
 
