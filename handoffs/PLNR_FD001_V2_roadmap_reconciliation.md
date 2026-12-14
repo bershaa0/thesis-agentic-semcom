@@ -282,3 +282,85 @@ The current head of `eng/fd001-v2-resource-adequacy` is `eb5aab0147c09a3d2bcf782
 | V1 / protected access / Q32 rerun / deployment / registry / SHIFT / TEST | No changes or execution |
 
 Next sequence: CDX completes only the bounded regression fix; then ENG re-reviews the new exact candidate. After that, issue the next ENG branch-restoration assignment. RES remains independently pending; no parallel prompt is sent in this round.
+
+
+## CDX Step 3 correction retrieved — Actions evidence still outstanding — 2026-12-14
+
+### Branch, commit and PR independently inspected
+
+- Branch: `cdx/fd001-v2-symlink-regression`
+- Exact branch head: `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b`
+- Parent: exact PR #11 head `852467f205d00c0eefc4448b6c03fef1c40edbbf`
+- PR #12: https://github.com/bershaa0/thesis-agentic-semcom/pull/12
+- PR #12 is open, unmerged, non-draft; base branch `plnr/fd001-v2-minimum-implementation`, exact base SHA `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- PR diff: exactly one file, `tests/test_s2_noninterference.py`, 5 additions / 0 deletions.
+- Test source independently inspected. The new synthetic test creates an outside regular file, creates `protected/outside-link` to it, and asserts `protected_open(..., extra=(str(protected),)) is True`. Existing cases, including outside-to-protected alias, remain. No production code changed.
+
+CDX report is Issue #10 comment `7695180880`. It reports local command results:
+- exact targeted pytest: 1 passed in 1.54s, 0 failed, 0 skipped, exit 0;
+- compileall: exit 0;
+- diff-check: exit 0.
+
+### Important verification discrepancy
+
+This task requested actual GitHub Actions evidence. Independent GitHub inspection of commit `8fb29b0...` found:
+- commit message contains `[skip ci]`;
+- Actions workflow runs for exact head: **0**;
+- check-runs for exact head: **0**;
+- commit statuses: **0** (combined state pending, total_count 0);
+- the existing workflow `.github/workflows/plnr-v2-targeted-verification.yml` triggers only on pushes to `plnr/fd001-v2-minimum-implementation`, not the CDX branch.
+
+Therefore the CDX-reported local checks are recorded as agent-reported execution, but are **not verified GitHub Actions results**. Step 3 is not yet ready for ENG re-review. No ENG re-review prompt has been sent.
+
+### Sole next dispatch — CDX Actions wiring
+
+Issue #10 follow-up comment `7695239617` requests CDX only to:
+1. Add `cdx/fd001-v2-symlink-regression` to the existing generated-only workflow's push branches.
+2. Select the correct diff-check base per branch: PR target `plnr/fd001-v2-minimum-implementation` for the CDX branch; retain `cdx/fd001-v2-generated-integration` for the original PLNR branch.
+3. Push a normal follow-up commit without `[skip ci]`.
+4. Return the new exact head, Actions run ID/URL, workflow/job conclusion, test count/time, compileall and diff-check results.
+
+The existing test and production code must remain unchanged unless a concrete defect is discovered. PR #12 must remain open/unmerged and target the same PLNR branch. This is the only agent prompt sent in this round; do not dispatch ENG yet.
+
+### ENG branch restoration assignment — prepared, NOT SENT
+
+Target branch: `eng/fd001-v2-resource-adequacy`
+Damaged head: `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`
+Exact parent / restoration source: `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89`
+
+Prepared instruction for the later sequential ENG dispatch:
+
+> **ENG ONLY — forward-only resource branch integrity restoration**
+>
+> On `eng/fd001-v2-resource-adequacy`, inspect exact HEAD `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38` and its parent `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89`.
+>
+> The report commit was intended to add only:
+> - `handoffs/ENG_FD001_Roadmap_Step3_PR11_review.md`
+> - `handoffs/ENG_FD001_V2_resource_watchdog_update.md`
+>
+> GitHub reports 141 tracked files removed (60,511 deletions), including README, ROADMAP, source, tests and operational files. Treat this as unintended branch-tree loss unless a path-specific intentional deletion is demonstrated.
+>
+> Make one forward-only restoration commit that restores every path removed by the report commit from exact parent `516fd44...`, while retaining both new ENG handoffs and preserving the report commit in history. Do not reset, rebase, force-push, rewrite history, or merge. Verify exact tree delta: restored paths only plus the two retained handoffs; no unrelated edits.
+>
+> Report the restoration commit SHA, parent, restored path count/list or manifest, retained handoff blob identities, and a comparison proving the resulting tree equals the parent tree plus the two intended handoff additions. No SentinelX, host, protected access, deployment, Q32 rerun, registry, SHIFT, TEST, V1 change or main merge.
+
+This restoration prompt is prepared in the roadmap only. It has **not** been posted to Issue #10 and must be dispatched separately after the CDX/ENG review sequence, not bundled with another agent prompt.
+
+### Updated Step 3 gate state
+
+| Gate | State |
+|---|---|
+| ENG review of PR #11 at `852467f...` | HOLD; reverse symlink test required |
+| CDX reverse symlink test implementation | Code PASS by inspection; exact commit `8fb29b0...` |
+| PR #12 scope/base | PASS by inspection; open/unmerged |
+| CDX local test/compile/diff claims | Reported by CDX; not independently verified |
+| CDX GitHub Actions on `8fb29b0...` | None; 0 runs / 0 check-runs / 0 statuses |
+| CDX Actions trigger correction | Dispatched; pending |
+| ENG re-review of corrected exact head | NOT SENT; blocked on actual Actions evidence |
+| ENG resource branch restoration | Prepared only; NOT SENT |
+| ENG resource adequacy/watchdog | HOLD |
+| RES factual custody/exposure | HOLD |
+| PR #11 | Draft/open/unmerged |
+| PR #12 | Open/unmerged; targets PLNR branch |
+
+No protected operation, SentinelX access, Q32 rerun, deployment, registry, V2 adoption/lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
