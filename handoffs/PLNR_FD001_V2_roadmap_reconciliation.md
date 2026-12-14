@@ -646,3 +646,64 @@ ENG must verify those evidence packages when genuinely supplied. No scheduler ch
 | V2 adoption/lock/custody release/registry | GATED | No authorization |
 | SHIFT / TEST | GATED | No authorization |
 | V1 | TERMINAL STOP | Preserve unchanged |
+
+
+## RES factual reconciliation received; final-supplement binding review remains — 2026-12-14
+
+### RES branch and exact commits independently retrieved
+
+- RES branch: `res/fd001-v2-attestation-reconciliation`
+- Current branch HEAD: `0169965c28315587b5a9fc6cc2f8339df9caef5a`
+- Branch compare from the prior assigned HEAD `899ef03f8c035f7dce0c2df544b591d2a194ef6a`: 4 commits ahead, 0 behind.
+- The final RES disposition was published at `89faf8e92b1a522a34c0a380bead2cc407bb2bb2`.
+- The latest HEAD `0169965c...` updates the evidence register to point to that exact final disposition commit.
+- Only two files differ across the 4-commit branch advancement: `handoffs/RES_FD001_V2_attestation_evidence_register.md` and `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`. No duplicate forms or unrelated implementation files were added.
+- No separate RES completion comment appeared after assignment comment `7697384971`; the commit and exact file contents are the response evidence.
+
+### RES factual/scientific disposition — HOLD
+
+The final RES record explicitly confirms:
+- No fully verified natural-person roster; researcher lead “Amir” remains unverified. ENG/RES role labels do not identify individual reviewers.
+- No authenticated administrator appointment, human account/session mapping, custodian appointment, complete direct/indirect recipient list, signed individual responses or corroborating non-outcome access/quarantine/copy/export evidence was found in the reviewed GitHub records.
+- No verified approved private delivery/return route is documented; no private messages were sent.
+- Existing six individual forms and send pack are reused unchanged. States remain DRAFTED / NOT DELIVERED / NOT RETURNED; zero signed factual responses evidenced.
+- The immediate factual dependency is an authenticated project/system administrator identity plus verified approved private route to establish the `iot`/privileged-session-to-human mapping, custodian appointment/access periods and existing non-outcome access/quarantine records. Sensitive facts must remain in the approved private channel.
+- Same-cohort V2 is conditional in principle but is not presently factually cleared/admissible. No universal non-exposure inference is made; possible outcome exposure/adaptation remains unresolved.
+- V1 remains terminal STOP; five-fold design and scientific freeze unchanged.
+
+### Existing final supplement binding correction — present in candidate, RES review still outstanding
+
+RES's disposition says the correction has not yet been independently reviewed/approved. Independent PLNR source inspection confirms the implementation is already present in the candidate ancestry; this is a review gap, not an instruction to rewrite the code.
+
+- CDX integration base: `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+- PR #11 candidate head: `852467f205d00c0eefc4448b6c03fef1c40edbbf`; base is `c8560ed...`; PR #11 remains open/unmerged.
+- Exact CDX integration commit: `c8560ed...`, message “Bind final V2 supplement commit and blob in authority and adoption”.
+- It changes only:
+  - `handoffs/CDX_FD001_V2_final_supplement_binding.md`
+  - `src/thesis_lab/s2_trusted.py`
+  - `tests/test_s2_empirical_custody.py`
+- The source at the PR #11 candidate head explicitly requires exact fields `supplement_candidate`, `supplement_commit`, and `supplement_blob`, checks the final commit/blob against the exact values, and requires equality with the researcher adoption/decision binding. The PREREG `document` digest remains a separate field.
+- The test file contains the exact identity positive/negative coverage, including missing/wrong/swapped/candidate-substitution cases and separate document digest checks.
+- CDX's handoff reports selected generated-only supplement tests: 15 collected, 15 passed, 0 skipped/failed; compileall and diff checks exit 0. This is a CDX-reported generated test record; it is not an independent RES verdict or factual approval.
+- RES's prior identity checklist/addendum is `baa01f500cad8379cffce8fd73cb85f440712547`. The current RES disposition still records the correction as HOLD solely because no independent review has been completed.
+
+### Next owner: RES — bounded independent code/evidence review dispatched
+
+The next task is to review the already-present correction at exact CDX commit `c8560ed...` as inherited by PR #11 head `852467f...`, against the prior RES addendum. Do not reimplement or rerun unrelated tests. This review is separate from the factual custody/exposure HOLD and cannot clear it.
+
+### Consolidated gates
+
+| Work item | Current disposition |
+|---|---|
+| PR #12 generated-only regression/workflow delta | ENG PASS; exact Actions run `49264850104`; PR open/unmerged |
+| ENG branch integrity restoration | Verified PASS at `75eb972edade19c3af78cb4b34f5108d70a50b83` |
+| RES factual custody, identity and non-exposure | HOLD; no authenticated private evidence/route |
+| RES scientific concurrence / same-cohort V2 | HOLD; factual exposure/adaptation unresolved |
+| Final supplement commit/blob binding implementation | Present in candidate ancestry; independent RES review pending |
+| V2 maximum-envelope resource adequacy | HOLD; capable Architecture C trace missing |
+| External 2,400-second watchdog | HOLD; actual scheduler administrator/config/cancellation evidence missing |
+| V2 adoption, lock, custody release, registry | GATED / not authorized |
+| SHIFT / TEST | GATED / not authorized |
+| V1 | TERMINAL STOP; unchanged |
+
+No protected access, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
