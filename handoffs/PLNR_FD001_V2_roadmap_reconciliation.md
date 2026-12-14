@@ -1235,3 +1235,12 @@ All seven artifact sizes/hashes are present in the receipt. Their sizes sum to 3
 - No watchdog implementation, host configuration, deployment or cancellation test has yet been run by this separate assignment.
 
 No Q32 rerun, protected data access, registry/precommit, V1 change, SHIFT, TEST, deployment or main merge occurred. RES custody/scientific gates remain unchanged.
+
+
+### Watchdog assignment artifact committed
+
+- Branch: `cdx/fd001-v2-external-watchdog-closure`
+- Assignment file commit / branch HEAD: `927baed6679b38a6d3635d4445b50e4c70f48ef1`
+- File: `handoffs/CDX_FD001_V2_external_watchdog_closure.md`
+- The branch is based on ENG baseline `0cca5934453f5afdd38e5303e66386128f349e77`, separate from the storage branch.
+- This is a prepared assignment, not a dispatched or completed watchdog implementation. It explicitly requires discovery of the actual external supervisor/admin and generated-only cancellation tests; no deployed config changes or service restarts are authorized.
