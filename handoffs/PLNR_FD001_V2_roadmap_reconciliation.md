@@ -1393,3 +1393,9 @@ No further local watchdog code, local timer, host scan, test rerun, service rest
 4. Reconcile exact branch heads and evidence before any status promotion.
 
 All restrictions remain unchanged: no protected access, Q32 rerun, registry/precommit, V1 change, host/scheduler mutation, service restart, deployment, main merge, SHIFT or TEST.
+
+## Master pre-execution checkpoint — 2026-12-14
+
+The [FD001 V2 pre-execution readiness package](PLNR_FD001_V2_preexecution_readiness.md) consolidates the independently reconciled workstreams, exact commits, A–O acceptance matrix, evidence manifest and future runbook. The integrated candidate source `6053fa57d07795268aaf0fccfb59dd2ec2bd728b` combines the exact supplement binding and new V2-only output-reserve check. Its generated test selection passed 30/30, with zero fits or protected opens. The retained lifecycle, Q32, storage and eight local watchdog tests were reused.
+
+**Overall HOLD.** The protected boundary remains closed pending a full resource envelope with source-backed reachable maxima, authenticated deployed scheduler enforcement/cancellation, factual custody and independent RES admissibility, and distinct researcher adoption and later authorization records. No host, scheduler, deployment, V1, registry, precommit, SHIFT, TEST or main-merge changes were made.
