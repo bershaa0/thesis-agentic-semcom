@@ -41,6 +41,8 @@ def protected_open(path, extra=()):
         or any(candidate.startswith(prefix)
                for candidate in candidates for prefix in GUARDED_PREFIXES)
     )
+
+
 def guard_open(event, args, attempts):
     if (event == "open" and isinstance(args[0], (str, bytes, os.PathLike))
             and protected_open(args[0])):
