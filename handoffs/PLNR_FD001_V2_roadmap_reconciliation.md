@@ -224,3 +224,61 @@ Existing ENG resource/watchdog and RES factual custody assignments continue inde
 3. Continue ENG nonprotected maximum-envelope storage/memory work, effective deployment identity/allocation evidence and external 2400-second watchdog proof; retain HOLD if unavailable.
 4. Continue RES private factual custody/exposure and supplement identity work; retain HOLD absent authenticated evidence.
 5. Keep PR #11 draft and unmerged. No V1 changes, protected access, deployment, registry, V2 adoption/lock, custody release, SHIFT or TEST.
+
+
+## Latest Step 3 ENG result and CDX next action — 2026-12-14
+
+### ENG independent technical review
+
+ENG response commit: `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`.
+Review artifact: `handoffs/ENG_FD001_Roadmap_Step3_PR11_review.md`.
+Exact reviewed PR #11 head: `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+Exact base: `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+
+**ENG verdict: HOLD**, with one material, minimal test gap. The source path guard appears correct for the documented Python `open`-event scope. It explicitly protects V1/V2 roots, checks normalized lexical and resolved real paths, and retains the intentionally broad S2 stage/control prefix. It does not claim to block metadata/listdir/stat operations. No production path-matching defect was identified.
+
+The missing regression is the reverse symlink direction:
+- Existing test covers an alias outside the protected root resolving inward.
+- Required addition: create an ordinary file outside the synthetic protected directory, symlink to it from inside the protected directory, and assert `protected_open(protected / "outside-link", extra=(str(protected),))` returns true.
+- Retain the existing test. No production code change unless the new test exposes a real defect.
+
+Step 2 run `49258268312` on parent head remains reusable. ENG did not rerun it.
+
+### CDX next action
+
+Dispatched only the CDX task in Issue #10 comment `7695055973`.
+- New branch: `cdx/fd001-v2-symlink-regression`
+- Base: exact PR #11 head `852467f205d00c0eefc4448b6c03fef1c40edbbf`
+- Scope: add the complementary generated-only symlink assertion; run only the exact affected regression, compileall and diff-check; open a focused PR targeting `plnr/fd001-v2-minimum-implementation`.
+- ENG must review the new exact head after the correction.
+No CDX completion is claimed yet.
+
+### ENG resource/watchdog update
+
+Same ENG response reports independent HOLD:
+- Idle host snapshot: ~56.72 GiB available RAM and ~642 GiB free on the general root filesystem; neither is a workload peak nor proof of output volume identity.
+- No FD001 guest domain, output mount identity or effective guest allocation observed.
+- Reused Q32 evidence only: scientific artifacts 4,916,844,824 bytes; conditional synthetic envelope 19,137,697,920 bytes; worker cgroup peak 8,026,198,016 bytes; guest MemTotal 8,327,053,312 bytes; sampled QEMU max RSS 8,584,511,488 bytes; zero worker OOM events. This is not a five-fold/general maximum and has no phase-by-phase temporary storage trace.
+- Simultaneous controller/worker/QEMU/host memory and maximum-envelope staging/extraction/sealing/cleanup high-water remain unmeasured.
+- External scheduler owner/config/hash and actual per-fold 2400-second cancellation evidence remain unidentified. MicroStack schedulers are not evidenced as FD001's owner.
+- Minimum next evidence: a separately authorized nonprotected generated maximum-envelope trace with phase disk high-water and simultaneous memory telemetry; no Q32 rerun. Watchdog closure requires the actual scheduler owner, deployed config/hash and benign cancellation record.
+
+### ENG resource branch integrity warning
+
+The current head of `eng/fd001-v2-resource-adequacy` is `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`. Its commit parent is `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89`; GitHub reports 60,511 deletions across 141 removed tracked files, including README, ROADMAP, source, tests and operational files. The two new ENG handoff artifacts exist, but the branch tree at this head no longer contains README.md. This is an isolated branch integrity hazard; main and PR #11 remain unchanged. Do not merge or build further work on this damaged head. ENG must make a forward-only restoration commit restoring the accidentally removed tracked files from parent `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89` while retaining the two new handoffs; no history rewrite/reset.
+
+### Current gate summary
+
+| Item | Status |
+|---|---|
+| Step 2 targeted generated verification | PASS; reuse run `49258268312` |
+| Step 3 ENG technical review | HOLD; reverse symlink regression required |
+| Step 3 CDX correction | Dispatched; pending |
+| ENG resource/storage/memory | HOLD |
+| ENG actual external watchdog | HOLD / owner unidentified |
+| ENG resource branch integrity | HOLD; forward restoration required |
+| RES factual custody/exposure | HOLD |
+| PR #11 | Draft/open/unmerged |
+| V1 / protected access / Q32 rerun / deployment / registry / SHIFT / TEST | No changes or execution |
+
+Next sequence: CDX completes only the bounded regression fix; then ENG re-reviews the new exact candidate. After that, issue the next ENG branch-restoration assignment. RES remains independently pending; no parallel prompt is sent in this round.
