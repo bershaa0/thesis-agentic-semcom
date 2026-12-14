@@ -1190,3 +1190,48 @@ Researcher requested CDX preparation for the remaining storage and external-watc
 - Restrictions: no protected scientific data, no registry/precommit, no host configuration changes, no Q32 rerun, no SHIFT/TEST, no V1 changes, deployment or main merge. Candidate code/tests and generated-only evidence only.
 
 **Status: branch prepared; CDX execution not yet claimed.** Watchdog closure remains a separate next handoff and still requires the actual external scheduler owner/configuration/cancellation evidence; CDX must not invent or substitute local agent settings.
+
+
+## CDX storage-envelope handoff retrieved and independently reviewed — 2026-12-14
+
+### Exact branch and commit
+
+- CDX branch: `cdx/fd001-v2-storage-envelope-closure`
+- Exact new HEAD: `59df5293c2612dd1fed3b1ee5bf6535641a215ca`
+- Parent: `0cca5934453f5afdd38e5303e66386128f349e77`
+- One commit ahead, no divergence.
+- No PR found for this branch.
+- GitHub Actions workflow runs: **0**; commit check-runs: **0**; commit status is pending with no statuses. Therefore the run is not CI-verified. The CDX report/receipt claim a local Linux Cloud execution with exit 0 and 32.518 s elapsed; no separate Actions run or raw runner log was found.
+
+### Changed files (three additions only)
+
+1. `evidence/cdx/fd001-v2-serialized-storage-2026-12-14.json`
+2. `handoffs/CDX_FD001_V2_storage_envelope_closure.md`
+3. `operational/s2/architecture_c/measure_fd001_v2_serialized_storage.py`
+
+No production source file was modified. The new script pins 13 production/config source blobs to the parent commit; all 13 pins were independently checked against GitHub and match exactly.
+
+### What the generated check actually did
+
+The committed harness uses the pinned canonical serializer, generated V2-shaped objects, the real controller input-copy path up to an intercepted pre-ISO boundary, the real output inventory/extraction buffering with a local directory transport adapter, and the real seal-rebuild/staging/readback path stopped before commit. Input validation, the ISO tool boundary, detached download transport, ledger/registry interfaces and commit boundary are deliberately stubbed/intercepted. No guest, ISO, registry, precommit, worker dispatch, external host job or protected data was used.
+
+The report claims a local execution exit 0 in 32.518 s. Receipt reports 831 samples, serializer child RSS HWM 189,358,080 B, controller RSS HWM 318,750,720 B, scratch allocation peak 60,256,256 B, 30,094,286 serialized bytes including the local 795-byte measurement sidecar, and 30,094,286-byte extraction/seal copies. Local Cloud cgroup was 4 CPU quota and 32-GiB memory maximum; it was not the 12-GiB guest or 32-GiB output filesystem. Minimum local free bytes were 62,144,937,984 and minimum MemAvailable 34,487,033,856.
+
+All seven artifact sizes/hashes are present in the receipt. Their sizes sum to 30,094,286 B. The script uses 48 dense slots in the fixture, 40 engines × 362 cycles in the population support array, and measures 154,961 B per support array. The report's extrapolations are arithmetically correct: four repeated arrays × 7,200 slots = 4,462,876,800 B; four arrays × 86,880 slots = 53,852,046,720 B.
+
+### Independent disposition
+
+**PASS — narrow generated serializer/controller-path verification for the exact 48-slot fixture.** The source pins match, changed-file scope is limited to evidence/report/harness, and the committed receipt is internally consistent with its stated artifact-size arithmetic.
+
+**Not independently verified:** no GitHub Actions execution, external runner receipt or raw stdout/log was available. Treat exit 0 / 32.518 s as the committed local receipt's reported result, not a CI-confirmed result.
+
+**Storage adequacy remains HOLD.** The test does not establish a maximum per-fold slot count or dense-support multiplicity. Its own extrapolation shows 53.85 GB of support arrays if all 86,880 slots were dense, which would exceed the 32-GiB disk before other artifacts and the 20% reserve. This is a hypothetical upper scenario, not proof that all those slots are reachable. CDX/ENG must establish the actual source-derived per-fold slot bound and maximum support multiplicity before accepting the 32-GiB envelope. The small local 30-MB fixture and 32-GiB cgroup are not evidence of full 12-GiB guest / 32-GiB output-disk adequacy.
+
+### Separate watchdog assignment prepared
+
+- New isolated branch: `cdx/fd001-v2-external-watchdog-closure`
+- Starting HEAD: `0cca5934453f5afdd38e5303e66386128f349e77` (ENG baseline; deliberately separate from the storage branch).
+- Scope is limited to external scheduler/watchdog discovery, a generated-only candidate implementation if the real supervisor can be identified, and benign cancellation verification. It must not be conflated with storage closure.
+- No watchdog implementation, host configuration, deployment or cancellation test has yet been run by this separate assignment.
+
+No Q32 rerun, protected data access, registry/precommit, V1 change, SHIFT, TEST, deployment or main merge occurred. RES custody/scientific gates remain unchanged.
