@@ -1,6 +1,6 @@
 # PLNR — FD001 V2 roadmap reconciliation
 
-**Disposition (latest):** Roadmap Step 2 generated-only verification PASS. Step 3 PLNR static review completed; separate ENG/CDX technical acceptance pending. ENG resource/watchdog and RES custody remain HOLD. V1 terminal STOP preserved; V2 remains prospective and unlocked. No protected access, deployment, registry, SHIFT, TEST or main merge authorized.
+**Disposition (latest): HOLD.** ENG PR #12 and RES final-supplement binding have commit-bound technical PASS evidence. Architecture C maximum-envelope resource adequacy, the deployed external watchdog, factual custody and exposure, and RES scientific concurrence remain open. See the WRK disposition and owner escalation at the end of this roadmap.
 
 ## Exact current identities
 
@@ -760,3 +760,77 @@ https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7699314
 These remaining HOLDs depend on external human identity, signed factual statements, deployed scheduler records and a capable Architecture C runner. They cannot be truthfully closed by GitHub code changes, synthetic tests, source inspection or a PLNR approval. No such evidence is present in the repository records reviewed.
 
 No protected payload/outcome inspection, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+
+## WRK closure record — 2026-12-14
+
+**Overall disposition: HOLD.** Baseline roadmap `1014d2bdb522051e044ab72686b0c670571678e5`. Issue #10 was assigned to verified GitHub repository administrator `bershaa0` for owner routing and the three evidence requests were posted in the [WRK escalation](https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7699717811). This confirms an accountable routing destination. Runner, scheduler and custody-system ownership and delivery to the individual owners remain unverified. No execution commitment or new external evidence had been returned at this checkpoint.
+
+### Accepted evidence carried forward
+
+| Item | Exact basis | Disposition |
+|---|---|---|
+| ENG generated regression | [PR #12](https://github.com/bershaa0/thesis-agentic-semcom/pull/12), head `70061bcadc158634a93cac164a799f497bf3994e`, base `852467f205d00c0eefc4448b6c03fef1c40edbbf`; [Actions 49264850104](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104), job `151567798316` | PASS. One targeted test passed in 2.08 s. Compile and diff checks succeeded. |
+| RES supplement binding | Source `c8560ed6db06e3dc48cd68feabce23469cf8d025`; workflow `330ff3bf36459239e4aa78fd8be01323f17fc701`; [Actions 49289011205](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49289011205), job `151651214138` | PASS for the reviewed source and tests. All 15 targeted tests passed in 1.19 s. Compile and exact-parent diff checks succeeded. |
+| ENG forward restoration | [Restoration](https://github.com/bershaa0/thesis-agentic-semcom/commit/75eb972edade19c3af78cb4b34f5108d70a50b83) | PASS. Existing verification reused. |
+| RES factual and scientific baseline | [RES branch HEAD](https://github.com/bershaa0/thesis-agentic-semcom/commit/8bfc82fee995cc88e69e7c667e7b9b29861d01df) and [final reconciliation](https://github.com/bershaa0/thesis-agentic-semcom/blob/8bfc82fee995cc88e69e7c667e7b9b29861d01df/handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md) | HOLD. Same-cohort V2 is not cleared on the available factual record. The technical supplement pass leaves that finding in force. |
+
+### Architecture C runner eligibility and retained measurements
+
+WRK checked the current workspace and existing CI runner. Nine logical CPUs were visible locally. The probe measured 10,206,448 KiB total RAM, 8,932,064 KiB available RAM, and 19,855,495,168 bytes available on the workspace filesystem. KVM, QEMU and libvirt tooling were unavailable to this workspace. The regular Actions `ubuntu-latest` runner is undersized for the requested guest and output filesystem under the [standard private-repository Linux runner specification](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-private-repositories). Repository runner registration could not be enumerated through the connector. The browser runner-settings route returned 404 while signed out. No qualifying runner or reservation was established. The maximum-envelope run was not started.
+
+Reused Q32 evidence is pinned to [`115e3f457c9ec5f92ac71a738c9c1febb62e6054`](https://github.com/bershaa0/thesis-agentic-semcom/commit/115e3f457c9ec5f92ac71a738c9c1febb62e6054), job `job_098db20db9e9`, seal `ae79103611c293b85a83cc93bafb314b2dd464b6a5aa936f49c948ad5e7cc231`, and the [ENG measurement record](https://github.com/bershaa0/thesis-agentic-semcom/blob/75eb972edade19c3af78cb4b34f5108d70a50b83/handoffs/ENG_FD001_V2_resource_watchdog_update.md). That observed stimulus recorded 5,190,086,656 bytes detached disk allocated, 7,994,621,952 bytes worker peak RSS, 8,026,198,016 bytes worker cgroup peak, 8,584,511,488 bytes sampled QEMU peak RSS, 216.870096029 seconds worker runtime and 546.003537137 seconds host runtime. The V2 full-lifecycle disk high-water, aligned memory high-water, effective limits under the required load, and end-to-end runtime remain unmeasured.
+
+<details>
+<summary>Reproducible workspace preflight and raw output</summary>
+
+Run in the workspace so `df` samples the intended filesystem.
+
+```bash
+printf 'probe_utc='
+date -u +%FT%TZ
+printf 'runner='
+hostname
+printf 'architecture='
+uname -m
+printf 'online_cpu_count='
+getconf _NPROCESSORS_ONLN
+awk '/^Cpus_allowed_list:/' /proc/self/status
+awk '/^(MemTotal|MemAvailable|SwapTotal):/' /proc/meminfo
+df -B1 --output=source,size,used,avail,target . /tmp
+for tool in qemu-system-x86_64 virsh; do
+  command -v "$tool" || printf '%s: absent from PATH\n' "$tool"
+done
+test -c /dev/kvm && printf 'KVM device present\n' || printf 'KVM device absent\n'
+```
+
+Captured stdout SHA-256 `0c3f46e90e21caa3785b7c046102e4065b3d7f86e96b74073d5d6ba5a46660f2` (including trailing newline).
+
+```text
+probe_utc=2026-12-14T13:00:33Z
+runner=6ce2cea6c9a7
+architecture=x86_64
+online_cpu_count=9
+Cpus_allowed_list:	0-8
+MemTotal:       10206448 kB
+MemAvailable:    8932064 kB
+SwapTotal:             0 kB
+Filesystem       1B-blocks     Used       Avail Mounted on
+/dev/vdb       20957446144 11431936 19855495168 /workspace
+tmpfs           5225701376        0  5225701376 /tmp
+qemu-system-x86_64: absent from PATH
+virsh: absent from PATH
+KVM device absent
+```
+
+</details>
+
+### Evidence required to change the disposition
+
+| Gate | Actual current evidence | Accountable next action |
+|---|---|---|
+| Architecture C resources | HOLD. Local runner preflight above and retained Q32 measurements. No full-envelope measurement. | `bershaa0` routes to an authorized nonprotected Architecture C operator. The operator provides runner identity and a committed execution window, then runs the full generated-only lifecycle on one guest with 4 vCPU, 12 GiB guest RAM and 32 GiB output. Preserve raw per-mount occupancy/free-space, aligned process/cgroup/host peaks, effective limits, OOM counts, loaded headroom, runtime and cleanup evidence tied to source and fixture hashes. ENG independently accepts or holds against that evidence. |
+| External watchdog | HOLD. The prior [host inventory](https://github.com/bershaa0/thesis-agentic-semcom/blob/75eb972edade19c3af78cb4b34f5108d70a50b83/handoffs/evidence/FD001_V2_host_resource_scheduler_inventory_20261214.md) provides no deployed scheduler identity, effective config hash or cancellation evidence. | `bershaa0` routes to the administrator of the system that actually schedules FD001 folds. The administrator provides the effective deployed export, revision/SHA-256 and one benign cancellation record at that revision. Verify fresh outside-guest 2,400-second deadline per fold, concurrency 1, retries 0, no shared 3,600-second parent timeout, termination and cleanup. If there is no deployment, record that fact and dependency. ENG independently verifies. |
+| Factual custody and exposure | HOLD. Existing RES register and private send pack identify unresolved accounts, access periods, recipients and evidence. Six forms drafted, zero verified deliveries and zero signed returns. Targeted channel lookup produced no verified private route. | `bershaa0` routes to the actual V1 system/audit administrator and confirmed custodian. They supply the approved private route and authenticated appointment, session/account mapping, access periods, recipients, viewing, copy/export/backup and quarantine records. ENG and RES leads identify actual reviewers. RES sends the existing forms through the approved route, records receipts and signatures, and reconciles discrepancies. Keep personal records and signed statements outside GitHub. |
+| RES scientific concurrence | HOLD at RES baseline `8bfc82fee995cc88e69e7c667e7b9b29861d01df`. Actual exposure and adaptation are unresolved. | RES assesses the authenticated exposure, adaptation and custody record against the scientific contract and issues an independent commit-bound concurrence or bounded disposition. Retain the current finding that same-cohort V2 is not cleared while material facts remain outstanding. |
+
+WRK reused Q32 and verified existing Actions results without reruns. This update records no protected access, SentinelX or server access, deployment, registry, adoption, lock, custody release, SHIFT, TEST, V1 change or main merge.
