@@ -230,7 +230,7 @@ Keep sensitive identities, session mappings, contact details, signed statements 
 
 Keep these three identities separate:
 
-- Historical registration candidate: 7d7f5427f9aa8bedc0e2adbedb8b426be1694fa.
+- Historical registration candidate: 7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa.
 - Final unlocked supplement commit: a0ec954e41c73cb8e7deab2608fe41eb74881284.
 - Final unlocked supplement blob: ad99f34b6bb0c145cfa9e1453b571ee91339c08d.
 
@@ -272,13 +272,13 @@ This section supersedes the earlier pre-correction statements in §§7.2, 9 and 
 
 **PASS by independent source inspection** for the three exact identities and authority/adoption binding:
 
-- Historical candidate: `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`.
+- Historical candidate: `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`.
 - Final supplement commit: `a0ec954e41c73cb8e7deab2608fe41eb74881284`.
 - Final supplement blob: `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`.
 
-The historical candidate remains a separate, unchanged field. The new commit/blob fields are mandatory and pinned to the exact final values in replacement authority; the lock-decision exact-field allowlist requires both and equality is checked. The predecessor tuple now includes all three supplement identities, and the ENG/RES review-reference subjects are bound to that tuple and each prerequisite evidence body. The replacement digest enters the draft, the draft digest enters the researcher decision, and the lock binds the whole decision through `researcher_approval`.
+The historical candidate remains a separate, unchanged field. The RES checklist commit `baa01f500cad8379cffce8fd73cb85f440712547` contains a 39-character typo (`7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`). The pre-correction source at parent `1743894820d296299bb3e22d584c06327cde622a` and the corrected source retain the same valid 40-character historical pin `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`, which GitHub resolves. The CDX handoff explicitly documents this discrepancy. RES therefore treats the original resolvable source pin as the historical identity; the malformed checklist transcription is not accepted as a Git object. The new commit/blob fields are mandatory and pinned to the exact final values in replacement authority; the lock-decision exact-field allowlist requires both and equality is checked. The predecessor tuple now includes all three supplement identities, and the ENG/RES review-reference subjects are bound to that tuple and each prerequisite evidence body. The replacement digest enters the draft, the draft digest enters the researcher decision, and the lock binds the whole decision through `researcher_approval`.
 
-The `document` field remains separate: `official_lock()` checks the SHA-256 of exact attested `PREREG.md` bytes against the lock-decision document digest, and the replacement record must repeat that digest. The Git blob SHA is not substituted for the PREREG byte digest.
+The `document` field remains separate: `official_lock()` checks the SHA-256 of exact attested `PREREG.md` bytes against the lock-decision document digest, and the replacement record must repeat that digest. The Git blob SHA is not substituted for the PREREG byte digest. RES independently resolved the valid historical candidate and final supplement commits; GitHub comparison confirms ancestry (3 commits ahead, 0 behind, merge base equal to the historical candidate). Fetching the supplement file at final commit `a0ec954e41c73cb8e7deab2608fe41eb74881284` returned the expected blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`.
 
 ### 13.3 Synthetic test source coverage
 
