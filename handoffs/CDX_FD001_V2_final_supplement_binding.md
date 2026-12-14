@@ -41,3 +41,21 @@ Coverage includes correct authority and digest chain, omitted and unexpected fie
 ## Disposition
 
 CDX generated checks pass. HOLD for new independent ENG and RES verdicts on this commit through issue #10. RES checklist baa01f500cad8379cffce8fd73cb85f440712547 and prior reviews provide no acceptance of this delta. Factual custody and exposure remain on hold. No supplement or frozen science edits, V1 changes, protected access, extraction, deployment, registry creation, adoption, lock, SHIFT, TEST or merge.
+
+## Master readiness integration
+
+The original authority source at `c8560ed6db06e3dc48cd68feabce23469cf8d025` was independently exercised with 17 selected metadata checks (15 supplement and 2 exact resource/single-guest checks). All passed in 1.77 s. No files, decisions or registry were written outside the temporary synthetic fixture. The guard recorded zero predictor fits and zero protected opens.
+
+The V2 reserve correction `fa62f141e340fb7653b10b38d980e43a5784a47d` was integrated at `6053fa57d07795268aaf0fccfb59dd2ec2bd728b`. An import-list conflict was resolved by retaining both the existing exact-allocation predicate and the new usable-reserve predicate. Compileall and the diff check passed. The combined run reconfirmed both sets of checks on the resulting source.
+
+```sh
+export PYTHONPATH="$PWD/src:/tmp/fd001-v2-pytest" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -B -m pytest -p no:cacheprovider -v -s \
+  tests/test_s2_empirical_custody.py tests/test_s2_v2_output_reserve.py \
+  -k 'test_supplement_ or test_final_v2_exact_resources or test_final_single_guest or test_s2_v2_output_reserve'
+```
+
+Python 3.12.14 and pytest 9.0.2 collected 88, selected 30 and passed all 30 in 4.10 s with 58 deselected. The transcript records zero fits and zero protected opens. SHA-256 of transcript `2fa47ff7e52597155137c248434e1c4cd31c476ab2b62ed732caf401b87664a7`. [Integrated generated transcript](../evidence/cdx/fd001-v2-integrated-generated-tests-2026-12-14.txt)
+
+The candidate retains exact supplement and separate PREREG digest binding, the exact 4-vCPU/12-GiB/32-GiB/one-guest authority tuple and the new reserve gate. Final source/runtime/media/platform approval, factual attestations, deployed watchdog and complete resource bounds remain separate HOLDs. CI auto-dispatch was skipped to avoid running the broader inherited workflow. No empirical execution, host changes, registry, precommit, adoption, lock, SHIFT, TEST or deployment took place.
