@@ -302,7 +302,7 @@ The minimum additional storage evidence was already produced by SentinelX job `j
 - Byte comparison equal. During cleanup, root free space rose from 700,709,838,848 B at staging peak to 719,847,550,976 B; this is approximately 19.14 GB of staging-copy reclamation. The generated output disk image/payload remained allocated; do not claim root free space returned to its pre-run baseline. Output filesystem free after cleanup was 14,364,012,544 B.
 - Exact compact notification result was 3,609 bytes; independently recomputed SHA-256 of the notification/canonical JSON: `03ea2c46462ef46c7e4fa1deb61e87af5be3190b982e16edc3830fcbfabaaeb5`.
 
-Evidence manifest: `evidence/eng/fd001-v2-storage-watchdog-2026-12-14.json`; final manifest commit `802dacdc318bd2d5a3cd5dad9a07324f7fc0fdf5`.
+Evidence manifest: `evidence/eng/fd001-v2-storage-watchdog-2026-12-14.json`; final manifest commit `147a177d9e42e708b9599496fa1355a219b3b5ee`.
 
 **Storage disposition:** conditional PASS for the exact 19,137,697,920-byte generated copy envelope and its measured extraction/staging phases. This does not prove a universal serialized maximum, actual JSON serialization/log overhead, a full 32-GiB physical fill, or protected empirical artifact sizes. Do not upgrade overall storage/resource closure from this conditional result.
 
