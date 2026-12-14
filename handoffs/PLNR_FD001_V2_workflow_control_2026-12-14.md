@@ -40,9 +40,9 @@ The branch `cdx/fd001-v2-source-bound-closure` is a redundant pointer at the old
 
 - Exact head: `70061bcadc158634a93cac164a799f497bf3994e`.
 - PR #12 base: PR #11 candidate `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
-- PR body records one targeted test passed in 1.54 s, compileall exit 0 and diff-check exit 0.
-- No Actions runs were returned for PR #12's head or its preceding commit; no PR #12 reviews/threads are recorded.
-- Next owner: ENG reviews the exact PR #12 head and records PASS/HOLD. No merge until that independent verdict and PLNR reconciliation. Reuse PR #11's successful Actions run `49258268312`; do not rerun unchanged checks.
+- The PR description records one targeted test passed in 1.54 s, compileall exit 0 and diff-check exit 0 on the preceding code commit `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b`. The current PR head `70061bcadc158634a93cac164a799f497bf3994e` adds a workflow change after that test; it has no Actions run, so exact-head CI is not established.
+- No PR #12 reviews/threads are recorded.
+- Next owner: ENG reviews the exact PR #12 head and records PASS/HOLD. No merge until that independent verdict and PLNR reconciliation. Reuse PR #11's successful Actions run `49258268312` only for PR #11's exact head; do not imply it verifies PR #12.
 
 ### ENG
 
