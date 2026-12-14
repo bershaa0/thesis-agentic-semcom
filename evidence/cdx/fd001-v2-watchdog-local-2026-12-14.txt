@@ -1,0 +1,13 @@
+test_expiry_takes_precedence_at_exact_boundary (__main__.WatchdogTests.test_expiry_takes_precedence_at_exact_boundary) ... ok
+test_interrupt_stops_tree_and_keeps_nonzero_receipt (__main__.WatchdogTests.test_interrupt_stops_tree_and_keeps_nonzero_receipt) ... ok
+test_normal_uses_exact_2400_second_policy (__main__.WatchdogTests.test_normal_uses_exact_2400_second_policy) ... ok
+test_parent_deadline_and_policy_drift_are_refused_before_claim (__main__.WatchdogTests.test_parent_deadline_and_policy_drift_are_refused_before_claim) ... ok
+test_timeout_tree_concurrency_no_retry_and_idempotence (__main__.WatchdogTests.test_timeout_tree_concurrency_no_retry_and_idempotence) ... ok
+test_unverified_cleanup_prevents_next_fold (__main__.WatchdogTests.test_unverified_cleanup_prevents_next_fold) ... ok
+test_unwitnessed_supervisor_exit_keeps_gate_closed (__main__.WatchdogTests.test_unwitnessed_supervisor_exit_keeps_gate_closed) ... ok
+test_zero_exit_with_live_descendants_still_fails (__main__.WatchdogTests.test_zero_exit_with_live_descendants_still_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.562s
+
+OK

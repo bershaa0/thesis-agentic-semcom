@@ -1,0 +1,451 @@
+{
+  "boot_id": "3d12a972-3412-4a15-84d3-5cc9287b4c3f",
+  "cgroup_mount_read_only": true,
+  "deployed_execution": false,
+  "evidence": {
+    "abrupt_supervisor_exit": {
+      "exit_code": 19,
+      "inflight_preserved": true,
+      "successor_denied": true
+    },
+    "guard_checks": {
+      "competing_admission": {
+        "denied_ns": 977698768340,
+        "pid": 3663
+      },
+      "gate_write_ns": 977696131692,
+      "repeated_cleanup_receipts_identical": true,
+      "retry_denied": true,
+      "scope_prepare_ns": 977589961854,
+      "timeout_attempts": 1
+    },
+    "interrupted_tree": [
+      {
+        "at_ns": 977510665419,
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3656,
+        "pid": 3656,
+        "role": "leader",
+        "session": 3656,
+        "start_ticks": 97750,
+        "state": "R"
+      },
+      {
+        "at_ns": 977512100079,
+        "cgroup": "0::/",
+        "parent_pid": 3656,
+        "pgid": 3656,
+        "pid": 3657,
+        "role": "child",
+        "session": 3656,
+        "start_ticks": 97751,
+        "state": "R"
+      },
+      {
+        "at_ns": 977513896183,
+        "cgroup": "0::/",
+        "parent_pid": 3657,
+        "pgid": 3656,
+        "pid": 3658,
+        "role": "grandchild",
+        "session": 3656,
+        "start_ticks": 97751,
+        "state": "R"
+      }
+    ],
+    "normal_tree": [
+      {
+        "at_ns": 977549566189,
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3659,
+        "pid": 3659,
+        "role": "leader",
+        "session": 3659,
+        "start_ticks": 97754,
+        "state": "R"
+      },
+      {
+        "at_ns": 977550566674,
+        "cgroup": "0::/",
+        "parent_pid": 3659,
+        "pgid": 3659,
+        "pid": 3660,
+        "role": "child",
+        "session": 3659,
+        "start_ticks": 97755,
+        "state": "R"
+      },
+      {
+        "at_ns": 977551628861,
+        "cgroup": "0::/",
+        "parent_pid": 3660,
+        "pgid": 3659,
+        "pid": 3661,
+        "role": "grandchild",
+        "session": 3659,
+        "start_ticks": 97755,
+        "state": "R"
+      }
+    ],
+    "orphaned_tree": [
+      {
+        "at_ns": 978038443739,
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3668,
+        "pid": 3668,
+        "role": "leader",
+        "session": 3668,
+        "start_ticks": 97803,
+        "state": "R"
+      },
+      {
+        "at_ns": 978039751303,
+        "cgroup": "0::/",
+        "parent_pid": 3668,
+        "pgid": 3668,
+        "pid": 3669,
+        "role": "child",
+        "session": 3668,
+        "start_ticks": 97803,
+        "state": "R"
+      },
+      {
+        "at_ns": 978040988061,
+        "cgroup": "0::/",
+        "parent_pid": 3669,
+        "pgid": 3668,
+        "pid": 3670,
+        "role": "grandchild",
+        "session": 3668,
+        "start_ticks": 97804,
+        "state": "R"
+      }
+    ],
+    "timeout_tree": [
+      {
+        "at_ns": 977696469230,
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3662,
+        "pid": 3662,
+        "role": "leader",
+        "session": 3662,
+        "start_ticks": 97759,
+        "state": "R"
+      },
+      {
+        "at_ns": 977748103499,
+        "cgroup": "0::/",
+        "parent_pid": 3662,
+        "pgid": 3662,
+        "pid": 3664,
+        "role": "child",
+        "session": 3662,
+        "start_ticks": 97774,
+        "state": "R"
+      },
+      {
+        "at_ns": 977749725216,
+        "cgroup": "0::/",
+        "parent_pid": 3664,
+        "pgid": 3662,
+        "pid": 3666,
+        "role": "grandchild",
+        "session": 3662,
+        "start_ticks": 97774,
+        "state": "R"
+      }
+    ]
+  },
+  "local_scope_kind": "generated Linux process group and subreaper",
+  "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+  "python": "3.12.14",
+  "receipts": {
+    "accelerated_timeout": {
+      "attempt": 1,
+      "cleanup": {
+        "after": [],
+        "before": [
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3655,
+            "pgid": 3662,
+            "pid": 3662,
+            "session": 3662,
+            "start_ticks": 97759,
+            "state": "S"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3662,
+            "pgid": 3662,
+            "pid": 3664,
+            "session": 3662,
+            "start_ticks": 97774,
+            "state": "S"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3664,
+            "pgid": 3662,
+            "pid": 3666,
+            "session": 3662,
+            "start_ticks": 97774,
+            "state": "S"
+          }
+        ],
+        "forced": true,
+        "reaped": {
+          "3662": -9,
+          "3664": -9,
+          "3666": -9
+        },
+        "signal": "SIGKILL",
+        "signal_ns": 978001444113,
+        "survivors": [],
+        "verified_empty": true
+      },
+      "deadline_ns": 977996091052,
+      "effective_timeout_ns": 300000000,
+      "errors": [],
+      "exit_code": 124,
+      "finish_ns": 978009123027,
+      "finish_utc_ns": 1797262049705498001,
+      "fold": "deadline",
+      "observed_ns": 977996344512,
+      "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+      "reason": "timeout",
+      "schema": "fd001-v2-watchdog-candidate-receipt-v1",
+      "scope": {
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3662,
+        "pid": 3662,
+        "session": 3662,
+        "start_ticks": 97759,
+        "state": "S"
+      },
+      "start_ns": 977696091052,
+      "start_utc_ns": 1797262049392463322,
+      "workload_status": null
+    },
+    "interrupt": {
+      "attempt": 1,
+      "cleanup": {
+        "after": [],
+        "before": [
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3655,
+            "pgid": 3656,
+            "pid": 3656,
+            "session": 3656,
+            "start_ticks": 97750,
+            "state": "S"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3656,
+            "pgid": 3656,
+            "pid": 3657,
+            "session": 3656,
+            "start_ticks": 97751,
+            "state": "S"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3657,
+            "pgid": 3656,
+            "pid": 3658,
+            "session": 3656,
+            "start_ticks": 97751,
+            "state": "S"
+          }
+        ],
+        "forced": true,
+        "reaped": {
+          "3656": -9,
+          "3657": -9,
+          "3658": -9
+        },
+        "signal": "SIGKILL",
+        "signal_ns": 977526545464,
+        "survivors": [],
+        "verified_empty": true
+      },
+      "deadline_ns": 3377509380719,
+      "effective_timeout_ns": 2400000000000,
+      "errors": [],
+      "exit_code": 130,
+      "finish_ns": 977533248173,
+      "finish_utc_ns": 1797262049229623298,
+      "fold": "interrupted",
+      "observed_ns": 977521587332,
+      "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+      "reason": "supervisor_interrupted",
+      "schema": "fd001-v2-watchdog-candidate-receipt-v1",
+      "scope": {
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3656,
+        "pid": 3656,
+        "session": 3656,
+        "start_ticks": 97750,
+        "state": "S"
+      },
+      "start_ns": 977509380719,
+      "start_utc_ns": 1797262049205754131,
+      "workload_status": null
+    },
+    "leader_exits_first": {
+      "attempt": 1,
+      "cleanup": {
+        "after": [],
+        "before": [
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3655,
+            "pgid": 3668,
+            "pid": 3668,
+            "session": 3668,
+            "start_ticks": 97803,
+            "state": "Z"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3655,
+            "pgid": 3668,
+            "pid": 3669,
+            "session": 3668,
+            "start_ticks": 97803,
+            "state": "S"
+          },
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3669,
+            "pgid": 3668,
+            "pid": 3670,
+            "session": 3668,
+            "start_ticks": 97804,
+            "state": "S"
+          }
+        ],
+        "forced": true,
+        "reaped": {
+          "3668": 0,
+          "3669": -9,
+          "3670": -9
+        },
+        "signal": "SIGKILL",
+        "signal_ns": 978050344225,
+        "survivors": [],
+        "verified_empty": true
+      },
+      "deadline_ns": 3378038029718,
+      "effective_timeout_ns": 2400000000000,
+      "errors": [],
+      "exit_code": 1,
+      "finish_ns": 978056848687,
+      "finish_utc_ns": 1797262049753223721,
+      "fold": "orphaned",
+      "observed_ns": 978048273561,
+      "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+      "reason": "incomplete_or_forced_cleanup",
+      "schema": "fd001-v2-watchdog-candidate-receipt-v1",
+      "scope": {
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3668,
+        "pid": 3668,
+        "session": 3668,
+        "start_ticks": 97803,
+        "state": "S"
+      },
+      "start_ns": 978038029718,
+      "start_utc_ns": 1797262049734403360,
+      "workload_status": 0
+    },
+    "normal": {
+      "attempt": 1,
+      "cleanup": {
+        "after": [],
+        "before": [
+          {
+            "cgroup": "0::/",
+            "parent_pid": 3655,
+            "pgid": 3659,
+            "pid": 3659,
+            "session": 3659,
+            "start_ticks": 97754,
+            "state": "Z"
+          }
+        ],
+        "forced": false,
+        "reaped": {
+          "3659": 0
+        },
+        "signal": null,
+        "signal_ns": null,
+        "survivors": [],
+        "verified_empty": true
+      },
+      "deadline_ns": 3377549249712,
+      "effective_timeout_ns": 2400000000000,
+      "errors": [],
+      "exit_code": 0,
+      "finish_ns": 977582682518,
+      "finish_utc_ns": 1797262049279057332,
+      "fold": "normal",
+      "observed_ns": 977579746819,
+      "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+      "reason": "completed",
+      "schema": "fd001-v2-watchdog-candidate-receipt-v1",
+      "scope": {
+        "cgroup": "0::/",
+        "parent_pid": 3655,
+        "pgid": 3659,
+        "pid": 3659,
+        "session": 3659,
+        "start_ticks": 97754,
+        "state": "S"
+      },
+      "start_ns": 977549249712,
+      "start_utc_ns": 1797262049245623034,
+      "workload_status": 0
+    },
+    "unverified_cleanup_injection": {
+      "attempt": 1,
+      "cleanup": {
+        "forced": false,
+        "verified_empty": false
+      },
+      "deadline_ns": 3378021801154,
+      "effective_timeout_ns": 2400000000000,
+      "errors": [],
+      "exit_code": 1,
+      "finish_ns": 978021814724,
+      "finish_utc_ns": 1797262049718189088,
+      "fold": "uncertain",
+      "observed_ns": 978021809507,
+      "policy_sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7",
+      "reason": "incomplete_or_forced_cleanup",
+      "schema": "fd001-v2-watchdog-candidate-receipt-v1",
+      "scope": {
+        "kind": "injected cleanup uncertainty"
+      },
+      "start_ns": 978021801154,
+      "start_utc_ns": 1797262049718174596,
+      "workload_status": 0
+    }
+  },
+  "schema": "fd001-v2-external-watchdog-cloud-regression-v1",
+  "sources": {
+    "fold_watchdog.py": "0ec930b66b8c0d95aa48f5925ce0078f15f663e3e693de75d9e06c103017311e",
+    "test_fold_watchdog.py": "1e82550340200498a6b6cf6438f107ea6caa8909666d11465c0b83ee7c24d615"
+  },
+  "test_runner_cgroup": "0::/",
+  "tests_passed": 8
+}
