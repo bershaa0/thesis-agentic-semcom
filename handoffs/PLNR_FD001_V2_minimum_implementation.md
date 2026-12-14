@@ -1,19 +1,32 @@
 # PLNR — FD001 V2 minimum implementation update
 
 Candidate branch: `plnr/fd001-v2-minimum-implementation`
-Candidate head: `dbc8c8a2046637e951abe2c165592c6ec0224f8b`
-Draft PR: #11, targeting `cdx/fd001-v2-generated-integration`.
+Current candidate head: `852467f205d00c0eefc4448b6c03fef1c40edbbf`
+Draft PR: [#11](https://github.com/bershaa0/thesis-agentic-semcom/pull/11), targeting `cdx/fd001-v2-generated-integration` at base `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
 
-Implemented a concrete omission in the CDX generated-only audit runner: its protected path list did not include the V2 root-owned decision store `/etc/thesis-s2-protected-v2`. The updated guard checks both normalized lexical and resolved real paths, includes V1 and V2 decision stores, preserves the S2 stage/control prefix, and uses component-aware matching for exact roots.
+## Bounded implementation
 
-Added regression test `test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases` covering V2 decision path, V2 control path, V1 empirical path, safe sibling paths and symlink resolution.
+The generated-only audit runner now explicitly lists the V1 decision store `/etc/thesis-s2-protected` and V2 decision store `/etc/thesis-s2-protected-v2` as separate roots, applies path-component-aware containment to exact roots, and checks both normalized lexical and resolved real paths. The intentionally broad S2 stage/control family prefix is retained.
 
-Commits:
-- `acf29b4869cfe6f92df2353af7827d4f69523b30`
-- `eba8693af248b4c9b34316f1193164c807f44941`
-- `243859daa7984aaa335bcf5224ada8061f988cdb`
-- report commit `dbc8c8a2046637e951abe2c165592c6ec0224f8b`
+**Historical behavior qualification:** the CDX base used `startswith("/etc/thesis-s2-protected")`, which incidentally also matched the V2 path. The earlier guard therefore did not demonstrate a V2 read bypass. The candidate improvement is explicit V2 identity plus precise component boundaries, avoiding accidental overblocking of similarly prefixed shadow siblings.
 
-Disposition: IMPLEMENTED / NOT EXECUTED / NOT ACCEPTED. The targeted pytest, compileall and diff-check have not run in this session because no repository execution runner is available. The existing workflow triggers only on pushes to the CDX branch; this isolated PLNR branch does not trigger it. Do not report PASS until verified in the generated-only runner.
+Regression test: `tests/test_s2_noninterference.py::test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases`. It covers V1/V2 path rejection, a safe shadow sibling, an ordinary generated path and an outside-to-protected symlink alias.
 
-No V1/science changes, no Q32 rerun, no server access, no protected access, no deployment, no registry, no SHIFT, no TEST and no main merge. Resource adequacy and factual custody remain on HOLD independently of this guard correction.
+## Actual Step 2 verification
+
+Latest successful GitHub Actions run: [49258268312](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49258268312), exact tested head `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+
+- Targeted regression: 1 passed in 2.22 seconds.
+- `python -m compileall -q src/thesis_lab tools tests`: PASS, exit 0.
+- `git diff --check FETCH_HEAD HEAD`: PASS, exit 0.
+- Overall workflow/job/check-run: SUCCESS.
+
+## Step 3 review state
+
+PLNR completed a bounded static review and submitted COMMENT review ID `6328195082`, not an approval. Separate commit-bound ENG and CDX PASS/HOLD verdicts are requested in Issue #10 comment `7694550164`. No ENG/CDX review was present when PLNR inspected PR #11.
+
+The implementation does not change `s2_trusted.py`, replacement authority, lock-decision fields, evidence digests, adoption or runtime authorization. The targeted test checks outside-to-protected symlink aliasing; ENG/CDX are asked to decide whether a complementary protected-root-to-outside symlink test is required.
+
+Disposition: **Step 2 generated-only verification PASS; Step 3 ENG/CDX acceptance PENDING.** PR remains draft/open/unmerged.
+
+No V1/science change, Q32 rerun, protected access, server access, deployment, registry, SHIFT, TEST, V2 adoption/lock, custody release or main merge. ENG resource/watchdog and RES factual custody remain independent HOLD gates.
