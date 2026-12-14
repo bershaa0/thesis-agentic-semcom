@@ -36,4 +36,4 @@ jobs:
       - name: Check candidate diff whitespace
         run: |
           git fetch --no-tags --depth=1 origin cdx/fd001-v2-generated-integration
-          git diff --check FETCH_HEAD...HEAD
+          git diff --check FETCH_HEAD HEAD
