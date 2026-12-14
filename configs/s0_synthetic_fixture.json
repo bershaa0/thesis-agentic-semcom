@@ -1,9 +1,0 @@
-{
-  "mode": "synthetic",
-  "source_kind": "generated",
-  "fixture": "s0_acceptance",
-  "normative": "09f81a6b2ad320ec99b3a8c07246a579554eb4c7",
-  "base": "6a7261ba168e8114d3c5ce92a3225ccca96fac95",
-  "empirical": null,
-  "optional_intervals": false
-}
