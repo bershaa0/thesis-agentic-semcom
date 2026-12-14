@@ -71,7 +71,7 @@ rebuilt = rebuild_predictor_evidence(request, settings, plan, loaded, endpoints,
 verify_oof(files, request, settings, plan)
 verify_ns = time.monotonic_ns() - verify_started
 record = {
-    "source": "tests/test_s2_scope.py::stage_fixture/generated_frame",
+    "source": "tests/test_s2_scope.py::generated_frame contract (reproduced exactly)",
     "stage": "S2-PRED", "mode": "synthetic-audit",
     "engines": len(plan.role_engines), "cycles_per_engine": length,
     "rows_bytes": len(rows), "endpoints_bytes": len(ends),
@@ -422,6 +422,17 @@ def main() -> int:
             "base_sha256": descriptor["base_hash"],
             "base_virtual_bytes": base_info.get("virtual-size"),
             "fixture": fixture,
+            "physical_worker_path": "tools/run_s2_trusted.py::smoke via s2-trusted.service",
+            "controller_primitives": [
+                "s1_trusted_controller.prepare_media",
+                "s1_trusted_controller.launch",
+                "s2_trusted_controller.observed_launch",
+                "s1_trusted_controller.restore_media",
+                "s2_trusted_controller.detached_disk",
+                "s2_trusted_controller.read_outputs",
+                "s2_trusted_controller.systemd_metrics",
+                "s2_trusted_controller.check_physical",
+            ],
             "resource_envelope": {
                 "vcpus": descriptor["vcpus"],
                 "memory_bytes": descriptor["memory"] * 2**20,
@@ -453,7 +464,8 @@ def main() -> int:
             },
             "boundaries": {
                 "generated_only": True,
-                "scientific_payload": False,
+                "generated_synthetic_fixture_only": True,
+                "empirical_or_protected_scientific_payload": False,
                 "protected_data": False,
                 "registry_created": False,
                 "precommit_created": False,
