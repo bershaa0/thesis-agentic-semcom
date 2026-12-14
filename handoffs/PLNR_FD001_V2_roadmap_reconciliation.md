@@ -1086,3 +1086,27 @@ Researcher requested immediate reconciliation and continuation of the interrupte
 - GitHub remained available. ENG branch head is unchanged at `6d3d24c490f85f4eb9f7f292add7c5c841fbd90f`; PLNR roadmap head before this note was `04fc356d3dc994e761a209dd6d5ac8a5c3b6b628`.
 
 **Disposition: HOLD.** No server-side inspection, exact-launch reconciliation, cleanup, rerun, or resource measurement was possible because the agent is offline. Per the existing recovery instruction, do not issue repeated connection attempts. Once the enrolled host agent is confirmed connected, resume with read-only libvirt/process/mount/media-pending inspection, then exact-scope cleanup if needed, and only then consider the single generated-only harness run. Q32 remains reused and must not be rerun. All V1, protected-data, registry, precommit, SHIFT, TEST, deployment and main-merge restrictions remain unchanged.
+
+
+## Reconnected execution — generated-only lifecycle job started (2026-12-14)
+
+SentinelX ping to the existing enrolled host succeeded: `pong=true`, agent `0.23.60`. Read-only reconciliation of the prior interrupted launch completed before any new run:
+
+- No active FD001 QEMU guest or harness process.
+- No pending media grant; no fold-0 launch, intent or restore record; fold-0 directory empty.
+- Only unrelated libvirt domain `minikube` was present and shut off.
+- Existing SentinelX service was active.
+- Host media inventory returned the five expected fold slots.
+
+The exact committed harness was verified on-host: SHA-256 `6b252c1d2dea104d4963edd344b95ab9986aab3371be1f442477de3058d29aab`; Python syntax passed. Pinned runtime configuration and source digest verified:
+- runtime `a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764`
+- code/source manifest `ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94`
+- platform `db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d`
+
+After confirming the isolated fold-0 scope was clean, the single generated-only full-lifecycle harness was started:
+- SentinelX job: `job_20567451a5ed`
+- Host: `rancher-server`
+- Owner/workstream: ENG/WRK only
+- Envelope: 4 vCPU, 12 GiB RAM, 32 GiB output disk; 2,400-second standalone outer deadline (existing internal controller ceiling remains 1,800 seconds).
+
+**Status: RUNNING — no PASS or measurement claim yet.** Await the one job completion receipt and record its actual result. No Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 modification, deployment or additional owner dispatch.
