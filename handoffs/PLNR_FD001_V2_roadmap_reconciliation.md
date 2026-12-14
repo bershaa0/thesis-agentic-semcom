@@ -387,3 +387,105 @@ The one CDX assignment requires, in sequence:
 Restrictions reiterated: no SentinelX, host access, protected access, server/config changes, deployment, registry, SHIFT, TEST, V1 change or main merge. PR #11 and PR #12 remain unmerged. ENG re-review follows only after successful Actions evidence on the corrected exact head.
 
 **Current state:** assignment dispatched; execution results pending. No new code/test/Actions/resource/watchdog PASS is claimed by PLNR.
+
+## CDX continuation — 2026-12-14 UTC · [dispatch](https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7695359195)
+
+**Targeted CI PASS. Step 3 awaits independent ENG review. V2 resource and external watchdog gates HOLD.**
+
+- [PR #12](https://github.com/bershaa0/thesis-agentic-semcom/pull/12) open, unmerged. `cdx/fd001-v2-symlink-regression` advanced from `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b` to `70061bcadc158634a93cac164a799f497bf3994e`. Only `.github/workflows/plnr-v2-targeted-verification.yml` changed. CDX pushes compare to `plnr/fd001-v2-minimum-implementation` at `852467f205d00c0eefc4448b6c03fef1c40edbbf`. [PR #11](https://github.com/bershaa0/thesis-agentic-semcom/pull/11) remains open, unmerged at that SHA. PLNR pushes retain the generated-integration base.
+- [Push run 49264850104](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104) and [job 151567798316](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104/job/151567798316) completed successfully. Checkout log confirms the exact CDX head. Linux, Python 3.13.18, pytest 9.2.0. One collected, one passed in 2.08 s, zero skipped or failed. All three commands exited 0. Job log confirms the PLNR fetch.
+
+```sh
+python -m pytest -o addopts= -p no:cacheprovider -vv tests/test_s2_noninterference.py::test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases
+python -m compileall -q src/thesis_lab tools tests
+git diff --check FETCH_HEAD HEAD
+```
+
+### Resource adequacy
+
+**New measurement** — local Codex runner 8b59d6cbcc26 at 10:26:44 UTC. Two CPU equivalents across CPUs 0–2, 8,589,934,592 B cgroup maximum, 106,893,312 B current, 8,483,041,280 B nominal margin. Process address space, RSS, file size and CPU time unlimited within that container. Shared workspace/tmp overlay had 7,910,862,848 B free. No KVM device or QEMU executable on PATH. This cannot host the required four-vCPU, 12 GiB guest and 32 GiB disk. No substitute workload launched. Actions times measure verification only.
+
+**Reused evidence** — Q32 `115e3f457c9ec5f92ac71a738c9c1febb62e6054`, job `job_098db20db9e9`, seal `ae79103611c293b85a83cc93bafb314b2dd464b6a5aa936f49c948ad5e7cc231`. One generated fold, 20 invented IDs × 362 cycles, 1,280 traces, 3,318 reporting entries. Fixture recipe SHA-256 `d51bdfcc33f6a9834fc3033d80645cac36d368b72980277e3d7f53e6bc1d59ab` from lines 52–85 of `handoffs/CDX_FD001_q32.md` including final newline. This identifies the recipe only. Q32 approval package SHA-256 `cb5c07a3a7d09eca3e49ac0dedf6727577360be48ee183896c645c260e9d9a0e`.
+
+| Gate | Actual evidence and disposition |
+|---|---|
+| Q32 output | **PASS for observed stimulus only**. 4,916,844,824 science bytes plus 2,616 sidecar. Detached disk allocated 5,190,086,656 B, free 28,584,865,792 B (83.19% of 34,359,738,368 B). |
+| V2 storage | **HOLD**. Conditional artifact allowance 19,137,697,920 B below 27,487,790,694 B usage ceiling for 20% reserve. No maximum live temporary-copy measurements or confirmed output mount. Two such serialized sets total 38,275,395,840 B by arithmetic only. Their location and overlaps matter. |
+| V2 RAM and effective allocation | **HOLD**. Q32 worker peak RSS 7,994,621,952 B, cgroup 8,026,198,016 B versus guest MemTotal 8,327,053,312 B, zero OOM events. Sampled QEMU peak RSS 8,584,511,488 B. No aligned controller peak, QEMU cgroup peak or effective V2 limits. Guest memory overlaps QEMU RSS. Do not sum them or infer 12 GiB adequacy. |
+| Host headroom | **HOLD under load**. ENG inventory at 10:05:43 UTC, commit `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`, idle MemAvailable 59,477,492 KiB, no swap, root available 689,356,619,776 B. No FD001 domain or identified backing mount. |
+| Runtime | **HOLD for maximum workload**. Q32 worker 216.870096029 s, host 546.003537137 s, witness interval 551.836346282 s, operator-reported outer 574.43 s exit 0. Observed durations fit 1,800/2,400 s. No maximum-case timing or timeout proof. |
+
+**Next resource action — authorized nonprotected Architecture C runner operator with ENG.** Supply one source- and fixture-hash-bound maximum-envelope synthetic lifecycle trace on matching architecture and serialization, four vCPUs, 12 GiB, 32 GiB output, one guest. Use a dedicated generated harness without registry or scientific stage execution. Record monotonic times and per-mount minimum free bytes including all overlapping package, ISO, serialization, output, extraction, reconstruction, seal and cleanup copies. Show at least 20% output free throughout and cleanup baseline. Align worker, controller and QEMU RSS/cgroup peaks and samples with effective XML, process and ancestor limits, OOM counters and minimum host available memory. Include total elapsed through cleanup and timed invocation through witness. No Q32 repeat.
+
+### External watchdog — HOLD
+
+Reviewed repository workflows, Architecture C operational records, Q32 procedure, ENG minimum resource closure at 0063393, ENG resource update and inventory at eb5aab0 and PLNR roadmap at 8c78378. No named operator, deployed config revision/hash, independent enforcement or cancellation event found. Guest Restart=no, internal 1,800 s and Actions 20 min do not establish this. No evidence ties MicroStack services or the Q32 job account to scheduler ownership.
+
+**Request to the deployment system owner** — identify the single administrator controlling external FD001 fold jobs for rancher-server. That administrator should return a sanitized effective scheduler export with scheduler/job identity, deployed revision, SHA-256 and active overrides showing a fresh external 2,400 s deadline per fold, concurrency one, zero retries and no shared 3,600 s parent. Attach one benign generated timeout record tied to that revision with job and parent IDs, start, deadline, cancellation and exit timestamps, outside-guest enforcement source, timeout reason, termination/cleanup and no retry or surviving child. Supply evidence digest. ENG verifies both. No scheduler change or timeout run performed.
+
+**Next sequential action** — ENG independently review #12 at the successful exact head against #11. Separate ENG branch restoration remains with ENG per the roadmap. RES retains factual custody/exposure HOLD pending authenticated private evidence. PLNR retains freeze and V1 STOP. No host or protected access, deployment, registry, SHIFT, TEST, V1 edit or merge.
+
+### Evidence reproducibility
+
+SHA-256 of retained Q32 terminal handoff `c7fcc1d9cf75508e14992de1316140c87f56ee6e6b752b844757e5b5c6561b74`, final disposition `01ce56c704925b1ff02f914a26aa06c58459be61ca74794881e5fb19011aca90`, ENG host inventory `79d8eff45924931976a1511e048320350776e93beed70703210d717129ed2801`.
+
+Local probe run with `bash probe.sh > probe.txt`. Script and raw stdout hashes below. Display strips trailing spaces from process limits.
+
+```sh
+set -eu
+date -u +%FT%TZ
+hostname
+uname -smr
+python -V
+cat /proc/self/cgroup
+grep -E 'Cpus_allowed_list|Mems_allowed_list' /proc/self/status
+grep -E 'Max (cpu time|address space|resident set|file size|processes|open files)' /proc/self/limits
+for key in cpu.max cpuset.cpus.effective memory.max memory.high memory.current memory.swap.max pids.max pids.current memory.events; do
+  printf '%s ' "$key"
+  cat "/sys/fs/cgroup/$key" || echo unavailable
+done
+grep -E 'MemTotal|MemAvailable|SwapTotal' /proc/meminfo
+df -B1 -T /workspace /tmp
+command -v qemu-system-x86_64 || echo 'qemu-system-x86_64 unavailable on PATH'
+test -c /dev/kvm && echo 'KVM device present' || echo 'KVM device absent'
+```
+
+```text
+df67c4675b03677fc6317e0bfa4862a98fd0ddd5841a88e9449c161dec290ae0  probe.sh
+b07a5deddd04532fb3fb10887382afd0740b47a2be52709ac39f9f485624816c  probe.txt
+2026-12-14T10:26:44Z
+8b59d6cbcc26
+Linux 6.18.64 x86_64
+Python 3.12.14
+0::/
+Cpus_allowed_list:	0-2
+Mems_allowed_list:	0
+Max cpu time              unlimited            unlimited            seconds
+Max file size             unlimited            unlimited            bytes
+Max resident set          unlimited            unlimited            bytes
+Max processes             39796                39796                processes
+Max open files            16384                16384                files
+Max address space         unlimited            unlimited            bytes
+cpu.max 200000 100000
+cpuset.cpus.effective 0-2
+memory.max 8589934592
+memory.high max
+memory.current 106893312
+memory.swap.max max
+pids.max max
+pids.current 67
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+MemTotal:       10207456 kB
+MemAvailable:    9608820 kB
+SwapTotal:             0 kB
+Filesystem     Type     1B-blocks     Used  Available Use% Mounted on
+overlay        overlay 8417406976 60272640 7910862848   1% /workspace
+overlay        overlay 8417406976 60272640 7910862848   1% /tmp
+qemu-system-x86_64 unavailable on PATH
+KVM device absent
+```
