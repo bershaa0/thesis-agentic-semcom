@@ -112,7 +112,7 @@ Reviewed source at CDX commit `1743894820d296299bb3e22d584c06327cde622a`, includ
 - Terminal SHIFT acceptance schema v2 binds registry, prereg lock, freeze, chain and ordered result hashes, with separate ENG/RES review references tied to the lock-decision principals.
 - Candidate tests cover missing/substituted/duplicate/cross-purpose/non-PASS review commitments, stale resource evidence, changed terminal subjects, aliases and exact resource boundaries.
 
-### 7.2 Material unresolved binding mismatch
+### 7.2 Historical baseline finding — superseded by the 2026-12-14 independent review
 
 The finalized supplement §7/§8 requires the **final supplement commit and exact document/blob identity** to be bound before V2 lock. The candidate code's replacement record instead hardcodes:
 
@@ -149,12 +149,12 @@ Because the complete recipient population, personal outcome exposure, indirect m
 | Signed responses | **0 received** |
 | Outstanding factual gaps | Operator identity/sessions, custodian appointment, recipient/viewer roster, exposure/adaptation statements, quarantine integrity, TEST access corroboration |
 | Scientific admissibility | **CONDITIONAL IN PRINCIPLE; NOT CLEARED** |
-| Supplement bindings | Five folds/freeze/V1 disclosure match; historical candidate and final supplement commit/blob separately specified, but candidate authority still lacks the final commit/blob fields; no generated correction reviewed |
+| Supplement bindings | Three identities remain distinct; CDX source binds all three and the separate PREREG digest; independent source review PASS, generated test/diff evidence HOLD |
 | ENG PR #12 bounded technical acceptance | **PASS — narrowly scoped** at exact head `70061bcadc158634a93cac164a799f497bf3994e`; Actions run `49264850104` SUCCESS; PR remains open/unmerged |
 | ENG resource branch restoration | **VERIFIED** at `75eb972edade19c3af78cb4b34f5108d70a50b83`; forward-only, isolated; zero deletions |
 | ENG resource adequacy / external watchdog | **HOLD / HOLD**; Architecture C maximum-envelope evidence and deployed scheduler proof remain absent; external administrator unidentified |
 | Overall ENG implementation/runtime/deployment acceptance | **NOT ESTABLISHED** by PR #12's generated-only technical PASS |
-| CDX final supplement commit/blob authority correction | **HOLD**; no generated correction reviewed or approved |
+| CDX final supplement commit/blob authority correction | **HOLD — source checklist PASS; 15-test execution and CDX diff-check not independently verified** |
 | Final RES disposition | **HOLD** |
 | Immediate factual dependency | Provide/establish a verified approved private route to the project/system administrator who can authenticate operator/root account-session mapping, custodian appointment/access periods and existing non-outcome access/quarantine records. No such route or authenticated administrator identity is currently evidenced. Reuse the existing send pack and six forms; do not guess contacts or self-certify other people's exposure. |
 
@@ -165,7 +165,7 @@ Because the complete recipient population, personal outcome exposure, indirect m
 3. Custodian supplies appointment/authority, custody period, quarantine location/inventory/hash, access/ACL/read/copy history, retention and TEST non-release evidence.
 4. ENG/RES leads identify each human reviewer and recipient, distinguish human work from AI/automation, state what each person received and when, and provide corroborating review/receipt evidence and verified private routes.
 5. Issue one existing form per verified natural person; record DRAFTED, DELIVERED and RETURNED separately; obtain signed/date-stamped statements and reconcile contradictions.
-6. CDX/PLNR reconcile the final supplement commit/blob against the exact replacement-authority record; ENG independently accepts implementation and resources; RES then re-adjudicates actual factual exposure and same-cohort admissibility.
+6. The CDX source correction is now independently reviewed; obtain the exact generated-only five-test execution record and a diff-check covering the CDX commit against its parent. ENG resource acceptance and the factual RES re-adjudication remain separate.
 7. Only after all factual/technical prerequisites are resolved may Amir decide adoption of the exact final supplement. Lock, custody release, registry, SHIFT and TEST remain separate later decisions.
 
 ## 11. Restrictions preserved
@@ -238,7 +238,7 @@ Keep these three identities separate:
 - Final unlocked supplement commit: a0ec954e41c73cb8e7deab2608fe41eb74881284.
 - Final unlocked supplement blob: ad99f34b6bb0c145cfa9e1453b571ee91339c08d.
 
-The PREREG document field remains the SHA-256 digest of exact PREREG.md bytes; it is not the supplement Git blob. The RES identity addendum's required supplement_commit and supplement_blob fields remain prospective correction requirements. No actual generated CDX correction has been reviewed or approved in this update. No supplement adoption or V2 lock occurred.
+The PREREG document field remains the SHA-256 digest of exact PREREG.md bytes; it is not the supplement Git blob. The CDX correction now implements mandatory `supplement_commit` and `supplement_blob` fields in replacement authority and lock-decision adoption. The independent RES source review found the code binding and digest chain satisfy the checklist. The reported 15-test run and CDX commit diff-check remain unverified from an underlying execution record. No supplement adoption or V2 lock occurred.
 
 No protected payload, comparative outcome, quarantine content or empirical result was inspected. The original five-fold design and scientific freeze remain unchanged. V1 remains terminal STOP. Same-cohort prospective V2 remains conditional in principle but is **not currently factually cleared/admissible on the evidence available**; no universal non-exposure inference is made.
 
@@ -251,9 +251,56 @@ No protected payload, comparative outcome, quarantine content or empirical resul
 | Overall ENG implementation/runtime/deployment acceptance | **HOLD / not established by PR #12** |
 | Architecture C maximum-envelope resource adequacy | **HOLD** |
 | External scheduler watchdog | **HOLD — administrator/configuration evidence missing** |
-| Final supplement commit/blob authority binding in CDX candidate | **HOLD — correction not yet reviewed** |
+| Final supplement commit/blob authority binding in CDX candidate | **HOLD — code review PASS; generated verification evidence incomplete** |
 | Factual custody, identity and non-exposure | **HOLD — no authenticated private evidence/route** |
 | RES scientific concurrence and same-cohort V2 clearance | **HOLD** |
 | Researcher adoption, V2 lock, custody release, registry, SHIFT and TEST | **Not authorized** |
 
 **Final RES decision remains HOLD.** ENG's narrow technical PASS is accepted and recorded; it does not change the factual custody/exposure or scientific disposition. No protected access, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+
+
+## 13. 2026-12-14 update — independent final-supplement binding review
+
+This section supersedes the earlier pre-correction statements in §§7.2, 9 and 12.5 concerning the absence of final supplement commit/blob fields. It does not relax any independent custody, scientific, resource or watchdog HOLD.
+
+### 13.1 Commit-bound review
+
+- RES starting HEAD: `0169965c28315587b5a9fc6cc2f8339df9caef5a`.
+- CDX implementation: `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+- Candidate reviewed: `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- Checklist: `baa01f500cad8379cffce8fd73cb85f440712547`.
+- CDX commit compared with parent `1743894820d296299bb3e22d584c06327cde622a`: exactly three changed files — the CDX handoff, `src/thesis_lab/s2_trusted.py`, and `tests/test_s2_empirical_custody.py`.
+- Candidate is seven commits ahead, zero behind, with the CDX implementation commit as merge base. The source and test blobs at candidate are byte-identical to those at the CDX implementation commit.
+
+### 13.2 Source-level checklist result
+
+**PASS by independent source inspection** for the three exact identities and authority/adoption binding:
+
+- Historical candidate: `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`.
+- Final supplement commit: `a0ec954e41c73cb8e7deab2608fe41eb74881284`.
+- Final supplement blob: `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`.
+
+The historical candidate remains a separate, unchanged field. The new commit/blob fields are mandatory and pinned to the exact final values in replacement authority; the lock-decision exact-field allowlist requires both and equality is checked. The predecessor tuple now includes all three supplement identities, and the ENG/RES review-reference subjects are bound to that tuple and each prerequisite evidence body. The replacement digest enters the draft, the draft digest enters the researcher decision, and the lock binds the whole decision through `researcher_approval`.
+
+The `document` field remains separate: `official_lock()` checks the SHA-256 of exact attested `PREREG.md` bytes against the lock-decision document digest, and the replacement record must repeat that digest. The Git blob SHA is not substituted for the PREREG byte digest.
+
+### 13.3 Synthetic test source coverage
+
+The five named pytest selections expand to 15 cases by the inspected definitions: one positive digest-chain test, ten exact-identity parameter cases, one candidate-only-review rejection, two adoption tests, and one separate-document test. The negative cases cover missing, wrong, stale, swapped, abbreviated, malformed, uppercase and candidate/blob substitution values; unexpected fields; changed PREREG bytes; and use of the supplement blob as the document digest. The fixture is synthetic and does not establish factual human approvals.
+
+### 13.4 Generated verification — partial reuse only
+
+- The CDX commit is marked `[skip ci]`; no GitHub Actions run was found for exact CDX commit `c8560ed...`.
+- Actions run `49258268312` is bound to candidate `852467f...`. Its actual job log proves one unrelated generated symlink-guard test passed in 2.22 seconds and compileall succeeded. Because the source/test blobs match the CDX commit, compileall is independently reusable for those files.
+- That Actions run did not execute the five supplement-specific test selections. Its diff-check does not establish a check of the CDX three-file patch against parent `1743894820...`.
+- The CDX handoff reports Cloud Linux runner `e986342cf4b4`, Python 3.12.14, pytest 9.2.0, 15/15 passed, zero skipped/failed, and compileall/diff checks exit 0. No underlying log, artifact, Actions run or other commit-bound execution record for those five tests was available.
+
+Therefore the 15/15 test execution and CDX commit diff-check remain **CDX-reported, not independently verified by RES**. Compileall is accepted only from the actual candidate Actions log. No full suite or Q32 rerun was performed.
+
+### 13.5 Narrow RES verdict and minimum closure
+
+**HOLD — source implementation satisfies the identity-binding checklist on inspection, but generated verification evidence is incomplete.** No concrete source-code defect was found. The HOLD is limited to the lack of an independently verifiable execution record for the five supplement-specific tests and a diff-check explicitly covering the CDX commit against its parent.
+
+Minimum closure: provide a generated-only log/artifact pinned to the reviewed source/test blobs showing the exact five-test selection with 15 collected/passed, zero skipped/failed, exit 0, and a diff-check against parent `1743894820d296299bb3e22d584c06327cde622a`. The compileall result may be reused from Actions run `49258268312`. No full-suite or Q32 rerun is needed.
+
+This technical HOLD does not alter factual custody/exposure, same-cohort scientific admissibility, Architecture C resource adequacy or external watchdog status. All remain **HOLD**. No adoption, V2 lock, custody release, registry, protected access, deployment, SHIFT, TEST, V1 change or main merge occurred or is authorized.
