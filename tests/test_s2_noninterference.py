@@ -42,3 +42,8 @@ def test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases(tmp_path
     alias = tmp_path / "outside-alias"
     alias.symlink_to(protected, target_is_directory=True)
     assert protected_open(alias / "decision.json", extra=(str(protected),))
+
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}")
+    (protected / "outside-link").symlink_to(outside)
+    assert protected_open(protected / "outside-link", extra=(str(protected),)) is True
