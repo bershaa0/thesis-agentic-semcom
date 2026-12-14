@@ -364,3 +364,26 @@ This restoration prompt is prepared in the roadmap only. It has **not** been pos
 | PR #12 | Open/unmerged; targets PLNR branch |
 
 No protected operation, SentinelX access, Q32 rerun, deployment, registry, V2 adoption/lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+
+
+## CDX end-to-end dispatch — CI correction, generated resources, watchdog evidence — 2026-12-14
+
+Researcher requested a single end-to-end CDX run rather than another isolated status cycle.
+
+Dispatched to Issue #10 as comment **7695359195**:
+https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7695359195
+
+Assignment starts from:
+- Branch: `cdx/fd001-v2-symlink-regression`
+- Starting HEAD: `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b`
+- PR #12 targeting `plnr/fd001-v2-minimum-implementation`, base `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+
+The one CDX assignment requires, in sequence:
+1. Correct the Actions push trigger and branch-specific diff-check base, push a normal non-`[skip ci]` commit, and retrieve actual Actions results.
+2. Continue directly to generated-only maximum-envelope resource measurement, reusing Q32 and measuring peak lifecycle disk, simultaneous worker/controller/QEMU memory, effective limits, host headroom and runtime against 32-GiB output / 12-GiB RAM candidate allocations. No Q32 rerun or protected inputs.
+3. Search nonprotected records for the actual external scheduler owner, deployed per-fold 2,400-second watchdog config identity/hash and benign cancellation evidence. If absent, identify the exact minimal external evidence request; do not infer closure.
+4. Update Issue #10 and this roadmap with exact commits, run URLs, measured evidence, PASS/HOLD dispositions and next owners.
+
+Restrictions reiterated: no SentinelX, host access, protected access, server/config changes, deployment, registry, SHIFT, TEST, V1 change or main merge. PR #11 and PR #12 remain unmerged. ENG re-review follows only after successful Actions evidence on the corrected exact head.
+
+**Current state:** assignment dispatched; execution results pending. No new code/test/Actions/resource/watchdog PASS is claimed by PLNR.
