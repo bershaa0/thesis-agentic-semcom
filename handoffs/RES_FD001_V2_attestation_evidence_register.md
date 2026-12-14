@@ -334,9 +334,42 @@ No protected payload, comparative outcome, quarantine content or empirical resul
 - Overall ENG implementation/runtime/deployment: **HOLD / not established by PR #12**.
 - Architecture C maximum-envelope resource adequacy: **HOLD**.
 - External watchdog: **HOLD**.
-- Final supplement commit/blob authority binding in candidate code: **HOLD**.
+- Final supplement commit/blob authority binding: **HOLD — source checklist PASS; 15-test execution and CDX diff-check not independently verified**.
 - Factual custody, identity and non-exposure: **HOLD**.
 - RES scientific concurrence and same-cohort V2 clearance: **HOLD**.
 - Adoption, V2 lock, custody release, registry, SHIFT and TEST: **NOT AUTHORIZED**.
 
-Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `89faf8e92b1a522a34c0a380bead2cc407bb2bb2`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `ef6fa1ea598a6ffc9969aaa1230c3abec53c0bdf`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+
+
+## 17. Independent final-supplement binding review — 2026-12-14
+
+**Review artifact:** `handoffs/RES_FD001_V2_supplement_binding_review.md`  
+**Review artifact commit:** `f353e58682e8d63bb7c8ee745cca6bca4f492721`  
+**Reviewed CDX implementation:** `c8560ed6db06e3dc48cd68feabce23469cf8d025`  
+**Reviewed candidate:** `852467f205d00c0eefc4448b6c03fef1c40edbbf`  
+**Normative checklist:** `baa01f500cad8379cffce8fd73cb85f440712547`  
+**Starting RES HEAD:** `0169965c28315587b5a9fc6cc2f8339df9caef5a`
+
+### Source and identity disposition
+
+CDX commit compared with parent `1743894820d296299bb3e22d584c06327cde622a`: exactly three files changed (CDX handoff, `src/thesis_lab/s2_trusted.py`, and `tests/test_s2_empirical_custody.py`). Candidate is seven commits ahead, zero behind, with the CDX commit as merge base; candidate source/test blobs are identical to the CDX commit.
+
+Source inspection confirms:
+- Historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa` remains distinct and exact.
+- Mandatory final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284` and blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` are pinned in replacement authority and matched in lock-decision adoption.
+- The predecessor/review-reference chain, replacement digest, draft digest and downstream `researcher_approval` lock binding transitively cover the three identities.
+- `document` remains the SHA-256 digest of exact attested `PREREG.md` bytes, separate from the supplement Git blob.
+- Inspected synthetic tests define 15 cases across positive digest-chain, exact identity negatives, candidate-only-review rejection, adoption and separate-document checks.
+
+### Actual verification evidence and verdict
+
+- Exact CDX commit is marked `[skip ci]`; no Actions run was found for it.
+- Actions run `49258268312` on exact candidate `852467f...` independently verifies compileall for the identical source/test blobs and one unrelated symlink-guard test (1 passed in 2.22s). It does not execute the five supplement-specific test selections.
+- CDX's 15/15 test result and CDX-commit diff-check remain reported in its handoff only; no underlying execution log/artifact or commit-bound run was found. The candidate Actions diff-check does not cover the CDX three-file patch against parent `1743894820...`.
+
+**RES commit-bound verdict: HOLD.** Source implementation passes the identity-binding checklist on inspection; no code defect found. Hold is limited to missing independent execution evidence for the 15 selected supplement tests and a diff-check of the CDX commit against its parent. Reuse compileall from run `49258268312`; request only the missing generated-only evidence. No full-suite or Q32 rerun.
+
+This technical HOLD does not change factual custody/exposure, same-cohort scientific admissibility, Architecture C resource adequacy or external watchdog HOLDs. No adoption, V2 lock, custody release, registry, protected access, deployment, SHIFT, TEST, V1 change or main merge occurred or is authorized.
+
+Updated final reconciliation: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, commit `ef6fa1ea598a6ffc9969aaa1230c3abec53c0bdf`. Final RES disposition remains **HOLD**.
