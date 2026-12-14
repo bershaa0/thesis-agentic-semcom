@@ -178,7 +178,7 @@ class HostSampler:
                 self.samples.append(row)
             except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError):
                 pass
-            self.stop_event.wait(0.2)
+            self.stop_event.wait(0.05)
 
     def finish(self) -> dict:
         self.stop_event.set()
@@ -194,7 +194,7 @@ class HostSampler:
         output = [x["output_allocated_bytes"] for x in self.samples]
         return {
             "clock": "host CLOCK_MONOTONIC ns",
-            "sample_interval_s": 0.2,
+            "sample_interval_s": 0.05,
             "sample_count": len(self.samples),
             "first_at_ns": self.samples[0]["at_ns"] if self.samples else None,
             "last_at_ns": self.samples[-1]["at_ns"] if self.samples else None,
@@ -253,6 +253,11 @@ def main() -> int:
             or not code_root.is_absolute() or code_root.resolve() != code_root
             or args.outer_timeout_seconds != 2400):
         raise PermissionError("noncanonical root/source or owner-approved 2400-second outer timeout required")
+
+    def terminate_handler(signum, frame):
+        raise KeyboardInterrupt(f"received signal {signum}; reconcile exact generated launch")
+    signal.signal(signal.SIGTERM, terminate_handler)
+    signal.signal(signal.SIGINT, terminate_handler)
 
     sys.path.insert(0, str(code_root/"tools"))
     sys.path.insert(0, str(code_root/"src"))
@@ -380,6 +385,10 @@ def main() -> int:
         media.write_private(folder/SIDECAR, worker)
         phase("read-only-exact-harvest-and-controller-validation-complete")
         host = sampler.finish()
+        if (host["sample_count"] < 2 or host["max_qemu_rss_bytes"] is None
+                or host["max_controller_rss_bytes"] is None
+                or host["min_memavailable_bytes"] is None):
+            raise ValueError("incomplete co-timed controller/QEMU/host memory samples")
         elapsed_ns = time.monotonic_ns() - start_ns
         if elapsed_ns >= args.outer_timeout_seconds * SECOND:
             raise TimeoutError("outer 2400-second deadline exceeded")
