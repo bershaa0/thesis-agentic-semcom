@@ -947,3 +947,27 @@ SentinelX script `script_job_5ca0409939d84eca8e9a638638a10594`, exit `0`, tool-r
 ```
 
 </details>
+
+
+## Owner decision — accepted V2 operating envelope and timeout — 2026-12-14
+
+The system owner explicitly accepts the following operating parameters. No further researcher approval is required to use them for authorized V2 preparation and generated-only execution:
+
+- One isolated generated-only guest; 4 vCPU.
+- 12 GiB guest RAM.
+- 32 GiB output disk.
+- 2,400-second external deadline per fold.
+- Concurrency 1; retries 0; no shared 3,600-second parent timeout.
+
+This decision removes any HOLD that existed solely because these proposed values were awaiting owner approval. It does **not** convert an unexecuted workload measurement into a resource PASS or a configured timeout into proof of a deployed watchdog.
+
+| Gate | Updated disposition | Required next action |
+|---|---|---|
+| Resource envelope selection | **OWNER-ACCEPTED — no approval HOLD** | ENG/WRK proceed with the bounded generated-only maximum-envelope lifecycle at 4 vCPU / 12 GiB / 32 GiB. Reuse Q32; do not rerun it. Capture full-lifecycle per-mount disk high-water, aligned worker/controller/QEMU/host memory, effective limits, elapsed time and cleanup. |
+| External timeout selection | **OWNER-ACCEPTED — no approval HOLD** | Treat 2,400 seconds per fold as the approved target. Verify the actual external scheduler's deployed revision/configuration and benign cancellation trace at that target. If unavailable, identify the actual administrator and exact missing evidence; do not claim deployment from this owner decision. |
+| Factual custody and exposure | **HOLD — evidence-dependent** | RES must obtain authenticated account/access/recipient records and individual factual attestations through verified private routes. Owner authorization cannot substitute for another person's statement or establish non-exposure from missing records. |
+| RES scientific concurrence | **HOLD — evidence-dependent** | RES issues a commit-bound scientific disposition after reconciling the factual custody/exposure record. Do not infer admissibility from the accepted resource settings. |
+
+WRK/ENG should continue resource and watchdog work immediately and independently of RES. If the stock physical controller requires a stage registry/precommit, do not create one: use or implement a standalone generated-only harness that reproduces the relevant lifecycle without protected data, registry, precommit, deployment or scientific execution. Report a precise technical blocker only if that bounded route cannot be implemented.
+
+All prior accepted evidence remains reusable. No Q32 rerun, protected access, V1 mutation, deployment, registry, adoption, lock, custody release, SHIFT, TEST or main merge is authorized by this decision.
