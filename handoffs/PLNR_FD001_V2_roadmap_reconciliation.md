@@ -1110,3 +1110,40 @@ After confirming the isolated fold-0 scope was clean, the single generated-only 
 - Envelope: 4 vCPU, 12 GiB RAM, 32 GiB output disk; 2,400-second standalone outer deadline (existing internal controller ceiling remains 1,800 seconds).
 
 **Status: RUNNING — no PASS or measurement claim yet.** Await the one job completion receipt and record its actual result. No Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 modification, deployment or additional owner dispatch.
+
+
+## ENG/WRK generated lifecycle receipt independently validated — 2026-12-14
+
+**Job `job_20567451a5ed`: SUCCEEDED, exit 0, 81.37 seconds.** The committed ENG report and machine-readable evidence manifest contain the full summarized disposition:
+- ENG report commit: `23ffe1781cf7958947cfecc8801ee11c4fc451d3`
+- Evidence manifest commit: `5acbb4a2f2da38192c0a74a275d3a60a03049b5e`
+- Evidence file: `evidence/eng/fd001-v2-generated-lifecycle-2026-12-14.json`
+
+### Independent receipt checks
+
+The raw result file on the host is 595,139 bytes with SHA-256 `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`, matching the job summary and independently recomputed canonical JSON digest. The 575,639-byte host telemetry file has SHA-256 `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`; it exactly matches the telemetry embedded in the result. Effective libvirt XML independently parses to 4 vCPU and 12 GiB. Post-run checks confirmed no active guest, QEMU/harness process, pending media grant or unrestored ACL.
+
+### Resource evidence
+
+- Worker peak cgroup memory: 248,872,960 B; worker RSS HWM: 171,372,544 B; OOM/OOM-kill both zero.
+- Controller maximum RSS: 172,134,400 B.
+- QEMU maximum RSS: 1,137,377,280 B over 41 samples.
+- Host minimum available memory: 59,830,263,808 B; minimum root free space: 685,216,243,712 B; 1,254 co-timed host samples at 50 ms.
+- 32-GiB logical output disk reached clean shutdown/restore/harvest with 275,161,088 B physically allocated and 33,499,631,616 B free.
+
+### Gate interpretation
+
+| Roadmap gate | Current disposition |
+|---|---|
+| Generated-only full lifecycle harness and receipt | **PASS** |
+| Effective 4-vCPU / 12-GiB VM allocation and successful worker smoke | **PASS for this generated fixture only** |
+| Host memory/disk headroom observed during this run | **PASS for this host/run** |
+| 32-GiB logical disk create/format/launch/restore/harvest/cleanliness | **PASS** |
+| Peak memory for protected empirical folds | **HOLD — not established by generated fixture** |
+| Full 32-GiB physical fill / maximum temporary-copy stress | **HOLD — only 275 MB allocated in this run** |
+| Independent deployed external watchdog and cancellation proof | **HOLD — no FD001-specific service/timer/cron/cancellation evidence found** |
+| RES custody/non-exposure and scientific-admissibility gates | **Unchanged; HOLD as previously recorded** |
+
+The 2,400-second harness outer deadline and 1,800-second pinned controller ceiling are not evidence of an independent deployed watchdog. The host's generic kernel `watchdogd` is not accepted as FD001 watchdog proof. The `atq` utility was absent, so no at-queue claim is made.
+
+No Q32 rerun, protected data access, registry, precommit, SHIFT, TEST, V1 change, deployment or main merge occurred. No further owner was dispatched. Reuse this receipt; do not repeat the harness. Remaining work is narrowly limited to actual maximum temporary/output storage bounding and the independent watchdog configuration/cancellation record, alongside the unchanged RES gates.
