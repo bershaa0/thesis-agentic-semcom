@@ -1,0 +1,123 @@
+{
+  "schema": "fd001-v2-generated-lifecycle-evidence-v1",
+  "date_utc": "2026-12-14",
+  "workstream": "ENG/WRK",
+  "host": "rancher-server",
+  "sentinelx_job_id": "job_20567451a5ed",
+  "job": {
+    "status": "succeeded",
+    "exit_code": 0,
+    "duration_seconds": 81.37,
+    "harness_elapsed_seconds": 78.596892,
+    "started_at": "2026-12-14T14:47:23.156585Z",
+    "finished_at": "2026-12-14T14:48:44.523301Z"
+  },
+  "implementation": {
+    "eng_branch": "eng/fd001-v2-resource-adequacy",
+    "eng_head_before_evidence_commit": "6d3d24c490f85f4eb9f7f292add7c5c841fbd90f",
+    "harness_path": "operational/s2/architecture_c/run_fd001_v2_generated_lifecycle.py",
+    "harness_sha256": "6b252c1d2dea104d4963edd344b95ab9986aab3371be1f442477de3058d29aab",
+    "source_code_sha256": "ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94",
+    "runtime_sha256": "a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764",
+    "platform_sha256": "db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d"
+  },
+  "fixture": {
+    "identity": "01344c7acf3185efe16a8890578cbdd2abdb475338ac009f838c680f8aff293a",
+    "kind": "synthetic-audit",
+    "source": "tests/test_s2_scope.py::generated_frame contract (reproduced exactly)",
+    "stage": "S2-PRED",
+    "engines": 40,
+    "cycles_per_engine": 34,
+    "rows_bytes": 167920,
+    "output_total_bytes": 174802,
+    "fit_equals_rebuild": true
+  },
+  "envelope": {
+    "vcpus": 4,
+    "guest_memory_bytes": 12884901888,
+    "guest_memory_gib": 12,
+    "output_logical_bytes": 34359738368,
+    "output_gib": 32,
+    "outer_timeout_seconds": 2400,
+    "pinned_controller_internal_timeout_seconds": 1800,
+    "effective_domain_xml_sha256": "ebd5f9bd51731de63f539e6f29ba286150bfff81d863f59da2ebcd96aedd21a0",
+    "effective_domain_vcpus": 4,
+    "effective_domain_memory_kib": 12582912
+  },
+  "measurements": {
+    "worker": {
+      "peak_bytes": 248872960,
+      "rss_hwm_bytes": 171372544,
+      "cpu_ns": 932967605,
+      "guest_mem_total_bytes": 12542341120,
+      "oom": 0,
+      "oom_kill": 0,
+      "service_cpu_max": "max 100000",
+      "service_memory_max": "max"
+    },
+    "controller_max_rss_bytes": 172134400,
+    "qemu": {
+      "max_rss_bytes": 1137377280,
+      "samples": 41,
+      "cpu_ns": 6341762000
+    },
+    "host": {
+      "sampler_samples": 1254,
+      "sample_interval_seconds": 0.05,
+      "min_memavailable_bytes": 59830263808,
+      "min_root_available_bytes": 685216243712,
+      "launch_available_memory_bytes": 60993687552,
+      "launch_media_free_bytes": 685234192384,
+      "launch_evidence_free_bytes": 685234192384
+    },
+    "output_disk": {
+      "logical_bytes": 34359738368,
+      "capacity_bytes": 34359738368,
+      "allocated_bytes": 275161088,
+      "free_bytes": 33499631616,
+      "state": "clean"
+    }
+  },
+  "receipts": {
+    "generated_lifecycle_result_path": "/home/iot/fd001-v2-engwrk-20261214-smoke/fold0/generated-lifecycle-result.json",
+    "generated_lifecycle_result_bytes": 595139,
+    "generated_lifecycle_result_sha256": "2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f",
+    "host_telemetry_path": "/home/iot/fd001-v2-engwrk-20261214-smoke/fold0/host-telemetry.json",
+    "host_telemetry_bytes": 575639,
+    "host_telemetry_sha256": "bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a",
+    "domain_xml_sha256": "7430bef46d1cf39c53f9cf5d6b0902d33f8559426ada0a0ee7786bcf42e4bda8",
+    "effective_domain_xml_sha256": "ebd5f9bd51731de63f539e6f29ba286150bfff81d863f59da2ebcd96aedd21a0",
+    "acl_restore_intent_sha256": "a4cc6913c1c0e4aec6a94e97d6c7907ce0437f13435277a96aa76f6e653f0440"
+  },
+  "independent_validation": {
+    "result_sha256_matches_job": true,
+    "host_telemetry_matches_result": true,
+    "effective_domain_is_4_vcpu_12_gib": true,
+    "output_disk_32_gib_and_clean": true,
+    "no_worker_oom": true,
+    "no_active_fd001_guest": true,
+    "no_pending_media_grants": true,
+    "media_acl_restored": true,
+    "postrun_qemu_or_harness_processes_absent": true
+  },
+  "interpretation": {
+    "generated_fixture_and_physical_worker_smoke_pass": true,
+    "12_gib_guest_allocation_demonstrated_for_this_generated_smoke": true,
+    "not_evidence_of_protected_empirical_fold_peak_memory": true,
+    "32_gib_logical_disk_lifecycle_pass": true,
+    "full_32_gib_physical_allocation_not_exercised": true,
+    "external_watchdog_proven": false,
+    "q32_rerun": false,
+    "protected_data_access": false,
+    "registry_created": false,
+    "precommit_created": false,
+    "shift_or_test_executed": false,
+    "v1_modified": false,
+    "deployment_or_main_merge": false
+  },
+  "watchdog_audit": {
+    "disposition": "HOLD",
+    "finding": "No FD001-specific external watchdog service, systemd timer, cron entry or cancellation evidence was found in the read-only host inventory. The host kernel watchdogd is not evidence of an independent FD001 execution watchdog. The atq utility was not installed, so at-queue state was not queried.",
+    "external_watchdog_proven": false
+  }
+}
