@@ -142,7 +142,7 @@ Because the complete recipient population, personal outcome exposure, indirect m
 
 | Required output | RES result |
 |---|---|
-| Exact branch and commit | Existing branch; baseline `e113bf22df28d96309f67bdc59ef7475d8d2ce15`; this package committed on the same branch |
+| Exact branch and commit | `res/fd001-v2-attestation-reconciliation`; reviewed starting HEAD `899ef03f8c035f7dce0c2df544b591d2a194ef6a`; this final disposition updated in the 2026-12-14 continuation below |
 | Verified human roster | **NONE fully verified**; Amir leads unverified; ENG/RES reviewer identities unknown |
 | Custody/quarantine evidence | **INSUFFICIENT**; no authenticated access/session, inventory/hash, ACL/read/copy or retention records |
 | Individual request delivery | **DRAFTED only**; none delivered/receipted |
@@ -150,8 +150,13 @@ Because the complete recipient population, personal outcome exposure, indirect m
 | Outstanding factual gaps | Operator identity/sessions, custodian appointment, recipient/viewer roster, exposure/adaptation statements, quarantine integrity, TEST access corroboration |
 | Scientific admissibility | **CONDITIONAL IN PRINCIPLE; NOT CLEARED** |
 | Supplement bindings | Five folds/freeze/V1 disclosure match; historical candidate and final supplement commit/blob separately specified, but candidate authority still lacks the final commit/blob fields; no generated correction reviewed |
+| ENG PR #12 bounded technical acceptance | **PASS — narrowly scoped** at exact head `70061bcadc158634a93cac164a799f497bf3994e`; Actions run `49264850104` SUCCESS; PR remains open/unmerged |
+| ENG resource branch restoration | **VERIFIED** at `75eb972edade19c3af78cb4b34f5108d70a50b83`; forward-only, isolated; zero deletions |
+| ENG resource adequacy / external watchdog | **HOLD / HOLD**; Architecture C maximum-envelope evidence and deployed scheduler proof remain absent; external administrator unidentified |
+| Overall ENG implementation/runtime/deployment acceptance | **NOT ESTABLISHED** by PR #12's generated-only technical PASS |
+| CDX final supplement commit/blob authority correction | **HOLD**; no generated correction reviewed or approved |
 | Final RES disposition | **HOLD** |
-| Remaining researcher decision | Use the already-approved private channels to send the existing administrator/ENG/RES prompts if routes are known; return Amir's own signed statement; confirm whether researcher/custodian/operator/recipient leads are the same person; provide or arrange verified routes and access-period evidence. Do not self-certify other people's exposure. |
+| Immediate factual dependency | Provide/establish a verified approved private route to the project/system administrator who can authenticate operator/root account-session mapping, custodian appointment/access periods and existing non-outcome access/quarantine records. No such route or authenticated administrator identity is currently evidenced. Reuse the existing send pack and six forms; do not guess contacts or self-certify other people's exposure. |
 
 ## 10. Smallest remaining closure sequence
 
