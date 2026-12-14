@@ -1,0 +1,59 @@
+name: RES V2 supplement-binding verification
+
+on:
+  push:
+    branches:
+      - plnr/fd001-v2-res-supplement-verification
+
+permissions:
+  contents: read
+
+jobs:
+  supplement-binding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact verification branch with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Assert reviewed CDX source and test blobs are unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          cdx=c8560ed6db06e3dc48cd68feabce23469cf8d025
+          test "$(git rev-parse "$cdx:src/thesis_lab/s2_trusted.py")" = 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c
+          test "$(git rev-parse "$cdx:tests/test_s2_empirical_custody.py")" = 0f3a9e54626d4644c4e0b2b68b96d13579a0152f
+          test "$(git rev-parse HEAD:src/thesis_lab/s2_trusted.py")" = 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c
+          test "$(git rev-parse HEAD:tests/test_s2_empirical_custody.py")" = 0f3a9e54626d4644c4e0b2b68b96d13579a0152f
+          echo "CDX implementation and test blobs match the independently reviewed identities."
+
+      - name: Run exact supplement-binding generated tests
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          unset PYTEST_PLUGINS PYTEST_ADDOPTS
+          f=tests/test_s2_empirical_custody.py
+          python -m pytest -o addopts= -p no:cacheprovider -vv \
+            "$f"::test_supplement_digest_chain \
+            "$f"::test_supplement_exact_identity \
+            "$f"::test_supplement_rejects_candidate_only_reviews \
+            "$f"::test_supplement_adoption \
+            "$f"::test_supplement_separate_document --tb=short
+
+      - name: Compile source, tools and tests
+        run: python -m compileall -q src/thesis_lab tools tests
+
+      - name: Check exact CDX implementation commit diff
+        run: git diff --check 1743894820d296299bb3e22d584c06327cde622a c8560ed6db06e3dc48cd68feabce23469cf8d025
