@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FD001 V2 authenticated same-lane scheduler evidence",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "fd001-v2-scheduler-evidence-v1"},
+    "candidate_commit": {"const": "6053fa57d07795268aaf0fccfb59dd2ec2bd728b"},
+    "authority": {
+      "type": "object",
+      "properties": {
+        "service_id": {"$ref": "#/$defs/id"},
+        "accountable_administrator_id": {"$ref": "#/$defs/id"},
+        "verified_contact_record_sha256": {"$ref": "#/$defs/sha256"},
+        "owner_attestation_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["service_id", "accountable_administrator_id", "verified_contact_record_sha256", "owner_attestation_sha256"],
+      "additionalProperties": false
+    },
+    "historical_dispatch": {
+      "type": "object",
+      "properties": {
+        "job_id": {"const": "job_20567451a5ed"},
+        "lane_id": {"$ref": "#/$defs/id"},
+        "chain": {"$ref": "#/$defs/chain"},
+        "reported_timeout_seconds": {"const": 3600},
+        "ceiling_enforcer_id": {"$ref": "#/$defs/id"},
+        "timer_start_event": {"$ref": "#/$defs/id"},
+        "audit_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["job_id", "lane_id", "chain", "reported_timeout_seconds", "ceiling_enforcer_id", "timer_start_event", "audit_sha256"],
+      "additionalProperties": false
+    },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "lane_id": {"$ref": "#/$defs/id"},
+        "active_revision": {"$ref": "#/$defs/id"},
+        "configuration_sha256": {"$ref": "#/$defs/sha256"},
+        "effective_audit_sha256": {"$ref": "#/$defs/sha256"},
+        "effective": {
+          "type": "object",
+          "properties": {
+            "per_fold_timeout_seconds": {"const": 2400},
+            "concurrency_global": {"const": 1},
+            "retries_all_layers": {"const": 0},
+            "shared_parent_timeout_seconds": {"const": null},
+            "preempting_parent_deadlines": {"const": false},
+            "timer_start": {"const": "scope_dispatch"}
+          },
+          "required": ["per_fold_timeout_seconds", "concurrency_global", "retries_all_layers", "shared_parent_timeout_seconds", "preempting_parent_deadlines", "timer_start"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["lane_id", "active_revision", "configuration_sha256", "effective_audit_sha256", "effective"],
+      "additionalProperties": false
+    },
+    "cancel": {
+      "type": "object",
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"},
+        "permission_scope": {"$ref": "#/$defs/id"},
+        "scope_kind": {"const": "complete_execution_scope"},
+        "independent_of_local_supervisor": {"const": true},
+        "interface_record_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["operation_id", "permission_scope", "scope_kind", "independent_of_local_supervisor", "interface_record_sha256"],
+      "additionalProperties": false
+    },
+    "timeout_receipt": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "generated_same_lane_deadline"},
+        "receipt_id": {"$ref": "#/$defs/id"},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "lane_id": {"$ref": "#/$defs/id"},
+        "active_revision": {"$ref": "#/$defs/id"},
+        "configuration_sha256": {"$ref": "#/$defs/sha256"},
+        "job_id": {"$ref": "#/$defs/id"},
+        "chain": {"$ref": "#/$defs/chain"},
+        "start_event_id": {"$ref": "#/$defs/id"},
+        "deadline_event_id": {"$ref": "#/$defs/id"},
+        "clock_id": {"$ref": "#/$defs/id"},
+        "start_ns": {"type": "integer", "minimum": 0},
+        "deadline_ns": {"type": "integer", "minimum": 0},
+        "expiry_observed_ns": {"type": "integer", "minimum": 0},
+        "cancellation_ns": {"type": "integer", "minimum": 0},
+        "scope_empty_ns": {"type": "integer", "minimum": 0},
+        "reaping_verified_ns": {"type": "integer", "minimum": 0},
+        "durable_ns": {"type": "integer", "minimum": 0},
+        "state": {"const": "timeout"},
+        "exit_code": {"type": "integer", "not": {"const": 0}},
+        "attempts": {"const": 1},
+        "concurrent_folds_peak": {"const": 1},
+        "no_retry_or_overlap_audit_sha256": {"$ref": "#/$defs/sha256"},
+        "boot_id": {"$ref": "#/$defs/id"},
+        "scope_id": {"$ref": "#/$defs/id"},
+        "cancel_operation_id": {"$ref": "#/$defs/id"},
+        "complete_scope_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "cgroups_before": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1
+        },
+        "empty_or_removed_cgroups": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1
+        },
+        "members_observed": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/member"},
+          "minItems": 3
+        },
+        "reaped_members": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/member"},
+          "minItems": 3
+        },
+        "surviving_members": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/member"},
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "unreaped_members": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/member"},
+          "minItems": 0,
+          "maxItems": 0
+        }
+      },
+      "required": ["kind", "receipt_id", "receipt_sha256", "lane_id", "active_revision", "configuration_sha256", "job_id", "chain", "start_event_id", "deadline_event_id", "clock_id", "start_ns", "deadline_ns", "expiry_observed_ns", "cancellation_ns", "scope_empty_ns", "reaping_verified_ns", "durable_ns", "state", "exit_code", "attempts", "concurrent_folds_peak", "no_retry_or_overlap_audit_sha256", "boot_id", "scope_id", "cancel_operation_id", "complete_scope_snapshot_sha256", "cgroups_before", "empty_or_removed_cgroups", "members_observed", "reaped_members", "surviving_members", "unreaped_members"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "candidate_commit", "authority", "historical_dispatch", "deployment", "cancel", "timeout_receipt"],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^(?!0{64}$)[a-f0-9]{64}$"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,255}$"},
+    "chain_item": {
+      "type": "object",
+      "properties": {
+        "job_id": {"$ref": "#/$defs/id"},
+        "attempt_id": {"$ref": "#/$defs/id"},
+        "dispatch_id": {"$ref": "#/$defs/id"},
+        "parent_job_id": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["job_id", "attempt_id", "dispatch_id", "parent_job_id"],
+      "additionalProperties": false
+    },
+    "chain": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/chain_item"},
+      "minItems": 1
+    },
+    "member": {
+      "type": "object",
+      "properties": {
+        "pid": {"type": "integer", "minimum": 1},
+        "parent_pid": {"type": "integer", "minimum": 0},
+        "start_ticks": {"type": "integer", "minimum": 1},
+        "cgroup_id": {"$ref": "#/$defs/id"}
+      },
+      "required": ["pid", "parent_pid", "start_ticks", "cgroup_id"],
+      "additionalProperties": false
+    }
+  }
+}

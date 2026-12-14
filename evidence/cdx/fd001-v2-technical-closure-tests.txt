@@ -1,0 +1,23 @@
+test_all_five_pins_and_candidate_binding (test_validate.BoundsTests.test_all_five_pins_and_candidate_binding) ... ok
+test_artifacts_sum_and_role_counts (test_validate.BoundsTests.test_artifacts_sum_and_role_counts) ... ok
+test_authentication_and_fold_subject_are_separate (test_validate.BoundsTests.test_authentication_and_fold_subject_are_separate) ... ok
+test_memory_separate_guest_and_host_and_two_output_copies (test_validate.BoundsTests.test_memory_separate_guest_and_host_and_two_output_copies) ... ok
+test_reject_inconsistent_geometry_and_structural_bounds (test_validate.BoundsTests.test_reject_inconsistent_geometry_and_structural_bounds) ... ok
+test_split_pool_and_admission_floor_independent (test_validate.BoundsTests.test_split_pool_and_admission_floor_independent) ... ok
+test_temporary_phases_and_retained_copy (test_validate.BoundsTests.test_temporary_phases_and_retained_copy) ... ok
+test_usable_reserve_rounding_exact_and_one_block_short (test_validate.BoundsTests.test_usable_reserve_rounding_exact_and_one_block_short) ... ok
+test_cli_uses_stdin_and_withholds_success_on_wrong_digest (test_validate.WatchdogTests.test_cli_uses_stdin_and_withholds_success_on_wrong_digest) ... ok
+test_reject_cross_lane_and_historical_ancestry (test_validate.WatchdogTests.test_reject_cross_lane_and_historical_ancestry) ... ok
+test_reject_duplicate_keys_even_with_matching_hash (test_validate.WatchdogTests.test_reject_duplicate_keys_even_with_matching_hash) ... ok
+test_reject_missing_reaping_wrong_scope_and_live_processes (test_validate.WatchdogTests.test_reject_missing_reaping_wrong_scope_and_live_processes) ... ok
+test_reject_time_order_success_retry_and_overlap (test_validate.WatchdogTests.test_reject_time_order_success_retry_and_overlap) ... ok
+test_reject_wrong_policy_and_missing_owner (test_validate.WatchdogTests.test_reject_wrong_policy_and_missing_owner) ... ok
+test_valid_generated_shape_never_releases (test_validate.WatchdogTests.test_valid_generated_shape_never_releases) ... ok
+test_exact_combined_ceiling_preserves_old_bytes_and_sidecar_overage_stops (test_worker_capacity.OutputCapacityTests.test_exact_combined_ceiling_preserves_old_bytes_and_sidecar_overage_stops) ... ok
+test_generated_path_does_not_apply_empirical_ceiling (test_worker_capacity.OutputCapacityTests.test_generated_path_does_not_apply_empirical_ceiling) ... ok
+test_science_at_ceiling_is_stopped_before_any_write (test_worker_capacity.OutputCapacityTests.test_science_at_ceiling_is_stopped_before_any_write) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.166s
+
+OK

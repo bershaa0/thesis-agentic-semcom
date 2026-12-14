@@ -21,6 +21,7 @@ OUTPUT = Path("/run/s1/output")
 INSTALL = Path("/opt/s1")
 PACKAGE_FILES = ("header.json", "rows.csv", "endpoints.json")
 UPSTREAM_META = ("pred-consumed.json", "pred-plan.json", "sealed.json")
+V2_RAW_OUTPUT_BYTES = 32 * 2**30
 
 
 def local_runtime(raw, source):
@@ -122,7 +123,8 @@ def work(input_root, output, settings, code, runtime):
     request = release.request
     if consumed != Consumed.for_release(release) or (request.code, request.runtime) != (code, runtime):
         raise PermissionError("worker lacks exact stage consume or pinned runtime")
-    if request.mode == EMPIRICAL_PROTECTED and type(request) is not EmpiricalRequest:
+    empirical = request.mode == EMPIRICAL_PROTECTED
+    if empirical and type(request) is not EmpiricalRequest:
         raise PermissionError("empirical worker requires a v2 custody binding")
     if request.stage in PROTECTED_STAGES:
         baseline = worker_snapshot()
@@ -155,12 +157,19 @@ def work(input_root, output, settings, code, runtime):
         files = build_tune_outputs(request, settings, plan, rows, ends, *upstream)
     else:
         files = fit_predictors(request, settings, plan, rows, ends)
+    scientific_bytes = sum(map(len, files.values())) if empirical else 0
+    # A nonempty worker sidecar is mandatory and the host caps their combined length.
+    if empirical and scientific_bytes >= V2_RAW_OUTPUT_BYTES:
+        raise ValueError("V2 science output leaves no room for worker telemetry")
     for name, raw in files.items():
         write_private(output/name, raw)
     sync_directory(output)
     if request.stage in PROTECTED_STAGES:
         record = worker_record(consumed, files, baseline, worker_snapshot())
-        write_private(output/SIDECAR, canonical(record))
+        telemetry = canonical(record)
+        if empirical and scientific_bytes + len(telemetry) > V2_RAW_OUTPUT_BYTES:
+            raise ValueError("V2 output and worker telemetry exceed raw capacity")
+        write_private(output/SIDECAR, telemetry)
         sync_directory(output)
 
 
