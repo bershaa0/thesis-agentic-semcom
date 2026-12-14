@@ -109,7 +109,7 @@
     },
     "cancellation": {
       "benign_cancellation_trace_found": false,
-      "external_cancellation_action_exposed_by_available_sentinelx_interface": false,
+      "dedicated_job_cancel_action_exposed": false,
       "service_stop_or_restart_not_accepted_as_job_cancellation": true,
       "reason": "The local SentinelX agent unit has RuntimeMaxUSec=infinity and WatchdogUSec=0. KillMode=process does not provide a child-job cancellation boundary. No FD001 scheduler configuration or cancellation receipt exists."
     },
