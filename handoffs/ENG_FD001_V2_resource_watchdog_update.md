@@ -284,3 +284,44 @@ Worker OOM and OOM-kill counters were both zero. QEMU was observed over 41 sampl
 A fresh read-only host inventory found no FD001-specific external watchdog service, systemd timer, cron entry or cancellation evidence. The host kernel `watchdogd` process is not proof of an independent FD001 watchdog. `atq` was not installed, so at-queue state was not queried. No external watchdog administrator or effective deployed configuration was identified. The harness's 2,400-second outer job deadline and pinned controller's 1,800-second internal ceiling are not substitutes for a separately deployed external watchdog.
 
 **ENG disposition:** generated-only physical lifecycle and the 4-vCPU/12-GiB/32-GiB logical configuration smoke PASS. Peak empirical-fold memory, maximum physical storage/temporary-copy envelope, and independent external watchdog remain bounded HOLDs; no claim of overall resource/watchdog closure is made. Reuse this execution receipt; do not repeat it or rerun Q32 without a specific invalidated dependency.
+
+
+## Storage-envelope reuse and external watchdog audit — 2026-12-14
+
+### Storage: reuse existing generated-only job; no duplicate run
+
+The minimum additional storage evidence was already produced by SentinelX job `job_d3eabcf43939` and is reused. No storage workload was started in this follow-up.
+
+- Status: succeeded; exit 0; wall duration 67.65 s; harness elapsed 67.559 s.
+- Method: generated opaque byte-size replay of output write/extraction, two in-memory dictionaries, byte comparison, seal staging and cleanup. No scientific payload, guest launch, registry or precommit.
+- Fixture SHA-256: `2a45a7988b234bbedc2a23c1c26e3ce9cfda0787c5d7b887f31b5ae5314079e9`; source commit `75eb972edade19c3af78cb4b34f5108d70a50b83`; reused Q32 `115e3f457c9ec5f92ac71a738c9c1febb62e6054` without rerun.
+- Four generated file sizes sum exactly to 19,137,697,920 B.
+- Output logical capacity 34,359,738,368 B; output free after payload 14,347,235,328 B (41.756% of logical capacity), above the 20% reserve threshold.
+- Extraction copy 19,137,720,320 B; seal-staging copy 19,137,720,320 B.
+- Peak root-filesystem used delta 38,562,574,336 B; peak process RSS 38,293,143,552 B; minimum host MemAvailable 22,573,543,424 B.
+- Byte comparison equal. During cleanup, root free space rose from 700,709,838,848 B at staging peak to 719,847,550,976 B; this is approximately 19.14 GB of staging-copy reclamation. The generated output disk image/payload remained allocated; do not claim root free space returned to its pre-run baseline. Output filesystem free after cleanup was 14,364,012,544 B.
+- Exact compact notification result was 3,609 bytes; independently recomputed SHA-256 of the notification/canonical JSON: `03ea2c46462ef46c7e4fa1deb61e87af5be3190b982e16edc3830fcbfabaaeb5`.
+
+Evidence manifest: `evidence/eng/fd001-v2-storage-watchdog-2026-12-14.json`; final manifest commit `802dacdc318bd2d5a3cd5dad9a07324f7fc0fdf5`.
+
+**Storage disposition:** conditional PASS for the exact 19,137,697,920-byte generated copy envelope and its measured extraction/staging phases. This does not prove a universal serialized maximum, actual JSON serialization/log overhead, a full 32-GiB physical fill, or protected empirical artifact sizes. Do not upgrade overall storage/resource closure from this conditional result.
+
+### External watchdog: actual local and job-supervisor facts
+
+A new read-only host inspection and the existing job receipt establish:
+
+1. The host's only matching runner/agent unit is `/etc/systemd/system/sentinelx-cloud-core.service`, SHA-256 `27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb`. It runs as service account `sentinelx`, restarts on failure after 5 seconds, has 90-second start/stop timeouts, `RuntimeMaxUSec=infinity`, `WatchdogUSec=0`, and `KillMode=process`.
+2. That unit is the SentinelX host agent, not a per-fold scheduler/watchdog. Its restart policy is agent recovery, not a 2,400-second workload deadline. `KillMode=process` does not provide a child-job cancellation boundary.
+3. The actual completed full-lifecycle job `job_20567451a5ed` reports a SentinelX background job timeout ceiling of 3,600 seconds. This is not an independently configured 2,400-second per-fold watchdog. It does not establish whether an upstream shared parent deadline or automatic retry exists.
+4. Host inventory found no FD001-specific systemd service/timer or cron entry. Root and iot crontabs are absent. `atq` is not installed, so at-queue state was not checked. The kernel `watchdogd` process is not evidence of an FD001 watchdog.
+5. The available SentinelX integration exposes no dedicated job-cancel action; no benign cancellation trace or cancellation receipt exists. No attempt was made to stop/restart the agent or manufacture a local timer test, since that would not prove the actual external scheduler's behavior.
+6. The local technical service identity is `sentinelx`; this does not identify a human administrator. The external scheduler administrator remains **UNASSIGNED / NOT IDENTIFIED** in available host and repository evidence.
+
+**Watchdog disposition: HOLD.** No actual deployed per-fold 2,400-second configuration, owner/admin identity, configuration revision/hash, concurrency=1/retry=0 proof, absence of shared 3,600-second parent timeout, or benign cancellation evidence has been established. The local agent unit and its 3,600-second job ceiling are explicitly not accepted as substitutes.
+
+### Follow-up boundaries
+
+- Reuse `job_20567451a5ed` and `job_d3eabcf43939`; no duplicate lifecycle or storage run.
+- No Q32 rerun, protected access, registry, precommit, SHIFT, TEST, V1 change, deployment or main merge.
+- No host configuration changed; the watchdog inspection was read-only.
+- No additional owner dispatched. The next dependency is the actual external runner administrator providing the deployed per-fold scheduler configuration and a benign cancellation record, not another ENG simulation.
