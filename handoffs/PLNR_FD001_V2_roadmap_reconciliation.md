@@ -1147,3 +1147,33 @@ The raw result file on the host is 595,139 bytes with SHA-256 `2b2558fe6a923ba59
 The 2,400-second harness outer deadline and 1,800-second pinned controller ceiling are not evidence of an independent deployed watchdog. The host's generic kernel `watchdogd` is not accepted as FD001 watchdog proof. The `atq` utility was absent, so no at-queue claim is made.
 
 No Q32 rerun, protected data access, registry, precommit, SHIFT, TEST, V1 change, deployment or main merge occurred. No further owner was dispatched. Reuse this receipt; do not repeat the harness. Remaining work is narrowly limited to actual maximum temporary/output storage bounding and the independent watchdog configuration/cancellation record, alongside the unchanged RES gates.
+
+
+## ENG/WRK storage reuse and external watchdog audit — 2026-12-14
+
+The researcher requested the next storage/watchdog closure task while explicitly prohibiting duplicate lifecycle runs, Q32 rerun, protected access, SHIFT, TEST, V1 changes and other owner dispatch.
+
+### Storage result reused, not rerun
+
+Existing SentinelX job `job_d3eabcf43939` was retrieved again and its compact notification result independently hashed. It succeeded (exit 0; 67.65 s wall; 67.559 s harness). The four generated payload files sum to exactly 19,137,697,920 B. The 32-GiB logical output disk retained 14,347,235,328 B free after payload (41.756%, exceeding the 20% reserve). Extraction and seal-staging copies were each 19,137,720,320 B. Peak root used delta was 38,562,574,336 B; peak process RSS was 38,293,143,552 B; minimum host MemAvailable was 22,573,543,424 B. Byte comparison passed. Cleanup reclaimed approximately 19.14 GB of staging-copy occupancy; the output disk/payload remained allocated, so root free space is not claimed to have returned to its pre-run baseline.
+
+Notification/canonical JSON digest: `03ea2c46462ef46c7e4fa1deb61e87af5be3190b982e16edc3830fcbfabaaeb5`. Fixture identity `2a45a7988b234bbedc2a23c1c26e3ce9cfda0787c5d7b887f31b5ae5314079e9`; source commit `75eb972edade19c3af78cb4b34f5108d70a50b83`; Q32 `115e3f457c9ec5f92ac71a738c9c1febb62e6054` reused without rerun.
+
+**Gate:** conditional PASS only for this 19.138-GB generated copy envelope and the measured extraction/staging phases. Universal artifact maxima, actual JSON serialization/log overhead, full 32-GiB physical fill and protected empirical sizes remain unproven.
+
+### External watchdog administrator/configuration — HOLD
+
+Fresh read-only inspection identified the local unit `sentinelx-cloud-core.service`, running as the technical account `sentinelx`, unit SHA-256 `27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb`. Effective properties: Restart=always, RestartSec=5s, TimeoutStart/Stop=90s, RuntimeMax=infinity, WatchdogUSec=0, KillMode=process. This is the SentinelX host agent, not an independent FD001 per-fold watchdog; restart is not a job timeout and KillMode=process is not child-job cancellation.
+
+The actual lifecycle job receipt records a 3,600-second SentinelX background-job ceiling. It does not prove an independently configured 2,400-second per-fold watchdog, nor does it resolve whether an upstream shared 3,600-second parent timeout or retry exists. Host inventory found no FD001 systemd service/timer or cron entry; root/iot crontabs are absent. `atq` is unavailable, so at-queue state is unchecked. Generic kernel `watchdogd` is not FD001 evidence. No dedicated job-cancel action or benign cancellation trace/receipt is available. The technical service account `sentinelx` does not identify a human scheduler administrator; accountable external watchdog administrator remains unassigned.
+
+**Gate:** HOLD. Required per-fold 2,400-second deployed config, administrator identity, config revision/hash, concurrency=1, retry=0, no shared 3,600-second parent, and benign cancellation proof remain outstanding. No local timer or agent restart was created as a substitute.
+
+### Commits and boundaries
+
+- Storage/watchdog evidence manifest final commit: `802dacdc318bd2d5a3cd5dad9a07324f7fc0fdf5`.
+- ENG report commit: `059ca6c9d3bf02877daae645e4a1f6eba38f8293`.
+- Reused lifecycle evidence remains `5acbb4a2f2da38192c0a74a275d3a60a03049b5e`; lifecycle ENG report remains `23ffe1781cf7958947cfecc8801ee11c4fc451d3`.
+- No new storage or lifecycle run, no Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 mutation, deployment, main merge or additional owner dispatch.
+
+**PLNR disposition:** generated copy-envelope storage evidence is conditionally accepted for its exact stimulus; the independent external watchdog remains HOLD. RES custody and scientific-admissibility HOLDs remain unchanged. Do not advance V2 adoption/lock, SHIFT or TEST on this evidence.
