@@ -1,8 +1,8 @@
 # RES ONLY — FD001 V2 final custody and scientific reconciliation
 
-**Review date:** 2026-12-13  
+**Review date:** 2026-12-14  
 **Mandatory branch:** `res/fd001-v2-attestation-reconciliation`  
-**Reviewed RES baseline:** `e113bf22df28d96309f67bdc59ef7475d8d2ce15` (includes the prior evidence register, six request templates, send pack and researcher-lead tracker)  
+**Reviewed RES baseline before this update:** `899ef03f8c035f7dce0c2df544b591d2a194ef6a` (includes the prior evidence register, six request templates, send pack, researcher-lead tracker and supplement identity addendum)  
 **Final V2 supplement:** commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`; blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`  
 **CDX candidate delta:** `1743894820d296299bb3e22d584c06327cde622a`  
 **V2 authority implementation candidate:** `1b8a134f15fca6d809aafeec3d7104abf633cbc9`  
@@ -149,7 +149,7 @@ Because the complete recipient population, personal outcome exposure, indirect m
 | Signed responses | **0 received** |
 | Outstanding factual gaps | Operator identity/sessions, custodian appointment, recipient/viewer roster, exposure/adaptation statements, quarantine integrity, TEST access corroboration |
 | Scientific admissibility | **CONDITIONAL IN PRINCIPLE; NOT CLEARED** |
-| Supplement bindings | Five folds/freeze/V1 disclosure match; exact final supplement commit/blob not explicitly represented in current candidate authority code |
+| Supplement bindings | Five folds/freeze/V1 disclosure match; historical candidate and final supplement commit/blob separately specified, but candidate authority still lacks the final commit/blob fields; no generated correction reviewed |
 | Final RES disposition | **HOLD** |
 | Remaining researcher decision | Use the already-approved private channels to send the existing administrator/ENG/RES prompts if routes are known; return Amir's own signed statement; confirm whether researcher/custodian/operator/recipient leads are the same person; provide or arrange verified routes and access-period evidence. Do not self-certify other people's exposure. |
 
@@ -168,3 +168,87 @@ Because the complete recipient population, personal outcome exposure, indirect m
 Final supplement remains unlocked and unchanged. V1 remains terminal STOP and unchanged. No protected outcome inspection, V1 mutation, registry creation, V2 lock, custody release, SHIFT, TEST, deployment or main merge occurred. No personal signed attestations or sensitive access records are placed in Git by this package.
 
 **Final RES decision: HOLD.**
+
+
+## 12. 2026-12-14 update — ENG closure, restoration and remaining RES HOLD
+
+This update supersedes any earlier implication that ENG's entire Step 3 workstream remains technically unreviewed. It does **not** supersede or relax the factual custody/exposure HOLD, the supplement identity-binding HOLD, the resource HOLD or the external watchdog HOLD.
+
+### 12.1 ENG PR #12 — bounded technical PASS independently reconciled
+
+Source records: Issue #10 comment 7695726665; PR #12; exact Git comparison; Actions run and job logs.
+
+- PR #12: https://github.com/bershaa0/thesis-agentic-semcom/pull/12
+- Exact head: 70061bcadc158634a93cac164a799f497bf3994e.
+- Exact base: 852467f205d00c0eefc4448b6c03fef1c40edbbf.
+- Comparison: 2 commits ahead, 0 behind; merge base is the requested base.
+- Complete PR diff: exactly .github/workflows/plnr-v2-targeted-verification.yml and tests/test_s2_noninterference.py.
+- Actions run 49264850104, event push, exact head confirmed, completed with conclusion success; job 151567798316 also completed successfully.
+- Actual job log: one item collected; **1 passed in 2.08s**; python -m compileall -q src/thesis_lab tools tests completed successfully; git diff --check FETCH_HEAD HEAD completed successfully. All reported job steps succeeded.
+- PR remains **OPEN / UNMERGED**.
+
+**RES reconciliation:** accept ENG's PASS only for this exact generated-only regression/workflow delta. It is not proof of production runtime isolation, full V2 implementation acceptance, authority/adoption, deployment, factual custody, non-exposure, resource adequacy, watchdog enforcement, registry approval, execution authority or merge permission.
+
+### 12.2 ENG resource branch restoration — verified, separate from acceptance
+
+- Branch: eng/fd001-v2-resource-adequacy.
+- Exact restored head: 75eb972edade19c3af78cb4b34f5108d70a50b83.
+- Restoration commit parent: eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38.
+- Compare from exact restoration source 516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89: ahead 2, behind 0.
+- Exact compare reports zero deletions and exactly three additions:
+  - handoffs/ENG_FD001_Roadmap_Step3_PR11_review.md
+  - handoffs/ENG_FD001_V2_resource_watchdog_update.md
+  - handoffs/evidence/FD001_V2_host_resource_scheduler_inventory_20261214.md
+
+This verifies forward-only restoration and the intended evidence additions. It does not itself close either operational gate.
+
+### 12.3 Resource and external watchdog — HOLD unchanged
+
+ENG's separate resource/watchdog report remains **HOLD**. The previously accepted Q32 evidence is reused; no Q32 rerun occurred. The available Codex runner is not capable of the required Architecture C maximum-envelope trace. The evidence still lacks phase-by-phase maximum disk high-water across the full lifecycle, aligned controller/QEMU/host memory peaks and effective allocation limits. No substitute run is claimed.
+
+The actual external scheduler administrator remains **UNIDENTIFIED**. No deployed scheduler configuration hash/export or benign generated timeout/cancellation record bound to that deployed revision is available. The next required evidence remains a sanitized effective scheduler configuration establishing a fresh independent 2,400-second deadline per fold, concurrency 1, retry 0, and no shared 3,600-second parent deadline, plus a benign generated-only cancellation record tied to that exact revision.
+
+Do not infer scheduler ownership from the host, MicroStack, Q32 job account, an internal timeout or GitHub Actions. This external scheduler administrator is a separate identity from the project/system administrator needed for V1 custody evidence; neither identity is established by the current record.
+
+### 12.4 Factual custody/exposure — no new authenticated evidence
+
+The current GitHub issue/branch evidence reviewed contains no new authenticated natural-person roster, administrator appointment, account/session-to-human mapping, custodian appointment, individual signed response, complete recipient/viewer list, or corroborating quarantine/access/copy/export record. No verified approved private delivery/return route is documented. No private message was sent.
+
+The six existing individual request templates and existing send pack are reused unchanged. No duplicate form was created. Their state remains:
+
+- **DRAFTED:** existing prompts and six forms.
+- **DELIVERED:** none evidenced.
+- **RETURNED:** none evidenced.
+- **Signed factual responses:** zero evidenced in reviewed repository records.
+
+**Immediate factual dependency:** a verified approved private route to the project/system administrator who can authenticate the human operator/root account-session mapping, confirm the custodian appointment and access periods, and supply the existing non-outcome access/quarantine records. The administrator's natural-person identity and private route are themselves still unverified. The researcher-provided lead “Amir” remains a lead, not independent identity or custody evidence. ENG/RES role labels remain insufficient to identify individual reviewers. No claim is made that the administrator is the only recipient or that all recipients have been enumerated.
+
+Keep sensitive identities, session mappings, contact details, signed statements and access records in the approved private channel only. Do not publish them in Issue #10.
+
+### 12.5 Supplement identity and scientific status — unchanged
+
+Keep these three identities separate:
+
+- Historical registration candidate: 7d7f5427f9aa8bedc0e2adbedb8b426be1694fa.
+- Final unlocked supplement commit: a0ec954e41c73cb8e7deab2608fe41eb74881284.
+- Final unlocked supplement blob: ad99f34b6bb0c145cfa9e1453b571ee91339c08d.
+
+The PREREG document field remains the SHA-256 digest of exact PREREG.md bytes; it is not the supplement Git blob. The RES identity addendum's required supplement_commit and supplement_blob fields remain prospective correction requirements. No actual generated CDX correction has been reviewed or approved in this update. No supplement adoption or V2 lock occurred.
+
+No protected payload, comparative outcome, quarantine content or empirical result was inspected. The original five-fold design and scientific freeze remain unchanged. V1 remains terminal STOP. Same-cohort prospective V2 remains conditional in principle but is **not currently factually cleared/admissible on the evidence available**; no universal non-exposure inference is made.
+
+### 12.6 Updated disposition
+
+| Gate | 2026-12-14 RES status |
+|---|---|
+| ENG PR #12 bounded generated-only regression/workflow delta | **PASS — exact commit and Actions evidence** |
+| ENG resource branch restoration | **Verified — forward-only, isolated** |
+| Overall ENG implementation/runtime/deployment acceptance | **HOLD / not established by PR #12** |
+| Architecture C maximum-envelope resource adequacy | **HOLD** |
+| External scheduler watchdog | **HOLD — administrator/configuration evidence missing** |
+| Final supplement commit/blob authority binding in CDX candidate | **HOLD — correction not yet reviewed** |
+| Factual custody, identity and non-exposure | **HOLD — no authenticated private evidence/route** |
+| RES scientific concurrence and same-cohort V2 clearance | **HOLD** |
+| Researcher adoption, V2 lock, custody release, registry, SHIFT and TEST | **Not authorized** |
+
+**Final RES decision remains HOLD.** ENG's narrow technical PASS is accepted and recorded; it does not change the factual custody/exposure or scientific disposition. No protected access, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
