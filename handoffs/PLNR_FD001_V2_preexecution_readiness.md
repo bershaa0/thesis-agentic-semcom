@@ -39,7 +39,7 @@ The 20-engine cohort and route layout imply at most `12T` decision-aware monitor
 
 | New verification | Exact subject | Result |
 | --- | --- | --- |
-| Authority and exact resource metadata | `c8560ed6db06e3dc48cd68feabce23469cf8d025` | 17 passed in 1.77 s, 58 deselected, 0 fits, 0 protected opens. Exact commit-to-parent diff check passed. |
+| Authority and exact resource metadata | `c8560ed6db06e3dc48cd68feabce23469cf8d025` | 17 passed in 1.77 s, 58 deselected, 0 fits, 0 protected opens. Exact commit-to-parent diff check passed. [Baseline transcript](../evidence/plnr/fd001-v2-authority-baseline-tests-2026-12-14.txt) |
 | Detached reserve and receipt admission | `fa62f141e340fb7653b10b38d980e43a5784a47d` | 13 passed in 1.68 s. Compileall and diff checks passed. |
 | Combined targeted candidate verification | `6053fa57d07795268aaf0fccfb59dd2ec2bd728b` | 30 passed in 4.10 s, 58 deselected, 0 fits, 0 protected opens. Compileall and diff checks passed. |
 | Reused watchdog and physical evidence | Existing eight local tests, Q32 and two SentinelX jobs | No repeat execution. Verified retained documentary and Git identities. |

@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.0.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+rootdir: /workspace/fd001-v2-integration
+configfile: pyproject.toml
+collecting ... collected 75 items / 58 deselected / 17 selected
+
+tests/test_s2_empirical_custody.py::test_final_v2_exact_resources PASSED
+tests/test_s2_empirical_custody.py::test_final_single_guest PASSED
+tests/test_s2_empirical_custody.py::test_supplement_digest_chain PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[wrong-commit] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[old-blob] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[missing-commit] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[missing-blob] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[legacy] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[stale-candidate] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[blob-as-candidate] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[wrong-candidate] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[relabelled-candidate] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_exact_identity[swapped-objects] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_rejects_candidate_only_reviews PASSED
+tests/test_s2_empirical_custody.py::test_supplement_adoption[supplement_commit] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_adoption[supplement_blob] PASSED
+tests/test_s2_empirical_custody.py::test_supplement_separate_document PASSED{'fits': 0, 'protected_opens': 0}
+
+
+====================== 17 passed, 58 deselected in 1.77s =======================

@@ -240,7 +240,8 @@
   "plnr_package_paths": [
     "evidence/plnr/fd001-v2-preexecution-manifest-2026-12-14.json",
     "handoffs/PLNR_FD001_V2_preexecution_readiness.md",
-    "handoffs/PLNR_FD001_V2_roadmap_reconciliation.md"
+    "handoffs/PLNR_FD001_V2_roadmap_reconciliation.md",
+    "evidence/plnr/fd001-v2-authority-baseline-tests-2026-12-14.txt"
   ],
   "plnr_parent": "7a52793b6aeb7e5a0c80a31a2dcf7995da735299",
   "repository": "bershaa0/thesis-agentic-semcom",
@@ -255,6 +256,12 @@
   "technical_candidate_source_commit": "6053fa57d07795268aaf0fccfb59dd2ec2bd728b",
   "test_evidence": {
     "authority_baseline_passed": 17,
+    "authority_baseline_transcript": {
+      "bytes": 1912,
+      "path": "evidence/plnr/fd001-v2-authority-baseline-tests-2026-12-14.txt",
+      "sha256": "00c578d2c57a53436b99e042d14d6de8b6841ddd8c76fb0dbe7b5f8adfa51bcc",
+      "source_commit": "c8560ed6db06e3dc48cd68feabce23469cf8d025"
+    },
     "integrated_deselected": 58,
     "integrated_fits": 0,
     "integrated_passed": 30,
