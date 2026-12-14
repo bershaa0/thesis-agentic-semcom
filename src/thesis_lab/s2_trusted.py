@@ -674,6 +674,16 @@ def check_physical(metrics, scope, descriptor):
             raise ValueError("invalid systemd CPU")
 
 
+def require_v2_output_reserve(disk):
+    """Compare worker-usable free space with the nominal raw allocation."""
+    logical, capacity, free, reserved, usable = (disk.get(key) for key in (
+        "logical_bytes", "capacity_bytes", "free_bytes", "reserved_bytes", "usable_free_bytes"))
+    if (any(type(n) is not int for n in (logical, capacity, free, reserved, usable))
+            or not 0 <= reserved <= free < capacity <= logical
+            or usable != free - reserved or 5 * usable < logical):
+        raise ValueError("missing or insufficient V2 output-disk reserve")
+
+
 def telemetry_index(consumed, registry, descriptor, files, start, metrics, worker):
     r = consumed.request
     logical = r.mode == GENERATED_PROTECTED and r.fold != 0
@@ -685,6 +695,8 @@ def telemetry_index(consumed, registry, descriptor, files, start, metrics, worke
             raise ValueError("unexpected physical measurements")
     else:
         check_physical(metrics, r.scope, descriptor)
+        if r.mode == EMPIRICAL_PROTECTED:
+            require_v2_output_reserve(metrics["disk"])
         check_worker(worker, consumed, files, descriptor)
         operational[SIDECAR] = worker
     scientific = sum(map(len, files.values()))

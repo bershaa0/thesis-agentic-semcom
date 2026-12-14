@@ -27,6 +27,7 @@ from thesis_lab.s2_trusted import (
     EMPIRICAL_CONTROL, SCOPE_SECONDS, custody_receipt, SMOKE, check_measurements, check_physical, smoke_marker, recovery_parent, verify_smoke,
     SECOND, SIDECAR, coverage, check_worker, positive, remaining, CONTROL, ROOTS, INVENTORIES, Registry, StageLedger, accepted_pred_closure, approvals, historical_admission,
     namespace, protected_authority, protected_prerequisite,
+    require_v2_output_reserve,
 )
 from thesis_lab.s2_workflow import verify_tune_outputs
 
@@ -409,11 +410,12 @@ def headroom(descriptor):
     return dict(available_memory_bytes=memory, media_free_bytes=disk, evidence_free_bytes=evidence)
 
 
-def detached_disk(descriptor, tools):
+def detached_disk(descriptor, tools, *, require_v2_reserve=False):
     path = Path(descriptor["output"])
     info = path.stat()
     raw = tools.call("guestfish", "--ro", "--format=raw", "-a", path, "run", ":", "tune2fs-l", "/dev/sda")
-    fields = dict(line.split(": ", 1) for line in raw.decode().splitlines() if ": " in line)
+    entries = [line.split(": ", 1) for line in raw.decode().splitlines() if ": " in line]
+    fields = dict(entries)
     size = int(fields["Block size"])
     capacity, free = (int(fields[k])*size for k in ("Block count", "Free blocks"))
     if (fields["Filesystem state"] != "clean" or fields["Filesystem volume name"] != "S1_OUTPUT"
@@ -421,8 +423,15 @@ def detached_disk(descriptor, tools):
             or info.st_size != descriptor["output_bytes"] or not 0 < free < capacity <= info.st_size
             or info.st_blocks <= 0):
         raise ValueError("unclean or invalid detached filesystem")
-    return dict(logical_bytes=info.st_size, allocated_bytes=info.st_blocks*512,
+    disk = dict(logical_bytes=info.st_size, allocated_bytes=info.st_blocks*512,
                 capacity_bytes=capacity, free_bytes=free, state="clean")
+    if require_v2_reserve:
+        if size <= 0 or len(entries) != len(fields) or "Reserved block count" not in fields:
+            raise ValueError("missing or ambiguous V2 output-disk counters")
+        reserved = int(fields["Reserved block count"])*size
+        disk.update(reserved_bytes=reserved, usable_free_bytes=free-reserved)
+        require_v2_output_reserve(disk)
+    return disk
 
 
 def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None):
@@ -432,7 +441,8 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None)
     paths = INVENTORIES[consumed.request.stage]
     if consumed.request.stage in PROTECTED_STAGES:
         paths = (*paths, SIDECAR)
-        physical["disk"] = detached_disk(descriptor, tools)
+        physical["disk"] = (detached_disk(descriptor, tools, require_v2_reserve=True)
+                            if consumed.request.mode == EMPIRICAL_PROTECTED else detached_disk(descriptor, tools))
         physical["restored"] = media.record(folder, media.RESTORED)
         if media._active_thesis(tools):
             raise PermissionError("active guest after cleanup")
