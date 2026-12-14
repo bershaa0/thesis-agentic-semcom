@@ -1,0 +1,290 @@
+{
+  "controller_rss_hwm_bytes": 318750720,
+  "dense_support": {
+    "dense_86880_slots_array_bytes": 53852046720,
+    "dense_slot_increments_bytes": {
+      "diagnostic-evidence.json": 466456,
+      "reporting-results.json": 155093
+    },
+    "dense_slots": 48,
+    "population_array_bytes": 154961,
+    "population_rows": 14480,
+    "q32_7200_slots_array_bytes": 4462876800
+  },
+  "elapsed_ns": 32518245330,
+  "harness_sha256": "d43ac3d39f270e1af1025fe9d3e51144a9232b21ed3dc59966586892df728a61",
+  "local_host": {
+    "affinity_cpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "after": {
+      "available_bytes": 62205194240,
+      "memavailable_bytes": 34612301824,
+      "workspace_cgroup_current_bytes": 340307968
+    },
+    "before": {
+      "available_bytes": 62205181952,
+      "memavailable_bytes": 34607517696,
+      "workspace_cgroup_current_bytes": 240709632
+    },
+    "cgroup_cpu_max": "400000 100000",
+    "cgroup_memory_max": "34359738368",
+    "fs_device": 27,
+    "max_free_delta_bytes": 60243968,
+    "max_workspace_cgroup_current_bytes": 427642880,
+    "min_available_bytes": 62144937984,
+    "min_memavailable_bytes": 34487033856,
+    "sample_count": 831
+  },
+  "max_copy_allocated_bytes": 30117888,
+  "max_scratch_allocated_bytes": 60256256,
+  "phases": {
+    "before_scratch_removal": {
+      "available_bytes": 62175064064,
+      "controller_rss_hwm_bytes": 318750720,
+      "copy": null,
+      "memavailable_bytes": 34607255552,
+      "monotonic_ns": 353791667760,
+      "scratch": {
+        "allocated_bytes": 30130176,
+        "logical_bytes": 30094286
+      },
+      "workspace_cgroup_current_bytes": 371224576
+    },
+    "detached_extraction_resident": {
+      "available_bytes": 62144946176,
+      "controller_rss_hwm_bytes": 169259008,
+      "copy": {
+        "allocated_bytes": 30117888,
+        "logical_bytes": 30094286
+      },
+      "memavailable_bytes": 34581446656,
+      "monotonic_ns": 332027187703,
+      "scratch": {
+        "allocated_bytes": 60248064,
+        "logical_bytes": 60188572
+      },
+      "workspace_cgroup_current_bytes": 331833344
+    },
+    "extraction_removed": {
+      "available_bytes": 62175064064,
+      "controller_rss_hwm_bytes": 169259008,
+      "copy": null,
+      "memavailable_bytes": 34596130816,
+      "monotonic_ns": 332048206408,
+      "scratch": {
+        "allocated_bytes": 30130176,
+        "logical_bytes": 30094286
+      },
+      "workspace_cgroup_current_bytes": 300920832
+    },
+    "input_staging_before_iso": {
+      "available_bytes": 62204805120,
+      "controller_rss_hwm_bytes": 139894784,
+      "copy": {
+        "allocated_bytes": 192512,
+        "logical_bytes": 155437
+      },
+      "memavailable_bytes": 34607415296,
+      "monotonic_ns": 321298158032,
+      "scratch": {
+        "allocated_bytes": 376832,
+        "logical_bytes": 310464
+      },
+      "workspace_cgroup_current_bytes": 240959488
+    },
+    "seal_staging_verified": {
+      "available_bytes": 62144937984,
+      "controller_rss_hwm_bytes": 318750720,
+      "copy": {
+        "allocated_bytes": 30117888,
+        "logical_bytes": 30094865
+      },
+      "memavailable_bytes": 34620035072,
+      "monotonic_ns": 353705055811,
+      "scratch": {
+        "allocated_bytes": 60256256,
+        "logical_bytes": 60189972
+      },
+      "workspace_cgroup_current_bytes": 427642880
+    },
+    "second_serialized_dictionary_live": {
+      "available_bytes": 62175064064,
+      "controller_rss_hwm_bytes": 222867456,
+      "copy": null,
+      "memavailable_bytes": 34727055360,
+      "monotonic_ns": 352966501169,
+      "scratch": {
+        "allocated_bytes": 30130176,
+        "logical_bytes": 30094286
+      },
+      "workspace_cgroup_current_bytes": 345886720
+    },
+    "serialized_output": {
+      "available_bytes": 62175064064,
+      "controller_rss_hwm_bytes": 139894784,
+      "copy": {
+        "allocated_bytes": 30121984,
+        "logical_bytes": 30094286
+      },
+      "memavailable_bytes": 34612322304,
+      "monotonic_ns": 331909466049,
+      "scratch": {
+        "allocated_bytes": 30130176,
+        "logical_bytes": 30094286
+      },
+      "workspace_cgroup_current_bytes": 272093184
+    },
+    "staging_removed_source_verified": {
+      "available_bytes": 62175064064,
+      "controller_rss_hwm_bytes": 318750720,
+      "copy": null,
+      "memavailable_bytes": 34607255552,
+      "monotonic_ns": 353787167027,
+      "scratch": {
+        "allocated_bytes": 30130176,
+        "logical_bytes": 30094286
+      },
+      "workspace_cgroup_current_bytes": 371232768
+    }
+  },
+  "python": "3.12.14",
+  "schema": "fd001-v2-generated-serialization-envelope-v1",
+  "scope": "local generated serializer and controller copies only; no guest, stage or external job",
+  "serialized": {
+    "artifacts": {
+      "diagnostic-evidence.json": {
+        "sha256": "a56a0680687256ee6e0ba283a471b164a21b53f282eb33f691170aa5566ddf20",
+        "size": 22390258
+      },
+      "probability-streams.json": {
+        "sha256": "cefb86ca650fd648f1b1efddf8e33de640f461d3a12b2449a9f7c54a3ca185c4",
+        "size": 5758
+      },
+      "protected-plan.json": {
+        "sha256": "2f4cfc17f1d04e7fbd6477116a1d6e85be62026d42470cd3f16624bd6c6127ec",
+        "size": 906
+      },
+      "protected-result.json": {
+        "sha256": "5230c55b16a90d02c9d82434baf89d241dfd7a7ceb9f7cd6111cab17cdb28b29",
+        "size": 1205
+      },
+      "replay-evidence.json": {
+        "sha256": "7f7764d5eb207d6d84d4d4fb77e3f8d9d331e2ea369456a87d0c5132d4b7d1df",
+        "size": 250473
+      },
+      "reporting-results.json": {
+        "sha256": "38b364562d72f7be024ae665fa3e8239ef8a591c4022bc003c08facd3ab0f5ff",
+        "size": 7444891
+      },
+      "worker-telemetry.json": {
+        "sha256": "4358eed741967893ec56c41d4fd4f873e1301fd94488b51da0e426480995b3bb",
+        "size": 795
+      }
+    },
+    "elapsed_ns": 8597718163,
+    "kind": "generated-serializer-child",
+    "rss_hwm_bytes": 189358080,
+    "science": {
+      "diagnostic-evidence.json": {
+        "sha256": "a56a0680687256ee6e0ba283a471b164a21b53f282eb33f691170aa5566ddf20",
+        "size": 22390258
+      },
+      "probability-streams.json": {
+        "sha256": "cefb86ca650fd648f1b1efddf8e33de640f461d3a12b2449a9f7c54a3ca185c4",
+        "size": 5758
+      },
+      "protected-plan.json": {
+        "sha256": "2f4cfc17f1d04e7fbd6477116a1d6e85be62026d42470cd3f16624bd6c6127ec",
+        "size": 906
+      },
+      "protected-result.json": {
+        "sha256": "5230c55b16a90d02c9d82434baf89d241dfd7a7ceb9f7cd6111cab17cdb28b29",
+        "size": 1205
+      },
+      "replay-evidence.json": {
+        "sha256": "7f7764d5eb207d6d84d4d4fb77e3f8d9d331e2ea369456a87d0c5132d4b7d1df",
+        "size": 250473
+      },
+      "reporting-results.json": {
+        "sha256": "38b364562d72f7be024ae665fa3e8239ef8a591c4022bc003c08facd3ab0f5ff",
+        "size": 7444891
+      }
+    }
+  },
+  "source": "0cca5934453f5afdd38e5303e66386128f349e77",
+  "source_pins": {
+    "configs/s1_prospective_settings.json": {
+      "git_blob": "c1c8b3edc67bf0de134756de31bfcad83cffb0bd",
+      "sha256": "c1b392d28520278965f39605d5de2a5a2202d4d327abc16e9b5f02954b799f62"
+    },
+    "configs/s2_prospective_settings.json": {
+      "git_blob": "47fc07d164da0af5f4adfca3120e5955d6d8292b",
+      "sha256": "6eaeb494f66808705a24e281acf64c132d95d58a86f79dff259c326211d29447"
+    },
+    "src/thesis_lab/b1.py": {
+      "git_blob": "1846e245f94222a7684d5a2bd6b53101e1ee2d1f",
+      "sha256": "a26c79450f1b8a958e90d1d473bb30dbe54365ee05d3931b669ef2f057c7ad8d"
+    },
+    "src/thesis_lab/replay.py": {
+      "git_blob": "c7c35cf071fbff67801f4ac07e1527f1473b3672",
+      "sha256": "597cc858b31a3fa520a51f833f597fdfc747703eae3d8b70890f183f1483f74c"
+    },
+    "src/thesis_lab/s0_diagnostics.py": {
+      "git_blob": "ee1749e7cf8a6993aed63b911c13b753ddb266db",
+      "sha256": "bb3e799f61f8c8563ad140b34f5b7439de61a35249924f206a3713500873f385"
+    },
+    "src/thesis_lab/s1_scope.py": {
+      "git_blob": "d9eaab6b8b6e08d3c8a25c1fe1d90948fc0e04f3",
+      "sha256": "f5c5b658edf2f986e5f2080e888b394242372166634bf9bd19dcf37fc5cbd0ae"
+    },
+    "src/thesis_lab/s1_trusted.py": {
+      "git_blob": "a77f7c649e67ccaf7006dcafdf6c24a2410dc906",
+      "sha256": "f6334a7ddebdbbc4e95cc996f536660b2dda68f9bba6d12bffc470bbb3c42475"
+    },
+    "src/thesis_lab/s2_protected_workflow.py": {
+      "git_blob": "79bba05a0a88e19c6b0baf134436703a4533549a",
+      "sha256": "5da15e64c39ae32c8f5848c7c85a2e1340a7b90dc740ed49bfc9e6aeaab4788a"
+    },
+    "src/thesis_lab/s2_scope.py": {
+      "git_blob": "35e4ce79536a09918f977d7b54f92ec62f05a452",
+      "sha256": "6cfb4d7abac1a031b19f5601f82c4a2088a2d0bad92a8ba783f9213c516cf098"
+    },
+    "src/thesis_lab/s2_trusted.py": {
+      "git_blob": "1173f2bf902586814fe62966afffcf8728657111",
+      "sha256": "5545cb9c284226688800b99840c682d56c9950210093229dbd5218f1350b6f99"
+    },
+    "tools/run_s2_trusted.py": {
+      "git_blob": "e00a7190ab315d3f7aba7d337df4b26bbcdb9b1b",
+      "sha256": "d63187aac77e73001f0885d5cb9a7c4bf29b9576e621fdf6fde9669e8513e7d9"
+    },
+    "tools/s1_trusted_controller.py": {
+      "git_blob": "16c9548bde8e25d43b442fcef47825f8f21a65ff",
+      "sha256": "bd69ffea1c201b83441facf7dba4e5a20e3fb83d5c6c7d9ed5390adcb77a55fa"
+    },
+    "tools/s2_trusted_controller.py": {
+      "git_blob": "816df651d97b6970e8404671680853789be39f3b",
+      "sha256": "84110ebf2cd172fa023b0014b2863871362b8b826a6430e72193c01b0c28edbd"
+    }
+  },
+  "target": {
+    "memory_bytes": 12884901888,
+    "minimum_usable_reserve_bytes": 6871947674,
+    "output_bytes": 34359738368,
+    "shared_filesystem_admission_bytes": 103079215104,
+    "vcpus": 4
+  },
+  "verified": [
+    "input staging copy and cleanup",
+    "source bytes unchanged",
+    "extraction hashes and sizes equal",
+    "rebuild byte equality",
+    "seal staging readback equal",
+    "mismatched rebuild rejected before staging",
+    "symlink, hardlink and missing inventory rejected",
+    "scratch removed"
+  ]
+}
