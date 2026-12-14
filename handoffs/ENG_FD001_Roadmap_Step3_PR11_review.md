@@ -1,71 +1,64 @@
-# ENG — Roadmap Step 3 review: PR #11 protected-root guard
+# ENG — FD001 Roadmap Step 3 PR #11/#12 technical review
 
-**Commit-bound disposition: HOLD**  
+## PR #11 — prior review disposition
+
+PR #11 head `852467f205d00c0eefc4448b6c03fef1c40edbbf`, base `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+
+The earlier review returned HOLD solely for the missing protected-root-to-outside symlink regression. Static inspection found no direct path-matching defect for the documented `open`-event scope. See the commit-bound review below for PR #12 closure.
+
+## PR #12 — commit-bound technical acceptance
+
+**Disposition: PASS for this bounded generated-only regression delta.**
+
 Repository: `bershaa0/thesis-agentic-semcom`  
-PR: #11  
-Reviewed head: `852467f205d00c0eefc4448b6c03fef1c40edbbf`  
-Base: `cdx/fd001-v2-generated-integration`  
-Base SHA: `c8560ed6db06e3dc48cd68feabce23469cf8d025`
+PR: #12 — https://github.com/bershaa0/thesis-agentic-semcom/pull/12  
+Exact head: `70061bcadc158634a93cac164a799f497bf3994e`  
+Exact base: `852467f205d00c0eefc4448b6c03fef1c40edbbf`  
+Compare: 2 commits ahead, 0 behind, merge base exactly the requested base.  
+PR state at review: open, unmerged, targets `plnr/fd001-v2-minimum-implementation`.
 
-## Scope and exact diff
+### Complete PR diff
 
-GitHub compare confirms seven commits ahead, zero behind, and four changed files (158 additions, 7 deletions):
-- `.github/workflows/plnr-v2-targeted-verification.yml`
-- `handoffs/PLNR_FD001_V2_minimum_implementation.md`
-- `tests/test_s2_noninterference.py`
-- `tools/run_s2_trusted_checks.py`
+Two files changed:
+- `tests/test_s2_noninterference.py`: adds a synthetic regular file outside the temporary protected directory, creates a symlink inside the protected directory pointing to that outside file, and asserts `protected_open(protected / "outside-link", extra=(str(protected),)) is True`.
+- `.github/workflows/plnr-v2-targeted-verification.yml`: adds the CDX regression branch to the push trigger and selects the correct diff-check base by branch. CDX pushes compare against `plnr/fd001-v2-minimum-implementation`; PLNR candidate pushes retain `cdx/fd001-v2-generated-integration`.
 
-The implementation delta is confined to the generated-only S2 audit runner's path guard and its test. No production protected workflow, authority, lock, custody, scientific or V1 source is changed by this PR.
+The first PR commit `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b` is a direct child of the reviewed PR #11 head. It changes only the test file. The follow-up `70061bcadc158634a93cac164a799f497bf3994e` changes only the verification workflow. No production, scientific, authority, protected workflow or V1 source changed.
 
-## Static implementation assessment
+### Symlink assessment
 
-Reviewed exact source blobs at the requested head:
-- `tools/run_s2_trusted_checks.py`: `96744dce199253f60a78c71e35d7a39dfe8aa8f0`
-- `tests/test_s2_noninterference.py`: `8616d8439be6a18e91247f4162278d4a0e406dd4`
-- workflow: `efc560ca268a8b4b3ebfc16d82e7e2979da45a66`
+The complementary assertion now exercises the other direction:
+- outside alias resolving into protected root — existing regression retained;
+- lexical path inside protected root resolving to an outside target — new regression added.
 
-Findings:
-1. V1 decision root `/etc/thesis-s2-protected` and V2 decision root `/etc/thesis-s2-protected-v2` are explicitly enumerated.
-2. Exact roots use `Path` component ancestry: the root itself and descendants are guarded; similarly prefixed siblings such as `/etc/thesis-s2-protected-v2-shadow` are not accidentally included.
-3. Both `os.path.abspath(raw)` (lexical normalized spelling) and `os.path.realpath(raw)` (resolved target) are checked. For open events, this correctly rejects:
-   - direct paths in a protected root;
-   - a symlink outside the root resolving into the root (real-path branch);
-   - a path lexically inside the root whose final component or descendant is a symlink out (lexical branch).
-4. The broad prefix `/home/iot/thesis-s2-c-` remains intentionally broad for the S2 control/stage family. It will also exclude names that merely share that prefix; this is an explicit family policy, not an exact component-boundary rule.
-5. `_within` does not classify an ancestor directory (for example `/etc`) as protected; it protects the exact root and descendants. That is a reasonable boundary for a path-open guard. The audit hook is specifically attached to `open` events; it is not a general denial of directory metadata operations such as `os.listdir`/stat. If the intended security contract includes preventing directory enumeration/metadata access, that broader contract needs separate event coverage and tests; this PR's implementation/documentation should not imply it blocks every filesystem operation.
+Together, these assertions test the independent real-path and lexical-path protections. Existing direct V1/V2 roots, component-boundary sibling rejection, broad S2 family prefix and ordinary generated path assertions remain unchanged.
 
-No direct path-matching logic defect was identified for the documented open-event scope.
+The code's documented guard scope remains Python audit `open` events. It is not a general filesystem sandbox for directory enumeration or metadata operations; this PR does not claim to make it one.
 
-## Material regression gap
+### Exact Actions evidence reused
 
-The new regression test covers the outside-to-protected symlink direction using an extra synthetic root. It does **not** cover the complementary protected-root-to-outside symlink direction.
+GitHub Actions run **49264850104**:
+https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104
 
-This is a material test-coverage gap because the implementation explicitly claims protection in both directions and the two checks are independent:
-- resolved real path is what catches outside alias -> protected;
-- normalized lexical path is what catches protected path -> outside alias.
+- Event: push on `cdx/fd001-v2-symlink-regression`.
+- Exact tested head: `70061bcadc158634a93cac164a799f497bf3994e`.
+- PR association confirms base `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- Job `151567798316`: completed SUCCESS.
+- Exact targeted regression: 1 collected, 1 passed in 2.08 seconds, 0 failed, 0 skipped.
+- `python -m compileall -q src/thesis_lab tools tests`: exit 0.
+- `git diff --check FETCH_HEAD HEAD`: exit 0; workflow fetched the PLNR base.
+- All setup, checkout, dependency, test, compile, diff-check and post steps completed successfully.
 
-A future change that drops the lexical candidate could still pass the existing symlink test.
+This evidence is reused as requested. No tests were rerun.
 
-### Minimum correction
+### Verdict and boundary
 
-Extend the same generated-only test using its existing synthetic `protected` directory:
-1. Create a normal file outside that directory.
-2. Create a symlink *inside* the synthetic protected directory pointing to that outside file.
-3. Assert `protected_open(protected / "outside-link", extra=(str(protected),))` is true.
+**PASS — PR #12 closes the specific Step 3 regression gap at exact head `70061bcadc158634a93cac164a799f497bf3994e`.**
 
-No real protected path, filesystem permission, deployment, host or scientific operation is needed. Retain the current outside-to-protected assertion. The correction need not change production code if the implementation remains unchanged.
+This PASS is limited to the reviewed test/workflow change and the exact generated-only CI evidence. It does not imply protected runtime isolation, V2 authority/adoption, custody acceptance, resource adequacy, deployment identity, external watchdog acceptance, registry approval, execution authorization or permission to merge.
 
-## Exact CI evidence
+PR #12 remains open and unmerged. PR #11 remains open and unmerged. No protected access, SentinelX, Q32 rerun, deployment, registry, SHIFT, TEST, V1 change or main merge occurred.
 
-GitHub Actions run `49258268312` is tied to the exact requested head `852467f205d00c0eefc4448b6c03fef1c40edbbf`, and the PR association reports the requested base SHA. The job and all steps concluded SUCCESS:
-- targeted generated-only regression step: success;
-- compileall step: success;
-- diff-check step: success.
+## Resource/watchdog work remains separate
 
-The handoff records one targeted test passed, compileall passed, and diff check passed. I did not repeat the Step 2 tests; this review makes no claim of an independent test execution.
-
-## Verdict
-
-**HOLD — PR #11 is not yet accepted for Step 3.** The current code's lexical/real-path logic appears correct for open events, but the missing reverse-direction symlink regression is material and cheap to close. Add the single complementary assertion, run only the changed targeted regression plus compileall and diff-check on the new exact head, then request a new commit-bound ENG verdict.
-
-This is a bounded implementation review only. It is not V2 authority/adoption, custody, resource, watchdog, deployment, SHIFT, TEST or merge approval. No protected access or V1 change occurred.
+The independent resource and watchdog assessment remains HOLD. Reuse the retained Q32 evidence; do not rerun it. The available Codex runner probe is explicitly insufficient for the required Architecture C maximum-envelope run. The actual external scheduler administrator remains unidentified in the nonprotected records. See `ENG_FD001_V2_resource_watchdog_update.md`.

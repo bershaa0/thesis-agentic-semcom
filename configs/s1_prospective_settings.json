@@ -1,0 +1,21 @@
+{
+  "schema": "s1-settings-v1",
+  "empirical_active": false,
+  "normative": "09f81a6b2ad320ec99b3a8c07246a579554eb4c7",
+  "accepted_s0": "5fbc74a26fa0115cf00ff5a4d39a5453f460fc5f",
+  "approved_settings": "5c3c0111bc9f7f826cff660151eba4dcbbce5622",
+  "contract": "a2ae4bfe779318035faed7ec7b5be7a9956f9aef",
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "ordering": {"seed": 42, "fold_ids": [0,1,2,3,4], "ids": "positive-uint32", "generator": "PCG64-SeedSequence-seed-and-fold", "reserve": 40, "holdout": 15, "pool": 25, "predictor_sizes": [40,42,44], "groups": 2},
+  "predictor": {"window": 10, "horizon": 30, "eligible": "all-cycles-from-1-stride-1", "features": "21-sensors-current-trailing-mean-ols-slope", "model": {"ccp_alpha":0.0,"criterion":"deprecated","init":null,"learning_rate":0.05,"loss":"log_loss","max_depth":2,"max_features":null,"max_leaf_nodes":null,"min_impurity_decrease":0.0,"min_samples_leaf":10,"min_samples_split":2,"min_weight_fraction_leaf":0.0,"n_estimators":100,"n_iter_no_change":null,"random_state":42,"subsample":1.0,"tol":0.0001,"validation_fraction":0.1,"verbose":0,"warm_start":false}},
+  "coverage": {"pilot_eta":{"numerator":2,"denominator":15},"shift_eta":{"numerator":1,"denominator":8},"pilot_min_engines":15,"shift_min_engines":16,"rows_per_engine_mean_minimum":2,"class_rows_per_engine_mean_minimum":1,"class_engine_breadth":"ceil(m/2)","min_branch_engines":5,"min_class_bin_engines":5},
+  "profiles": {"A":{"loss":[1,0,2,4],"warn":{"numerator":3,"denominator":4}},"B":{"loss":[1,0,4,8],"warn":{"numerator":1,"denominator":2}}},
+  "sender": {"delta":{"numerator":1,"denominator":5},"silence":10,"request_age":5},
+  "codec": {"risk_packet":">IId","request":">II","reply":">IId","alarm":">II","config":">II1s","config_enabled":false},
+  "budget": {"bytes_per_100":160,"cap":48,"initial":48,"rate":{"numerator":8,"denominator":5}},
+  "grid": {"risk":["0.2","0.4","0.6","0.8"],"age":[5,10],"change":["-0.2","0.2"],"budget":[8,24,32]},
+  "report": "s1-prospective-v1",
+  "optional_intervals": false
+}

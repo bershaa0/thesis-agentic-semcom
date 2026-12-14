@@ -1,0 +1,521 @@
+"""Fabricated inputs only. No scientific runs, fits, real custody paths or VMs."""
+from dataclasses import replace
+from io import BytesIO
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from thesis_lab import data, s2_predictor, s2_protected as frozen, s2_scope as scope, s2_trusted as t
+from thesis_lab.s1_scope import canonical, identity, parse, sha
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+import prepare_s2_empirical_custody as custody
+import s2_trusted_controller as host
+import run_s2_trusted as worker
+
+STAGE = "S2-SHIFT"
+H = "a"*64
+MODE = scope.EMPIRICAL_PROTECTED
+
+
+@pytest.fixture(scope="module", autouse=True)
+def guard():
+    calls = dict(fits=0, protected_opens=0)
+    active = True
+
+    def audit(event, args):
+        if active and event == "open" and str(args[0]).startswith(("/home/iot/", "/etc/thesis-s2-protected/", "/etc/thesis-s2-protected-v2/", "/home/iot/thesis-s2-c-protected-v2")):
+            calls["protected_opens"] += 1
+            raise AssertionError("real path")
+
+    def denied(*args, **kwargs):
+        calls["fits"] += 1
+        raise AssertionError("fit")
+
+    sys.addaudithook(audit)
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(s2_predictor, "_fit", denied)
+        m.setattr(worker, "fit_predictors", denied)
+        m.setattr(worker, "build_tune_outputs", denied)
+        yield
+    active = False
+    print(calls)
+    assert not any(calls.values())
+
+
+@pytest.fixture(scope="module")
+def mixed():
+    return b"".join((f"{e} {c} " + " ".join([str(e/10)]*24) + "\n").encode()
+                    for e in range(1, 101) for c in (1, 2))
+
+
+@pytest.fixture
+def local(tmp_path, monkeypatch, mixed):
+    control = tmp_path/"private"
+    control.mkdir(mode=0o700)
+    monkeypatch.setattr(t, "EMPIRICAL_CONTROL", control)
+    monkeypatch.setattr(data, "FD001_TRAIN_SHA256", sha(mixed))
+    root = tmp_path/"private-shift"
+    root.mkdir(mode=0o700)
+    for i in range(5):
+        (root/f"fold{i}").mkdir(mode=0o700)
+    settings = scope.Settings(*((Path(__file__).resolve().parents[1]/"configs"/
+                                 f"{s}_prospective_settings.json").read_bytes() for s in ("s2", "s1")))
+    history = []
+    pins = []
+    for i in range(5):
+        ids = [(j+20*i) % 100+1 for j in range(100)]
+        manifest = dict(fold=i, predictor=ids[:40], tune=ids[40:60], shift=ids[60:80],
+                        test=ids[80:], shift_plan=identity(i))
+        history.append((None, manifest))
+        pins.append((identity(manifest), H, H, H, identity((manifest["shift_plan"], manifest["test"]))))
+    for module in (frozen, custody):
+        monkeypatch.setattr(module, "HISTORICAL_FOLDS", pins)
+    plans = custody.role_plans(history, "shift")
+    path = tmp_path/"train_FD001.txt"
+    path.write_bytes(mixed)
+    path.chmod(0o400)
+    source = dict(path=str(path), sha256=sha(mixed), decision_b=t.DECISION_B,
+                  parser=sha(Path(data.__file__).read_bytes()))
+    policy = dict(schema="s2-c-custody-policy-v1", source=source, extraction_code=sha(Path(custody.__file__).read_bytes()),
+                  custodian="operator", researcher="owner", res="res", retention="private", boundary="trusted",
+                  no_analysis=True, overlap="RATIFIED", conflict_acknowledged=True)
+    resources = dict(vcpus=4, memory=12288, output_bytes=32*2**30, guests=1, seconds=1800, sizing="fixture only",
+                     eng="eng", researcher="owner", base=H, platforms=dict(shift=sha(b"platform"), test=sha(b"test platform")))
+    (root/"platform.json").write_bytes(b"platform")
+    (root/"source.sha256").write_bytes(b"fixture")
+    runtime = dict(code=sha(b"fixture"), settings=settings.fingerprint)
+    (root/"runtime.json").write_bytes(canonical(runtime))
+    pins1 = scope.PRODUCTION
+    document = sha(b"fixture draft")
+    v1_disposition = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    exposure = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    resource_acceptance = dict(status="ACCEPTED", researcher="owner", eng="eng", res="res", reference=H)
+    replacement = dict(schema="s2-c-replacement-authority-v2", status="APPROVED", attempt=2,
+        previous_lock="45f15ebb1b488ed42c9ef5b45a872bbd44508ae109de73e28797a1f155d65833",
+        previous_registry="0a7468619201b5f716a5513ed3e546901fe869b6b10ef95951d92bfdaba1cc23",
+        previous_status="FAILED", supplement_candidate="7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa",
+        document=document, researcher="owner", eng="eng", res="res", no_v3=True, no_adaptation=True,
+        v1_disposition=identity(v1_disposition), exposure=identity(exposure),
+        resource_acceptance=identity(resource_acceptance))
+    draft = dict(schema="s2-c-empirical-prereg-v2", state="LOCKED", study=scope.EMPIRICAL_STUDY,
+                 replacement_authority=identity(replacement),
+                 implementation="a"*40, source=runtime["code"], runtime=identity(runtime),
+                 settings=settings.fingerprint, freeze=frozen.HISTORICAL_FREEZE,
+                 historical_source=frozen.HISTORICAL_SOURCE, historical_runtime=frozen.HISTORICAL_RUNTIME,
+                 confirmation=pins1.confirmation, historical_registry=pins1.registry, historical_ledger=pins1.ledger,
+                 historical_terminal=pins1.terminal, scientific_contract="31abaa6c96dcea8d4f303932c0c2e941a14d9413",
+                 technical_contract="532aa2809c28ffec6ed746b8f97668eef20e3e47", custody_policy=identity(policy),
+                 role_plan_commitments=[f[4] for f in pins], reporting_registry=t.TUNE_REGISTRY,
+                 resource_policy=identity(resources))
+    decision = dict(schema="s2-c-lock-decision-v2", researcher="owner", status="APPROVED", draft=identity(draft),
+                    document=document, date="fixture", eng="eng", res="res")
+    lock = dict(draft, researcher_approval=identity(decision))
+    release = dict(schema="s2-c-custody-release-v1", status="APPROVED", stage=STAGE, study=scope.EMPIRICAL_STUDY,
+                   prereg=identity(lock), policy=identity(policy), custodian="operator", researcher="owner",
+                   res="res", eng="eng", reference="fixture", previous=H, destination=str(root), run="fixture")
+    store = {"PREREG.md": b"fixture draft", "prereg.json": lock, "lock-decision.json": decision, "policy.json": policy,
+             "resources.json": resources, "shift-custody.json": release, "replacement.json": replacement,
+             "v1-disposition.json": v1_disposition, "exposure-attestations.json": exposure,
+             "resource-acceptance.json": resource_acceptance}
+    monkeypatch.setattr(t, "attested", store.__getitem__)
+    monkeypatch.setattr(t, "historical_closure", lambda: (H, None, None))
+    return SimpleNamespace(**locals())
+
+
+def test_stream_and_partition(local, mixed):
+    x = local
+    packages = custody.read_source(x.source, x.plans)
+    assert x.plans[0].role_engines == tuple(x.history[4][1]["test"])
+    for plan, (rows, ends) in zip(x.plans, packages):
+        frame, last = scope_validate(rows, ends, plan)
+        assert tuple(last) == plan.role_engines and set(last.values()) == {2}
+        assert frame.shape == (40, 26)
+        assert frame["s21"].tolist() == [i/10 for i in plan.role_engines for _ in range(2)]
+    with pytest.raises(PermissionError):
+        custody.extract_stream(BytesIO(mixed), H, x.plans)
+    for bad in (mixed.split(b"\n", 1)[1], mixed+mixed, mixed.replace(b"1 2 ", b"1 1 ", 1)):
+        with pytest.raises((ValueError, PermissionError)):
+            custody.extract_stream(BytesIO(bad), sha(bad), x.plans)
+    x.history[0][1]["shift"][0] = 1
+    with pytest.raises(PermissionError):
+        custody.role_plans(x.history, "shift")
+
+
+def scope_validate(rows, ends, plan):
+    from thesis_lab.s1_scope import validate_rows
+    return validate_rows(rows, ends, plan.role_engines)
+
+
+def test_one_burn_even_interrupted(local):
+    def interrupted():
+        assert (local.control/"shift.custody").is_file()
+        assert not (local.control/"shift.sqlite").exists()
+        raise KeyboardInterrupt
+    with pytest.raises(KeyboardInterrupt):
+        custody.consume_custody(local.control, STAGE, local.release, H, interrupted)
+    assert (local.control/"shift.failed").exists()
+    with pytest.raises((FileExistsError, PermissionError)):
+        custody.consume_custody(local.control, STAGE, dict(local.release, run="other"), H, interrupted)
+    with pytest.raises(FileNotFoundError):
+        t.custody_receipt(local.control, STAGE)
+
+
+@pytest.mark.parametrize("key", ["state", "freeze", "source", "runtime", "reporting_registry",
+                                 "role_plan_commitments", "researcher_approval", "custody_policy"])
+def test_changed_lock(local, key):
+    t.official_lock(local.root)
+    local.lock[key] = "altered"
+    with pytest.raises(PermissionError):
+        t.official_lock(local.root)
+
+
+def test_namespace_and_early_test(local):
+    for control, mode in ((local.control, scope.GENERATED_PROTECTED), (local.root, MODE)):
+        with pytest.raises(PermissionError):
+            t.namespace(control, STAGE, mode)
+    with pytest.raises(Exception, match="unable to open"):
+        t.accepted_empirical_shift(local.control, local.lock)
+    local.release["stage"] = "S2-TEST"
+    with pytest.raises(PermissionError):
+        t.custody_permission(local.control, STAGE)
+    with pytest.raises(PermissionError):
+        frozen.admit_historical_projections(b"{}", (), local.settings)
+
+
+@pytest.fixture
+def prepared(local, monkeypatch):
+    x = local
+    monkeypatch.setattr(custody, "HISTORY", x.tmp_path)
+    (x.tmp_path/"custody").mkdir(mode=0o700)
+    custody.publish(x.tmp_path/"custody", "DECISION_B_RESULT.json", b"fixture")
+    monkeypatch.setattr(t, "DECISION_B", sha(b"fixture"))
+    x.source["decision_b"] = t.DECISION_B
+    x.lock["custody_policy"] = x.release["policy"] = identity(x.policy)
+    x.decision["draft"] = identity({k: v for k, v in x.lock.items() if k != "researcher_approval"})
+    x.lock["researcher_approval"] = identity(x.decision)
+    x.release["prereg"] = identity(x.lock)
+    _, _, _, _, prior = t.custody_permission(x.control, STAGE)
+    monkeypatch.setattr(custody, "historical_admission", lambda *a: x.history)
+    projections = [{k: canonical(dict(scope=identity(i), name=k)) for k in frozen.UPSTREAM_FILES} for i in range(5)]
+    monkeypatch.setattr(custody, "historical_files", lambda s: projections)
+    custody.consume_custody(x.control, STAGE, x.release, prior, lambda: custody.extract(
+        x.control, STAGE, x.root, x.settings, x.policy, x.release, x.resources))
+    assert not (x.tmp_path/"private-test").exists() and not (x.control/"shift.sqlite").exists()
+    for i in range(5):
+        folder = x.root/f"fold{i}"
+        spec = parse((folder/"prepare.json").read_bytes())
+        descriptor = dict(spec, sealed=str(folder/"sealed"), base_hash=H)
+        custody.publish(folder, "descriptor.json", canonical(descriptor))
+    monkeypatch.setattr(host, "check_descriptor", lambda root, d, r, *a, **k: root/f"fold{r.fold}")
+    monkeypatch.setattr(custody, "admit_fold", lambda *args: None)
+    custody.propose(x.control, STAGE, x.root, x.runtime, x.settings)
+    records = x.control/"shift"
+    x.registry = t.Registry.from_mapping(parse((records/"registry.json").read_bytes()))
+    x.evidence = parse((records/"target-protocol.json").read_bytes())
+    common = dict(registry=x.registry.fingerprint, target=x.registry.target, protocol=x.registry.protocol,
+                  reference="fixture")
+    eng = dict(schema="s2-c-review-v1", name="eng", role="independent-eng", status="PASS", **common)
+    res = dict(schema="s2-c-decision-v1", name="owner", role="researcher", status="APPROVED",
+               reviewer=identity(eng), **common)
+    x.evidence.update(reviewer=eng, researcher=res)
+    x.execution = dict(schema="s2-c-execution-decision-v1", stage=STAGE, status="APPROVED",
+                       registry=x.registry.fingerprint, approvals=identity(x.evidence),
+                       receipt=sha((x.control/"shift.complete").read_bytes()))
+    return x
+
+
+def test_certificate_and_v1_boundary(prepared):
+    x = prepared
+    r = x.registry.requests[0]
+    plan = x.plans[0]
+    header, rows, ends = [(x.root/"fold0/package"/n).read_bytes() for n in worker.PACKAGE_FILES]
+    scope.protected_payload(r, x.settings, plan, header, rows, ends)
+    assert scope.request_from_mapping(parse(canonical(r))) == r
+    fields = parse(canonical(r))
+    for k in ("custody", "source_manifest", "authorized_roster_sha256"):
+        del fields[k]
+    fields.update(schema="s2-c-protected-request-v1", mode=scope.GENERATED_PROTECTED, a1b_confirmation=H)
+    assert scope.request_from_mapping(fields).scope == identity(fields)
+    with pytest.raises(PermissionError):
+        replace(r, mode=scope.GENERATED_PROTECTED)
+    for field in ("source_sha256", "approval", "protected_plan", "data", "roster_sha256", "fold", "engine_count"):
+        changed = parse(header)
+        changed["custody"][field] = "foreign"
+        with pytest.raises((ValueError, PermissionError)):
+            scope.protected_payload(r, x.settings, plan, canonical(changed), rows, ends)
+    for ids in (plan.role_engines[:-1], (*plan.role_engines, 81), tuple(range(1, 21))):
+        bad = replace(plan, role_engines=ids)
+        with pytest.raises((ValueError, PermissionError)):
+            bad.verify(replace(r, plan=identity(bad)), x.settings)
+    for name in ("selected-thresholds.json", "estimator-families.json", "full-model.json"):
+        files = {k: (x.root/"fold0/upstream"/k).read_bytes() for k in frozen.UPSTREAM_FILES}
+        files[name] = b"changed"
+        with pytest.raises(PermissionError):
+            frozen.admit_fold(files, r, x.settings, plan)
+    with pytest.raises(PermissionError):
+        host.execute_generated_logical(None, x.root, SimpleNamespace(request=r), None, None, None, x.settings)
+
+
+def test_preparation_does_not_authorize(prepared):
+    x = prepared
+    with t.StageLedger(x.control, STAGE, mode=MODE) as ledger:
+        with pytest.raises(KeyError):
+            ledger.precommit(x.registry, x.evidence, verify_parent=lambda _: None)
+        assert not ledger.path.exists()
+        x.store["shift-execution.json"] = x.execution
+        with pytest.raises(PermissionError):
+            ledger.precommit(x.registry, dict(x.evidence, researcher=dict(x.evidence["researcher"], name="ENG")),
+                             verify_parent=lambda _: None)
+        ledger.precommit(x.registry, x.evidence, verify_parent=lambda _: None)
+        with pytest.raises(PermissionError):
+            ledger.precommit(x.registry, x.evidence, verify_parent=lambda _: None)
+        release = ledger.release_for(0)
+        with pytest.raises(PermissionError):
+            ledger.require_live(t.Consumed.for_release(release), phase="consume")
+        ledger.authorize(release)
+        consumed = ledger.consume_once(release)
+        ledger.require_live(consumed, phase="consume")
+    with t.StageLedger(x.control, STAGE, mode=MODE) as ledger:
+        with pytest.raises(PermissionError):
+            ledger.authorize(release)
+        assert ledger.close_batch()[0]["status"] == "STOP"
+
+
+def fabricated_outputs(r, settings, plan, *unused):
+    cohort = scope.request_cohort(plan, r)
+    files = {n: b"{}" for n in frozen.PROTECTED_FILES if n != "protected-result.json"}
+    files["protected-plan.json"] = canonical(dict(plan=plan, scope=r.scope, cohort=cohort, prereg=r.prereg,
+                                                freeze=r.freeze))
+    files["reporting-results.json"] = canonical(dict(cohort=cohort))
+    files["protected-result.json"] = canonical(dict(schema="s2-c-protected-result-v1", stage=r.stage, fold=r.fold,
+        role=r.role, scope=r.scope, code=r.code, runtime=r.runtime, structural="PASS", reporting="COMPLETE",
+        fit_count=0, inventory=plan.inventory, cohort=cohort, artifacts=scope.artifact_index(files),
+        a1c=dict(coverage_complete=True, mean=dict(numerator=-1, denominator=2))))
+    return files
+
+
+def test_physical_adapter_and_terminal_gate(prepared, monkeypatch):
+    x = prepared
+    x.store["shift-execution.json"] = x.execution
+    for name in ("media_inventory", "media_binding", "_active_thesis"):
+        monkeypatch.setattr(host.media, name, lambda *a, **k: None)
+    monkeypatch.setattr(host, "headroom", lambda *a: {})
+    monkeypatch.setattr(host, "BudgetTools", lambda **k: SimpleNamespace(**k))
+    monkeypatch.setattr(host, "protected_outputs", fabricated_outputs)
+    monkeypatch.setattr(t, "telemetry_index", lambda *a: {t.SIDECAR: b"{}", t.RESOURCE: canonical(
+        dict(execution="physical", fixture=True))})
+    launches = []
+
+    def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior):
+        ledger.require_live(consumed, phase="consume")
+        inputs = [(folder/"package"/n).read_bytes() for n in worker.PACKAGE_FILES]
+        rows, ends = scope.protected_payload(release.request, settings, plan, *inputs)
+        ledger.seal_input(consumed, H)
+        return H, rows, ends, {n: (folder/"upstream"/n).read_bytes() for n in frozen.UPSTREAM_FILES}
+
+    def launch(ledger, consumed, descriptor, folder, digest, tools):
+        ledger.launch_once(consumed, descriptor, digest)
+        launches.append(consumed.request.fold)
+        return {}
+
+    def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical):
+        assert physical["execution"] == "physical"
+        return ledger.seal_rebuilt(consumed, rebuild({}), rebuild, metrics=physical, start=tools.start)
+
+    monkeypatch.setattr(host, "attach", attach)
+    monkeypatch.setattr(host, "observed_launch", launch)
+    monkeypatch.setattr(host, "harvest", harvest)
+    with t.StageLedger(x.control, STAGE, mode=MODE) as ledger:
+        ledger.precommit(x.registry, x.evidence, verify_parent=lambda _: None)
+        for i in range(5):
+            folder = x.root/f"fold{i}"
+            descriptor = parse((folder/"descriptor.json").read_bytes())
+            host.execute_fold(ledger, x.root, ledger.release_for(i), descriptor, SimpleNamespace(), x.runtime,
+                              x.settings, None)
+        assert [e["status"] for e in ledger.close_batch()] == ["SEALED"]*5
+    assert launches == list(range(5))
+    events, chain = t.closed_events(x.control/"shift.sqlite")
+    assert len(events) == 27
+    hashes = [sha((x.root/f"fold{i}/sealed/protected-result.json").read_bytes()) for i in range(5)]
+    acceptance = dict(schema="s2-c-empirical-shift-acceptance-v1", registry=x.registry.fingerprint,
+                      prereg=identity(x.lock), freeze=x.lock["freeze"], chain=chain, results=hashes,
+                      **{k: dict(name=k.upper(), status="PASS", chain=chain, results=hashes) for k in ("eng", "res")})
+    x.store["shift-acceptance.json"] = acceptance
+    assert t.accepted_empirical_shift(x.control, x.lock) == identity(acceptance)
+    for change in (dict(chain=H), dict(results=hashes[::-1]), dict(freeze=H), dict(eng=acceptance["res"]),
+                   dict(schema="s2-c-generated-shift-acceptance-v1")):
+        x.store["shift-acceptance.json"] = dict(acceptance, **change)
+        with pytest.raises(PermissionError):
+            t.accepted_empirical_shift(x.control, x.lock)
+    x.store["shift-acceptance.json"] = acceptance
+    test = x.tmp_path/"private-test"
+    test.mkdir(mode=0o700)
+    for name in ("source.sha256", "runtime.json"):
+        (test/name).write_bytes((x.root/name).read_bytes())
+    (test/"platform.json").write_bytes(b"test platform")
+    with pytest.raises(KeyError):
+        t.custody_permission(x.control, "S2-TEST")
+    release = dict(x.release, stage="S2-TEST", destination=str(test), run="final", previous=identity(acceptance))
+    x.store["test-custody.json"] = release
+    *_, prerequisite = t.custody_permission(x.control, "S2-TEST")
+    assert prerequisite == identity(("s2-c-empirical-test-v1", identity(x.lock), x.lock["freeze"],
+                                     identity(acceptance), identity(release)))
+    assert not (x.control/"test.custody").exists()
+    (x.root/"fold4/sealed/completion.json").unlink()
+    with pytest.raises(PermissionError):
+        t.accepted_empirical_shift(x.control, x.lock)
+
+
+def test_no_pooled_rescue():
+    results = [dict(fold=i, structural="PASS", reporting="COMPLETE",
+                    a1c=dict(coverage_complete=True, mean=dict(numerator=-1, denominator=2))) for i in range(5)]
+    assert frozen.shift_disposition(results[:-1]) == "INCONCLUSIVE"
+    for value in (0, 1):
+        results[1]["a1c"]["mean"] = dict(numerator=value, denominator=1)
+        assert frozen.shift_disposition(results) == "FAIL"
+    results[1]["a1c"]["coverage_complete"] = False
+    assert frozen.shift_disposition(results) == "INCONCLUSIVE"
+    results[1]["reporting"] = "INCOMPLETE"
+    assert frozen.shift_disposition(results) == "STRUCTURAL-FAIL"
+
+
+def test_missing_lock_document_and_foreign_receipt(prepared):
+    x = prepared
+    x.store["shift-execution.json"] = dict(x.execution, receipt=H)
+    with pytest.raises(PermissionError):
+        t.empirical_authority(x.control, x.registry, x.evidence)
+    x.store["PREREG.md"] = b"changed document"
+    with pytest.raises(PermissionError):
+        t.official_lock(x.root)
+    del x.store["prereg.json"]
+    with pytest.raises(KeyError):
+        t.official_lock(x.root)
+
+
+def test_worker_rejects_foreign_inventory(prepared, monkeypatch):
+    x = prepared
+    r = x.registry.requests[0]
+    release = t.Release(r, x.registry.fingerprint, H, H)
+    folder = x.tmp_path/"iso"
+    folder.mkdir()
+    custody.publish(folder, "release.json", canonical(release))
+    custody.publish(folder, "consumed.json", canonical(t.Consumed.for_release(release)))
+    for name in ("plan.json", "package", "upstream", "foreign"):
+        (folder/name).touch()
+    monkeypatch.setattr(worker, "worker_snapshot", lambda: {})
+    with pytest.raises(PermissionError, match="inventory"):
+        worker.work(folder, x.tmp_path, x.settings, r.code, r.runtime)
+
+
+def test_deadline_tightening_only(monkeypatch):
+    monkeypatch.setattr(t, "monotonic_ns", lambda: 10*t.SECOND)
+    token = t.SCOPE_SECONDS.set(5)
+    try:
+        with pytest.raises(TimeoutError):
+            t.remaining(t.SECOND)
+        t.SCOPE_SECONDS.set(3600)
+        assert t.remaining(10*t.SECOND) == 1800
+    finally:
+        t.SCOPE_SECONDS.reset(token)
+
+
+def test_test_only_routing_and_cross_role_rejection(local, mixed):
+    x = local
+    plans = custody.role_plans(x.history, "test")
+    packages = custody.extract_stream(BytesIO(mixed), sha(mixed), plans)
+    for plan, (rows, ends) in zip(plans, packages, strict=True):
+        assert plan.role == "test" and plan.inventory == 640 and plan.assignment == ()
+        assert set(plan.role_engines).isdisjoint(x.plans[plan.fold].role_engines)
+        with pytest.raises(PermissionError):
+            scope_validate(rows, ends, x.plans[plan.fold])
+        cert = scope.certificate(plan, rows, ends, sha(mixed), identity(x.source), H, H)
+        req = scope.EmpiricalRequest(scope.EMPIRICAL_STUDY, plan.fold, "final", MODE, "S2-TEST", "test",
+            scope.PROTECTED_STAGES["S2-TEST"][1], scope.CONFIRMATION_HASH, plan.a1b_manifest, H, H,
+            cert["data"], identity(plan), x.settings.fingerprint, H, H, H, H, freeze=frozen.HISTORICAL_FREEZE,
+            prereg=identity(x.lock), historical_source=frozen.HISTORICAL_SOURCE,
+            historical_runtime=frozen.HISTORICAL_RUNTIME, custody=identity(cert),
+            authorized_roster_sha256=scope.roster_digest(plan), source_manifest=identity(x.source))
+        header = scope.empirical_header(req, cert)
+        scope.protected_payload(req, x.settings, plan, header, rows, ends)
+        with pytest.raises(PermissionError):
+            scope.protected_payload(req, x.settings, plan, header, rows+rows.splitlines(True)[1], ends)
+
+
+def test_source_links_and_interrupted_claim(local):
+    x = local
+    alias = x.tmp_path/"alias"
+    alias.symlink_to(x.path)
+    with pytest.raises(PermissionError):
+        custody.read_source(dict(x.source, path=str(alias)), x.plans)
+    (x.tmp_path/"other").hardlink_to(x.path)
+    with pytest.raises(PermissionError):
+        custody.read_source(x.source, x.plans)
+    (x.control/"shift.custody").touch()
+    with pytest.raises(FileExistsError):
+        custody.consume_custody(x.control, STAGE, x.release, H, lambda: pytest.fail("retry"))
+
+
+def test_v2_replacement_authority_positive_and_fail_closed(local):
+    x = local
+    lock, _, resources, researcher = t.official_lock(x.root)
+    assert lock["schema"] == "s2-c-empirical-prereg-v2"
+    assert lock["replacement_authority"] == identity(x.store["replacement.json"])
+    assert researcher == "owner"
+    assert (resources["vcpus"], resources["memory"], resources["output_bytes"], resources["guests"]) == (4, 12288, 32*2**30, 1)
+
+    saved = x.store["replacement.json"]
+    del x.store["replacement.json"]
+    with pytest.raises(KeyError):
+        t.official_lock(x.root)
+    x.store["replacement.json"] = saved
+
+    for field, value in (("attempt", 1), ("previous_status", "ACCEPTED"),
+                         ("previous_lock", H), ("previous_registry", H),
+                         ("supplement_candidate", H), ("document", H),
+                         ("researcher", "eng"), ("no_v3", False)):
+        changed = dict(saved, **{field: value})
+        x.store["replacement.json"] = changed
+        with pytest.raises(PermissionError):
+            t.official_lock(x.root)
+    x.store["replacement.json"] = saved
+
+    for name in ("v1-disposition.json", "exposure-attestations.json", "resource-acceptance.json"):
+        evidence = x.store[name]
+        x.store[name] = dict(evidence, reference="modified")
+        with pytest.raises(PermissionError):
+            t.official_lock(x.root)
+        x.store[name] = evidence
+
+    # A V1 lock/decision cannot be replayed as a V2 registration.
+    x.store["prereg.json"] = dict(lock, schema="s2-c-empirical-prereg-v1")
+    with pytest.raises(PermissionError):
+        t.official_lock(x.root)
+    x.store["prereg.json"] = lock
+    decision = x.store["lock-decision.json"]
+    x.store["lock-decision.json"] = dict(decision, document=H)
+    with pytest.raises(PermissionError):
+        t.official_lock(x.root)
+    x.store["lock-decision.json"] = decision
+
+
+def test_v2_namespace_and_test_before_shift_rejection(local):
+    x = local
+    control, expected = t.namespace(x.control, STAGE, MODE)
+    assert control == x.control and expected == x.root
+    with pytest.raises(PermissionError):
+        t.namespace(t.V1_EMPIRICAL_CONTROL, STAGE, MODE)
+    with pytest.raises(PermissionError):
+        t.namespace(x.control, STAGE, scope.GENERATED_PROTECTED)
+    test_root = x.tmp_path/"private-test"
+    test_root.mkdir(mode=0o700)
+    (test_root/"source.sha256").write_bytes((x.root/"source.sha256").read_bytes())
+    (test_root/"runtime.json").write_bytes((x.root/"runtime.json").read_bytes())
+    (test_root/"platform.json").write_bytes(b"test platform")
+    for i in range(5):
+        (test_root/f"fold{i}").mkdir(mode=0o700)
+    with pytest.raises((FileNotFoundError, PermissionError, KeyError)):
+        t.custody_permission(x.control, "S2-TEST")
+    assert not (x.control/"test.custody").exists()
