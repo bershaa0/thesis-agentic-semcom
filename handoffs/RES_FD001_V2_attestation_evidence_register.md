@@ -1,6 +1,6 @@
 # RES — FD001 V2 custody/exposure evidence register and binding reconciliation
 
-**Review date:** 2026-12-13  
+**Review date:** 2026-12-14  
 **Branch:** `res/fd001-v2-attestation-reconciliation`  
 **Starting commit:** `a132c36a1b25a35b904b23c39c70a5c6b70bed00`  
 **Final unlocked supplement:** commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, Git blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`  
@@ -285,3 +285,58 @@ Independent finding: the historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be
 The addendum contains the normative field meaning and exact independent RES checklist for CDX's forthcoming generated correction, including positive synthetic and fail-closed negative tests. No correction has been reviewed or approved; RES must inspect the actual future commit, diff and tests first.
 
 Factual custody/exposure HOLD is unchanged. Existing six forms and send pack are reused; no duplicate forms created. No verified private delivery route or new private evidence was available. Request states remain DRAFTED / NOT DELIVERED / NOT RETURNED. No supplement adoption, lock, custody release, registry, protected access, SHIFT, TEST, V1 change or main merge.
+
+
+## 16. ENG closure and RES factual re-reconciliation — 2026-12-14
+
+**Source:** Issue #10 comment 7697384971 (RES assignment), ENG closure comment 7695726665, PR #12, Actions run/job logs, ENG resource branch and its exact restoration/evidence commits. This entry is a documentary reconciliation only.
+
+### ENG bounded technical result
+
+- PR #12 exact head: `70061bcadc158634a93cac164a799f497bf3994e`; exact base: `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- Compare: 2 ahead / 0 behind, exact merge base; exactly two changed files: `.github/workflows/plnr-v2-targeted-verification.yml` and `tests/test_s2_noninterference.py`.
+- Actions run `49264850104`, exact head `70061bcadc158634a93cac164a799f497bf3994e`, conclusion SUCCESS; job `151567798316` SUCCESS.
+- Actual job log: 1 item collected, 1 passed in 2.08s; compileall completed successfully; diff-check completed successfully.
+- PR #12 remains OPEN / UNMERGED.
+- RES accepts only the bounded generated-only regression/workflow technical PASS. It is not production runtime isolation, full implementation acceptance, authority/adoption, custody/non-exposure, resource/watchdog, deployment, registry, execution or merge approval.
+
+### ENG resource branch restoration
+
+- Branch `eng/fd001-v2-resource-adequacy`; exact head `75eb972edade19c3af78cb4b34f5108d70a50b83`; parent `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`.
+- Compare from `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89`: ahead 2, behind 0, zero deletions, exactly three additions:
+  `handoffs/ENG_FD001_Roadmap_Step3_PR11_review.md`,
+  `handoffs/ENG_FD001_V2_resource_watchdog_update.md`,
+  `handoffs/evidence/FD001_V2_host_resource_scheduler_inventory_20261214.md`.
+- Restoration is verified and forward-only. It does not close resource or watchdog gates.
+
+### Independent resource/watchdog HOLDs
+
+ENG's separate resource report remains HOLD. Reused Q32 only; no rerun. No capable Architecture C maximum-envelope runner trace, full lifecycle phase disk high-water, aligned controller/QEMU/host memory peaks or effective allocation evidence is available. The external scheduler administrator remains unidentified; no deployed scheduler configuration hash/export or benign cancellation record is available. Required next evidence remains a deployed revision-bound independent 2,400-second per-fold deadline, concurrency=1, retry=0, no shared 3,600-second parent deadline, and a benign generated timeout/cancellation record bound to that exact revision.
+
+Do not infer external scheduler ownership from host, MicroStack, Q32 account, internal timeout or Actions. The external scheduler administrator is distinct from the project/system administrator needed for V1 custody records.
+
+### RES factual custody and identity status
+
+No new authenticated natural-person roster, administrator appointment, human account/session mapping, custodian appointment, signed statement, complete direct/indirect recipient list or corroborating quarantine/access/copy/export evidence was found in the GitHub records reviewed. No verified approved private delivery/return route is documented. No private message was sent.
+
+The existing six individual forms and existing send pack are reused unchanged. No duplicate request form was created. States remain **DRAFTED / NOT DELIVERED / NOT RETURNED**; zero signed factual responses are evidenced. The immediate factual dependency is a verified approved private route to the project/system administrator who can authenticate the human operator/root account-session mapping, confirm custodian appointment/access periods, and supply existing non-outcome access/quarantine records. That administrator's natural-person identity and private route are themselves unverified. ENG/RES role labels remain insufficient to identify individual reviewers. This is not a claim that the administrator is the only recipient.
+
+### Supplement and scientific controls
+
+The historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` remain distinct. The PREREG document SHA-256 remains separate from the supplement Git blob. The required candidate authority fields `supplement_commit` and `supplement_blob` are still prospective; no generated CDX correction has been reviewed/approved and no supplement adoption or V2 lock occurred.
+
+No protected payload, comparative outcome, quarantine content or empirical result was inspected. Original five-fold design/scientific freeze remain unchanged; V1 remains terminal STOP. Same-cohort V2 is conditional in principle but not factually cleared/admissible on the evidence available. No universal non-exposure inference is made.
+
+### Updated RES disposition
+
+- ENG PR #12 bounded generated-only technical delta: **PASS**, narrowly scoped.
+- ENG branch restoration: **VERIFIED**, forward-only and isolated.
+- Overall ENG implementation/runtime/deployment: **HOLD / not established by PR #12**.
+- Architecture C maximum-envelope resource adequacy: **HOLD**.
+- External watchdog: **HOLD**.
+- Final supplement commit/blob authority binding in candidate code: **HOLD**.
+- Factual custody, identity and non-exposure: **HOLD**.
+- RES scientific concurrence and same-cohort V2 clearance: **HOLD**.
+- Adoption, V2 lock, custody release, registry, SHIFT and TEST: **NOT AUTHORIZED**.
+
+Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `1e30062244306047d61c5df65e4f531251619ba7`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
