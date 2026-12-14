@@ -339,13 +339,13 @@ No protected payload, comparative outcome, quarantine content or empirical resul
 - RES scientific concurrence and same-cohort V2 clearance: **HOLD**.
 - Adoption, V2 lock, custody release, registry, SHIFT and TEST: **NOT AUTHORIZED**.
 
-Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `7f8eb1d4da482b4956ba8e5e5ac8d1e0a84305a1`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `b26b5148b1b12cb3b372c263876c6190c29ea88e`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
 
 
 ## 17. Independent final-supplement binding review — 2026-12-14
 
 **Review artifact:** `handoffs/RES_FD001_V2_supplement_binding_review.md`  
-**Review artifact commit:** `f353e58682e8d63bb7c8ee745cca6bca4f492721`  
+**Review artifact commit:** `9dc82aba15b57293f06a69adc4c4efa2f02d7baf`  
 **Reviewed CDX implementation:** `c8560ed6db06e3dc48cd68feabce23469cf8d025`  
 **Reviewed candidate:** `852467f205d00c0eefc4448b6c03fef1c40edbbf`  
 **Normative checklist:** `baa01f500cad8379cffce8fd73cb85f440712547`  
