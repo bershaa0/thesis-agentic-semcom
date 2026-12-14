@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.0.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+rootdir: /workspace/fd001-v2-storage
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677722-Reserved block count: 0-True] PASSED [  7%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677721-Reserved block count: 0-False] PASSED [ 15%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677722-Reserved block count: 1-False] PASSED [ 23%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677723-Reserved block count: 1-True] PASSED [ 30%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677723--False] PASSED [ 38%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677723-Reserved block count: 0\nReserved block count: 0-False] PASSED [ 46%]
+tests/test_s2_v2_output_reserve.py::test_v2_usable_reserve[1677723-Reserved block count: -1-False] PASSED [ 53%]
+tests/test_s2_v2_output_reserve.py::test_historical_counter_contract_preserved PASSED [ 61%]
+tests/test_s2_v2_output_reserve.py::test_v2_harvest_rejects_before_output_download PASSED [ 69%]
+tests/test_s2_v2_output_reserve.py::test_v2_receipt_rejects_missing_or_inconsistent_reserve[disk0] PASSED [ 76%]
+tests/test_s2_v2_output_reserve.py::test_v2_receipt_rejects_missing_or_inconsistent_reserve[disk1] PASSED [ 84%]
+tests/test_s2_v2_output_reserve.py::test_v2_receipt_rejects_missing_or_inconsistent_reserve[disk2] PASSED [ 92%]
+tests/test_s2_v2_output_reserve.py::test_v2_receipt_rejects_missing_or_inconsistent_reserve[disk3] PASSED [100%]
+
+============================== 13 passed in 1.68s ==============================
