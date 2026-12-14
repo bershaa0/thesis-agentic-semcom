@@ -1399,3 +1399,59 @@ All restrictions remain unchanged: no protected access, Q32 rerun, registry/prec
 The [FD001 V2 pre-execution readiness package](PLNR_FD001_V2_preexecution_readiness.md) consolidates the independently reconciled workstreams, exact commits, A–O acceptance matrix, evidence manifest and future runbook. The integrated candidate source `6053fa57d07795268aaf0fccfb59dd2ec2bd728b` combines the exact supplement binding and new V2-only output-reserve check. Its generated test selection passed 30/30, with zero fits or protected opens. The retained lifecycle, Q32, storage and eight local watchdog tests were reused.
 
 **Overall HOLD.** The protected boundary remains closed pending a full resource envelope with source-backed reachable maxima, authenticated deployed scheduler enforcement/cancellation, factual custody and independent RES admissibility, and distinct researcher adoption and later authorization records. No host, scheduler, deployment, V1, registry, precommit, SHIFT, TEST or main-merge changes were made.
+
+
+## PLNR Step 2 — External watchdog HOLD reconciliation (2026-12-14)
+
+**Current gate:** HOLD 02 — deployed external watchdog. HOLD 01 resource adequacy is not reopened here. The project owner's already-submitted resource evidence is retained; PLNR will not request it again.
+
+### Reused implementation and evidence — no rebuild or test rerun
+
+- V1 internal implementation commit: `03d0a6ca8384e09d703399af00d4ade46a8ee337`.
+- V1 controller / trusted deadline-ledger / guest-unit Git blobs: `c568a6ea773842073f32579140e52645c4916a0e`, `5f7568878d6f5e74f9d3ae7208040afb5ea76f10`, `10ebade04e345c566847e34d0029623d9ac88b11`.
+- V1 internal monotonic deadline: 1,800 seconds, instrumented subprocess and stage deadline; reuse is accepted for the internal controller boundary. Historical V1 failure around 894.15 seconds, quarantine and absent domain do not prove an independent 2,400-second scheduler deadline or deadline-triggered cancellation.
+- V2 internal controller retains the 1,800-second protected invocation ceiling.
+- V2 external candidate policy SHA-256: `4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7`, specifying 2,400 seconds, concurrency 1, retries 0 and no shared parent deadline. This hash identifies candidate bytes, not active deployed configuration.
+- Existing generated candidate qualification: eight tests passed; accelerated 300-ms timeout returned 124, reaped three fixture PIDs and found no survivors. Receipt explicitly records `deployed_execution=false`. Reuse; do not rerun.
+
+### Existing execution evidence
+
+Historical generated lifecycle job `job_20567451a5ed` ran on `rancher-server` / `host_1681c0106c31b35e`, from `2026-12-14T14:47:23.156585Z` to `2026-12-14T14:48:44.523301Z`, exit 0, 81.37 seconds. Background-job metadata reports a 3,600-second ceiling. The upstream enforcer, its timer-start event, job/attempt/dispatch/parent chain and retry history are not identified.
+
+The known `sentinelx-cloud-core.service` is the host agent, not a proven per-fold watchdog. Retained properties are `RuntimeMaxUSec=infinity`, `WatchdogUSec=0`, `KillMode=process`. These do not prove independent per-fold deadline or complete child-tree cancellation.
+
+### Fresh PLNR access verification
+
+Read-only SentinelX inspection of host `host_1681c0106c31b35e`:
+- Host `rancher-server` responds; agent version 0.23.60.
+- Advertised host operations are agent-level file, process, service and state operations.
+- The host does not expose `local_api`; endpoint listing returned `unsupported_op`.
+- Capabilities report zero writable paths.
+- Notifications show no running jobs and no new completed jobs.
+- Available connected SentinelX tools expose no upstream background-job inspect/cancel action. The exposed REST key is scoped to the same host-agent allowlist, not the upstream scheduler.
+- No authenticated upstream control-plane endpoint, deployed lane configuration, scheduler administrator or verified contact route was discovered.
+
+This confirms the current access boundary; it does not prove that the upstream service has no internal API. No scheduler operation, cancellation, host mutation or new job was attempted.
+
+### Exact acceptance gap
+
+The deployed watchdog remains HOLD until the actual owner of the background-job lane provides authenticated, scheduler-issued evidence tied to the FD001 lane and historical job correlation:
+
+1. Scheduler/broker/runner identity, deployment or tenant, accountable administrator/team and verified operational contact.
+2. Job, attempt, dispatch and parent ancestry for `job_20567451a5ed`; identity of the 3,600-second enforcer and exact timer-start event.
+3. Immutable active FD001 lane configuration revision and scheduler-issued digest, including all parent/gateway/worker overrides.
+4. Effective independent 2,400-second per-fold deadline beginning at actual dispatch into the contained scope; global concurrency 1 across launchers; retries 0 at all layers; no preempting shared parent deadline.
+5. Supported job-scoped cancellation action and permission, capable of terminating the complete execution scope after local supervisor loss.
+6. Same-lane benign generated cancellation evidence with terminal nonzero timeout state, scope/cgroup membership before and after, reaping, no survivors, no retry/overlap and durable receipt. Also prove the actual dispatch-start deadline path; manual cancellation alone is insufficient.
+
+### PLNR disposition and next action
+
+- V1 internal watchdog reuse: PASS for internal 1,800-second controller behavior only.
+- V2 local watchdog candidate: PASS for its generated test scope only.
+- Deployed external 2,400-second watchdog: **HOLD**.
+- New watchdog implementation or test rerun: not justified.
+- Exact next action: obtain the scheduler-issued evidence package through the verified administrator/operator route. Until that route or an authenticated read-only control-plane export exists, no honest deployed PASS is possible.
+
+This is an external evidence/access dependency, not an outstanding local coding task. PLNR must not substitute a second host-side monitor, local `timeout`, systemd timer, agent restart or candidate policy hash for the real scheduler's enforcement.
+
+No protected payload, Q32 rerun, registry/precommit, V1 change, scheduler/host mutation, service restart, deployment, main merge, SHIFT or TEST occurred.
