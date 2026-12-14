@@ -117,7 +117,8 @@
       "named_external_watchdog_administrator": null,
       "accountable_owner": "UNASSIGNED_IN_AVAILABLE_EVIDENCE",
       "local_service_identity": "sentinelx",
-      "local_service_identity_is_human_admin": false,
+      "local_service_identity_is_human_admin": "not_established",
+      "human_admin_identity_proven": false,
       "finding": "The host and repository identify the SentinelX agent service identity but do not identify the human/operator administering the external per-fold scheduler. No FD001-specific external watchdog configuration, deployed revision/hash, or cancellation evidence was found."
     },
     "required_contract": {
