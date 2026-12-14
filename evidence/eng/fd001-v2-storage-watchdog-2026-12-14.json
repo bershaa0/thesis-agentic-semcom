@@ -1,0 +1,133 @@
+{
+  "schema": "fd001-v2-storage-watchdog-evidence-v1",
+  "date_utc": "2026-12-14",
+  "workstream": "ENG/WRK",
+  "host": "rancher-server",
+  "host_id": "host_1681c0106c31b35e",
+  "storage": {
+    "reuse_existing_job": "job_d3eabcf43939",
+    "status": "succeeded",
+    "exit_code": 0,
+    "duration_seconds": 67.65,
+    "harness_elapsed_seconds": 67.559,
+    "timeout_seconds": 615,
+    "method": "Generated opaque byte-size envelope replay of output extraction, two in-memory dictionaries, byte comparison, seal staging and cleanup; no scientific payload or registry/precommit.",
+    "source_commit": "75eb972edade19c3af78cb4b34f5108d70a50b83",
+    "source_blobs": {
+      "fixture_generator": "023ba05a989af1037c3a761ab6d686ffbab22b61",
+      "s1_media_controller": "16c9548bde8e25d43b442fcef47825f8f21a65ff",
+      "s2_controller": "816df651d97b6970e8404671680853789be39f3b"
+    },
+    "fixture_sha256": "2a45a7988b234bbedc2a23c1c26e3ce9cfda0787c5d7b887f31b5ae5314079e9",
+    "reused_q32": "115e3f457c9ec5f92ac71a738c9c1febb62e6054",
+    "file_sizes_bytes": {
+      "diagnostic-evidence.bin": 6194041440,
+      "plan-stream-result-worker.bin": 1073741824,
+      "replay-evidence.bin": 3795845120,
+      "reporting-results.bin": 8074069536
+    },
+    "payload_bytes": 19137697920,
+    "file_size_sum_matches_payload": true,
+    "output_disk": {
+      "logical_capacity_bytes": 34359738368,
+      "raw_disk_allocated_bytes_after_payload": 19411292160,
+      "output_free_after_payload_bytes": 14347235328,
+      "free_percent_of_logical_capacity": 41.756,
+      "required_free_percent": 20,
+      "reserve_requirement_met_for_this_fixture": true
+    },
+    "copy_phases": {
+      "extraction_copy_bytes": 19137720320,
+      "seal_staging_copy_bytes": 19137720320,
+      "peak_root_used_delta_bytes": 38562574336,
+      "peak_process_rss_bytes": 38293143552,
+      "minimum_host_memavailable_bytes": 22573543424,
+      "byte_comparison_equal": true,
+      "elapsed_seconds": 67.559
+    },
+    "cleanup": {
+      "post_cleanup_output_fs_free_bytes": 14364012544,
+      "post_cleanup_root_fs_free_bytes": 719847550976,
+      "post_cleanup_root_fs_available_bytes": 669877035008,
+      "peak_root_fs_free_bytes": 700709838848,
+      "staging_copy_reclaimed_approximately_bytes": 19137712128,
+      "interpretation": "The seal-staging temporary copy was reclaimed; the output disk image and its generated payload remained allocated. Do not describe root free space as restored to the pre-run baseline.",
+      "no_full_32gib_physical_fill": true
+    },
+    "receipt_integrity": {
+      "notification_output_bytes": 3609,
+      "notification_output_sha256": "03ea2c46462ef46c7e4fa1deb61e87af5be3190b982e16edc3830fcbfabaaeb5",
+      "canonical_json_sha256": "03ea2c46462ef46c7e4fa1deb61e87af5be3190b982e16edc3830fcbfabaaeb5",
+      "notification_output_matches_canonical_json": true
+    },
+    "scope": {
+      "generated_opaque_bytes_only": true,
+      "protected_data_access": false,
+      "registry_created": false,
+      "precommit_created": false,
+      "guest_launched": false,
+      "q32_rerun": false,
+      "v1_modified": false,
+      "shift_or_test_executed": false
+    },
+    "disposition": "CONDITIONAL_PASS_FOR_THE_19_137_697_920_BYTE_GENERATED_COPY_ENVELOPE_ONLY"
+  },
+  "watchdog": {
+    "host_inventory_timestamp_utc": "2026-12-14T14:59:10.998533Z",
+    "systemd_unit": "/etc/systemd/system/sentinelx-cloud-core.service",
+    "systemd_unit_sha256": "27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb",
+    "service": {
+      "user": "sentinelx",
+      "group": "sentinelx",
+      "active_state": "active",
+      "restart": "always",
+      "restart_delay": "5s",
+      "timeout_start": "90s",
+      "timeout_stop": "90s",
+      "runtime_max": "infinity",
+      "watchdog_usec": 0,
+      "kill_mode": "process",
+      "control_group": "/system.slice/sentinelx-cloud-core.service"
+    },
+    "actual_job_supervisor_metadata": {
+      "job_id": "job_20567451a5ed",
+      "status": "succeeded",
+      "exit_code": 0,
+      "job_timeout_seconds": 3600,
+      "duration_seconds": 81.37,
+      "interpretation": "SentinelX background job ceiling is 3600 seconds. This is not a separate 2400-second per-fold watchdog and does not prove cancellation at 2400 seconds."
+    },
+    "host_scheduling_inventory": {
+      "fd001_specific_systemd_timer_or_service": false,
+      "fd001_specific_cron_entry": false,
+      "root_crontab": "none",
+      "iot_crontab": "none",
+      "atq_installed": false,
+      "at_queue_state": "not_checked_atq_unavailable",
+      "kernel_watchdogd_process_present": true,
+      "kernel_watchdogd_is_fd001_watchdog": false
+    },
+    "cancellation": {
+      "benign_cancellation_trace_found": false,
+      "external_cancellation_action_exposed_by_available_sentinelx_interface": false,
+      "service_stop_or_restart_not_accepted_as_job_cancellation": true,
+      "reason": "The local SentinelX agent unit has RuntimeMaxUSec=infinity and WatchdogUSec=0. KillMode=process does not provide a child-job cancellation boundary. No FD001 scheduler configuration or cancellation receipt exists."
+    },
+    "administrator": {
+      "named_external_watchdog_administrator": null,
+      "accountable_owner": "UNASSIGNED_IN_AVAILABLE_EVIDENCE",
+      "local_service_identity": "sentinelx",
+      "local_service_identity_is_human_admin": false,
+      "finding": "The host and repository identify the SentinelX agent service identity but do not identify the human/operator administering the external per-fold scheduler. No FD001-specific external watchdog configuration, deployed revision/hash, or cancellation evidence was found."
+    },
+    "required_contract": {
+      "independent_timeout_seconds_per_fold": 2400,
+      "concurrency": 1,
+      "retry": 0,
+      "no_shared_parent_timeout_seconds": 3600,
+      "status": "HOLD"
+    },
+    "inspection_only": true,
+    "no_host_configuration_changed": true
+  }
+}
