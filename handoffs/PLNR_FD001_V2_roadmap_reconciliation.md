@@ -489,3 +489,78 @@ overlay        overlay 8417406976 60272640 7910862848   1% /tmp
 qemu-system-x86_64 unavailable on PATH
 KVM device absent
 ```
+
+
+## CDX end-to-end response verified; ENG next owner dispatched — 2026-12-14
+
+### CDX branch and PR #12
+
+- Branch: `cdx/fd001-v2-symlink-regression`
+- Exact head: `70061bcadc158634a93cac164a799f497bf3994e`
+- Parent: `8fb29b0f9298dbf6354b57cca8a355ad5d43c81b`
+- Commit changes only `.github/workflows/plnr-v2-targeted-verification.yml`.
+- PR #12 remains open and unmerged, targeting `plnr/fd001-v2-minimum-implementation` at exact base `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- Workflow now includes the CDX branch trigger and selects PLNR candidate as its diff-check base for CDX pushes; original PLNR push retains CDX generated-integration base.
+
+### Actual GitHub Actions verification
+
+Independently queried GitHub run and job:
+- Run `49264850104`: https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104
+- Job `151567798316`: https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49264850104/job/151567798316
+- Event: push; branch and exact head both match `70061bcadc158634a93cac164a799f497bf3994e`.
+- Run and job status: completed / SUCCESS.
+- Job steps for targeted pytest, compileall and diff-check: all SUCCESS.
+- CDX's retained job-log readout: Linux, Python 3.13.18, pytest 9.2.0; one test collected, one passed in 2.08 seconds, zero skipped/failed; all three commands exit 0.
+- The run's PR association confirms PR #12 base `plnr/fd001-v2-minimum-implementation` at `852467f...`.
+
+**CDX generated verification: PASS** for the exact generated-only targeted test/workflow scope. ENG independent technical acceptance is still required; no production/runtime or overall authority acceptance is inferred.
+
+### Resource adequacy — CDX actual assessment
+
+New probe identity: local Codex runner `8b59d6cbcc26`, timestamp 2026-12-14 10:26:44 UTC. Probe script SHA-256 `df67c4675b03677fc6317e0bfa4862a98fd0ddd5841a88e9449c161dec290ae0`; raw output SHA-256 `b07a5deddd04532fb3fb10887382afd0740b47a2be52709ac39f9f485624816c`.
+
+- Effective CPU: 2 CPU equivalents; cpuset 0–2.
+- cgroup memory.max: 8,589,934,592 bytes; current 106,893,312 bytes at idle probe.
+- Shared workspace/tmp overlay free: 7,910,862,848 bytes.
+- No KVM device and no QEMU executable on PATH.
+- This runner cannot host the required four-vCPU, 12-GiB guest and 32-GiB output. No substitute workload was run. Actions runtime only measures CI checks.
+
+Reused Q32 identity: commit `115e3f457c9ec5f92ac71a738c9c1febb62e6054`, job `job_098db20db9e9`, seal `ae79103611c293b85a83cc93bafb314b2dd464b6a5aa936f49c948ad5e7cc231`, fixture recipe SHA-256 `d51bdfcc33f6a9834fc3033d80645cac36d368b72980277e3d7f53e6bc1d59ab`.
+
+| Gate | Disposition | Reason |
+|---|---|---|
+| Q32 output | PASS for observed one-fold stimulus only | 4,916,844,824 science bytes + 2,616 sidecar; detached disk allocation 5,190,086,656 B and 28,584,865,792 B free. |
+| V2 maximum storage | HOLD | Conditional artifact envelope 19,137,697,920 B; no measured simultaneous temporary copies or confirmed output mount. |
+| V2 RAM/effective allocations | HOLD | Q32 worker peak RSS 7,994,621,952 B; cgroup peak 8,026,198,016 B; guest MemTotal 8,327,053,312 B; sampled QEMU max RSS 8,584,511,488 B. No aligned controller/QEMU cgroup high-water or effective V2 limits. |
+| Host headroom under workload | HOLD | Only idle ENG host snapshot available; no matching FD001 domain/backing mount or simultaneous high-water. |
+| Maximum-case runtime | HOLD | Q32 observed worker 216.87s, host 546.00s, witness 551.84s, operator outer 574.43s; these fit the limits but are not maximum-envelope timing. |
+
+Minimum valid resource closure remains one generated-only, source/fixture-hash-bound Architecture C maximum-envelope lifecycle trace at 4 vCPU, 12 GiB, 32 GiB output, one guest. It must capture overlapping disk-copy high-water per mount with 20% output reserve throughout; aligned worker/controller/QEMU RSS and cgroup peaks; effective process/container/ancestor limits; OOM counters; minimum host memory; and monotonic elapsed time through cleanup/witness. No Q32 rerun. CDX runner is unsuitable, so an authorized nonprotected Architecture C runner operator is required.
+
+### External watchdog
+
+**HOLD.** CDX's nonprotected review found no identified external scheduler owner, deployed per-fold configuration revision/hash, independent enforcement evidence or benign cancellation record. Internal guest 1,800-second timeout, Restart=no and GitHub Actions 20-minute job limit do not establish the external 2,400-second per-fold watchdog. No evidence ties MicroStack or Q32 account to the scheduler.
+
+Minimum external evidence request: actual scheduler owner; sanitized deployed effective config export with job identity/revision/hash, fresh 2,400s deadline per fold, concurrency 1, retries 0 and no shared 3,600s parent; plus one benign generated-only cancellation record tied to that revision showing job/parent IDs, start/deadline/cancel/exit times, timeout reason, outside-guest enforcement, cleanup and no retry/surviving child. No scheduler change or timeout run is authorized/performed.
+
+### Next owner: ENG — dispatched
+
+Issue #10 comment `7695591717`:
+https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7695591717
+
+One ENG assignment now requests, in order:
+1. Independent commit-bound re-review of PR #12 exact head `70061bc...`, reusing the successful run `49264850104`.
+2. Forward-only restoration of ENG resource branch `eb5aab0...` from parent `516fd44...`, preserving both intended handoffs and restoring 141 removed tracked files without history rewrite.
+3. Coordination for the minimum valid generated Architecture C resource trace with an authorized capable nonprotected runner; do not use the unsuitable Codex runner or repeat Q32.
+4. Identify the actual external watchdog administrator and obtain the sanitized effective config plus benign cancellation evidence; do not guess owner or change scheduler.
+
+### Current gate summary
+
+- Step 2 and CDX targeted generated verification: PASS.
+- ENG independent review of PR #12: pending.
+- ENG branch integrity restoration: pending.
+- V2 resource adequacy: HOLD (requires capable Architecture C runner trace).
+- External watchdog: HOLD (actual owner/config/cancellation evidence missing).
+- RES factual custody/exposure: HOLD.
+- PR #11 and PR #12 remain open/unmerged.
+- No protected access, SentinelX, host access, Q32 rerun, deployment, registry, V2 adoption/lock, custody release, SHIFT, TEST, V1 change or main merge.
