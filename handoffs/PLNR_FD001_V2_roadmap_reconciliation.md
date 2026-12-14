@@ -1,6 +1,6 @@
 # PLNR — FD001 V2 roadmap reconciliation
 
-**Disposition (latest): HOLD.** Architecture C host capacity preflight passed on `rancher-server`. RES intake receipt status advanced. The generated full-lifecycle run, deployed watchdog and factual reconciliation still require evidence. ENG PR #12 and RES final-supplement binding retain commit-bound technical PASS.
+**Disposition (latest): HOLD.** The `rancher-server` capacity preflight and a real isolated 4-vCPU / 12-GiB / 32-GiB libvirt allocation both passed. V2 full-lifecycle resource adequacy, the deployed watchdog, factual custody and scientific concurrence still require their independent evidence. ENG PR #12 and RES final-supplement binding retain technical PASS.
 
 ## Exact current identities
 
@@ -925,3 +925,25 @@ The Q32 [terminal record](https://github.com/bershaa0/thesis-agentic-semcom/blob
 3. Record elapsed time through completion witness and cleanup, binding the raw logs to exact source, fixture and environment identities. Q32 already provides its own valid timing, disk end-state, worker high-water and sampled QEMU memory.
 
 No registry creation, scientific workload, protected payload inspection, deployment, SHIFT, TEST, V1 change or merge was performed by this recheck.
+
+## WRK live allocation trial — 2026-12-14
+
+**PASS — live candidate allocation on the named runner.** After the requester authorized execution using the proposed allocation, WRK verified the hypervisor and backing storage on `rancher-server` in a one-off disposable libvirt trial. A live QEMU allocation could only be verified on the candidate host. The new KVM domain stayed paused with a new blank disk, no network interface, no host share and no reused media. Libvirt live XML and the active UUID inventory confirmed one guest with 4 vCPU, 12,582,912 KiB memory/currentMemory and a 34,359,738,368-byte disk. The host allocated 34,359,746,560 bytes to the scratch file. The transient domain and its scratch media were removed and verified absent. No scientific input, stage, registry or precommit was involved.
+
+| Gate | Current scope |
+|---|---|
+| Target host and actual hypervisor allocation | PASS for the live transient definition, physical disk backing and scoped cleanup. QEMU observed VmHWM 12,633,076 KiB. Host MemAvailable during allocation was 47,600,848,896 B. |
+| V2 maximum-envelope resource adequacy | HOLD. The paused allocation provides effective capacity evidence. The candidate's stock physical lifecycle needs stage registry/precommit. No independently bounded V2 generated fixture or dedicated standalone physical harness was identified in the reviewed candidate. Continue from the existing Q32 live evidence and measure loaded worker/controller/QEMU/host memory, phase disk peak and end-to-end time once a qualifying generated harness exists. |
+| External watchdog | HOLD. This trial has no deployed fold scheduler, revision or cancellation record. |
+| Factual custody and RES science | HOLD on the independent evidence and review recorded above. |
+
+SentinelX script `script_job_5ca0409939d84eca8e9a638638a10594`, exit `0`, tool-reported duration `2.03 s`. Script SHA-256 `63c39c968cdf7f5509dbb8431bc4ef15a7936e0976f159fe988bf4f25d58aa1a`. Raw JSON stdout SHA-256 `e2dbbeb450aaa4a04ce9aaa74bfea674cfe9f004dfbb1e88122382cdbc1e5bf5` (without a trailing newline). The elapsed figure below is for the allocation trial.
+
+<details>
+<summary>Raw allocation trial stdout</summary>
+
+```json
+{"active_guest_count": 1, "backing_free_after_bytes": 689291972608, "backing_free_before_bytes": 689305399296, "backing_free_during_bytes": 654932201472, "current_memory_kib": 12582912, "domain_state": "paused", "elapsed_seconds": 1.318, "guest_type": "kvm", "host": "rancher-server", "host_memavailable_after_bytes": 60034109440, "host_memavailable_before_bytes": 60869136384, "host_memavailable_during_bytes": 47600848896, "kind": "paused KVM allocation with a new, blank disk", "live_definition_verified": true, "live_xml_sha256": "9307da5d7f6efce3dcc05b277bc1f6b69dde63568384a10ba95f3ad598426dd5", "memory_kib": 12582912, "process_memory": {"VmHWM": "\t12633076 kB", "VmRSS": "\t12625520 kB"}, "qemu_cgroup": {}, "scratch_disk_allocated_bytes": 34359746560, "scratch_disk_bytes": 34359738368, "scratch_media_removed": true, "time_utc": "2026-12-14T13:23:25.430692+00:00", "transient_domain_removed": true, "uuid": "dce596de-c99d-469a-8faa-4cd17501819c", "vcpu": 4}
+```
+
+</details>
