@@ -1,6 +1,6 @@
 # PLNR — FD001 V2 roadmap reconciliation
 
-**Disposition:** preparation continues; V1 terminal STOP preserved; V2 remains prospective and unlocked. No protected access, deployment, registry, SHIFT, TEST or main merge authorized.
+**Disposition (latest):** Roadmap Step 2 generated-only verification PASS. Step 3 PLNR static review completed; separate ENG/CDX technical acceptance pending. ENG resource/watchdog and RES custody remain HOLD. V1 terminal STOP preserved; V2 remains prospective and unlocked. No protected access, deployment, registry, SHIFT, TEST or main merge authorized.
 
 ## Exact current identities
 
@@ -177,3 +177,50 @@ Current observed branch heads at dispatch:
 These comments are task dispatches, not evidence that agents have executed them. No new ENG/CDX/RES result has yet been observed after dispatch. Host remains SentinelX ONLINE; no further connection attempt needed. The live read-only host observations and limits are recorded above.
 
 No protected access, Q32 rerun, deployment, registry, SHIFT, TEST, V1 modification, adoption, lock or main merge. Existing HOLD gates remain until evidence is returned and independently reconciled.
+
+
+## Roadmap Step 2 and Step 3 update — 2026-12-14
+
+### Step 2 — bounded generated-only verification
+
+PR #11: https://github.com/bershaa0/thesis-agentic-semcom/pull/11
+Branch: `plnr/fd001-v2-minimum-implementation`
+Exact head: `852467f205d00c0eefc4448b6c03fef1c40edbbf`
+CDX base: `c8560ed6db06e3dc48cd68feabce23469cf8d025`
+
+Actual successful GitHub Actions run `49258268312` on the exact head:
+- Targeted generated-only regression: 1 passed in 2.22 seconds.
+- `python -m compileall -q src/thesis_lab tools tests`: exit 0.
+- `git diff --check FETCH_HEAD HEAD`: exit 0.
+- Overall workflow/job/check-run: SUCCESS.
+
+Reuse this evidence. Do not repeat tests unless a concrete source/test dependency changes.
+
+### Step 3 — technical review coordination
+
+PLNR reviewed the complete bounded PR diff and submitted GitHub COMMENT review ID `6328195082`, anchored to the exact head. It is not an approval. PR #11 remains draft/open/unmerged.
+
+Important rationale correction: the CDX base used `startswith("/etc/thesis-s2-protected")`, which already matched `/etc/thesis-s2-protected-v2`. No V2 read bypass was demonstrated. The candidate makes V2 an explicit protected root and uses component-aware matching to avoid accidental overblocking of similarly prefixed shadow siblings. The retained S2 stage/control prefix is intentionally broad.
+
+The PR changes only the generated-only audit runner guard, its targeted test, the isolated verification workflow and handoff documentation. It does not modify `s2_trusted.py`, replacement authority, lock-decision fields, evidence digests, adoption or runtime authorization.
+
+Issue #10 coordination comment `7694550164` requests separate commit-bound ENG and CDX PASS/HOLD verdicts on exact PR head `852467f205d00c0eefc4448b6c03fef1c40edbbf`. No ENG/CDX PR review existed when PLNR checked. The targeted test covers an outside-to-protected symlink alias; reviewers are asked to decide whether the complementary protected-root-to-outside synthetic assertion is required.
+
+**Step 3 disposition: PLNR bounded static review complete; ENG/CDX technical acceptance PENDING.**
+
+### Independent workstreams — latest observed branch heads
+
+- ENG integrated verification: `3befba3fc72e301143efcd0346bcc7fbfb19b39a`. Independent review of PR #11 requested.
+- ENG resource adequacy/deployment identity: `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89`. PARTIAL/HOLD: no concrete FD001 descriptor UUID in nonprotected handoff; no matching live guest; guest-internal mounts/worker cannot be checked without the descriptor/guest. Storage and simultaneous workload high-water, effective allocation and actual external per-fold 2400-second watchdog/config/hash remain unverified. No Q32 rerun.
+- CDX generated integration: `c8560ed6db06e3dc48cd68feabce23469cf8d025`. Independent review of the narrow PR #11 delta requested; prior supplement-binding selected generated checks remain distinct and do not establish factual authority.
+- RES factual custody: `899ef03f8c035f7dce0c2df544b591d2a194ef6a`. HOLD: no authenticated complete natural-person roster, verified delivery/receipt evidence or signed responses. Existing forms/send pack retained; supplement identity addendum says the CDX correction is not yet reviewed.
+
+Existing ENG resource/watchdog and RES factual custody assignments continue independently. No duplicate forms, guessed private routes, public personal data, protected access or outcome inspection.
+
+### Next sequence
+
+1. Obtain separate ENG and CDX commit-bound reviews of PR #11.
+2. If a concrete required code/test correction is identified, make only that bounded change and run only affected generated checks, compileall and diff-check as required. Otherwise reuse Step 2 evidence.
+3. Continue ENG nonprotected maximum-envelope storage/memory work, effective deployment identity/allocation evidence and external 2400-second watchdog proof; retain HOLD if unavailable.
+4. Continue RES private factual custody/exposure and supplement identity work; retain HOLD absent authenticated evidence.
+5. Keep PR #11 draft and unmerged. No V1 changes, protected access, deployment, registry, V2 adoption/lock, custody release, SHIFT or TEST.
