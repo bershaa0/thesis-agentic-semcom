@@ -37,16 +37,30 @@ Commits:
 - `acf29b4869cfe6f92df2353af7827d4f69523b30` — guard correction.
 - `eba8693af248b4c9b34316f1193164c807f44941` — regression test.
 - `243859daa7984aaa335bcf5224ada8061f988cdb` — formatting cleanup.
+- `e648022e982ea169b69211e37e27731cc50f4aad` — isolated verification workflow.
+- `c9eb9b805b0aded7499ca22fc8fcd866efcfec7e` — corrected diff-check invocation.
 
 ## Verification status
 
-- Repository diff/source readback: performed.
-- Test code added: yes.
-- Actual pytest execution: NOT RUN in this ChatGPT environment; no repository execution runner is available through the connected GitHub tools.
-- Compileall: NOT RUN.
-- GitHub Actions: workflow `.github/workflows/v2-generated-checks.yml` is configured only for pushes to `cdx/fd001-v2-generated-integration`; this isolated PLNR branch does not trigger it.
-- Therefore this correction is **IMPLEMENTED / NOT YET EXECUTED OR ACCEPTED**. Do not report PASS until the targeted test and compileall run on the authorized generated-only runner.
+**Actual generated-only CI result: PASS.**
 
+Workflow: `PLNR V2 targeted generated verification`
+Run: `49258037603`
+Commit tested: `c9eb9b805b0aded7499ca22fc8fcd866efcfec7e`
+Run URL: https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49258037603
+
+Observed runner results:
+- Dependency installation: PASS.
+- Exact regression `tests/test_s2_noninterference.py::test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases`: **1 passed in 1.48s**.
+- `python -m compileall -q src/thesis_lab tools tests`: PASS (exit 0).
+- `git diff --check FETCH_HEAD HEAD`: PASS (exit 0).
+- Overall workflow/job/check-run conclusion: SUCCESS.
+
+An initial run (`49257820344`) passed the targeted test and compileall but failed at the diff-check step. The workflow's comparison was corrected to compare the fetched base tree directly with HEAD. The subsequent complete run `49258037603` passed all steps. Both attempts remain in Actions history.
+
+The workflow is isolated to this PLNR candidate branch, read-only (`contents: read`), Python 3.13, and runs no scientific or protected operations.
+
+Disposition for this bounded code delta: **GENERATED REGRESSION PASS / COMPILEALL PASS / DIFF CHECK PASS**. This is not whole-project ENG/CDX acceptance, resource adequacy acceptance, RES custody acceptance, V2 adoption/lock, custody release, registry approval or execution authorization.
 ## Preserved boundaries
 
 No production scientific algorithm, frozen configuration, resource tuple, Q32 evidence, V1 artifact, custody record or PREREG was changed. No protected paths were read by the implementation. No server, SentinelX, VM, service, registry, SHIFT or TEST operation occurred. No main-branch merge.
