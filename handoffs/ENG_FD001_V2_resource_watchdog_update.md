@@ -231,3 +231,56 @@ The interrupted run may have stopped before launch or may have left an exact gen
 6. Recheck the deployed external scheduler only from its actual effective configuration and benign cancellation evidence. The administrator remains unidentified; no deployed config or cancellation record was obtained.
 
 **Current ENG/WRK disposition: HOLD.** The harness implementation is committed and prelaunch identity checks passed, but the physical full-lifecycle execution and co-timed measurements are unverified due to host-agent loss. The earlier conditional opaque-byte storage/copy-envelope result and paused guest allocation evidence remain unchanged. Q32 remains reused, not rerun. No next owner has been dispatched.
+
+
+## Generated-only full-lifecycle execution receipt — PASS (2026-12-14)
+
+**Actual SentinelX execution:** `job_20567451a5ed` on `rancher-server`; status `succeeded`, exit code 0, wall duration 81.37 s; harness-measured lifecycle 78.596892 s. No duplicate execution was started.
+
+### Evidence identity and independent verification
+
+- Evidence manifest committed at `evidence/eng/fd001-v2-generated-lifecycle-2026-12-14.json` (commit `5acbb4a2f2da38192c0a74a275d3a60a03049b5e`).
+- Exact harness SHA-256: `6b252c1d2dea104d4963edd34444b95ab9986aab3371be1f442477de3058d29aab`.
+- Canonical result and result-file SHA-256: `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`; file size 595,139 bytes.
+- Host telemetry SHA-256: `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`; 575,639 bytes, 1,254 samples at 50 ms.
+- Fixture identity: `01344c7acf3185efe16a8890578cbdd2abdb475338ac009f838c680f8aff293a`; synthetic-audit S2-PRED development fixture, 40 engines × 34 cycles, 167,920 row bytes, 174,802 output bytes, fit/rebuild equality true.
+- Source/code digest `ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94`; runtime `a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764`; platform `db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d`.
+- Independently recomputed canonical result hash matches both the job summary and stored result file. Host telemetry JSON exactly matches the telemetry embedded in the result. Effective libvirt XML independently parsed as 4 vCPU and 12,582,912 KiB (12 GiB).
+
+### Measured resources
+
+| Measurement | Actual value |
+|---|---:|
+| Configured VM | 4 vCPU / 12 GiB |
+| Worker cgroup peak | 248,872,960 B (237.3 MiB) |
+| Worker RSS HWM | 171,372,544 B |
+| Controller max RSS | 172,134,400 B |
+| QEMU max RSS | 1,137,377,280 B (1.06 GiB) |
+| Host minimum MemAvailable | 59,830,263,808 B |
+| Host minimum root free space | 685,216,243,712 B |
+| Host samples | 1,254 at 50 ms |
+| Output logical capacity | 34,359,738,368 B (32 GiB) |
+| Output allocated blocks | 275,161,088 B |
+| Output free space after run | 33,499,631,616 B |
+| Output filesystem | clean |
+
+Worker OOM and OOM-kill counters were both zero. QEMU was observed over 41 samples; controller, QEMU and host measurements were co-timed on the host monotonic clock. Effective domain XML SHA-256: `ebd5f9bd51731de63f539e6f29ba286150bfff81d863f59da2ebcd96aedd21a0`; requested domain XML SHA-256: `7430bef46d1cf39c53f9cf5d6b0902d33f8559426ada0a0ee7786bcf42e4bda8`.
+
+### Cleanup and boundary verification
+
+- Media ACL restoration record present; intent digest `a4cc6913c1c0e4aec6a94e97d6c7907ce0437f13435277a96aa76f6e653f0440`.
+- No pending media grants, no active FD001 guest, no remaining QEMU/harness/controller process, and no active FD001 libvirt domain after the run.
+- The only remaining libvirt domain was unrelated `minikube`, shut off.
+- No Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 change, deployment or main merge.
+
+### Acceptance boundary — do not overstate
+
+**PASS:** the exact generated-only full-lifecycle harness completed, its result and telemetry hashes independently validated, the effective 4-vCPU/12-GiB VM booted and ran the pinned generated worker smoke, and a clean 32-GiB logical output filesystem completed create/launch/shutdown/restore/harvest/cleanliness checks.
+
+**Not proven by this run:** the synthetic fixture is not protected empirical fold data and does not establish the peak memory of a future protected empirical fold. The 32-GiB output disk was logically provisioned and clean, but only 275,161,088 bytes were physically allocated; a full 32-GiB physical-fill / maximum temporary-copy stress was not exercised. The worker's service cgroup reports `memory.max=max` and `cpu.max=max 100000`; the enclosing VM was independently verified at 12 GiB / 4 vCPU, but there is no tighter per-service cgroup cap.
+
+### External watchdog — remains HOLD
+
+A fresh read-only host inventory found no FD001-specific external watchdog service, systemd timer, cron entry or cancellation evidence. The host kernel `watchdogd` process is not proof of an independent FD001 watchdog. `atq` was not installed, so at-queue state was not queried. No external watchdog administrator or effective deployed configuration was identified. The harness's 2,400-second outer job deadline and pinned controller's 1,800-second internal ceiling are not substitutes for a separately deployed external watchdog.
+
+**ENG disposition:** generated-only physical lifecycle and the 4-vCPU/12-GiB/32-GiB logical configuration smoke PASS. Peak empirical-fold memory, maximum physical storage/temporary-copy envelope, and independent external watchdog remain bounded HOLDs; no claim of overall resource/watchdog closure is made. Reuse this execution receipt; do not repeat it or rerun Q32 without a specific invalidated dependency.
