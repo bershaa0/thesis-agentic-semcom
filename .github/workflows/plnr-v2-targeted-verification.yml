@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - plnr/fd001-v2-minimum-implementation
+      - cdx/fd001-v2-symlink-regression
 
 permissions:
   contents: read
@@ -35,5 +36,9 @@ jobs:
         run: python -m compileall -q src/thesis_lab tools tests
       - name: Check candidate diff whitespace
         run: |
-          git fetch --no-tags --depth=1 origin cdx/fd001-v2-generated-integration
+          base=cdx/fd001-v2-generated-integration
+          if [[ "$GITHUB_REF_NAME" == "cdx/fd001-v2-symlink-regression" ]]; then
+            base=plnr/fd001-v2-minimum-implementation
+          fi
+          git fetch --no-tags --depth=1 origin "$base"
           git diff --check FETCH_HEAD HEAD
