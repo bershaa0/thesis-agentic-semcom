@@ -1300,3 +1300,37 @@ RES report at HEAD `8bfc82fee995cc88e69e7c667e7b9b29861d01df` confirms no admini
 5. PLNR: retrieve exact subsequent branch heads and independently reconcile evidence before any status promotion.
 
 All protected access, deployment, registry/precommit, SHIFT, TEST, V1 mutation, main merge and scientific embargo restrictions remain unchanged.
+
+
+## PLNR V3 — watchdog control-plane follow-up handoff (2026-12-14)
+
+The original CDX watchdog assignment has already produced a local candidate and eight generated-only passing checks at `a7b4ffc7e0168881f076354fa3b0697b906f0360`. This is not deployed watchdog acceptance: the receipt explicitly says `deployed_execution=false`; effective upstream configuration, administrator and cancellation evidence remain absent.
+
+Fresh PLNR read-only SentinelX check at 2026-12-14T16:35:46Z:
+- Host `host_1681c0106c31b35e` / `rancher-server` ping succeeded; agent 0.23.60.
+- Exposed host capabilities are host-agent operations only; no job-control-plane inspection or cancellation action is exposed.
+- Notifications pool: no new notifications, zero running jobs, zero orphaned jobs.
+- This is not evidence of upstream scheduler ownership or deployed timeout configuration.
+
+A narrowly scoped CDX continuation has been committed on the existing watchdog branch:
+- Prior HEAD: `a7b4ffc7e0168881f076354fa3b0697b906f0360`
+- Follow-up commit: `ad128059a941ec0edf04ed49be7da4ef2323b3a4`
+- File: `handoffs/CDX_FD001_V2_external_watchdog_control_plane_followup.md`
+- Coordination comment: Issue #10 comment `7706349442`.
+
+The follow-up explicitly reuses the existing candidate/tests and host inventory; no repeat scans or test runs. CDX is asked only to identify the upstream job broker/scheduler, the owner of the reported 3,600-s background-job ceiling, immutable effective configuration for 2,400 s / concurrency 1 / retries 0 / no conflicting parent, authenticated administrator/contact route, and a supported full-scope cancellation interface. If authenticated control-plane evidence is unavailable, CDX must stop and specify the exact scheduler-issued export/access dependency. No new job or long-running cancellation test is to start before these prerequisites exist.
+
+### Current disposition
+
+| Gate | Disposition |
+|---|---|
+| Storage serializer/controller 48-slot fixture | Narrow local PASS; no CI run |
+| Universal storage / trajectory / support bound | HOLD |
+| Existing watchdog candidate tests | Local generated PASS (8/8); reuse |
+| Upstream deployed watchdog / administrator / cancellation | HOLD; follow-up handoff committed, execution pending |
+| ENG generated lifecycle and opaque storage rehearsal | Reuse existing receipts; no rerun |
+| RES custody/exposure and scientific concurrence | HOLD |
+| V2 adoption/lock, registry, custody release | Not authorized |
+| SHIFT / TEST / deployment / main merge | Not authorized |
+
+No host configuration, service, job, scheduler, protected payload, registry, V1 source, SHIFT, TEST or main branch was changed. Owner-approved operating values remain accepted; no further approval is needed.
