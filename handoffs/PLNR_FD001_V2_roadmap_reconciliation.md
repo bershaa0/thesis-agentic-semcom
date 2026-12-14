@@ -1177,3 +1177,16 @@ The actual lifecycle job receipt records a 3,600-second SentinelX background-job
 - No new storage or lifecycle run, no Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 mutation, deployment, main merge or additional owner dispatch.
 
 **PLNR disposition:** generated copy-envelope storage evidence is conditionally accepted for its exact stimulus; the independent external watchdog remains HOLD. RES custody and scientific-admissibility HOLDs remain unchanged. Do not advance V2 adoption/lock, SHIFT or TEST on this evidence.
+
+
+## CDX storage-envelope closure handoff prepared — 2026-12-14
+
+Researcher requested CDX preparation for the remaining storage and external-watchdog gates. To keep the independent workstreams separate, the first CDX task is storage only; the watchdog task will be issued separately after review of this handoff.
+
+- New isolated CDX branch: `cdx/fd001-v2-storage-envelope-closure`
+- Initial branch HEAD: `0cca5934453f5afdd38e5303e66386128f349e77` (current ENG resource/watchdog report commit).
+- Reuse evidence: lifecycle job `job_20567451a5ed`; generated storage job `job_d3eabcf43939`; Q32 qualification `115e3f457c9ec5f92ac71a738c9c1febb62e6054` (reuse only, no rerun).
+- CDX scope: inspect the pinned serializer/controller and existing generated evidence; close only the gap between opaque byte-envelope evidence and actual generated serialized-artifact/temp-copy sizes. If a concrete gap remains, implement the smallest generated-only reproducible fixture/test using the actual pinned serialization path and measure exact output, extraction, staging, temporary disk and host headroom. Reuse previous results and avoid duplicate stress.
+- Restrictions: no protected scientific data, no registry/precommit, no host configuration changes, no Q32 rerun, no SHIFT/TEST, no V1 changes, deployment or main merge. Candidate code/tests and generated-only evidence only.
+
+**Status: branch prepared; CDX execution not yet claimed.** Watchdog closure remains a separate next handoff and still requires the actual external scheduler owner/configuration/cancellation evidence; CDX must not invent or substitute local agent settings.
