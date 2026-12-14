@@ -182,3 +182,52 @@ A separate read-only cleanup check completed successfully:
 6. **External 2,400-second watchdog:** HOLD. Owner acceptance of the 2,400-second target is recorded, but no deployed scheduler identity/configuration hash or benign cancellation trace is available. The external administrator remains unidentified. Do not infer deployment from the target value or from this harness.
 
 **ENG/WRK disposition: CONDITIONAL/HOLD.** The new evidence closes only the synthetic output-size/copy-path subtest and reinforces the 32-GiB storage reserve for that conditional envelope. It does not establish a source-derived maximum workload, real worker/controller/QEMU co-timed high-water, complete Architecture C lifecycle, or deployed external watchdog. The smallest remaining resource action is one standalone generated-only full-lifecycle harness using the actual pinned worker/controller code and a development-derived bounding fixture, with no registry/precommit or protected data, while sampling guest worker, controller, QEMU and host on one time axis. Reuse the Q32 result and the paused allocation trial; do not rerun Q32.
+
+
+## Standalone generated-only full-lifecycle harness — implementation committed, execution interrupted
+
+**Disposition: HOLD. No physical lifecycle acceptance receipt was returned.** This section records the implementation and the interrupted attempt without treating a disconnected job as PASS.
+
+### Implementation identity
+
+- ENG branch code/harness head at this report update: `6cec30f87dea4256a833b57349351cdd2f4fc0f8`.
+- New standalone host orchestrator: `operational/s2/architecture_c/run_fd001_v2_generated_lifecycle.py`.
+- Local staged harness SHA-256: `6b252c1d2dea104d4963edd344b95ab9986aab3371be1f442477de3058d29aab`.
+- Guest source export: exactly 45 allowlisted source members cross-checked against GitHub commit `75eb972edade19c3af78cb4b34f5108d70a50b83`; all 45 Git blob identities matched after refreshing the three stale S1/S2 controller/runtime files.
+- Source manifest SHA-256 / guest runtime `code`: `ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94`.
+- Corrected guest runtime SHA-256: `a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764`.
+- Platform identity SHA-256: `db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d`.
+- The new isolated code-only base is a clone of the prior code-only Architecture C base, with its source tree, manifest and runtime rebound to the exact 45-member source identity above. The prior Q32 run was not repeated and its control/claim/output directories were not opened.
+
+The harness derives a 40-engine × 34-cycle S2-PRED synthetic development fixture from the repository's `tests/test_s2_scope.py::generated_frame` contract, runs the actual predictor/rebuild/OOF verification code in a separate host subprocess, and then orchestrates the physical code-only worker smoke using the pinned `run_s2_trusted.py`, `s2-trusted.service`, and the existing controller/media primitives. The physical worker is telemetry-smoke only; it is not an S2-PRED scientific execution or S2-TEST/SHIFT. The harness explicitly avoids the protected CLI, StageLedger, registry, approvals, precommit, protected payloads and V1.
+
+The physical descriptor is set to 4 vCPU, 12,288 MiB guest RAM, 32 GiB logical output disk and a 2,400-second standalone outer job deadline. The existing pinned controller's own internal command budget remains 1,800 seconds; it was not changed. The 2,400-second one-off harness deadline is not evidence of a deployed external watchdog.
+
+### Prerequisite and read-only prelaunch evidence
+
+- `guestfish` was installed as the missing pinned host utility. Its supermin appliance initially could not read the root-only host kernel image. A temporary read ACL for operator UID 1000 on `/boot/vmlinuz-7.0.0-44-generic` allowed the appliance cache to build; that ACL was removed immediately and a subsequent operator-user guestfish cache-reuse check passed.
+- Operator UID/GID 1000:1000, libvirt group access, KVM, QEMU, and the pinned media tools were present.
+- The corrected host-side `controller.config` / `verify_code_runtime`, pinned platform, and media inventory all passed. Media inventory contained the five expected fold slots; pending media was empty; fold0 was empty before execution.
+- Host prelaunch snapshot: MemAvailable 59,279,108 KiB; root filesystem available 685,844,045,824 B. The only libvirt domain listed was `minikube`, which was shut off. No FD001 thesis guest was active.
+- No Q32 rerun, protected data access, registry creation, precommit, SHIFT, TEST, deployment or main merge occurred in the preparatory checks.
+
+### Physical execution attempt — NOT ACCEPTED
+
+- SentinelX job: `job_2fba887b7cb2`.
+- Host: `rancher-server`.
+- The script job failed after 47 seconds with no stdout, no exit code and no result receipt: `The agent's connection closed while this call was in flight`.
+- A subsequent `sentinel_ping` returned `agent_offline`; the host was no longer reachable for inspection.
+- A separate read-only watchdog inventory request also lost its host connection before returning results.
+
+The interrupted run may have stopped before launch or may have left an exact generated guest/media grant requiring reconciliation. Do not assume either state. Do not rerun the harness and do not delete, remount, chown, or repair any media until the host is reachable and the exact state is inspected.
+
+### Required recovery sequence — same ENG/WRK owner only
+
+1. Wait for `rancher-server` SentinelX agent connectivity to return.
+2. Perform read-only host identity, systemd service, libvirt domain/process, mount and media-pending inspection first.
+3. If the exact harness launch is pending, use the committed harness `--cleanup-only` path to reconcile only that recorded scope; verify no active guest, no pending ACL grant and no mount.
+4. If and only if the private smoke root is clean and no launch marker exists, rerun the committed harness once with the 2,400-second outer deadline.
+5. Collect the worker before/after cgroup telemetry, controller RSS, QEMU RSS samples, host MemAvailable time series, output disk allocation/free/cleanliness and receipt digest.
+6. Recheck the deployed external scheduler only from its actual effective configuration and benign cancellation evidence. The administrator remains unidentified; no deployed config or cancellation record was obtained.
+
+**Current ENG/WRK disposition: HOLD.** The harness implementation is committed and prelaunch identity checks passed, but the physical full-lifecycle execution and co-timed measurements are unverified due to host-agent loss. The earlier conditional opaque-byte storage/copy-envelope result and paused guest allocation evidence remain unchanged. Q32 remains reused, not rerun. No next owner has been dispatched.
