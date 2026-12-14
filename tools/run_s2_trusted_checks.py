@@ -11,19 +11,36 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-GUARDED_ROOTS = ("/home/iot/thesis-s1-c-empirical", "/home/iot/thesis-s2-c-",
-                 "/etc/thesis-s2-protected")
+GUARDED_ROOTS = (
+    "/home/iot/thesis-s1-c-empirical",
+    "/etc/thesis-s2-protected",
+    "/etc/thesis-s2-protected-v2",
+)
+# The stage/control family is intentionally a prefix: its concrete role
+# siblings are generated from the stage map and must all remain excluded.
+GUARDED_PREFIXES = ("/home/iot/thesis-s2-c-",)
+
+
+def _within(path, root):
+    candidate, boundary = Path(path), Path(root)
+    return candidate == boundary or boundary in candidate.parents
 
 
 def protected_open(path, extra=()):
+    """Return true for protected paths by lexical and resolved identity.
+
+    Checking both spellings prevents a symlink outside a protected root from
+    resolving into it, and prevents a path inside a protected root from
+    escaping through a symlink. Extra roots are used only by isolated tests.
+    """
     raw = os.fsdecode(path)
-    prefixes = GUARDED_ROOTS + extra
-    # Short-circuit direct paths. Resolve the original spelling so symlink/..
-    # cannot be collapsed before resolving the symlink.
-    return (("/" + os.path.abspath(raw).lstrip("/")).startswith(prefixes)
-            or os.path.realpath(raw).startswith(prefixes))
-
-
+    roots = GUARDED_ROOTS + tuple(os.path.abspath(os.fsdecode(item)) for item in extra)
+    candidates = (os.path.abspath(raw), os.path.realpath(raw))
+    return (
+        any(_within(candidate, root) for candidate in candidates for root in roots)
+        or any(candidate.startswith(prefix)
+               for candidate in candidates for prefix in GUARDED_PREFIXES)
+    )
 def guard_open(event, args, attempts):
     if (event == "open" and isinstance(args[0], (str, bytes, os.PathLike))
             and protected_open(args[0])):
