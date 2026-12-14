@@ -114,13 +114,9 @@ Reviewed source at CDX commit `1743894820d296299bb3e22d584c06327cde622a`, includ
 
 ### 7.2 Historical baseline finding — superseded by the 2026-12-14 independent review
 
-The finalized supplement §7/§8 requires the **final supplement commit and exact document/blob identity** to be bound before V2 lock. The candidate code's replacement record instead hardcodes:
+At the earlier pre-correction baseline, the replacement record contained only the historical `supplement_candidate` and the separate PREREG `document` digest; it did not explicitly bind the final supplement Git commit/blob. This was the reason for the RES identity addendum and checklist `baa01f500cad8379cffce8fd73cb85f440712547`.
 
-`supplement_candidate = 7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`
-
-The final unlocked supplement under review is commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. The candidate record has no explicit fields for this final supplement commit and Git blob. Its `document` field is checked against `approval["document"]` and the root-attested `PREREG.md` digest; that is not, by itself, proof that the final supplement Git commit/blob is bound.
-
-This is an unresolved exact-identity reconciliation issue. Do not assume the old `supplement_candidate` value and the PREREG document digest jointly prove the final supplement commit/blob binding. CDX/PLNR must either demonstrate the intended, exact mapping from existing immutable records or make a bounded candidate correction and add synthetic tests that reject a wrong final supplement commit/blob. No deployment or lock is permitted while this remains unresolved.
+That historical finding is superseded by the bounded CDX implementation commit `c8560ed6db06e3dc48cd68feabce23469cf8d025`. The independent source/test review and its remaining verification-evidence HOLD are recorded in `handoffs/RES_FD001_V2_supplement_binding_review.md` (commit `f353e58682e8d63bb7c8ee745cca6bca4f492721`). Do not treat this prior baseline finding as the current code state.
 
 ### 7.3 Evidence-reference limitation
 
