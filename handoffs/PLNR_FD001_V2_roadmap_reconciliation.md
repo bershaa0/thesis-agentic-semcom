@@ -1171,8 +1171,8 @@ The actual lifecycle job receipt records a 3,600-second SentinelX background-job
 
 ### Commits and boundaries
 
-- Storage/watchdog evidence manifest final commit: `802dacdc318bd2d5a3cd5dad9a07324f7fc0fdf5`.
-- ENG report commit: `059ca6c9d3bf02877daae645e4a1f6eba38f8293`.
+- Storage/watchdog evidence manifest final commit: `147a177d9e42e708b9599496fa1355a219b3b5ee`.
+- ENG report commit: `0cca5934453f5afdd38e5303e66386128f349e77`.
 - Reused lifecycle evidence remains `5acbb4a2f2da38192c0a74a275d3a60a03049b5e`; lifecycle ENG report remains `23ffe1781cf7958947cfecc8801ee11c4fc451d3`.
 - No new storage or lifecycle run, no Q32 rerun, protected data, registry, precommit, SHIFT, TEST, V1 mutation, deployment, main merge or additional owner dispatch.
 
