@@ -116,7 +116,7 @@ Reviewed source at CDX commit `1743894820d296299bb3e22d584c06327cde622a`, includ
 
 At the earlier pre-correction baseline, the replacement record contained only the historical `supplement_candidate` and the separate PREREG `document` digest; it did not explicitly bind the final supplement Git commit/blob. This was the reason for the RES identity addendum and checklist `baa01f500cad8379cffce8fd73cb85f440712547`.
 
-That historical finding is superseded by the bounded CDX implementation commit `c8560ed6db06e3dc48cd68feabce23469cf8d025`. The independent source/test review and its remaining verification-evidence HOLD are recorded in `handoffs/RES_FD001_V2_supplement_binding_review.md` (commit `f353e58682e8d63bb7c8ee745cca6bca4f492721`). Do not treat this prior baseline finding as the current code state.
+That historical finding is superseded by the bounded CDX implementation commit `c8560ed6db06e3dc48cd68feabce23469cf8d025`. The independent source/test review and its remaining verification-evidence HOLD are recorded in `handoffs/RES_FD001_V2_supplement_binding_review.md` (commit `9dc82aba15b57293f06a69adc4c4efa2f02d7baf`). Do not treat this prior baseline finding as the current code state.
 
 ### 7.3 Evidence-reference limitation
 
