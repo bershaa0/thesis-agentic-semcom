@@ -1244,3 +1244,59 @@ No Q32 rerun, protected data access, registry/precommit, V1 change, SHIFT, TEST,
 - File: `handoffs/CDX_FD001_V2_external_watchdog_closure.md`
 - The branch is based on ENG baseline `0cca5934453f5afdd38e5303e66386128f349e77`, separate from the storage branch.
 - This is a prepared assignment, not a dispatched or completed watchdog implementation. It explicitly requires discovery of the actual external supervisor/admin and generated-only cancellation tests; no deployed config changes or service restarts are authorized.
+
+
+## PLNR V3 continuation reconciliation — 2026-12-14 19:56 +0330
+
+### Current verified branch heads and assignment disposition
+
+- CDX storage: `cdx/fd001-v2-storage-envelope-closure` HEAD `59df5293c2612dd1fed3b1ee5bf6535641a215ca` (parent `0cca5934453f5afdd38e5303e66386128f349e77`).
+- CDX watchdog: `cdx/fd001-v2-external-watchdog-closure` HEAD `a7b4ffc7e0168881f076354fa3b0697b906f0360` (parent `927baed6679b38a6d3635d4445b50e4c70f48ef1`). The prepared assignment has already been executed and committed; do not dispatch it again.
+- ENG resource branch currently resolves to `0cca5934453f5afdd38e5303e66386128f349e77`; this is the shared baseline, not a newer ENG resource closure.
+- RES attestation branch HEAD `8bfc82fee995cc88e69e7c667e7b9b29861d01df`.
+- PLNR branch HEAD before this reconciliation: `78f71bd0910d6216a83319d72158c3d08216cb59`.
+
+### CDX storage — narrow PASS, overall HOLD
+
+The exact 48-slot generated serializer/controller-path check reports 30,094,286 serialized bytes, 318,750,720 B controller RSS HWM, 189,358,080 B serializer-child RSS HWM and 60,256,256 B scratch allocation peak. Source pins match the stated parent. It does not exercise the 12-GiB guest, physical 32-GiB output filesystem, ISO/detached transport, durable journal/commit or full production lifecycle. Push Actions runs and commit status checks for this commit: zero.
+
+Source reasoning: the protected role cohort is 20; the S2 local plan fixes 40 predictor engines. Each of six monitor-policy groups (2 profiles × 3 matched rates) serializes monitor-decision/support data. The observed FD001 trajectory maximum used by the fixture is 362 cycles, giving 40 × 362 × 6 = 86,880 hypothetical monitor slots. Four repeated support arrays at 154,961 B per 14,480-row array extrapolate to 53,852,046,720 B if every slot were dense. This is an arithmetic dense scenario, not evidence that every slot is reachable. Crucially, the pinned source does not impose a hard maximum trajectory-cycle count; the fixture's 362-cycle trace is not a universal source-level bound. The exact per-fold artifact ceiling, reachable density/multiplicity, full ext4 reserve, temporary media/package staging and co-timed worker/controller/QEMU/host memory therefore remain unbounded. Do not infer universal storage acceptance from the 19,137,697,920-B opaque-copy rehearsal or the 30-MB local fixture. No new workload is justified until a genuine bound/fixture is supplied.
+
+### CDX watchdog — candidate PASS, deployed gate HOLD
+
+Commit `a7b4ffc7e0168881f076354fa3b0697b906f0360` adds a local candidate and eight generated-only checks (reported 8/8 in 0.562 s). Candidate policy hash: `4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7`. The local timeout fixture uses an accelerated 300-ms deadline, process group and subreaper; it is not the deployed scheduler and does not establish a real 2,400-s deadline.
+
+Fresh read-only SentinelX inspection of enrolled host `host_1681c0106c31b35e` (`rancher-server`, agent 0.23.60) succeeded. The live systemd timer inventory showed only ordinary OS timers; no FD001 timer was found. The systemd service inventory showed no FD001-specific supervisor. Existing agent unit remains `sentinelx-cloud-core.service` with previously recorded hash `27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb`; it is not the external per-fold supervisor. SentinelX host configuration exposes no local API endpoint. This does not rule out an upstream SentinelX hub scheduler or external service. Its implementation, effective 3,600-s ceiling ownership, retry/parent policy, immutable deployed revision, accountable administrator and verified contact route remain unidentified. No host configuration was changed and no service was restarted.
+
+GitHub Actions push runs and commit status checks for watchdog commit: zero. Eight local candidate checks are not CI or deployment evidence. Deployed watchdog remains HOLD.
+
+### RES factual/scientific clearance — HOLD
+
+RES report at HEAD `8bfc82fee995cc88e69e7c667e7b9b29861d01df` confirms no administrator/custodian records, authenticated human roster, complete recipient list, signed responses, verified delivery routes or corroborating access/quarantine records. Existing forms and send pack remain DRAFTED; no request is evidenced DELIVERED and zero signed factual responses were received. No protected payload or comparative outcome was inspected. Same-cohort replacement remains conditionally admissible in principle but not factually cleared. The final supplement remains unlocked and adoption unsigned. The exact supplement identities remain commit `a0ec954e41c73cb8e7deab2608fe41eb74881284` and blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`.
+
+### Updated roadmap gates
+
+| Gate | Current disposition |
+|---|---|
+| ENG generated lifecycle | PASS; reuse `job_20567451a5ed` |
+| Opaque storage rehearsal | Conditional PASS for exact measured envelope only |
+| CDX 48-slot serializer/controller fixture | Narrow local PASS; no Actions run |
+| Universal per-fold storage / dense bound | HOLD |
+| Co-timed max-envelope memory and host reserve | HOLD |
+| CDX watchdog candidate regression | Local generated PASS (8/8); no Actions run |
+| Actual deployed external watchdog / administrator | HOLD |
+| RES supplement identity source review | Source implementation review PASS; execution evidence limitation as separately recorded |
+| RES custody/exposure/non-exposure | HOLD |
+| Researcher adoption / V2 lock | Pending / not authorized |
+| Custody release / registry / SHIFT | Not authorized |
+| TEST | Separately gated; not authorized |
+
+### Next concrete actions
+
+1. Preserve both CDX branches and their isolated ownership. Do not dispatch watchdog assignment again.
+2. Storage: request only source-backed maximum trajectory/monitor-cycle and support multiplicity proof, or a pinned development fixture that establishes the maximum; then calculate all artifact/copy phases and the 20% reserve before deciding whether any further generated test is needed. No Q32 rerun.
+3. Watchdog: obtain the external SentinelX/hub or runner control-plane export for `job_20567451a5ed`, immutable effective configuration/revision, parent/retry/concurrency settings, administrator identity and same-runner benign cancellation evidence. Local systemd inventory cannot close this.
+4. RES: keep private individual requests blocked until verified contact routes and natural-person identities are corroborated; no public personal data.
+5. PLNR: retrieve exact subsequent branch heads and independently reconcile evidence before any status promotion.
+
+All protected access, deployment, registry/precommit, SHIFT, TEST, V1 mutation, main merge and scientific embargo restrictions remain unchanged.
