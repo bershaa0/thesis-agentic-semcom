@@ -19,3 +19,26 @@ def test_s2_candidate_evidence_independent_of_foreign_files(tmp_path, monkeypatc
     first = select()
     sibling.write_text("unfavorable prior losses and zero support")
     assert select() == first
+
+
+def test_generated_runner_guard_blocks_v2_authority_and_symlink_aliases(tmp_path):
+    import runpy
+    from pathlib import Path
+
+    runner = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "tools/run_s2_trusted_checks.py")
+    )
+    protected_open = runner["protected_open"]
+
+    assert protected_open("/etc/thesis-s2-protected-v2/decision.json")
+    assert protected_open(b"/home/iot/thesis-s2-c-protected-v2/shift/lock.json")
+    assert protected_open("/home/iot/thesis-s1-c-empirical/fold0/manifest.json")
+    assert not protected_open("/etc/thesis-s2-protected-v2-shadow/decision.json")
+    assert not protected_open(tmp_path / "ordinary-generated.json")
+
+    protected = tmp_path / "protected-root"
+    protected.mkdir()
+    (protected / "decision.json").write_text("{}")
+    alias = tmp_path / "outside-alias"
+    alias.symlink_to(protected, target_is_directory=True)
+    assert protected_open(alias / "decision.json", extra=(str(protected),))
