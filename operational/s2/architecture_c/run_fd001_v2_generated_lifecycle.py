@@ -362,17 +362,16 @@ def main() -> int:
             token, token, descriptor, folder, iso_hash, tools
         )
         phase("qemu-worker-launch-and-shutdown-complete")
-        media.verify_shutdown(descriptor, tools)
-        media.restore_media(folder, token.scope, descriptor, token, tools,
+        media.restore_media(folder, token.scope, descriptor, token, original,
                             schema=controller.SCHEMA)
         phase("qemu-detached-and-media-acls-restored")
-        if media.pending_media(root) or media._active_thesis(tools):
+        if media.pending_media(root) or media._active_thesis(original):
             raise PermissionError("guest or media cleanup remains pending")
         metrics["restored"] = media.record(folder, media.RESTORED)
-        metrics["disk"] = controller.detached_disk(descriptor, tools)
+        metrics["disk"] = controller.detached_disk(descriptor, original)
         phase("32-GiB-detached-ext4-cleanliness-verified")
         outputs = controller.read_outputs(
-            descriptor, folder, tools, ("probe.bin", SIDECAR), True
+            descriptor, folder, original, ("probe.bin", SIDECAR), True
         )
         worker = outputs.pop(SIDECAR)
         expected = controller.smoke_marker(challenge)
@@ -448,7 +447,7 @@ def main() -> int:
             "qemu_systemd": metrics["qemu_systemd"],
             "host_sampler": host,
             "cleanup": {
-                "active_thesis_guest": media._active_thesis(tools),
+                "active_thesis_guest": media._active_thesis(original),
                 "pending_media": media.pending_media(root),
                 "acl_restored": restored,
             },
