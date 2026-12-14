@@ -1,6 +1,6 @@
 # PLNR — FD001 V2 roadmap reconciliation
 
-**Disposition (latest): HOLD.** ENG PR #12 and RES final-supplement binding have commit-bound technical PASS evidence. Architecture C maximum-envelope resource adequacy, the deployed external watchdog, factual custody and exposure, and RES scientific concurrence remain open. See the WRK disposition and owner escalation at the end of this roadmap.
+**Disposition (latest): HOLD.** Architecture C host capacity preflight passed on `rancher-server`. RES intake receipt status advanced. The generated full-lifecycle run, deployed watchdog and factual reconciliation still require evidence. ENG PR #12 and RES final-supplement binding retain commit-bound technical PASS.
 
 ## Exact current identities
 
@@ -834,3 +834,73 @@ KVM device absent
 | RES scientific concurrence | HOLD at RES baseline `8bfc82fee995cc88e69e7c667e7b9b29861d01df`. Actual exposure and adaptation are unresolved. | RES assesses the authenticated exposure, adaptation and custody record against the scientific contract and issues an independent commit-bound concurrence or bounded disposition. Retain the current finding that same-cohort V2 is not cleared while material facts remain outstanding. |
 
 WRK reused Q32 and verified existing Actions results without reruns. This update records no protected access, SentinelX or server access, deployment, registry, adoption, lock, custody release, SHIFT, TEST, V1 change or main merge.
+
+## WRK follow-up — host capacity passed and custody intake advanced
+
+**Live capacity preflight: PASS.** The project requester identified `rancher-server` as a candidate and authorized pursuing the generated-only resource measurement there. Current KVM availability, allocatable host capacity and active guest count require live inspection because the repository snapshot is historical and the workspace and verification CI are undersized. A targeted, unprivileged SentinelX probe on the exact known host queried only CPU affinity, memory, filesystem free space, KVM, tool availability and the active guest count. The probe completed in 0.68 s with exit 0. No guest or workload was started.
+
+| Check | Live observation |
+|---|---:|
+| Online logical CPUs | 16 |
+| Host memory available | 59,271,824 KiB (56.53 GiB) |
+| Host filesystem free | 689,294,794,752 bytes (641.96 GiB) |
+| KVM device | Present |
+| QEMU, qemu-img and virsh | Available on PATH |
+| Active libvirt guests | 0 |
+| guestfish | Not found on the probe identity's PATH |
+
+The observed hardware has ample aggregate capacity to stage one 4-vCPU, 12-GiB, 32-GiB guest. **End-to-end V2 resource adequacy remains HOLD.** The preflight did not exercise the workload, assign the proposed guest limits, or confirm a dedicated output backing mount and loaded peaks. The stock [candidate Architecture C controller procedure](https://github.com/bershaa0/thesis-agentic-semcom/blob/70061bcadc158634a93cac164a799f497bf3994e/operational/s2/architecture_c/README.md) uses stage registry and precommit. The [historical Q32 procedure](https://github.com/bershaa0/thesis-agentic-semcom/blob/codex/fd001-q32-procedure/handoffs/CDX_FD001_q32.md) uses a generated SHIFT and a different RAM target. The generated-only Actions check wrapper excludes physical tools. No independent generated physical harness covering the full 4-vCPU / 12-GiB / 32-GiB lifecycle without registry or stage execution was located in the reviewed candidate paths. WRK/ENG needs that harness and a separate generated workspace on the candidate host, including a verified read-only extraction tool and dedicated output backing, to obtain the agreed peak disk, aligned memory, effective resource limits and runtime measurements. If the measured envelope fails, use the measured deficit to target a change and remeasure the isolated configuration.
+
+**RES intake:** One new intake item logged for private follow-up. Signed form and corroborating evidence remain outstanding. Factual custody and scientific concurrence remain HOLD.
+
+**External watchdog remains HOLD.** This host-capacity probe did not exercise the actual external fold scheduler. The scheduler administrator's effective deployment revision/hash and benign cancellation trace are still required under the [Issue #10 escalation](https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7699717811).
+
+<details>
+<summary>Host capacity probe and raw stdout</summary>
+
+```bash
+set -u
+date -u +%FT%TZ
+hostname
+getconf _NPROCESSORS_ONLN
+awk '/^(Cpus_allowed_list):/' /proc/self/status
+awk '/^(MemTotal|MemAvailable|SwapTotal):/' /proc/meminfo
+df -B1 --output=source,size,used,avail,target / /var/tmp
+if [ -c /dev/kvm ]; then
+  stat -c '%F %A %U %G %n' /dev/kvm
+else
+  printf '%s\n' 'KVM device absent'
+fi
+for tool in qemu-system-x86_64 qemu-img virsh guestfish xorriso; do
+  command -v "$tool" || printf '%s absent from PATH\n' "$tool"
+done
+if command -v virsh >/dev/null; then
+  if domains="$(virsh -r -c qemu:///system list --name 2>/dev/null)"; then
+    printf '%s\n' "$domains" | awk 'NF { n++ } END { print "active_libvirt_domains=" n+0 }'
+  else
+    printf '%s\n' 'libvirt read-only inventory unavailable to current identity'
+  fi
+fi
+```
+
+```text
+2026-12-14T13:07:18Z
+rancher-server
+16
+Cpus_allowed_list:	0-15
+MemTotal:       64978288 kB
+MemAvailable:   59271824 kB
+SwapTotal:             0 kB
+Filesystem        1B-blocks         Used        Avail Mounted on
+/dev/nvme0n1p2 982240026624 242974715904 689294794752 /
+/dev/nvme0n1p2 982240026624 242974715904 689294794752 /
+character special file crw-rw---- root kvm /dev/kvm
+/usr/bin/qemu-system-x86_64
+/usr/bin/qemu-img
+/usr/bin/virsh
+guestfish absent from PATH
+/usr/bin/xorriso
+active_libvirt_domains=0
+```
+
+</details>
