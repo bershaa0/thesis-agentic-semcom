@@ -280,7 +280,7 @@ New review findings:
 
 Published bounded RES addendum: `handoffs/RES_FD001_V2_supplement_identity_reconciliation_addendum.md`, commit `baa01f500cad8379cffce8fd73cb85f440712547`.
 
-Independent finding: the historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` are distinct identities. Preserve the historical `supplement_candidate` field unchanged; add mandatory exact `supplement_commit` and `supplement_blob` fields to replacement authority and matching researcher lock/adoption binding. Keep `document` separately defined as the SHA-256 digest of the exact PREREG.md bytes. Do not conflate Git blob identity with PREREG content digest.
+Independent finding: the historical candidate `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` are distinct identities. Preserve the historical `supplement_candidate` field unchanged; add mandatory exact `supplement_commit` and `supplement_blob` fields to replacement authority and matching researcher lock/adoption binding. Keep `document` separately defined as the SHA-256 digest of the exact PREREG.md bytes. Do not conflate Git blob identity with PREREG content digest.
 
 The addendum contains the normative field meaning and exact independent RES checklist for CDX's forthcoming generated correction, including positive synthetic and fail-closed negative tests. No correction has been reviewed or approved; RES must inspect the actual future commit, diff and tests first.
 
@@ -323,7 +323,7 @@ The existing six individual forms and existing send pack are reused unchanged. N
 
 ### Supplement and scientific controls
 
-The historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` remain distinct. The PREREG document SHA-256 remains separate from the supplement Git blob. The required candidate authority fields `supplement_commit` and `supplement_blob` are still prospective; no generated CDX correction has been reviewed/approved and no supplement adoption or V2 lock occurred.
+The historical candidate `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`, final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, and final supplement blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` remain distinct. The PREREG document SHA-256 remains separate from the supplement Git blob. The required candidate authority fields `supplement_commit` and `supplement_blob` are still prospective; no generated CDX correction has been reviewed/approved and no supplement adoption or V2 lock occurred.
 
 No protected payload, comparative outcome, quarantine content or empirical result was inspected. Original five-fold design/scientific freeze remain unchanged; V1 remains terminal STOP. Same-cohort V2 is conditional in principle but not factually cleared/admissible on the evidence available. No universal non-exposure inference is made.
 
@@ -339,7 +339,7 @@ No protected payload, comparative outcome, quarantine content or empirical resul
 - RES scientific concurrence and same-cohort V2 clearance: **HOLD**.
 - Adoption, V2 lock, custody release, registry, SHIFT and TEST: **NOT AUTHORIZED**.
 
-Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `ef6fa1ea598a6ffc9969aaa1230c3abec53c0bdf`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `7f8eb1d4da482b4956ba8e5e5ac8d1e0a84305a1`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
 
 
 ## 17. Independent final-supplement binding review — 2026-12-14
@@ -355,8 +355,10 @@ Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_recon
 
 CDX commit compared with parent `1743894820d296299bb3e22d584c06327cde622a`: exactly three files changed (CDX handoff, `src/thesis_lab/s2_trusted.py`, and `tests/test_s2_empirical_custody.py`). Candidate is seven commits ahead, zero behind, with the CDX commit as merge base; candidate source/test blobs are identical to the CDX commit.
 
+Source inspection and Git object resolution confirm. The RES checklist commit `baa01f500cad8379cffce8fd73cb85f440712547` has a 39-character transcription typo (`7d7f5427f9aa8bedc0e2adbedb8b426be1694fa`). The pre-correction source at parent `1743894820d296299bb3e22d584c06327cde622a` and corrected source both retain the resolvable 40-character historical pin `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa`; the CDX handoff explicitly documents the discrepancy. GitHub resolves that historical commit, confirms it is an ancestor of final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284` (3 ahead, 0 behind), and fetches the supplement path at that commit with blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`.
+
 Source inspection confirms:
-- Historical candidate `7d7f5427f9aa8bedc0e2adbedb8b426be1694fa` remains distinct and exact.
+- Historical candidate `7d7f5427f9aa8bedc0ce2adbedb8b426be1694fa` remains distinct and exact.
 - Mandatory final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284` and blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d` are pinned in replacement authority and matched in lock-decision adoption.
 - The predecessor/review-reference chain, replacement digest, draft digest and downstream `researcher_approval` lock binding transitively cover the three identities.
 - `document` remains the SHA-256 digest of exact attested `PREREG.md` bytes, separate from the supplement Git blob.
