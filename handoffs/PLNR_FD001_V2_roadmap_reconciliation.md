@@ -707,3 +707,56 @@ The next task is to review the already-present correction at exact CDX commit `c
 | V1 | TERMINAL STOP; unchanged |
 
 No protected access, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+
+
+## Final-supplement technical gate closed; external factual/operational gates remain — 2026-12-14
+
+This update supersedes the immediately preceding section's statement that independent RES review/verification was still pending.
+
+### RES retrieval and review
+
+- Latest RES branch HEAD: `8bfc82fee995cc88e69e7c667e7b9b29861d01df`.
+- RES final-supplement review artifact: `ea8e74355d18b403aed32749b35b21326950981f`.
+- Reviewed CDX implementation: `c8560ed6db06e3dc48cd68feabce23469cf8d025`.
+- Reviewed candidate: `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- RES source-level finding: PASS for historical candidate, final supplement commit/blob, authority/adoption binding and separate PREREG digest.
+- RES identified only two missing generated evidence items: the actual 15-test execution record and a diff-check explicitly against the CDX implementation parent.
+
+### Missing verification evidence obtained and independently retrieved
+
+PLNR created an isolated verification-only branch; application source and test files were not changed.
+
+- Verification branch: `plnr/fd001-v2-res-supplement-verification`.
+- Workflow commit: `330ff3bf36459239e4aa78fd8be01323f17fc701`.
+- Actions run: [49289011205 — SUCCESS](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49289011205).
+- Job: `151651214138` — SUCCESS.
+- The workflow asserts the exact reviewed source blob `77d99c705a25ddd993f931ff6a96ac37bd0a7f8c` and test blob `0f3a9e54626d4644c4e0b2b68b96d13579a0152f` at both the CDX implementation commit and verification HEAD.
+- Exact five-node generated-only supplement selection: **15 collected, 15 passed, 0 skipped, 0 failed, 1.19 seconds**.
+- `python -m compileall -q src/thesis_lab tools tests`: SUCCESS.
+- `git diff --check 1743894820d296299bb3e22d584c06327cde622a c8560ed6db06e3dc48cd68feabce23469cf8d025`: SUCCESS.
+
+The first workflow attempt failed because of shell quoting in the verification script; it was corrected. The final successful run is the evidence of record. No application source or tests were altered.
+
+PLNR recorded the narrow technical PASS and closure in Issue #10 comment `7699314761`:
+https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7699314761
+
+**Final supplement commit/blob authority binding technical gate: PASS / CLOSED** for the exact reviewed source/test blobs. No further code review or test rerun is needed for this bounded gate. RES may mirror the evidence in its register; this does not change any separate scientific/factual/operational gate.
+
+### Remaining gates — not approvable without external evidence
+
+| Gate | Current disposition | Exact closure dependency |
+|---|---|---|
+| Final supplement commit/blob authority binding | **PASS / CLOSED** | Actions run `49289011205` and RES source review |
+| ENG PR #12 generated-only regression/workflow delta | **PASS** | Existing exact Actions run `49264850104` |
+| ENG resource branch restoration | **PASS / VERIFIED** | Existing restoration `75eb972edade19c3af78cb4b34f5108d70a50b83` |
+| Architecture C maximum-envelope resource adequacy | **HOLD** | Authorized nonprotected Architecture C runner operator must provide the exact 4-vCPU / 12-GiB / 32-GiB / one-guest full-lifecycle trace, aligned disk/memory high-water, effective limits and runtime. Available Codex runner is incapable; no substitute is accepted. |
+| External per-fold watchdog | **HOLD** | Actual deployment-system scheduler administrator must supply deployed effective revision/hash proving fresh external 2,400-second deadline per fold, concurrency 1, retries 0, no shared 3,600-second parent, plus benign cancellation proof bound to that revision. Administrator remains unidentified in reviewed records. |
+| Factual custody, identity and non-exposure | **HOLD** | Authenticated project/system administrator and verified approved private route; human account/session map, custodian appointment/access periods, complete recipient/viewer records, corroborating non-outcome access/quarantine/copy/export evidence and individual signed responses. Existing six forms remain DRAFTED / NOT DELIVERED / NOT RETURNED. |
+| RES scientific concurrence / same-cohort V2 admissibility | **HOLD** | Actual custody/exposure/adaptation facts and independent scientific reassessment; no universal non-exposure inference. |
+| V2 adoption, lock, custody release, registry | **NOT AUTHORIZED** | All independent scientific, custody and resource prerequisites plus explicit researcher decision. |
+| SHIFT / TEST | **NOT AUTHORIZED** | Separate later approvals; no execution now. |
+| V1 | **TERMINAL STOP** | Preserve unchanged. |
+
+These remaining HOLDs depend on external human identity, signed factual statements, deployed scheduler records and a capable Architecture C runner. They cannot be truthfully closed by GitHub code changes, synthetic tests, source inspection or a PLNR approval. No such evidence is present in the repository records reviewed.
+
+No protected payload/outcome inspection, host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
