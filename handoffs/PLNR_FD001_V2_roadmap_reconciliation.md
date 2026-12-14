@@ -1074,3 +1074,15 @@ Because the physical job ended without a receipt, it is unknown whether it stopp
 Next action remains with the same ENG/WRK workstream only: wait for the existing rancher-server agent to reconnect; first perform read-only process/domain/mount/media-state inspection; if the exact generated launch is pending, invoke the committed `--cleanup-only` path for that scope and verify cleanup; only if the root is clean and no launch marker exists, execute the committed harness once. Reuse Q32 and the paused allocation evidence. Do not dispatch another owner until the user reviews this response.
 
 No further owner was dispatched. No protected data, registry, precommit, SHIFT, TEST, V1 modification, deployment, adoption, lock or main merge occurred. Scientific freeze and V1 terminal STOP remain unchanged.
+
+
+## SentinelX reconnect check — 2026-12-14 (resume request)
+
+Researcher requested immediate reconciliation and continuation of the interrupted ENG/WRK generated-only lifecycle.
+
+- SentinelX ping was attempted once against the existing enrolled host ID `host_1681c0106c31b35e`.
+- Actual result: `agent_offline`; SentinelX reports that the enrolled host is not currently connected.
+- Notifications inbox: no new notifications; zero jobs running; zero orphaned jobs. In particular, there is no completion receipt for interrupted job `job_2fba887b7cb2`.
+- GitHub remained available. ENG branch head is unchanged at `6d3d24c490f85f4eb9f7f292add7c5c841fbd90f`; PLNR roadmap head before this note was `04fc356d3dc994e761a209dd6d5ac8a5c3b6b628`.
+
+**Disposition: HOLD.** No server-side inspection, exact-launch reconciliation, cleanup, rerun, or resource measurement was possible because the agent is offline. Per the existing recovery instruction, do not issue repeated connection attempts. Once the enrolled host agent is confirmed connected, resume with read-only libvirt/process/mount/media-pending inspection, then exact-scope cleanup if needed, and only then consider the single generated-only harness run. Q32 remains reused and must not be rerun. All V1, protected-data, registry, precommit, SHIFT, TEST, deployment and main-merge restrictions remain unchanged.
