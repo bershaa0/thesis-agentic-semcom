@@ -1025,3 +1025,52 @@ The remaining technical closure is one standalone generated-only full-lifecycle 
 The external watchdog remains a separate evidence dependency: the actual scheduler administrator must provide the deployed configuration identity and a benign cancellation trace. No deployment or scheduler change is authorized.
 
 No next owner has been dispatched. This is the single ENG/WRK response for researcher review before any further handoff. V1 terminal STOP and the scientific freeze remain unchanged. No adoption, lock, custody release, registry, deployment, SHIFT, TEST or main merge occurred.
+
+
+## Next ENG/WRK step — harness committed; host execution interrupted (2026-12-14)
+
+ENG implementation and disposition are recorded at commit `6d3d24c490f85f4eb9f7f292add7c5c841fbd90f`:
+[ENG resource/watchdog report](https://github.com/bershaa0/thesis-agentic-semcom/blob/6d3d24c490f85f4eb9f7f292add7c5c841fbd90f/handoffs/ENG_FD001_V2_resource_watchdog_update.md).
+
+### Harness implementation
+
+- ENG code/harness head: `6cec30f87dea4256a833b57349351cdd2f4fc0f8`.
+- Added `operational/s2/architecture_c/run_fd001_v2_generated_lifecycle.py`.
+- Harness SHA-256: `6b252c1d2dea104d4963edd344b95ab9986aab3371be1f442477de3058d29aab`.
+- Exact 45-member guest source export cross-checked against source commit `75eb972edade19c3af78cb4b34f5108d70a50b83`; source/runtime code digest `ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94`.
+- Corrected guest runtime SHA-256 `a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764`; platform SHA-256 `db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d`.
+
+The harness contains a test-contract-derived 40-engine × 34-cycle synthetic S2-PRED fixture with actual predictor/rebuild/OOF verification in a separate host subprocess. It then invokes the actual pinned code-only worker/service and controller/media lifecycle primitives with a 4-vCPU, 12-GiB, 32-GiB physical telemetry smoke. It samples host MemAvailable, controller RSS and QEMU RSS on one host-monotonic time series, and records the worker's in-guest cgroup before/after telemetry. The physical worker is telemetry-smoke only, not a protected scientific stage. No registry, precommit, protected payload, SHIFT, TEST, V1 or deployment is part of this harness.
+
+The 2,400-second value is the standalone outer harness/job deadline. The existing pinned controller's internal command budget remains 1,800 seconds; no production timeout policy was altered. This one-off harness is not proof of a deployed external watchdog.
+
+### Execution outcome
+
+<badge color="warning">HOLD — no receipt</badge>
+
+- SentinelX job `job_2fba887b7cb2` on `rancher-server` failed after 47 seconds when the host agent connection closed.
+- The job returned no stdout, exit code or measurement receipt.
+- Subsequent host ping returned `agent_offline`.
+- A separate read-only watchdog inventory request also lost its host connection before returning results.
+
+Prelaunch checks had passed: current 45-member source/runtime binding, controller configuration, pinned platform and media inventory; no pending media or active FD001 guest; host MemAvailable 59,279,108 KiB and root free 685,844,045,824 B. The only listed libvirt domain, `minikube`, was shut off. `guestfish` was installed as the required host tool; a temporary operator read ACL on the root-only kernel image was removed after the supermin appliance cache was built.
+
+Because the physical job ended without a receipt, it is unknown whether it stopped before QEMU launch or left a pending exact generated media grant. No retry or blind cleanup is permitted.
+
+### Roadmap gate and next action
+
+| Gate | Current disposition |
+|---|---|
+| Harness implementation and source identity | **PASS — committed** |
+| Prelaunch runtime/platform/media checks | **PASS** |
+| Physical worker/controller/QEMU full lifecycle | **HOLD — host disconnected** |
+| Co-timed worker/controller/QEMU/host measurements | **HOLD — no receipt** |
+| 32-GiB full disk lifecycle acceptance | **HOLD — no receipt** |
+| Existing conditional 19.1-GB opaque copy-envelope result | **PASS — conditional only, unchanged** |
+| 4-vCPU / 12-GiB / 32-GiB paused allocation evidence | **PASS — allocation only, reused** |
+| External deployed watchdog administrator/config/cancellation | **HOLD — unidentified / not evidenced** |
+| RES factual custody and scientific admissibility | **HOLD — unchanged** |
+
+Next action remains with the same ENG/WRK workstream only: wait for the existing rancher-server agent to reconnect; first perform read-only process/domain/mount/media-state inspection; if the exact generated launch is pending, invoke the committed `--cleanup-only` path for that scope and verify cleanup; only if the root is clean and no launch marker exists, execute the committed harness once. Reuse Q32 and the paused allocation evidence. Do not dispatch another owner until the user reviews this response.
+
+No further owner was dispatched. No protected data, registry, precommit, SHIFT, TEST, V1 modification, deployment, adoption, lock or main merge occurred. Scientific freeze and V1 terminal STOP remain unchanged.
