@@ -339,4 +339,4 @@ No protected payload, comparative outcome, quarantine content or empirical resul
 - RES scientific concurrence and same-cohort V2 clearance: **HOLD**.
 - Adoption, V2 lock, custody release, registry, SHIFT and TEST: **NOT AUTHORIZED**.
 
-Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `1e30062244306047d61c5df65e4f531251619ba7`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
+Updated final disposition: `handoffs/RES_FD001_V2_final_custody_scientific_reconciliation.md`, publication commit `89faf8e92b1a522a34c0a380bead2cc407bb2bb2`. The final RES disposition remains **HOLD**. No protected/host/SentinelX access, Q32 rerun, deployment, registry, adoption, V2 lock, custody release, SHIFT, TEST, V1 change or main merge occurred.
