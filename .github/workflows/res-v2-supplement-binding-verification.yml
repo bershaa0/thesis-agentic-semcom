@@ -31,11 +31,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cdx=c8560ed6db06e3dc48cd68feabce23469cf8d025
-          test "$(git rev-parse "$cdx:src/thesis_lab/s2_trusted.py")" = 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c
-          test "$(git rev-parse "$cdx:tests/test_s2_empirical_custody.py")" = 0f3a9e54626d4644c4e0b2b68b96d13579a0152f
-          test "$(git rev-parse HEAD:src/thesis_lab/s2_trusted.py")" = 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c
-          test "$(git rev-parse HEAD:tests/test_s2_empirical_custody.py")" = 0f3a9e54626d4644c4e0b2b68b96d13579a0152f
+          git rev-parse c8560ed6db06e3dc48cd68feabce23469cf8d025:src/thesis_lab/s2_trusted.py > /tmp/cdx-source-blob
+          git rev-parse c8560ed6db06e3dc48cd68feabce23469cf8d025:tests/test_s2_empirical_custody.py > /tmp/cdx-test-blob
+          git rev-parse HEAD:src/thesis_lab/s2_trusted.py > /tmp/head-source-blob
+          git rev-parse HEAD:tests/test_s2_empirical_custody.py > /tmp/head-test-blob
+          grep -Fx 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c /tmp/cdx-source-blob
+          grep -Fx 0f3a9e54626d4644c4e0b2b68b96d13579a0152f /tmp/cdx-test-blob
+          grep -Fx 77d99c705a25ddd993f931ff6a96ac37bd0a7f8c /tmp/head-source-blob
+          grep -Fx 0f3a9e54626d4644c4e0b2b68b96d13579a0152f /tmp/head-test-blob
           echo "CDX implementation and test blobs match the independently reviewed identities."
 
       - name: Run exact supplement-binding generated tests
