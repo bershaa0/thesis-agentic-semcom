@@ -564,3 +564,85 @@ One ENG assignment now requests, in order:
 - RES factual custody/exposure: HOLD.
 - PR #11 and PR #12 remain open/unmerged.
 - No protected access, SentinelX, host access, Q32 rerun, deployment, registry, V2 adoption/lock, custody release, SHIFT, TEST, V1 change or main merge.
+
+
+## ENG closure independently retrieved and verified; RES next owner dispatched — 2026-12-14
+
+### ENG response
+
+ENG closure is Issue #10 comment `7695726665`:
+https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7695726665
+
+#### PR #12 technical review
+
+- Exact reviewed head: `70061bcadc158634a93cac164a799f497bf3994e`.
+- Exact base: `852467f205d00c0eefc4448b6c03fef1c40edbbf`.
+- ENG disposition: **PASS**, strictly limited to the generated-only regression/workflow delta.
+- Full PR diff is limited to `tests/test_s2_noninterference.py` and `.github/workflows/plnr-v2-targeted-verification.yml`.
+- Complementary protected-root-to-outside symlink regression is present; prior outside-to-protected assertion remains.
+- Actions run `49264850104`, job `151567798316`: exact head confirmed; SUCCESS; one test passed in 2.08s; compileall and diff-check successful.
+- PR #12 remains open/unmerged. This PASS is not production runtime isolation, V2 authority/adoption, custody, resource, watchdog, deployment or merge approval.
+
+#### ENG resource branch restoration
+
+Branch `eng/fd001-v2-resource-adequacy` exact head:
+`75eb972edade19c3af78cb4b34f5108d70a50b83`.
+
+Independent GitHub compare from exact restoration source `516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89` reports:
+- ahead 2, behind 0;
+- zero deletions;
+- exactly three added handoff/evidence paths;
+- restoration commit parent is the prior report commit `eb5aab0147c09a3d2bcf782c5fbc37b85fef3f38`;
+- history preserved; no reset/rebase/force-push.
+
+Added files:
+1. `handoffs/ENG_FD001_Roadmap_Step3_PR11_review.md`
+2. `handoffs/ENG_FD001_V2_resource_watchdog_update.md`
+3. `handoffs/evidence/FD001_V2_host_resource_scheduler_inventory_20261214.md`
+
+The compare proves the restored tree is the exact restoration-source tree plus those three intended additions.
+
+#### Still unresolved after ENG
+
+- Maximum-envelope V2 resource adequacy: **HOLD**. No capable authorized nonprotected Architecture C runner trace.
+- External watchdog: **HOLD**. Actual scheduler administrator remains unidentified; no deployed 2,400-second config revision/hash or benign cancellation evidence.
+- RES factual custody/exposure and independent scientific concurrence: **HOLD** pending actual accountable-person evidence.
+- PR #11 and PR #12 remain open/unmerged.
+- V1 terminal STOP and scientific freeze remain in force.
+
+### Next sequential owner: RES — dispatched
+
+Issue #10 comment `7697384971`:
+https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7697384971
+
+RES is assigned the next factual custody/scientific reconciliation on existing branch `res/fd001-v2-attestation-reconciliation`, starting from verified existing HEAD `899ef03f8c035f7dce0c2df544b591d2a194ef6a`.
+
+The assignment explicitly requires:
+1. Reconcile ENG's bounded PR #12 PASS and restored branch without treating them as custody/non-exposure evidence.
+2. Preserve and verify the distinct historical candidate, final supplement commit and final supplement blob identities; keep PREREG digest separate.
+3. Reuse existing six request forms and send pack; no duplicate forms or roster sweep.
+4. Continue only factual collection supported by actual nonprotected records and already-verified private routes.
+5. If no authenticated responses or verified route exist, retain HOLD and identify the precise missing administrator/route; do not infer identity or non-exposure.
+6. Commit updated RES evidence register and final disposition with exact new branch HEAD.
+
+### Resource/watchdog owners remain distinct
+
+ENG's closure identifies the required next factual owners but cannot name them from current evidence:
+- Authorized nonprotected Architecture C runner operator: provide one source/fixture-hash-bound generated maximum-envelope trace at 4 vCPU, 12 GiB, 32 GiB output, one guest; no Q32 rerun.
+- Actual deployment-system administrator controlling the external FD001 fold-job scheduler: provide the sanitized effective config/revision/hash and benign cancellation record. Do not infer MicroStack/Q32 ownership.
+
+ENG must verify those evidence packages when genuinely supplied. No scheduler change, host access, SentinelX, protected access or substitute inadequate workload is authorized.
+
+### Current sequence and gates
+
+| Work item | Current disposition | Next owner/action |
+|---|---|---|
+| PR #12 Step 3 bounded technical review | PASS | Closed for this exact delta; PR remains unmerged |
+| ENG resource branch integrity | PASS | Restoration verified |
+| RES factual custody/exposure | HOLD | RES reconciliation dispatched |
+| RES independent scientific concurrence | HOLD | RES, based on actual factual record |
+| V2 maximum-envelope resource adequacy | HOLD | Capable nonprotected Architecture C runner operator; ENG verifies |
+| External 2,400s watchdog | HOLD | Actual deployment-system administrator; ENG verifies |
+| V2 adoption/lock/custody release/registry | GATED | No authorization |
+| SHIFT / TEST | GATED | No authorization |
+| V1 | TERMINAL STOP | Preserve unchanged |
