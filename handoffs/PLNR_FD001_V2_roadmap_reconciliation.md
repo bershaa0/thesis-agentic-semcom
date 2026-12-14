@@ -1334,3 +1334,62 @@ The follow-up explicitly reuses the existing candidate/tests and host inventory;
 | SHIFT / TEST / deployment / main merge | Not authorized |
 
 No host configuration, service, job, scheduler, protected payload, registry, V1 source, SHIFT, TEST or main branch was changed. Owner-approved operating values remain accepted; no further approval is needed.
+
+
+## PLNR V3 — CDX watchdog control-plane result reconciled (2026-12-14)
+
+### CDX completion
+
+CDX completed the assigned read-only control-plane investigation and committed its evidence disposition. This is completion of the investigation assignment, **not** deployed watchdog acceptance.
+
+- Branch: `cdx/fd001-v2-external-watchdog-closure`
+- Previous HEAD: `ad128059a941ec0edf04ed49be7da4ef2323b3a4`
+- New CDX HEAD: `84998caddebf035f0fa7386baf04b218ce1019ae`
+- Commit: [Record upstream watchdog control-plane evidence and HOLD](https://github.com/bershaa0/thesis-agentic-semcom/commit/84998caddebf035f0fa7386baf04b218ce1019ae)
+- Changed files: `handoffs/CDX_FD001_V2_external_watchdog_closure.md` and `handoffs/CDX_FD001_V2_external_watchdog_control_plane_followup.md`.
+- No production source, scheduler configuration, host service or deployed job was changed.
+
+### Findings
+
+1. Historical generated lifecycle job `job_20567451a5ed` ran on `rancher-server` / host `host_1681c0106c31b35e`, started `2026-12-14T14:47:23.156585Z`, finished `2026-12-14T14:48:44.523301Z`, exit 0, 81.37 seconds. Its retained background-job metadata reports a 3,600-second timeout ceiling.
+2. The upstream service/broker/worker identity, enforcer for 3,600 seconds, actual enforcement start/deadline event, parent ancestry and retry history are unavailable.
+3. The lifecycle harness itself starts its local 2,400-second timer after fixture preparation and before media preparation; controller internal ceiling is 1,800 seconds. Neither establishes the upstream scheduler's deployed 2,400-second policy.
+4. The known `sentinelx-cloud-core.service` is the host agent, with retained SHA-256 `27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb`, `RuntimeMaxUSec=infinity`, `WatchdogUSec=0`, and `KillMode=process`. It is not evidence of per-fold watchdog or complete child-tree cancellation.
+5. The upstream cancellation owner/API, global concurrency=1, retries=0, no conflicting parent timeout, deployed immutable config revision/hash, accountable administrator and verified contact route are not established.
+6. The candidate policy hash `4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7` remains a local candidate identity only.
+7. Existing eight generated candidate tests remain reused (8/8; accelerated 300-ms fixture, exit 124, three reaped PIDs, no survivors). The receipt states `deployed_execution=false`. CDX did not rerun them, repeat host scans, issue a cancellation or start a new job.
+8. No verified scheduler recipient or route was found; the scheduler-issued evidence request was prepared but not sent. CDX could not access an authenticated upstream control-plane API through the available interface. This is an access/evidence limitation, not proof that an internal API does not exist.
+
+### Disposition and exact next dependency
+
+- **CDX watchdog investigation:** COMPLETE; evidence committed.
+- **Local watchdog candidate:** PASS (8/8 generated-only checks; reuse).
+- **Deployed watchdog:** HOLD.
+- Closure requires an authenticated export from the actual service owning the background-job lane: job/attempt/dispatch/parent chain; enforcer and timer boundary for 3,600 seconds; immutable active FD001 lane configuration with scheduler-issued digest and effective 2,400-second / concurrency 1 / retries 0 / no conflicting parent settings; accountable administrator and verified contact; supported job-scoped cancellation action; and a same-lane generated cancellation receipt showing terminal nonzero timeout, full process/cgroup cleanup, reaping, no survivors, no retry or overlap. A manual cancellation receipt alone does not prove deadline-triggered behavior.
+
+No further local watchdog code, local timer, host scan, test rerun, service restart, scheduler mutation or new job is justified until the authenticated scheduler interface/evidence is available.
+
+### Other project gates unchanged
+
+| Gate | Disposition |
+|---|---|
+| ENG generated lifecycle | PASS; reuse `job_20567451a5ed` |
+| Opaque storage rehearsal | Conditional PASS for exact measured payload/copy envelope |
+| CDX generated 48-slot serializer/controller fixture | Narrow local PASS |
+| Universal storage / maximum trajectory and support bound | HOLD |
+| Co-timed max-envelope worker/controller/QEMU/host memory and full physical media phases | HOLD |
+| CDX local watchdog candidate | PASS 8/8; reuse |
+| CDX upstream deployed watchdog | Investigation complete; deployed acceptance HOLD |
+| RES custody/exposure/non-exposure and factual attestation | HOLD |
+| RES scientific concurrence | HOLD |
+| Researcher adoption / V2 lock | Pending |
+| Custody release / registry / SHIFT / TEST | Not authorized |
+
+### PLNR next actions
+
+1. Obtain the scheduler-issued export and administrator attestation through a verified private operator route; do not send the prepared request to an unverified recipient.
+2. Continue storage source-bound analysis only for a defensible maximum trajectory and support multiplicity; do not repeat Q32, storage rehearsal, or lifecycle.
+3. Continue RES factual custody work through verified private channels; no protected payload inspection.
+4. Reconcile exact branch heads and evidence before any status promotion.
+
+All restrictions remain unchanged: no protected access, Q32 rerun, registry/precommit, V1 change, host/scheduler mutation, service restart, deployment, main merge, SHIFT or TEST.
