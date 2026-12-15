@@ -1,0 +1,11 @@
+# PLNR Round22 — Amir factual addendum
+2026-12-15. Received directly in designated PLNR chat from self-identified Amir, as personal testimony, not independently authenticated signature.
+## Exact received text
+I, Amir, provide the following Phase 4 factual clarification:
+I did not receive, hear, infer or disclose comparative scientific outcomes, including through AI agent outputs. — Confirmed
+No scientific setting, candidate selection or scientific decision was influenced by V1 outcomes. Changes were operational only. — Confirmed
+I acknowledge irreversible Fold 0 computational access, cross-fold overlap, trusted-custody conflict and the resulting scientific limitations. — Confirmed
+Access, quarantine, factual basis and exceptions: it's all QUARNITED
+Reconcile these facts with RES and ENG.
+## Reconciliation
+Prior declaration 58964f5d2e6f0052982b0a95376d201397005c93 and RES adjudication/register 3fcca8b54b4b93a3f2600773872da5e2db2c3684. New statements satisfy receipt of explicit negative comparative receipt/hearing/inference/disclosure, scientific influence and operational-only exception acknowledgement, and personal §4.6 acknowledgement. No contradiction with earlier testimony identified. Quarantine statement reiterates claimed current containment; does not enumerate period, access categories, copies/exports/backups, controls, retention or factual basis. Do not infer these or independent identity. Existing historical corroboration fa836e66ae06b18bb6920f69d0aefa2a9d806be0 remains scoped. ENG branch checked, unchanged e6120490d5b3787734981b99e2eb41c6144732e2; no new provenance disposition yet. RES branch checked unchanged 3fcca8b54b4b93a3f2600773872da5e2db2c3684 before this publication. Route exact addendum to both for residual adjudication; no repeated questions on confirmed facts. ENG to recover permitted existing administrative corroboration first and distinguish material unknowns from unavailable retrospective audit. RES to adjudicate newly received testimony and remaining material containment/provenance gap. No independent acceptance claimed by PLNR. HOLD03/04 remain pending their dispositions; HOLD01/02 unchanged, HOLD06 closed scoped. No protected reads, adoption, lock, registry, release or execution.
