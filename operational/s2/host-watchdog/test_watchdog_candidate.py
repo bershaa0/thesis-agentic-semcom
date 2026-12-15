@@ -131,8 +131,9 @@ class PolicyTests(unittest.TestCase):
 class ControllerGuardTests(unittest.TestCase):
     def test_controller_guard_binds_parent_unit_and_inherited_lock(self):
         import ast, fcntl, types
-        candidates=[Path(__file__).with_name("s2_trusted_controller.py"),
-                    Path(__file__).parents[3]/"tools"/"s2_trusted_controller.py"]
+        candidates=[Path(__file__).with_name("s2_trusted_controller.py")]
+        if len(Path(__file__).parents)>3:
+            candidates.append(Path(__file__).parents[3]/"tools"/"s2_trusted_controller.py")
         source=next((p for p in candidates if p.exists()),None)
         self.assertIsNotNone(source,"candidate controller source missing")
         tree=ast.parse(source.read_text())
