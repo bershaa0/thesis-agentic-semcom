@@ -10,6 +10,7 @@ from pathlib import Path
 
 PIN = "a878fce571c67820046bf37240ed8bc99bae8453d4bf5eced64f55bb959210ec"
 LIMIT = 2**32-1
+MAX_ROW_PAIR_BYTES = len(f"[{LIMIT},{LIMIT}]")  # both positive engine/cycle IDs are < 2**32
 GUEST = 12*2**30
 OUTPUT = 32*2**30
 ROLES = {"shift": (64,12,8), "test": (32,6,5)}
@@ -40,8 +41,11 @@ def derive(pins, role, metadata=None):
     require(role in ROLES, "invalid role")
     groups, monitors, arrays = ROLES[role]
     if metadata is not None:
-        shape(metadata, ("schema","role","folds"))
-        require(metadata["schema"]=="fd001-sizing-aggregate-v1" and metadata["role"]==role, "wrong schema or role")
+        shape(metadata, ("schema","role","candidate","source_inventory_sha256","folds"))
+        require(metadata["schema"]=="fd001-sizing-aggregate-v2" and metadata["role"]==role, "wrong schema or role")
+        require(metadata["candidate"]==pins["integrated_candidate"] and
+                metadata["source_inventory_sha256"]==pins["source_inventory_sha256"],
+                "aggregate does not bind the exact integrated candidate and source inventory")
         require(type(metadata["folds"]) is list and len(metadata["folds"])==5, "five folds required")
     result=[]
     for i, models in enumerate(pins["historical_models"]):
@@ -56,8 +60,9 @@ def derive(pins, role, metadata=None):
             m0=integer(f["max_cycles_upper"],1,LIMIT)
             t0=integer(f["sum_cycles_upper"],20,20*LIMIT)
             m=min(m0,t0-19); t=min(t0,20*m)
-            r=integer(f["rows_per_array_upper"],0); w=integer(f["row_pair_encoded_bytes_upper"],0)
-            require((r==0 and w==0) or (r>=5 and w>=5),"invalid support pair")
+            r=integer(f["rows_per_array_upper"],0,t); w=integer(f["row_pair_encoded_bytes_upper"],0,MAX_ROW_PAIR_BYTES)
+            require((r==0 and w==0) or (r>=5 and 5<=w<=MAX_ROW_PAIR_BYTES),
+                    "support row count or canonical [engine,cycle] width exceeds source-derived limits")
             h=f["artifact_residual_bytes_upper"]; shape(h,FILES)
             b={k:integer(v,1) for k,v in h.items()}
             slots=monitors*t; length=1+r*(w+1) if r else 0
@@ -71,10 +76,14 @@ def derive(pins, role, metadata=None):
                        guest_partial_budget_bytes=GUEST-total-model_bytes,
                        nominal_disk_budget_bytes=OUTPUT-(OUTPUT+4)//5-total)
         result.append(row)
-    return {"schema":"fd001-sizing-conditional-v1","role":role,
-            "candidate":pins["integrated_candidate"],"status":"CONDITIONAL_ONLY" if metadata is not None else "MISSING_AGGREGATE",
+    return {"schema":"fd001-sizing-conditional-v2","role":role,
+            "candidate":pins["integrated_candidate"],"source_inventory_sha256":pins["source_inventory_sha256"],
+            "source_limits":{"engines_per_role":20,"max_cycle_or_engine_id_exclusive":2**32,
+                             "max_canonical_row_pair_bytes":MAX_ROW_PAIR_BYTES,
+                             "support_rows_upper_must_not_exceed_sum_cycles":True},
+            "status":"CONDITIONAL_ONLY" if metadata is not None else "MISSING_AGGREGATE",
             "stage0_ready":False,"folds":result,
-            "missing":["independent input authentication","remaining input sizes","runtime/platform/base binding",
+            "missing":["independent aggregate authentication","remaining input sizes","runtime/platform/base binding",
                        "disk geometry and phase overhead","guest and host memory remainder","runtime bound"]+
                       ([] if metadata is not None else ["trajectory/support/residual bounds"])}
 
@@ -91,7 +100,10 @@ def main():
         require(len(incoming)<=65536,"aggregate exceeds size limit")
         metadata=parse(incoming)
         require(metadata is not None,"aggregate required")
-    print(json.dumps(derive(parse(raw),args.role,metadata),sort_keys=True))
+    result=derive(parse(raw),args.role,metadata)
+    if metadata is not None:
+        result["aggregate_input_sha256"]=hashlib.sha256(incoming).hexdigest()
+    print(json.dumps(result,sort_keys=True))
     return 2  # Never signals Stage0 acceptance.
 if __name__=="__main__":
     try: sys.exit(main())
