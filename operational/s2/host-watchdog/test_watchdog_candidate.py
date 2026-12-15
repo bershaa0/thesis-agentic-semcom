@@ -152,7 +152,7 @@ class ControllerGuardTests(unittest.TestCase):
                     get_inheritable=os.get_inheritable,fstat=os.fstat,
                     stat=lambda p,follow_symlinks=False:os.fstat(fd))
                 fake_subprocess=types.SimpleNamespace(run=lambda *a,**k:types.SimpleNamespace(
-                    stdout="\\n".join(k+"="+v for k,v in props.items())))
+                    stdout="\n".join(k+"="+v for k,v in props.items())))
                 ns={"Path":Path,"os":fake_os,"subprocess":fake_subprocess,"re":re,"stat":stat,"fcntl":fcntl}
                 exec(compile(ast.Module(body=[node],type_ignores=[]),"guard","exec"),ns)
                 with patch.object(Path,"read_text",return_value=row):
