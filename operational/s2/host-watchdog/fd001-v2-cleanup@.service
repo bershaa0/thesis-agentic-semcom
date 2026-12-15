@@ -6,6 +6,7 @@ After=fd001-v2-fold@%i.service
 Type=oneshot
 User=iot
 Group=iot
+Slice=system.slice
 WorkingDirectory=/home/iot
 Environment=HOME=/home/iot
 TimeoutStartSec=120s
