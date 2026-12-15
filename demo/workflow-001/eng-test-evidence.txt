@@ -1,0 +1,60 @@
+WORKFLOW_DEMO_001 — ENG INDEPENDENT EXECUTION EVIDENCE
+Repository: bershaa0/thesis-agentic-semcom
+Reviewed implementation commit: f26b3a70390fe846b63c215cd860ef2bf55db652
+CDX handoff commit: 789b1e21f7a8e3d956f1f67e5649773a56c3d785
+ENG branch base: 789b1e21f7a8e3d956f1f67e5649773a56c3d785
+Execution location: isolated local temporary workspace (/tmp/workflow-001-eng); NOT rancher-server.
+Python: Python 3.13.5
+
+Source retrieval:
+- demo/workflow-001/digest_demo.py blob 884b7bb7d5dbd66a0c45c2909c13661d4b90e3b1
+- demo/workflow-001/test_digest_demo.py blob a81263afbd1b1f087fe5bba69f7e16e4f6eaa6e7
+- test files fetched at the exact implementation commit above.
+- CDX implementation commit is one commit ahead of parent d2ca864696590882ebb86d5fd4e9ee71f5bf4074; compare reports exactly these three added files: digest_demo.py, test_digest_demo.py, test-evidence.txt.
+- CDX handoff commit is a direct child of the implementation commit.
+
+Requested command:
+$ python3 -B -m unittest discover -s demo/workflow-001 -v
+test_incorrect_digest (test_digest_demo.DigestDemoTests.test_incorrect_digest) ... ok
+test_pinned_digest (test_digest_demo.DigestDemoTests.test_pinned_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.678s
+
+OK
+Exit code: 0
+
+Independent CLI checks:
+$ python3 -B demo/workflow-001/digest_demo.py
+stdout: {"demo_id": "WORKFLOW_DEMO_001", "sha256": "f938520e52e7c9d710af7f4f14d4aff6aac692e03624561a607851f365aa6a02", "verified": true}
+stderr: empty (0 bytes)
+exit: 0
+
+Repeated positive invocation:
+- exit: 0
+- stdout byte-for-byte identical to first positive invocation (cmp exit 0).
+
+Negative case:
+$ python3 -B demo/workflow-001/digest_demo.py --expected-sha256 <64 zeroes>
+stdout: {"demo_id": "WORKFLOW_DEMO_001", "sha256": "f938520e52e7c9d710af7f4f14d4aff6aac692e03624561a607851f365aa6a02", "verified": false}
+stderr: empty (0 bytes)
+exit: 1
+
+Repeated negative invocation:
+- exit: 1
+- stdout byte-for-byte identical (cmp exit 0); stderr byte-for-byte identical (cmp exit 0).
+
+Independent digest:
+SHA-256 of exact bytes b"workflow-demo-001:synthetic" (no trailing newline):
+f938520e52e7c9d710af7f4f14d4aff6aac692e03624561a607851f365aa6a02
+
+Standard-library dependency audit:
+AST import inventory: argparse, hashlib, hmac, json, pathlib, subprocess, sys, unittest
+Compared against sys.stdlib_module_names on Python 3.13.5:
+NON_STDLIB_IMPORTS=[]
+
+Scope:
+- No CDX implementation or test files changed.
+- No rancher-server access or execution.
+- No FD001 or production data/path access.
+- No RES result assumed or awaited.
