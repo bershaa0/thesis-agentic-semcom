@@ -40,12 +40,15 @@ one-use consumption, sealing, and NOT_ATTEMPTED dispositions.
 
 Install immutable host helper scripts under `/opt/fd001-v2-watchdog/`, and an immutable controller
 source export under `/opt/fd001-v2-watchdog/code/` with `src/`, `tools/` and the exact
-`source.sha256`. The controller must be the reviewed candidate with the guard, and its normal
+root-owned `source.sha256` (0444). Copy the approved controller virtual environment to
+`/opt/fd001-v2-watchdog/venv/` as a root-owned, non-writable tree so the venv entrypoint and
+its `pyvenv.cfg` cannot be replaced by the operator account. The controller must be the reviewed candidate with the guard, and its normal
 runtime verification must still pass against the approved source manifest and runtime.json.
 
-The pinned Python invocation path may be the approved venv `bin/python` symlink. The policy
+The pinned Python invocation path is `/opt/fd001-v2-watchdog/venv/bin/python`. The policy
 pins both that exact path and the resolved regular executable target plus target SHA-256; the
-target must not be group/world writable. Do not substitute system Python or a different venv.
+target must not be group/world writable. The venv tree must be root-owned and non-writable by
+iot. Do not substitute system Python or a different venv.
 
 Create the following exact directories and ownership before installing the policy:
 
@@ -70,10 +73,11 @@ decision. The policy is a strict JSON object with exactly these fields:
   "control": "/home/iot/thesis-s2-c-protected-v2",
   "controller": "/opt/fd001-v2-watchdog/code/tools/s2_trusted_controller.py",
   "controller_sha256": "<64 lowercase hex>",
-  "python": "/home/iot/thesis-s1-c/runtime/controller-venv/bin/python",
+  "python": "/opt/fd001-v2-watchdog/venv/bin/python",
   "python_target": "<exact readlink -f result>",
   "python_sha256": "<SHA-256 of python_target>",
   "source_root": "/opt/fd001-v2-watchdog/code/src",
+  "source_manifest_sha256": "<SHA-256 of root-owned code/source.sha256>",
   "tools_root": "/opt/fd001-v2-watchdog/code/tools",
   "dispatcher": "/opt/fd001-v2-watchdog/s2_watchdog_dispatch.py",
   "dispatcher_sha256": "<64 lowercase hex>",
