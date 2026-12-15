@@ -98,7 +98,10 @@ def load_policy():
         secure_program(p[path_key],p[digest_key])
     require(Path(p["controller"]).parent==Path(p["tools_root"]) and
             Path(p["source_root"])==Path(p["tools_root"]).parent/"src" and
-            Path(p["common"]).resolve()==Path(__file__).resolve(),
+            Path(p["common"]).resolve()==Path(__file__).resolve() and
+            Path(p["dispatcher"]).resolve()==Path(__file__).resolve().with_name("s2_watchdog_dispatch.py") and
+            Path(p["cleanup"]).resolve()==Path(__file__).resolve().with_name("s2_watchdog_cleanup.py") and
+            Path(p["submitter"]).resolve()==Path(__file__).resolve().with_name("s2_watchdog_submit.py"),
             "controller/source/common deployment binding mismatch")
     require(os.access(p["python"],os.X_OK),"pinned Python interpreter is not executable")
     for k in ("source_root","tools_root"):
