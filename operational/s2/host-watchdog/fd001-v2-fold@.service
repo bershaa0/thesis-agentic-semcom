@@ -7,6 +7,7 @@ OnFailureJobMode=replace
 Type=exec
 User=iot
 Group=iot
+Slice=system.slice
 WorkingDirectory=/home/iot
 Environment=HOME=/home/iot
 RuntimeMaxSec=40min
