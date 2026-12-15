@@ -67,7 +67,7 @@ def derive(pins, role, metadata=None):
             row.update(max_cycles_upper=m,sum_cycles_upper=t,trace_cycles_upper=groups*t,
                        monitor_slots_upper=slots,array_bytes_upper=length,artifact_bytes_upper=b,
                        output_bytes_upper=total,
-                       guest_named_bytes_upper_partial=total+model_bytes,
+                       partial_named_byte_budget=total+model_bytes,
                        guest_partial_budget_bytes=GUEST-total-model_bytes,
                        nominal_disk_budget_bytes=OUTPUT-(OUTPUT+4)//5-total)
         result.append(row)
@@ -85,8 +85,12 @@ def main():
     args=p.parse_args()
     raw=Path(__file__).with_name("source-pins.json").read_bytes()
     require(hashlib.sha256(raw).hexdigest()==PIN,"source pin mismatch")
-    metadata=parse(sys.stdin.buffer.read(65537)) if args.aggregate_stdin else None
-    if args.aggregate_stdin: require(metadata is not None,"aggregate required")
+    metadata=None
+    if args.aggregate_stdin:
+        incoming=sys.stdin.buffer.read(65537)
+        require(len(incoming)<=65536,"aggregate exceeds size limit")
+        metadata=parse(incoming)
+        require(metadata is not None,"aggregate required")
     print(json.dumps(derive(parse(raw),args.role,metadata),sort_keys=True))
     return 2  # Never signals Stage0 acceptance.
 if __name__=="__main__":
