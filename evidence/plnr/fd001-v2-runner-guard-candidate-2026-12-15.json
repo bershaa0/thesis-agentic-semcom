@@ -1,0 +1,19 @@
+{
+  "candidate": "b89e0f08e8690dea59a766b8c45c1c897edda557",
+  "blob": "5f083c3a391609cea6353443bfc550bcc17f5080",
+  "receipt": {
+    "ok": true,
+    "interpreter": "python3",
+    "sudo": false,
+    "cwd": null,
+    "cleanup": true,
+    "command": [
+      "python3",
+      "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_14f9f513049b441ca3a895ccaa843520/fd001_runner_guard_candidate_test.py"
+    ],
+    "output": "test_direct (__main__.Tests.test_direct) ... ok\ntest_missing (__main__.Tests.test_missing) ... ok\ntest_policy (__main__.Tests.test_policy) ... ok\ntest_root (__main__.Tests.test_root) ... ok\ntest_valid (__main__.Tests.test_valid) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK",
+    "duration": 0.04,
+    "returncode": 0
+  },
+  "scope": "AST extracted guard, mocked unit properties; no protected execution or real lane binding"
+}
