@@ -183,7 +183,7 @@ def state_read(path):
 
 def state_write(path,value,create=False):
     p=Path(path); p.parent
-    data=(json.dumps(value,sort_keys=True,separators=(",",":"))+"\\n").encode()
+    data=(json.dumps(value,sort_keys=True,separators=(",",":"))+"\n").encode()
     if create:
         fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         try:
@@ -200,7 +200,10 @@ def state_write(path,value,create=False):
         tmp=p.with_name(p.name+".tmp-"+str(os.getpid()))
         fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         try:
-            os.write(fd,data); os.fsync(fd)
+            view=memoryview(data)
+            while view:
+                n=os.write(fd,view);view=view[n:]
+            os.fsync(fd)
         finally: os.close(fd)
         os.replace(tmp,p)
     dfd=os.open(p.parent,os.O_RDONLY|os.O_DIRECTORY)
@@ -213,16 +216,17 @@ def receipt_path(request_id): return RECEIPT_ROOT/(request_id+".json")
 def pending_leases(except_id=None):
     secure_dir(LEASE_ROOT,OPERATOR_UID,OPERATOR_GID,0o700)
     found=[]
-    for entry in os.scandir(LEASE_ROOT):
-        require(re.fullmatch(r"[0-9a-f]{32}\.json",entry.name) is not None,
-                "unexpected lease entry; fail closed")
-        item,_=state_read(entry.path)
-        require(type(item) is dict and item.get("schema")=="fd001-v2-watchdog-lease-v1" and
-                item.get("request_id")==entry.name[:-5] and
-                item.get("state") in {"running","cleanup_required","completed","cleaned"},
-                "invalid lease record")
-        if item.get("request_id")!=except_id and item.get("state") in {"running","cleanup_required"}:
-            found.append(item["request_id"])
+    with os.scandir(LEASE_ROOT) as entries:
+        for entry in entries:
+            require(re.fullmatch(r"[0-9a-f]{32}\.json",entry.name) is not None,
+                    "unexpected lease entry; fail closed")
+            item,_=state_read(entry.path)
+            require(type(item) is dict and item.get("schema")=="fd001-v2-watchdog-lease-v1" and
+                    item.get("request_id")==entry.name[:-5] and
+                    item.get("state") in {"running","cleanup_required","completed","cleaned"},
+                    "invalid lease record")
+            if item.get("request_id")!=except_id and item.get("state") in {"running","cleanup_required"}:
+                found.append(item["request_id"])
     return found
 
 def show_unit(unit,keys):
