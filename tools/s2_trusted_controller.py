@@ -710,7 +710,7 @@ def require_empirical_watchdog_lane():
     cgroups = Path("/proc/self/cgroup").read_text().splitlines()
     matches = [line.removeprefix("0::/system.slice/") for line in cgroups
                if line.startswith("0::/system.slice/")]
-    if len(matches) != 1 or not re.fullmatch(r"fd001-v2-fold-[0-9a-f]{32}\\.service", matches[0]):
+    if len(matches) != 1 or not re.fullmatch(r"fd001-v2-fold-[0-9a-f]{32}\.service", matches[0]):
         raise PermissionError("empirical execute requires the dedicated system watchdog lane")
     unit = matches[0]
     keys = ("Id", "MainPID", "InvocationID", "RuntimeMaxUSec", "KillMode",
