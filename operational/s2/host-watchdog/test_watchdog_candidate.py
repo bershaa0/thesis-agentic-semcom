@@ -93,4 +93,38 @@ class CleanupTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises(PermissionError):
                 cleanup.validate_failed_unit(p,self.unit,self.lease)
 
+
+class PolicyTests(unittest.TestCase):
+    def test_root_owned_policy_pins_every_helper_and_source(self):
+        if os.geteuid()!=0: self.skipTest("requires root-owned policy fixture")
+        import s2_watchdog_submit as submit
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d); code=base/"code"; src=code/"src"; tools=code/"tools"
+            src.mkdir(parents=True);tools.mkdir()
+            (src/"thesis_lab").mkdir()
+            controller=tools/"s2_trusted_controller.py";controller.write_text("# pinned controller\n");controller.chmod(0o444)
+            manifest=code/"source.sha256";manifest.write_text("test manifest\n");manifest.chmod(0o444)
+            target=base/"python-real";target.write_text("not executed\n");target.chmod(0o755)
+            venv=base/"venv";venv.mkdir();python=venv/"python";python.symlink_to(target)
+            wrappers={"dispatcher":Path(dispatch.__file__),"cleanup":Path(cleanup.__file__),
+                      "submitter":Path(submit.__file__),"common":Path(c.__file__)}
+            value={"schema":"fd001-v2-watchdog-policy-v1","control":str(c.CONTROL),
+                "controller":str(controller),"controller_sha256":hashlib.sha256(controller.read_bytes()).hexdigest(),
+                "python":str(python),"python_target":str(target.resolve()),
+                "python_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+                "source_root":str(src),"tools_root":str(tools),
+                "source_manifest_sha256":hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                "lock_path":str(c.LOCK_PATH),"request_root":str(c.REQUEST_ROOT),
+                "lease_root":str(c.LEASE_ROOT),"receipt_root":str(c.RECEIPT_ROOT),
+                "timeout_seconds":2400}
+            for k,p in wrappers.items():
+                value[k]=str(p);value[k+"_sha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
+            policy=base/"policy.json";policy.write_text(json.dumps(value,sort_keys=True));policy.chmod(0o440);os.chown(policy,0,c.ROOT_GID)
+            with patch.object(c,"POLICY_PATH",policy):
+                loaded,_=c.load_policy()
+                self.assertEqual(loaded["timeout_seconds"],2400)
+                bad=dict(value);bad["timeout_seconds"]=1800
+                policy.chmod(0o640);policy.write_text(json.dumps(bad,sort_keys=True));policy.chmod(0o440);os.chown(policy,0,c.ROOT_GID)
+                with self.assertRaises(ValueError):c.load_policy()
+
 if __name__=="__main__": unittest.main(verbosity=2)
