@@ -32,6 +32,14 @@ def _probe(policy,request,invocation,request_id,fd):
         raise RuntimeError("invalid cleanup preflight response")
     return value
 
+def validate_failed_unit(props,unit,lease):
+    if (props.get("Id")!=unit or props.get("InvocationID")!=lease.get("invocation_id") or
+        props.get("MainPID")!="0" or props.get("ActiveState")!="failed" or
+        props.get("NRestarts")!="0" or props.get("RuntimeMaxUSec")!="40min" or
+        props.get("KillMode")!="control-group" or props.get("Restart")!="no" or
+        props.get("SendSIGKILL")!="yes" or props.get("User")!="iot" or props.get("Result")=="success"):
+        raise PermissionError("failed unit does not match the qualified watchdog policy")
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--request-id",required=True);args=ap.parse_args()
     policy,policy_raw=load_policy()
@@ -54,11 +62,7 @@ def main():
         time.sleep(.1)
     if not props or props["ActiveState"]!="failed" or props["MainPID"]!="0":
         raise RuntimeError("failed execution unit has not reached terminal state")
-    if (props["Id"]!=unit or props["InvocationID"]!=lease["invocation_id"] or
-        props["NRestarts"]!="0" or props["RuntimeMaxUSec"]!="40min" or
-        props["KillMode"]!="control-group" or props["Restart"]!="no" or
-        props["SendSIGKILL"]!="yes" or props["User"]!="iot" or props["Result"]=="success"):
-        raise PermissionError("failed unit does not match the qualified watchdog policy")
+    validate_failed_unit(props,unit,lease)
     fd=acquire_lock(policy["lock_path"],blocking=True,timeout=60)
     try:
         if pending_leases(except_id=args.request_id):
