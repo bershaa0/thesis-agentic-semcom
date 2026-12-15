@@ -310,3 +310,25 @@ The exact prior CDX source `c8560ed6db06e3dc48cd68feabce23469cf8d025` passed its
 This resolves the test-and-diff verification boundary in §13.5 for those candidate sources. The project-owner preparation grant does not supply the separate adoption of the exact supplement or a separate lock decision. No admissibility change follows from the new generated test result. The original A1+B1 scientific contracts, ordered five-fold commitments, frozen predictors, no adaptation and no V1 reopening remain the required basis for any future independent RES decision.
 
 No authenticated person-to-role/period mapping or verified private delivery route was observed. The named researcher lead and GitHub ownership remain coordination records. They do not corroborate human operator, custodian, evidence reviewer, dashboard viewer or onward-recipient roles. All six request forms remain drafted, zero evidenced deliveries and zero signed factual responses. Closure requires the actual infrastructure administrator and appointed custodian, through an authenticated private route, to supply the roster and non-outcome access, export, quarantine, retention and TEST non-release records. Every accountable person, including each operator, reviewer and onward recipient, must supply a role-specific signed factual response with access periods, exceptions and evidence basis. Independent RES must adjudicate any contradictions or gaps and issue a same-cohort admissibility decision before adoption and lock proceed. No protected records, service, registry, precommit, SHIFT or TEST were accessed or run.
+
+
+## 15. Round 06 — final existing-record reconciliation (2026-12-15)
+
+**RES HOLD; integrated technical and documentary identity PASS retained.** ENG acceptance e6120490d5b3787734981b99e2eb41c6144732e2 binds S 9aa6b0761e25342aa264475fe3413e6dbbd3bac4 and T 5d8d8a39e2d0658c5204638671801111b379ff3a; CI 49537548942 verified 21 pins and 19 tests. Do not reopen technical work. Section 14 supplement identity/authority generated verification PASS remains in force.
+
+Round 06 evidence register: handoffs/RES_FD001_V2_attestation_evidence_register.md at 7c8f36243d7f1591f40c401c770d61a7ae0c4f3a. It records exact historical resource receipt locations, issuer/workstream, previously verified digests and historical bindings; none is relabelled as a new authenticated five-fold envelope. GitHub, targeted Project/Library and prior-chat retrieval did not locate the actual owner aggregate file, authorized issuer, independent input SHA-256 or S/T five-fold binding. PLNR Issue #13 comment 7734725411 confirms MISSING_EVIDENCE_LOCATION. No duplicate owner request. Existing Q32/lifecycle/opaque-copy/serializer narrow PASS scopes preserved.
+
+| Gate | Round 06 decision |
+|---|---|
+| Integrated technical / supplement documentary binding | PASS |
+| V1 permanent STOP / historical freeze and five-fold design | Preserved |
+| Historical generated resource receipts | PASS only within retained scopes |
+| Authenticated aggregate envelope and physical adequacy | HOLD; PLNR retrieves original evidence, verifier authenticates, then ENG Stage 0 and coverage review |
+| Deployed watchdog | HOLD; actual scheduler operator export and same-lane cancellation receipt missing |
+| Factual custody/exposure | HOLD; administrator/custodian roster, corroboration and signed individual responses missing |
+| Same-cohort scientific concurrence | HOLD; conditional in principle only, RES adjudication after factual evidence |
+| Separate researcher adoption / final PREREG lock | Not established; recover existing exact adoption if any, otherwise distinct later decision after prerequisites |
+
+No new private delivery route or signed return located; six forms unchanged, drafted/not delivered/not returned. No duplicate request, protected access, server execution, technical rerun, deployment, registry, lock, SHIFT, TEST, V1 change or main merge. PLNR owns evidence archive recovery and physical intake; RES owns independent factual adjudication. Exact missing records and accountable roles are in Round 06 register. No claim that inaccessible evidence is nonexistent.
+
+RES HANDOFF READY FOR PLNR — FD001 V2 ROUND 06.
