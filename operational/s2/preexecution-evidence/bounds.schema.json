@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FD001 V2 aggregate sizing input for one role",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "fd001-v2-non-outcome-bounds-v1"},
+    "role": {
+      "enum": ["shift", "test"]
+    },
+    "binding": {"$ref": "#/$defs/binding"},
+    "folds": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/fold"},
+      "minItems": 5,
+      "maxItems": 5
+    }
+  },
+  "required": ["schema", "role", "binding", "folds"],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^(?!0{64}$)[a-f0-9]{64}$"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,255}$"},
+    "binding": {
+      "type": "object",
+      "properties": {
+        "candidate_commit": {"const": "9aa6b0761e25342aa264475fe3413e6dbbd3bac4"},
+        "source_inventory_sha256": {"const": "cb394666895af82aba748a03240bd312c789923ce72865cda8c96f7cdffea624"},
+        "runtime_sha256": {"$ref": "#/$defs/sha256"},
+        "platform_sha256": {"$ref": "#/$defs/sha256"},
+        "base_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["candidate_commit", "source_inventory_sha256", "runtime_sha256", "platform_sha256", "base_sha256"],
+      "additionalProperties": false
+    },
+    "disk_room": {
+      "type": "object",
+      "properties": {
+        "media": {"type": "integer", "minimum": 0},
+        "evidence": {"type": "integer", "minimum": 0}
+      },
+      "required": ["media", "evidence"],
+      "additionalProperties": false
+    },
+    "headroom": {
+      "type": "object",
+      "properties": {
+        "disk": {"$ref": "#/$defs/disk_room"},
+        "memavailable_bytes": {"type": "integer", "minimum": 0}
+      },
+      "required": ["disk", "memavailable_bytes"],
+      "additionalProperties": false
+    },
+    "fold": {
+      "type": "object",
+      "properties": {
+        "fold": {"type": "integer", "minimum": 0, "maximum": 4},
+        "commitments": {
+          "type": "object",
+          "properties": {
+            "manifest": {"$ref": "#/$defs/sha256"},
+            "tune_seal": {"$ref": "#/$defs/sha256"},
+            "frozen_fold": {"$ref": "#/$defs/sha256"},
+            "reporting_registry": {"$ref": "#/$defs/sha256"},
+            "protected_plan": {"$ref": "#/$defs/sha256"}
+          },
+          "required": ["manifest", "tune_seal", "frozen_fold", "reporting_registry", "protected_plan"],
+          "additionalProperties": false
+        },
+        "package_inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "upstream_inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "trajectory": {
+          "type": "object",
+          "properties": {
+            "max_cycles_upper": {"type": "integer", "minimum": 1},
+            "sum_cycles_upper": {"type": "integer", "minimum": 1}
+          },
+          "required": ["max_cycles_upper", "sum_cycles_upper"],
+          "additionalProperties": false
+        },
+        "support": {
+          "type": "object",
+          "properties": {
+            "rows_per_array_upper": {"type": "integer", "minimum": 0},
+            "row_pair_encoded_bytes_upper": {"type": "integer", "minimum": 0},
+            "array_occurrences_upper": {
+              "type": "object",
+              "properties": {
+                "diagnostic-evidence.json": {"type": "integer", "minimum": 0},
+                "reporting-results.json": {"type": "integer", "minimum": 0}
+              },
+              "required": ["diagnostic-evidence.json", "reporting-results.json"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["rows_per_array_upper", "row_pair_encoded_bytes_upper", "array_occurrences_upper"],
+          "additionalProperties": false
+        },
+        "artifact_residual_bytes_upper": {
+          "type": "object",
+          "properties": {
+            "protected-plan.json": {"type": "integer", "minimum": 1},
+            "probability-streams.json": {"type": "integer", "minimum": 1},
+            "replay-evidence.json": {"type": "integer", "minimum": 1},
+            "diagnostic-evidence.json": {"type": "integer", "minimum": 1},
+            "reporting-results.json": {"type": "integer", "minimum": 1},
+            "protected-result.json": {"type": "integer", "minimum": 1},
+            "worker-telemetry.json": {"type": "integer", "minimum": 1}
+          },
+          "required": ["protected-plan.json", "probability-streams.json", "replay-evidence.json", "diagnostic-evidence.json", "reporting-results.json", "protected-result.json", "worker-telemetry.json"],
+          "additionalProperties": false
+        },
+        "input_bytes_upper": {
+          "type": "object",
+          "properties": {
+            "package": {
+              "type": "object",
+              "properties": {
+                "header.json": {"type": "integer", "minimum": 1},
+                "rows.csv": {"type": "integer", "minimum": 1},
+                "endpoints.json": {"type": "integer", "minimum": 1}
+              },
+              "required": ["header.json", "rows.csv", "endpoints.json"],
+              "additionalProperties": false
+            },
+            "upstream": {
+              "type": "object",
+              "properties": {
+                "full-model.json": {"type": "integer", "minimum": 1},
+                "inner0-model.json": {"type": "integer", "minimum": 1},
+                "inner1-model.json": {"type": "integer", "minimum": 1},
+                "pred-request.json": {"type": "integer", "minimum": 1},
+                "pred-plan.json": {"type": "integer", "minimum": 1},
+                "sealed.json": {"type": "integer", "minimum": 1},
+                "frozen-fold.json": {"type": "integer", "minimum": 1},
+                "policy-config.json": {"type": "integer", "minimum": 1},
+                "selected-thresholds.json": {"type": "integer", "minimum": 1},
+                "reference-plans.json": {"type": "integer", "minimum": 1},
+                "estimator-families.json": {"type": "integer", "minimum": 1},
+                "reporting-registry.json": {"type": "integer", "minimum": 1},
+                "branch-evidence.json": {"type": "integer", "minimum": 1}
+              },
+              "required": ["full-model.json", "inner0-model.json", "inner1-model.json", "pred-request.json", "pred-plan.json", "sealed.json", "frozen-fold.json", "policy-config.json", "selected-thresholds.json", "reference-plans.json", "estimator-families.json", "reporting-registry.json", "branch-evidence.json"],
+              "additionalProperties": false
+            },
+            "stage": {
+              "type": "object",
+              "properties": {
+                "release.json": {"type": "integer", "minimum": 1},
+                "consumed.json": {"type": "integer", "minimum": 1},
+                "plan.json": {"type": "integer", "minimum": 1}
+              },
+              "required": ["release.json", "consumed.json", "plan.json"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["package", "upstream", "stage"],
+          "additionalProperties": false
+        },
+        "disk": {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "enum": ["shared", "split"]
+            },
+            "planning_free_bytes": {"$ref": "#/$defs/disk_room"},
+            "pre_attach": {"$ref": "#/$defs/headroom"},
+            "pre_launch": {"$ref": "#/$defs/headroom"},
+            "media_allocation_unit_bytes": {"type": "integer", "minimum": 1},
+            "evidence_allocation_unit_bytes": {"type": "integer", "minimum": 1},
+            "ext4": {
+              "type": "object",
+              "properties": {
+                "block_bytes": {"type": "integer", "minimum": 1},
+                "block_count": {"type": "integer", "minimum": 1},
+                "initial_free_blocks_lower": {"type": "integer", "minimum": 1},
+                "reserved_blocks_upper": {"type": "integer", "minimum": 0},
+                "incremental_overhead_bytes_upper": {"type": "integer", "minimum": 0}
+              },
+              "required": ["block_bytes", "block_count", "initial_free_blocks_lower", "reserved_blocks_upper", "incremental_overhead_bytes_upper"],
+              "additionalProperties": false
+            },
+            "overlay_allocated_bytes_upper": {"type": "integer", "minimum": 1},
+            "iso_allocated_bytes_upper": {"type": "integer", "minimum": 1},
+            "journal_scratch_allocated_bytes_upper": {"type": "integer", "minimum": 0},
+            "seal_sidecar_bytes_upper": {
+              "type": "object",
+              "properties": {
+                "protected-resource.json": {"type": "integer", "minimum": 1},
+                "sealed.json": {"type": "integer", "minimum": 1},
+                "completion.json": {"type": "integer", "minimum": 1}
+              },
+              "required": ["protected-resource.json", "sealed.json", "completion.json"],
+              "additionalProperties": false
+            },
+            "other_incremental_bytes_upper": {"$ref": "#/$defs/disk_room"}
+          },
+          "required": ["layout", "planning_free_bytes", "pre_attach", "pre_launch", "media_allocation_unit_bytes", "evidence_allocation_unit_bytes", "ext4", "overlay_allocated_bytes_upper", "iso_allocated_bytes_upper", "journal_scratch_allocated_bytes_upper", "seal_sidecar_bytes_upper", "other_incremental_bytes_upper"],
+          "additionalProperties": false
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "host_available_budget_bytes": {"type": "integer", "minimum": 1},
+            "guest_memtotal_lower_bytes": {"type": "integer", "minimum": 1, "maximum": 12884901888},
+            "guest_worker_other_bytes_upper": {"type": "integer", "minimum": 1},
+            "guest_os_other_bytes_upper": {"type": "integer", "minimum": 1},
+            "phases": {
+              "type": "object",
+              "properties": {
+                "prepare": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "attach": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "run": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "extract": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "journal": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "rebuild": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "seal": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "retain": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                },
+                "failure": {
+                  "type": "object",
+                  "properties": {
+                    "controller_other_bytes_upper": {"type": "integer", "minimum": 1},
+                    "qemu_including_guest_bytes_upper": {"type": "integer", "minimum": 0},
+                    "other_host_bytes_upper": {"type": "integer", "minimum": 0}
+                  },
+                  "required": ["controller_other_bytes_upper", "qemu_including_guest_bytes_upper", "other_host_bytes_upper"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["prepare", "attach", "run", "extract", "journal", "rebuild", "seal", "retain", "failure"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["host_available_budget_bytes", "guest_memtotal_lower_bytes", "guest_worker_other_bytes_upper", "guest_os_other_bytes_upper", "phases"],
+          "additionalProperties": false
+        },
+        "attestation": {
+          "type": "object",
+          "properties": {
+            "issuer": {"$ref": "#/$defs/id"},
+            "record_sha256": {"$ref": "#/$defs/sha256"},
+            "subject_sha256": {"$ref": "#/$defs/sha256"}
+          },
+          "required": ["issuer", "record_sha256", "subject_sha256"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["fold", "commitments", "package_inventory_sha256", "upstream_inventory_sha256", "trajectory", "support", "artifact_residual_bytes_upper", "input_bytes_upper", "disk", "memory", "attestation"],
+      "additionalProperties": false
+    }
+  }
+}
