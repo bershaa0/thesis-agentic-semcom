@@ -136,10 +136,12 @@ def read_request(request_id,policy_raw):
     r=parse(raw)
     require(type(r) is dict and set(r)==REQUEST_KEYS and r["schema"]=="fd001-v2-watchdog-request-v1",
             "request schema mismatch")
-    require(r["request_id"]==request_id and r["policy_sha256"]==digest(policy_raw) and
-            r["stage"] in {"S2-SHIFT","S2-TEST"} and type(r["fold"]) is int and
-            not isinstance(r["fold"],bool) and 0<=r["fold"]<=4 and
-            type(r["created_ns"]) is int and r["created_ns"]>0,"request binding mismatch")
+    require(r["request_id"]==request_id,"request ID does not match its filename")
+    require(r["policy_sha256"]==digest(policy_raw),"request does not bind the installed policy bytes")
+    require(r["stage"] in {"S2-SHIFT","S2-TEST"},"request stage is not a protected stage")
+    require(type(r["fold"]) is int and not isinstance(r["fold"],bool) and 0<=r["fold"]<=4,
+            "request fold is outside the five-fold contract")
+    require(type(r["created_ns"]) is int and r["created_ns"]>0,"request creation timestamp is invalid")
     return r,raw
 
 def unit_for(request_id): return UNIT_PREFIX+request_id+".service"
