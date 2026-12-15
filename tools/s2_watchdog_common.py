@@ -61,7 +61,7 @@ def secure_read(path,uid,gid,mode,limit=65536):
 
 def secure_program(path,expected):
     p=Path(path); s=_lstat(p)
-    require(stat.S_ISREG(s.st_mode) and s.st_nlink==1 and not (stat.S_IMODE(s.st_mode)&0o022),
+    require(p.is_absolute() and p.resolve()==p and stat.S_ISREG(s.st_mode) and s.st_nlink==1 and os.access(p,os.X_OK) and not (stat.S_IMODE(s.st_mode)&0o022),
             "program path must be regular, single-link and not group/world writable")
     h=hashlib.sha256()
     fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
@@ -91,7 +91,7 @@ def load_policy():
     secure_program(p["controller"],p["controller_sha256"])
     secure_program(p["python"],p["python_sha256"])
     for k in ("source_root","tools_root"):
-        s=_lstat(p[k]); require(stat.S_ISDIR(s.st_mode),"source root not directory")
+        s=_lstat(p[k]); require(p[k] == str(Path(p[k]).resolve()) and stat.S_ISDIR(s.st_mode),"source root not directory")
     return p,raw
 
 def read_request(request_id,policy_raw):
@@ -152,7 +152,10 @@ def state_write(path,value,create=False):
     if create:
         fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         try:
-            os.write(fd,data); os.fsync(fd)
+            view=memoryview(data)
+            while view:
+                n=os.write(fd,view);view=view[n:]
+            os.fsync(fd)
         finally: os.close(fd)
     else:
         s=_lstat(p)
