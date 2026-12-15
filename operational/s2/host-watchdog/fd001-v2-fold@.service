@@ -1,0 +1,33 @@
+[Unit]
+Description=FD001 V2 single-fold protected execution with external watchdog
+OnFailure=fd001-v2-cleanup@%i.service
+OnFailureJobMode=replace
+
+[Service]
+Type=exec
+User=iot
+Group=iot
+WorkingDirectory=/home/iot
+Environment=HOME=/home/iot
+RuntimeMaxSec=40min
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+Restart=no
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/fd001-v2-watchdog/s2_watchdog_dispatch.py --request-id %i
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/home/iot/thesis-s2-c-protected-v2 /home/iot/thesis-s2-c-protected-v2-shift /home/iot/thesis-s2-c-protected-v2-shift-media /home/iot/thesis-s2-c-protected-v2-test /home/iot/thesis-s2-c-protected-v2-test-media /run/lock/fd001-v2-protected-lane.lock /var/lib/fd001-v2-watchdog
