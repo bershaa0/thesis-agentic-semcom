@@ -1,6 +1,6 @@
 # PLNR — FD001 V2 roadmap reconciliation
 
-**Disposition (latest): HOLD.** The `rancher-server` capacity preflight and a real isolated 4-vCPU / 12-GiB / 32-GiB libvirt allocation both passed. V2 full-lifecycle resource adequacy, the deployed watchdog, factual custody and scientific concurrence still require their independent evidence. ENG PR #12 and RES final-supplement binding retain technical PASS.
+**Disposition (latest, 2026-12-15): HOLD.** Source-level/integrated technical checks and the isolated resource-allocation fixture are reusable PASS at their exact scopes. HOLD01 resource maxima, HOLD02 deployed external watchdog, and HOLD03 factual identity/quarantine completeness remain open. RES has closed substantive scientific merits conditionally; formal HOLD04 depends only on material HOLD03. No protected execution is authorized. ENG PR #12 and RES final-supplement binding retain technical PASS.
 
 ## Exact current identities
 
@@ -1455,3 +1455,49 @@ The deployed watchdog remains HOLD until the actual owner of the background-job 
 This is an external evidence/access dependency, not an outstanding local coding task. PLNR must not substitute a second host-side monitor, local `timeout`, systemd timer, agent restart or candidate policy hash for the real scheduler's enforcement.
 
 No protected payload, Q32 rerun, registry/precommit, V1 change, scheduler/host mutation, service restart, deployment, main merge, SHIFT or TEST occurred.
+
+ 
+## PLNR Round 28 — consolidated next-action checkpoint (2026-12-15)
+
+### Verified workstream tips
+
+| Workstream | Exact tip | Current disposition |
+|---|---|---|
+| ENG resource/factual provenance | `e46f5a9cdaf9ffe7735aaad88a9bf95b52b415ab` | Integrated technical PASS; resource adequacy HOLD; factual provenance HOLD03 narrowed |
+| RES final residual adjudication | `d13f87e4f086636e5451fe5ef4549a97bc8525ff` | Scientific merits PASS conditional; formal HOLD04 depends solely on HOLD03 |
+| PLNR runner integration candidate | `b89e0f08e8690dea59a766b8c45c1c897edda557` | Generated-only guard candidate; not deployed/accepted |
+| PLNR dispatcher/cleanup candidate | `e6ef80d212bf8c4e700ef10cdccbe8d4b2f716db` | 12 tests, systemd unit verification and generated fake-controller end-to-end cleanup PASS; not deployed |
+| CDX technical closure | `e8253e776be13bd84861c2a6b6af4849e9266994` | Source-bound technical package; maximum-envelope and external evidence remain HOLD |
+| CDX sizing-only extension | `46f01a9dfcd4f147fb71bf45320d47c378fdde80` | Isolated candidate only; 10 tests and conditional-only CLI behavior PASS; not independently reviewed or integrated |
+
+### HOLD01 — resource adequacy
+
+ENG Round05 confirms integrated technical acceptance and source-level 4-vCPU / 12-GiB / 32-GiB binding. It does not establish a universal five-fold storage maximum or co-timed worker/controller/QEMU/host memory envelope. Q32, lifecycle, opaque-copy and serializer receipts remain valid only for their exact stimuli; do not rerun them.
+
+ENG explicitly reports that no authenticated aggregate JSON/digest was located in the records it searched. PLNR must continue recovery of the already-submitted aggregate-only evidence from approved evidence records and bind it to exact S/T, candidate, source inventory and runtime/platform/base/media identities. Do not ask the owner to resubmit evidence. If no authenticated record is recoverable, record the exact missing issuer/record and keep HOLD; do not synthesize trajectory or support bounds.
+
+The isolated CDX sizing-only extension narrows a source-level encoding relationship (canonical engine/cycle pair width <=23 bytes; support rows <= total cycles) and binds aggregate schema v2 to candidate/source inventory. Its 10 tests passed, and invalid width/missing aggregate fail closed. These are structural limits, not operational maxima; the branch is not independently reviewed or integrated and does not close HOLD01.
+
+### HOLD02 — watchdog
+
+Round27 candidate evidence is recorded at this branch's companion evidence JSON. Dispatcher/cleanup candidate tests passed 12/12; systemd unit verification passed; the actual dispatcher and cleanup scripts completed a generated fake-controller end-to-end failure path: pending media resolved, cgroup PIDs reaped, no survivors, lease cleaned and global lock released. The tested failure was explicit SIGKILL to exercise OnFailure, not a 2,400-second expiry; fake controller only. A separate generated lane probe and earlier deadline evidence are reused at their exact scopes.
+
+Next: ENG and CDX independently review exact runner candidate `b89e0f08e8690dea59a766b8c45c1c897edda557` and dispatcher candidate `e6ef80d212bf8c4e700ef10cdccbe8d4b2f716db`, including unit policy, immutable root-owned deployment bundle, controller/venv/source pins, parent identity, global lock and cleanup semantics. No deployment until review and policy evidence. Actual upstream scheduler/admin evidence remains external: immutable active config and digest, job/attempt/dispatch/parent chain, 2,400-second dispatch-start enforcement, concurrency=1, retries=0, no shared 3,600-second parent, supported full-scope cancellation, and same-lane deadline-triggered cleanup receipt. Do not create another local timer or repeat completed probes.
+
+### HOLD03 — factual identity and quarantine
+
+RES and ENG agree only two material records remain:
+1. Independently authenticated natural-person-to-`iot` account binding, appointment/authority and bounded custody/admin period, including issuer, independent verifier and digest/reference.
+2. Current quarantine inventory/control/retention record reconciling all known objects and any copies, exports, backups, permitted access categories/recipients and exceptions.
+
+Round25 metadata receipt `script_job_81874dbef41a48618cc20416fb329ccb` supports access-control status only for the exact known Fold0 namespace/control ledger and 14 immediate entries: owner-only, no symlinks or named/default ACL grants, group/other denied. The exact V1 domain UUID absence receipt `script_job_56127738da6949cfb598cecfb8d9b5b2` supports domain registration absence at query time only. Neither establishes the actual external media paths, nested objects, file integrity, copies/exports/backups, retention, or independent person/authority authentication. Do not infer no copies from ACLs alone. ENG must accept the two residual records or identify exact material exceptions; no duplicate researcher declaration or new broad scan.
+
+### HOLD04 and later authorization
+
+RES's substantive scientific merits assessment is closed as PASS conditional on factual provenance/containment. Formal HOLD04 remains HOLD only because the two material HOLD03 records are unresolved; no further scientific declaration, experiment or scientific review is requested. Researcher adoption and the distinct PREREG/V2 lock remain separate later gates. Custody release, registry/precommit, SHIFT and TEST remain unauthorized; TEST remains separately gated after accepted all-five SHIFT.
+
+### Immediate next action
+
+PLNR should obtain independent ENG/CDX review of the two watchdog candidate commits and ENG acceptance of the exact Round25 quarantine receipt while continuing a bounded search for the already-submitted authenticated aggregate-only resource record. The next update must name exact accepted sub-gates and exact missing record/issuer; it must not repeat Q32/lifecycle/opaque-copy/serializer/watchdog probes or request previously submitted evidence again.
+
+No protected payload access, outcome inspection, Q32 rerun, deployment, scheduler/host mutation, registry/precommit, V1 mutation, main merge, SHIFT or TEST.
