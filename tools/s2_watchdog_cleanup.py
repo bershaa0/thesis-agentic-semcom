@@ -26,7 +26,9 @@ def _probe(policy,request,invocation,request_id,fd):
       "active=bool(c.media._active_thesis(tools)); "
       "print(json.dumps({'pending_count':len(pending),'active_guest':active}))")
     run=subprocess.run([policy["python"],"-B","-c",snippet],env=_env(policy,invocation,request_id,fd),
-        pass_fds=(fd,),capture_output=True,text=True,timeout=15,check=True)
+        pass_fds=(fd,),capture_output=True,text=True,timeout=15,check=False)
+    if run.returncode!=0:
+        raise RuntimeError("cleanup preflight failed: "+run.stderr.strip()[:240])
     value=json.loads(run.stdout.strip())
     if set(value)!={"pending_count","active_guest"} or type(value["pending_count"]) is not int or type(value["active_guest"]) is not bool:
         raise RuntimeError("invalid cleanup preflight response")
