@@ -14,7 +14,9 @@ OPERATOR_UID=1000
 OPERATOR_GID=1000
 ROOT_GID=1000
 POLICY_KEYS={"schema","control","controller","controller_sha256","python","python_sha256",
- "source_root","tools_root","lock_path","request_root","lease_root","receipt_root","timeout_seconds"}
+ "source_root","tools_root","dispatcher","dispatcher_sha256","cleanup","cleanup_sha256",
+ "submitter","submitter_sha256","common","common_sha256",
+ "lock_path","request_root","lease_root","receipt_root","timeout_seconds"}
 REQUEST_KEYS={"schema","request_id","stage","fold","policy_sha256","created_ns"}
 LEASE_KEYS={"schema","request_id","stage","fold","unit","invocation_id","request_sha256","state","created_ns"}
 
@@ -82,14 +84,22 @@ def load_policy():
             p["lock_path"]==str(LOCK_PATH) and p["request_root"]==str(REQUEST_ROOT) and
             p["lease_root"]==str(LEASE_ROOT) and p["receipt_root"]==str(RECEIPT_ROOT) and
             p["timeout_seconds"]==2400,"policy constants mismatch")
-    for k in ("controller_sha256","python_sha256"):
+    for k in ("controller_sha256","python_sha256","dispatcher_sha256","cleanup_sha256",
+              "submitter_sha256","common_sha256"):
         require(type(p[k]) is str and re.fullmatch(r"[0-9a-f]{64}",p[k]) is not None,"bad digest")
-    for k in ("controller","python","source_root","tools_root"):
+    for k in ("controller","python","source_root","tools_root","dispatcher","cleanup","submitter","common"):
         require(type(p[k]) is str and Path(p[k]).is_absolute(),"bad absolute path")
     require(Path(p["source_root"]).name=="src" and Path(p["tools_root"]).name=="tools",
             "source/tool roots mismatch")
     secure_program(p["controller"],p["controller_sha256"])
     secure_program(p["python"],p["python_sha256"])
+    for path_key,digest_key in (("dispatcher","dispatcher_sha256"),("cleanup","cleanup_sha256"),
+                                ("submitter","submitter_sha256"),("common","common_sha256")):
+        secure_program(p[path_key],p[digest_key])
+    require(Path(p["controller"]).parent==Path(p["tools_root"]) and
+            Path(p["source_root"])==Path(p["tools_root"]).parent/"src" and
+            Path(p["common"]).resolve()==Path(__file__).resolve(),
+            "controller/source/common deployment binding mismatch")
     require(os.access(p["python"],os.X_OK),"pinned Python interpreter is not executable")
     for k in ("source_root","tools_root"):
         s=_lstat(p[k]); require(p[k] == str(Path(p[k]).resolve()) and stat.S_ISDIR(s.st_mode),"source root not directory")
