@@ -67,5 +67,5 @@ def main():
 if __name__=="__main__":
     try: sys.exit(main())
     except Exception as exc:
-        print("FD001 watchdog dispatch rejected; preserve evidence: "+type(exc).__name__,file=sys.stderr)
+        print("FD001 watchdog dispatch rejected; preserve evidence: "+type(exc).__name__+": "+str(exc)[:180],file=sys.stderr)
         sys.exit(1)
