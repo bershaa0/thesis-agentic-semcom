@@ -137,7 +137,7 @@ def read_request(request_id,policy_raw):
     require(type(r) is dict and set(r)==REQUEST_KEYS and r["schema"]=="fd001-v2-watchdog-request-v1",
             "request schema mismatch")
     require(r["request_id"]==request_id,"request ID does not match its filename")
-    require(r["policy_sha256"]==digest(policy_raw),"request does not bind the installed policy bytes")
+    require(r["policy_sha256"]==digest(policy_raw),"request policy digest mismatch expected="+digest(policy_raw)[:12]+" received="+str(r["policy_sha256"])[:12])
     require(r["stage"] in {"S2-SHIFT","S2-TEST"},"request stage is not a protected stage")
     require(type(r["fold"]) is int and not isinstance(r["fold"],bool) and 0<=r["fold"]<=4,
             "request fold is outside the five-fold contract")
