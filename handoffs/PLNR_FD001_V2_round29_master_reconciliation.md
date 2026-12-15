@@ -156,3 +156,20 @@ Final prospective V2 supplement remains `a0ec954e41c73cb8e7deab2608fe41eb7488128
 No protected payload or outcome access; no V1 mutation/reopening; no host/scheduler mutation; no deployment; no registry lock; no custody release; no main merge; no SHIFT or TEST. No Q32, lifecycle, opaque-copy, serializer or accepted integration test reruns. No fabricated evidence or PASS promotion.
 
 **PLNR Round 29 disposition: integrated technical acceptance retained; HOLD01, HOLD02 and HOLD03 remain; HOLD04 substantive scientific merits closed conditionally, formal concurrence dependent on HOLD03.**
+
+
+## Round 30 — recovered 12-GiB / 32-GiB execution evidence (2026-12-15)
+
+A direct read-only recovery from `rancher-server` found the complete retained 2026-12-14 generated lifecycle run. This corrects the earlier assumption that no 12-GiB/32-GiB guest had been launched.
+
+**Actual guest allocation (verified from effective libvirt XML and result receipt):**
+- Domain: `s1c-fd001-v2-generated-lifecycle`; UUID `2127a58c-5638-4fe6-a72f-ac8b92f18186`.
+- 4 vCPUs; 12,288 MiB guest RAM; output disk logical capacity 34,359,738,368 bytes (32 GiB).
+- Source code identity `ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94`; runtime `a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764`; platform `db89859d00f2bc7b3c02bad17485725f2c406777fbe98ff47f38591788570e7d`; base `862a332cefbecc39e5dba4061cc05abb17bef8e74c1bebd6909980375c83e663`.
+- Result SHA-256 `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`; host telemetry SHA-256 `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`; worker telemetry SHA-256 `22f61541124459301e83aebf54e92b92fc76572872946533a614528540148423`.
+- Duration 78.596892 s; QEMU observed maximum RSS 1,137,377,280 bytes; worker cgroup peak 248,872,960 bytes; worker OOM/OOM-kill counters zero; host sampler 1,254 samples at 50-ms interval; minimum MemAvailable 59,830,263,808 bytes; minimum root free space 685,216,243,712 bytes.
+- Detached ext4 output disk: logical capacity 32 GiB, allocated 275,161,088 bytes, free 33,499,631,616 bytes, clean; ACL restoration PASS; no pending media or active thesis guest.
+
+**Scope qualification:** this is a successful generated-only lifecycle smoke at the 12-GiB/32-GiB envelope. Its development fixture is 40 engines × 34 cycles and its guest probe writes 2 MiB. It is NOT the prior heavy Q32 workload and does NOT establish Q32-scale peak RAM or disk consumption at 12 GiB. The retained heavy Q32 run remains distinct: 4 vCPU, 8,192 MiB RAM, 32-GiB output, 574.43 s; worker RSS high-water 7,994,621,952 bytes; cgroup peak 8,026,198,016 bytes; generated output 4,916,844,824 bytes; zero OOM; end-of-run free disk 28,584,865,792 bytes.
+
+No new HOLD was created and no accepted qualification was repeated. HOLD01 remains at its existing disposition; this evidence proves the 12-GiB/32-GiB guest allocation and lifecycle, not the five-fold aggregate maximum. The original Q32 procedure `fa25da190db6f9d0abfd1c580f9ae981f9c31232` is specifically a generated `S2-SHIFT` physical fold-0 qualification. No new SHIFT or TEST execution was started in this round.
