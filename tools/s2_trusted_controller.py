@@ -709,7 +709,7 @@ def require_empirical_watchdog_lane():
     if len(unit_rows) != 1:
         raise PermissionError("empirical execute requires one dedicated host systemd unit")
     unit = unit_rows[0].removeprefix("0::/system.slice/")
-    match = re.fullmatch(r"fd001-v2-fold@([0-9a-f]{32})\\.service", unit)
+    match = re.fullmatch(r"fd001-v2-fold@([0-9a-f]{32})\.service", unit)
     request_id = os.environ.get("FD001_WATCHDOG_REQUEST_ID")
     if match is None or request_id != match.group(1):
         raise PermissionError("empirical execute requires the exact watchdog request unit")
