@@ -1,0 +1,24 @@
+{
+  "id": "job_40b031c9e435",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "info",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "succeeded",
+  "exit_code": 0,
+  "created_at": 1797338252.7728808,
+  "started_at": "2026-12-15T12:37:32.886956+00:00",
+  "finished_at": "2026-12-15T13:17:34.073180+00:00",
+  "duration_s": 2401.19,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 2550,
+  "read": true,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "{\"generated_only\": true, \"deadline_seconds\": 2400, \"timer_unit\": \"fd001-qual-full-5882294a5a6a\", \"pins\": {\"/etc/systemd/system/fd001-v2-qualification.service\": \"c6115a01f46da4c64eb77806b3275a0c2bbd12eb466dbca805e38a0da546413b\", \"/opt/fd001-v2-generated-qualification/worker.py\": \"6d0540616edf677fcf8b0fb436e0435c64605bfc2009894911ed99ad702756a8\", \"/opt/fd001-v2-generated-qualification/cleanup.py\": \"d6e656618996d927bbd38be2a8f7d64b3d02e46432389bf84b577d7fe97a429f\"}, \"cancel_sha256\": \"b57ef52e876838e52b83f15d2aedadc7a04a3742a6f7d726fd864e59eb79ed0d\", \"dispatch_monotonic\": 4118.936679287, \"timer\": {\"exit\": 0, \"stdout\": \"\", \"stderr\": \"Running timer as unit: fd001-qual-full-5882294a5a6a.timer\\nWill run service as unit: fd001-qual-full-5882294a5a6a.service\\n\"}, \"launch\": {\"exit\": 0, \"stdout\": \"\", \"stderr\": \"\"}, \"active\": {\"exit\": 0, \"stdout\": \"RuntimeMaxUSec=40min\\nMainPID=19046\\nResult=success\\nNRestarts=0\\nExecMainStatus=0\\nActiveState=active\\nInvocationID=00f28a8c788e4bcbbc4b376d2c8391e1\\n\", \"stderr\": \"\"}, \"identity\": {\"uuid\": \"b55f5065-2d44-4d36-9fbe-266913603ec7\", \"name\": \"fd001-qualification-b55f5065-2d4\"}, \"vm_active\": {\"exit\": 0, \"stdout\": \"paused\\n\\n\", \"stderr\": \"\"}, \"qemu_pid\": 19069, \"terminal\": {\"exit\": 0, \"stdout\": \"RuntimeMaxUSec=40min\\nMainPID=0\\nResult=signal\\nNRestarts=0\\nExecMainStatus=9\\nActiveState=failed\\nInvocationID=00f28a8c788e4bcbbc4b376d2c8391e1\\n\", \"stderr\": \"\"}, \"elapsed\": 2401.029, \"vm_after\": {\"exit\": 1, \"stdout\": \"\\n\", \"stderr\": \"error: failed to get domain 'b55f5065-2d44-4d36-9fbe-266913603ec7'\\n\"}, \"pid_after\": false, \"timer_journal\": {\"exit\": 0, \"stdout\": \"[ 6518.960152] rancher-server systemd[1]: Started fd001-qual-full-5882294a5a6a.service - /usr/bin/python3 /run/fd001-qual-full-82_67flq/cancel.py /run/fd001-qual-full-82_67flq.\\n[ 6518.981969] rancher-server systemd[1]: fd001-qual-full-5882294a5a6a.service: Deactivated successfully.\\n\", \"stderr\": \"\"}, \"pass\": true, \"timer_cleanup\": {\"exit\": 5, \"stdout\": \"\", \"stderr\": \"Failed to stop fd001-qual-full-5882294a5a6a.timer: Unit fd001-qual-full-5882294a5a6a.timer not loaded.\\nFailed to stop fd001-qual-full-5882294a5a6a.service: Unit fd001-qual-full-5882294a5a6a.service not loaded.\\n\"}, \"stop\": {\"exit\": 0, \"stdout\": \"\", \"stderr\": \"\"}, \"reset\": {\"exit\": 0, \"stdout\": \"\", \"stderr\": \"\"}}"
+}
