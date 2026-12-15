@@ -13,7 +13,7 @@ class CommonTests(unittest.TestCase):
         rid="a"*32
         self.assertEqual(c.unit_for(rid),f"fd001-v2-fold@{rid}.service")
         self.assertIsNotNone(re.fullmatch(r"fd001-v2-fold@[0-9a-f]{32}\.service",c.unit_for(rid)))
-        with self.assertRaises(ValueError): dispatch.validate_dispatch_binding(rid,{"request_id":rid,"stage":"S2-SHIFT","fold":0},"fd001-v2-fold@"+rid+"x.service","b"*32)
+        with self.assertRaises(PermissionError): dispatch.validate_dispatch_binding(rid,{"request_id":rid,"stage":"S2-SHIFT","fold":0},"fd001-v2-fold@"+rid+"x.service","b"*32)
 
     def test_cgroup_binding(self):
         rid="b"*32
