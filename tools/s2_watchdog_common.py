@@ -115,7 +115,7 @@ def cgroup_unit():
     for row in rows:
         if row.startswith("0::/system.slice/"):
             found.append(row.removeprefix("0::/system.slice/"))
-    require(len(found)==1 and re.fullmatch(r"fd001-v2-fold@[0-9a-f]{32}\\.service",found[0]) is not None,
+    require(len(found)==1 and re.fullmatch(r"fd001-v2-fold@[0-9a-f]{32}\.service",found[0]) is not None,
             "not running in the dedicated host watchdog unit")
     return found[0]
 
@@ -176,7 +176,7 @@ def pending_leases(except_id=None):
     secure_dir(LEASE_ROOT,OPERATOR_UID,OPERATOR_GID,0o700)
     found=[]
     for entry in os.scandir(LEASE_ROOT):
-        require(re.fullmatch(r"[0-9a-f]{32}\\.json",entry.name) is not None,
+        require(re.fullmatch(r"[0-9a-f]{32}\.json",entry.name) is not None,
                 "unexpected lease entry; fail closed")
         item,_=state_read(entry.path)
         require(type(item) is dict and item.get("schema")=="fd001-v2-watchdog-lease-v1",
