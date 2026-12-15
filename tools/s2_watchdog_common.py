@@ -13,7 +13,7 @@ CLEANUP_PREFIX="fd001-v2-cleanup@"
 OPERATOR_UID=1000
 OPERATOR_GID=1000
 ROOT_GID=1000
-POLICY_KEYS={"schema","control","controller","controller_sha256","python","python_sha256",
+POLICY_KEYS={"schema","control","controller","controller_sha256","python","python_target","python_sha256",
  "source_root","tools_root","dispatcher","dispatcher_sha256","cleanup","cleanup_sha256",
  "submitter","submitter_sha256","common","common_sha256",
  "lock_path","request_root","lease_root","receipt_root","timeout_seconds"}
@@ -76,6 +76,24 @@ def secure_program(path,expected):
     require(h.hexdigest()==expected,"program digest mismatch")
     return p
 
+def secure_interpreter(path,target,expected):
+    p=Path(path); s=p.lstat()
+    require(p.is_absolute() and p.resolve()==Path(target) and Path(target).is_absolute(),
+            "interpreter symlink target mismatch")
+    t=_lstat(target)
+    require(stat.S_ISREG(t.st_mode) and os.access(target,os.X_OK) and
+            not (stat.S_IMODE(t.st_mode)&0o022),"interpreter target is not immutable executable")
+    h=hashlib.sha256()
+    fd=os.open(target,os.O_RDONLY|os.O_NOFOLLOW)
+    try:
+        while True:
+            b=os.read(fd,1024*1024)
+            if not b: break
+            h.update(b)
+    finally: os.close(fd)
+    require(h.hexdigest()==expected,"interpreter target digest mismatch")
+    return p
+
 def load_policy():
     raw=secure_read(POLICY_PATH,0,ROOT_GID,0o440)
     p=parse(raw)
@@ -87,12 +105,12 @@ def load_policy():
     for k in ("controller_sha256","python_sha256","dispatcher_sha256","cleanup_sha256",
               "submitter_sha256","common_sha256"):
         require(type(p[k]) is str and re.fullmatch(r"[0-9a-f]{64}",p[k]) is not None,"bad digest")
-    for k in ("controller","python","source_root","tools_root","dispatcher","cleanup","submitter","common"):
+    for k in ("controller","python","python_target","source_root","tools_root","dispatcher","cleanup","submitter","common"):
         require(type(p[k]) is str and Path(p[k]).is_absolute(),"bad absolute path")
     require(Path(p["source_root"]).name=="src" and Path(p["tools_root"]).name=="tools",
             "source/tool roots mismatch")
     secure_program(p["controller"],p["controller_sha256"])
-    secure_program(p["python"],p["python_sha256"])
+    secure_interpreter(p["python"],p["python_target"],p["python_sha256"])
     for path_key,digest_key in (("dispatcher","dispatcher_sha256"),("cleanup","cleanup_sha256"),
                                 ("submitter","submitter_sha256"),("common","common_sha256")):
         secure_program(p[path_key],p[digest_key])
