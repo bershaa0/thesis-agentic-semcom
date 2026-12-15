@@ -1,0 +1,12 @@
+{
+  "job_id": "script_job_a49b816d86ae4e64b173136465d9cd6b",
+  "utc": "2026-12-15T14:35:42.468385+00:00",
+  "exact_v1_uuid": "6059d7f7-1024-456e-a00e-2d422ef44189",
+  "present": false,
+  "inventory_query_exit": 0,
+  "historical_pid_25529_exists": false,
+  "duration_seconds": 0.69,
+  "returncode": 0,
+  "scope": "domain registration and historical PID existence only; no payload or other domain identifiers emitted",
+  "limitations": "No current file ACL, copy/backup, retention or identity verification. Historical PID absence is not exhaustive process surveillance."
+}
