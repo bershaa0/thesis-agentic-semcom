@@ -127,4 +127,44 @@ class PolicyTests(unittest.TestCase):
                 policy.chmod(0o640);policy.write_text(json.dumps(bad,sort_keys=True));policy.chmod(0o440);os.chown(policy,0,c.ROOT_GID)
                 with self.assertRaises(ValueError):c.load_policy()
 
+
+class ControllerGuardTests(unittest.TestCase):
+    def test_controller_guard_binds_parent_unit_and_inherited_lock(self):
+        import ast, fcntl, types
+        candidates=[Path(__file__).with_name("s2_trusted_controller.py"),
+                    Path(__file__).parents[3]/"tools"/"s2_trusted_controller.py"]
+        source=next((p for p in candidates if p.exists()),None)
+        self.assertIsNotNone(source,"candidate controller source missing")
+        tree=ast.parse(source.read_text())
+        node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="require_empirical_watchdog_lane")
+        rid="9"*32;unit=f"fd001-v2-fold@{rid}.service";inv="8"*32;parent=321
+        row=f"0::/system.slice/{unit}"
+        props={"Id":unit,"MainPID":str(parent),"InvocationID":inv,"RuntimeMaxUSec":"40min",
+               "KillMode":"control-group","Restart":"no","SendSIGKILL":"yes","User":"iot","ActiveState":"active"}
+        with tempfile.TemporaryDirectory() as d:
+            lock=Path(d)/"lane.lock";lock.touch();os.chown(lock,0,1000);lock.chmod(0o660)
+            fd=os.open(lock,os.O_RDWR);os.set_inheritable(fd,True);fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            try:
+                env={"INVOCATION_ID":inv,"FD001_WATCHDOG_REQUEST_ID":rid,
+                     "FD001_LANE_LOCK_FD":str(fd),"FD001_LANE_LOCK_PATH":"/run/lock/fd001-v2-protected-lane.lock"}
+                fake_os=types.SimpleNamespace(getppid=lambda:parent,environ=env,geteuid=lambda:1000,
+                    get_inheritable=os.get_inheritable,fstat=os.fstat,
+                    stat=lambda p,follow_symlinks=False:os.fstat(fd))
+                fake_subprocess=types.SimpleNamespace(run=lambda *a,**k:types.SimpleNamespace(
+                    stdout="\\n".join(k+"="+v for k,v in props.items())))
+                ns={"Path":Path,"os":fake_os,"subprocess":fake_subprocess,"re":re,"stat":stat,"fcntl":fcntl}
+                exec(compile(ast.Module(body=[node],type_ignores=[]),"guard","exec"),ns)
+                with patch.object(Path,"read_text",return_value=row):
+                    ns[node.name]()
+                for key,bad in [("MainPID","999"),("RuntimeMaxUSec","1h"),("KillMode","process"),
+                                ("Restart","always"),("SendSIGKILL","no"),("User","root"),("ActiveState","inactive")]:
+                    original=props[key];props[key]=bad
+                    with patch.object(Path,"read_text",return_value=row),self.assertRaises(PermissionError):
+                        ns[node.name]()
+                    props[key]=original
+                with patch.object(Path,"read_text",return_value="0::/user.slice/session.scope"),self.assertRaises(PermissionError):
+                    ns[node.name]()
+            finally:
+                os.close(fd)
+
 if __name__=="__main__": unittest.main(verbosity=2)
