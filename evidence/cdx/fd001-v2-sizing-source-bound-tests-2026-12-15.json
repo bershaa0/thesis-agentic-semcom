@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-15",
+  "candidate_branch": "cdx/fd001-v2-sizing-only",
+  "candidate_head": "2630c7241c399c144cebbc51736b75679921c36c",
+  "accepted_source": "9aa6b0761e25342aa264475fe3413e6dbbd3bac4",
+  "accepted_tooling": "5d8d8a39e2d0658c5204638671801111b379ff3a",
+  "test_receipt": {
+    "job": "script_job_1354131ee91f4589aeb7d844e596d3b6",
+    "exit": 0,
+    "duration_seconds": 0.11,
+    "unit_tests_passed": 10,
+    "source_blobs_verified": 3,
+    "conditional_cli_exit": 2,
+    "invalid_width_rejected": true,
+    "missing_aggregate_stays_hold": true
+  },
+  "source_derived_limits": {
+    "engine_ids_and_cycle_ids": "1 <= value < 2^32",
+    "max_canonical_row_pair_bytes": 23,
+    "support_rows_per_array_at_most_sum_cycles": true,
+    "role_engines": 20,
+    "encoding_only_sum_cycles_upper": 85899345900
+  },
+  "status": "STRUCTURAL_LIMITS_REFINED; OPERATIONAL_MAXIMUM_NOT_ESTABLISHED",
+  "remaining": [
+    "authenticated five-fold maximum and sum trajectory bounds",
+    "authenticated support row count per array for each fold",
+    "seven artifact residual byte ceilings",
+    "input/package/upstream byte ceilings",
+    "runtime/platform/base binding",
+    "phase memory/disk/host overhead and runtime upper bounds",
+    "independent verification"
+  ],
+  "restrictions": [
+    "no protected payload opened or hashed",
+    "no Q32 rerun",
+    "no protected execution",
+    "no Stage0 acceptance",
+    "no HOLD01 closure"
+  ]
+}
