@@ -1,0 +1,94 @@
+{
+  "schema": "plnr-partial-resource-assessment-v1",
+  "status": "PARTIAL_NOT_STAGE0_INPUT",
+  "candidate": "9aa6b0761e25342aa264475fe3413e6dbbd3bac4",
+  "source_inventory_sha256": "cb394666895af82aba748a03240bd312c789923ce72865cda8c96f7cdffea624",
+  "tooling": "5d8d8a39e2d0658c5204638671801111b379ff3a",
+  "source_pins_blob": "0405e5a77054e2e88e334a7a659747509c22f4e3",
+  "model_size_metadata": [
+    {
+      "fold": 0,
+      "model_bytes": {
+        "full-model.json": 22124,
+        "inner0-model.json": 22189,
+        "inner1-model.json": 22181
+      },
+      "total_model_bytes": 66494
+    },
+    {
+      "fold": 1,
+      "model_bytes": {
+        "full-model.json": 22096,
+        "inner0-model.json": 22091,
+        "inner1-model.json": 21995
+      },
+      "total_model_bytes": 66182
+    },
+    {
+      "fold": 2,
+      "model_bytes": {
+        "full-model.json": 22220,
+        "inner0-model.json": 22025,
+        "inner1-model.json": 22242
+      },
+      "total_model_bytes": 66487
+    },
+    {
+      "fold": 3,
+      "model_bytes": {
+        "full-model.json": 21959,
+        "inner0-model.json": 22156,
+        "inner1-model.json": 21776
+      },
+      "total_model_bytes": 65891
+    },
+    {
+      "fold": 4,
+      "model_bytes": {
+        "full-model.json": 22128,
+        "inner0-model.json": 21886,
+        "inner1-model.json": 22250
+      },
+      "total_model_bytes": 66264
+    }
+  ],
+  "fold_commitment_counts": [
+    {
+      "fold": 0,
+      "count": 5
+    },
+    {
+      "fold": 1,
+      "count": 5
+    },
+    {
+      "fold": 2,
+      "count": 5
+    },
+    {
+      "fold": 3,
+      "count": 5
+    },
+    {
+      "fold": 4,
+      "count": 5
+    }
+  ],
+  "structural_only": {
+    "endpoint_encoding_max": 4294967295,
+    "twenty_engine_sum_max": 85899345900,
+    "shift_monitor_slots_ceiling": 1030792150800,
+    "test_monitor_slots_ceiling": 515396075400,
+    "operational_maximum_established": false
+  },
+  "missing": [
+    "authenticated role-specific trajectory max/sum",
+    "support row/width/occurrence upper bounds",
+    "seven artifact residual ceilings",
+    "remaining input byte ceilings",
+    "runtime/platform/base binding",
+    "phase disk/memory/time upper bounds",
+    "independent verification of complete aggregate"
+  ],
+  "authorization": "Owner Amir authorized non-outcome assessment in chat; not independent verification or protected custody release."
+}
