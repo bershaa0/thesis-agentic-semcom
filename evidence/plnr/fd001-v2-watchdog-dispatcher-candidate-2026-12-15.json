@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-15",
+  "candidate_branch": "plnr/fd001-v2-watchdog-dispatcher-candidate",
+  "candidate_head": "e6ef80d212bf8c4e700ef10cdccbe8d4b2f716db",
+  "scope": "host watchdog dispatcher and exact-scope cleanup candidate; not installed or deployed",
+  "unit_test_receipt": {
+    "job": "script_job_69b142676a3d46eb8ec995a52bb5cba8",
+    "exit": 0,
+    "duration_seconds": 0.17,
+    "tests_passed": 12,
+    "systemd_analyze_verify_exit": 0,
+    "git_blobs_verified": 8
+  },
+  "end_to_end_receipt": {
+    "job": "script_job_d0d8484367a5442dae2d5e66fd2808a3",
+    "exit": 0,
+    "duration_seconds": 0.74,
+    "main_unit": "fd001-v2-fold@101133c9018445c2a0db904b86bd0ddf.service",
+    "cleanup_unit": "fd001-v2-cleanup@101133c9018445c2a0db904b86bd0ddf.service",
+    "main_unit_failed_by": "explicit SIGKILL to test OnFailure path; not a 2400-second timer expiry",
+    "lease_state": "cleaned",
+    "preflight": {
+      "pending_count": 1,
+      "active_guest": true
+    },
+    "postflight": {
+      "pending_count": 0,
+      "active_guest": false
+    },
+    "controller_close_exit": 0,
+    "cgroup_pids_before": [
+      29993,
+      29994,
+      29995
+    ],
+    "survivors": [],
+    "global_lock_released": true,
+    "controller": "generated fake controller only",
+    "protected_data_accessed": false
+  },
+  "prior_generated_lane_probe": {
+    "job": "script_job_dff83701d1bd47f0a51a752a72d46802",
+    "scope": "two distinct transient systemd services; shared flock; duplicate rejected; RuntimeMaxSec deadline and cgroup reaping verified",
+    "result": "PASS"
+  },
+  "changes": [
+    "tools/s2_watchdog_common.py",
+    "tools/s2_watchdog_dispatch.py",
+    "tools/s2_watchdog_cleanup.py",
+    "tools/s2_watchdog_submit.py",
+    "tools/s2_trusted_controller.py",
+    "operational/s2/host-watchdog/fd001-v2-fold@.service",
+    "operational/s2/host-watchdog/fd001-v2-cleanup@.service",
+    "operational/s2/host-watchdog/test_watchdog_candidate.py",
+    "operational/s2/host-watchdog/README.md"
+  ],
+  "remaining": [
+    "independent ENG/CDX review of candidate and deployment policy",
+    "root-owned immutable deployment bundle and policy installation",
+    "verify actual pinned Python venv and source manifest on host",
+    "qualify actual deployed 2400-second expiry with same-lane OnFailure cleanup",
+    "do not dispatch protected execution until HOLD01, HOLD03/04 and researcher/PREREG prerequisites are cleared"
+  ],
+  "decision": "HOLD02 narrowed, not closed; no protected runner deployed or executed."
+}
