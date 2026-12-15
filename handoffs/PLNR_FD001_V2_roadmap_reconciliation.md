@@ -1523,3 +1523,35 @@ Next immediate ENG action: review the Round25 metadata receipt `script_job_81874
 The 2026-12-14 generated lifecycle run already created and executed a guest at 4 vCPU / 12,288 MiB RAM / 32-GiB output disk. Its retained receipt SHA-256 is `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`; host telemetry SHA-256 is `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`. It completed in 78.596892 s, with QEMU max RSS 1,137,377,280 bytes, worker cgroup peak 248,872,960 bytes, zero OOM, clean 32-GiB disk and successful cleanup.
 
 This is generated lifecycle smoke only (40 engines × 34 cycles and 2-MiB guest probe), not the heavy Q32 workload. The earlier Q32 run remains 8-GiB RAM / 32-GiB disk, 4,916,844,824 output bytes, worker cgroup peak 8,026,198,016 bytes, zero OOM. No new Q32/S2-SHIFT or TEST execution was launched. HOLD01 was not expanded or falsely closed.
+
+
+---
+
+## PLNR Round 31 — live reconciliation and independent handoffs (2026-12-15)
+
+Coordinator branch: `plnr/fd001-v2-round31-continuation`. Round30 base: `892b25de490e939c9adae5baab13b554697317dd`. Round31 master report: `handoffs/PLNR_FD001_V2_round31_master_reconciliation.md` at commit `2586b753eaa8ed2bf8ce70773f48f8e001e6dea7`.
+
+### Verified workstream tips
+- ENG `eng/fd001-v2-resource-adequacy`: `e46f5a9cdaf9ffe7735aaad88a9bf95b52b415ab`.
+- RES `res/fd001-v2-attestation-reconciliation`: `d13f87e4f086636e5451fe5ef4549a97bc8525ff`.
+- CDX technical `cdx/fd001-v2-technical-closure`: `e8253e776be13bd84861c2a6b6af4849e9266994`.
+- CDX sizing `cdx/fd001-v2-sizing-only`: `46f01a9dfcd4f147fb71bf45320d47c378fdde80`.
+- CDX storage `cdx/fd001-v2-storage-envelope-closure`: `e56937318770e52851effaa9173b3b36003237d0`.
+- PLNR runner candidate `b89e0f08e8690dea59a766b8c45c1c897edda557`; dispatcher candidate `e6ef80d212bf8c4e700ef10cdccbe8d4b2f716db`.
+
+### Round31 verified dispositions
+- Integrated technical S/T/CI remains PASS at exact accepted identities; do not rerun accepted tests.
+- HOLD01 remains HOLD. Recovered 12-GiB/32-GiB lifecycle smoke proves its exact generated allocation/lifecycle only. Q32 remains an 8-GiB generated workload. Opaque-copy rehearsal remains conditional for its 19,137,697,920-byte generated envelope. Existing sizing CLIs return `MISSING_AGGREGATE` for both roles. Round31 searched current PLNR/ENG/RES/CDX Git trees, GitHub code search and Project Library; no authenticated complete five-fold aggregate/issuer record was recovered. This is bounded non-recovery, not proof no external archive exists. Do not ask Amir to resubmit.
+- HOLD02 remains HOLD. Runner/dispatcher candidate and generated 2,400-second qualification are not proof of actual upstream scheduler deployment, owner identity or dispatch-relative policy. Round31 prepared exact ENG/CDX review requests; actual upstream admin/config/dispatch/cleanup evidence remains external.
+- HOLD03 remains narrowed HOLD. ENG `e46f5a9...` and RES `d13f87e...` already reconciled Amir's declarations. Round25 receipt `script_job_81874dbef41a48618cc20416fb329ccb` closes only the known namespace/14-entry ACL scope. Independent person/account/authority/period and full current quarantine/copy/export/backup/retention records remain missing.
+- HOLD04 substantive scientific merits are PASS conditional; formal concurrence remains HOLD solely through HOLD03. No repeated RES scientific review.
+- Phase5 remains offline only. Final supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`, supplement document SHA256 `bdb69f52a99c3d9ce02d0870ff46754196d80861972eb7c862c27b0fe6e93144`; separate final PREREG byte digest is not established. No adoption, lock, custody release, registry, SHIFT or TEST.
+
+### Round31 prepared work requests
+- ENG: `handoffs/PLNR_R31_ENG_review_request.md` — exact Round25 scoped factual acceptance and independent runner/dispatcher source/policy review on existing ENG branch.
+- CDX: `handoffs/PLNR_R31_CDX_review_request.md` — independent exact candidate source/policy review and only concrete generated-only corrections if justified.
+- Administrator/custodian: `handoffs/PLNR_R31_identity_quarantine_admin_request.md` — private identity/authority and quarantine/copy/retention evidence request. NOT SENT; verified contact route unavailable.
+- Upstream scheduler: `handoffs/PLNR_R31_external_scheduler_evidence_request.md` — actual scheduler/admin/config/dispatch/cancellation evidence request. NOT SENT; verified contact route unavailable.
+- Phase5: `handoffs/PLNR_R31_phase5_offline_adoption_checklist.md` — exact adoption template and separate gate checklist, NOT EFFECTIVE / NOT AUTHORIZATION.
+
+No protected access, V1 mutation, deployment, scheduler/host mutation, registry/precommit, custody release, SHIFT, TEST or main merge. No completed workload or accepted test rerun.
