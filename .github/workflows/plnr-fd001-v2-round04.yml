@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: 5d8d8a39e2d0658c5204638671801111b379ff3a
-          persist-credentials: false
+          persist-credentials: true
           fetch-depth: 0
           sparse-checkout: |
             src/thesis_lab
@@ -45,6 +45,8 @@ jobs:
           assert hashlib.sha256(json.dumps(p["candidate_sources"],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()==p["source_inventory_sha256"]
           print("21 source pins verified at S and T")
           PY
+      - name: Remove temporary checkout authentication before tests
+        run: git config --local --unset-all http.https://github.com/.extraheader || true
       - name: Focused generated tests
         run: |
           python -B -m unittest discover -s operational/s2/preexecution-evidence -p test_validate.py -v
