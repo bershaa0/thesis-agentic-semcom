@@ -1,0 +1,12 @@
+# PLNR Round 08 — generated host watchdog feasibility
+
+2026-12-15, rancher-server, systemd 255.4, cgroup v2. Explicit sudo script execution authorized by existing SentinelX policy. No protected data or production service modified. System manager reported degraded (cause not investigated); existing agent service KillMode=process, RuntimeMax=infinity, Watchdog=0, Delegate=no.
+
+## Actual generated timeout probe
+SentinelX script_job_580b77c8fbe440e7974a4a075278a9ed, exit 0, duration 4.22s, temporary script cleanup true. Unit fd001-generated-watchdog-365bfeba2f53.service, invocation a82894beb1784788a88ab2d760bff59f. Effective RuntimeMax=3s, TimeoutStop=1s, KillMode=control-group, SendSIGKILL=yes, Restart=no, User=sentinelx, NoNewPrivileges=yes, PrivateTmp=yes. Two generated SIGTERM-resistant processes PIDs 17883 and 17884. Terminal Result=timeout, ExecMainCode=2, ExecMainStatus=9, MainPID=0, NRestarts=0, elapsed 4.192s, cgroup absent, remaining PIDs empty. Stop and reset-failed exit 0. PASS for isolated accelerated host timeout and cgroup cleanup.
+
+## Actual generated policy/overlap probe
+SentinelX script_job_d7b3138bf3244a1cb25d021f5ac46599, exit 0, duration 5.27s, script cleanup true. Unit fd001-generated-single-lane-dee6dbd912d3.service, invocation e5bccaec77b346eeaf79bfb78e9538e9, PID 17934. Effective RuntimeMax=40min, TimeoutStop=1s, KillMode=control-group, SendSIGKILL=yes, Restart=no, NRestarts=0. Second start of identical unit rejected exit 1, same invocation/PID retained. Benign sleep exited normally, MainPID=0, inactive, NRestarts=0. Cleanup stop exit 5 because unit already unloaded. PASS for effective 2400s runtime property and same-name overlap rejection, not global concurrency.
+
+## Disposition
+HOLD02 partial technical PASS: viable independent host systemd mechanism demonstrated. No persistent lane deployed. RuntimeMax starts at service activation, not necessarily dispatch; 3s timeout and 2400s configuration are distinct probes. Actual dispatch-to-deadline chain, immutable deployed configuration, global lane admission, absence of preempting parent deadline, controller-loss behavior and same-lane full cancellation including any libvirt/QEMU scope remain unverified. Do not equate generated process cleanup with VM cleanup. No protected dispatch, V1 change or merge. Next PLNR action: design dedicated lane with dispatch-bound absolute deadline and fixed admission identity, then qualify generated lifecycle and cancellation under actual lane. No additional generic agent review.
