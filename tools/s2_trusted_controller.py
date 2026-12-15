@@ -5,6 +5,7 @@ import json
 import re
 import resource
 import shutil
+import stat
 import subprocess
 from threading import Event, Thread
 from time import process_time_ns
