@@ -1,0 +1,14 @@
+test_all_five_pins_and_candidate_binding (test_validate.BoundsTests.test_all_five_pins_and_candidate_binding) ... ok
+test_artifacts_sum_and_role_counts (test_validate.BoundsTests.test_artifacts_sum_and_role_counts) ... ok
+test_authentication_and_fold_subject_are_separate (test_validate.BoundsTests.test_authentication_and_fold_subject_are_separate) ... ok
+test_mandatory_model_size_floors_in_each_fold (test_validate.BoundsTests.test_mandatory_model_size_floors_in_each_fold) ... ok
+test_memory_separate_guest_and_host_and_two_output_copies (test_validate.BoundsTests.test_memory_separate_guest_and_host_and_two_output_copies) ... ok
+test_reject_inconsistent_geometry_and_structural_bounds (test_validate.BoundsTests.test_reject_inconsistent_geometry_and_structural_bounds) ... ok
+test_split_pool_and_admission_floor_independent (test_validate.BoundsTests.test_split_pool_and_admission_floor_independent) ... ok
+test_temporary_phases_and_retained_copy (test_validate.BoundsTests.test_temporary_phases_and_retained_copy) ... ok
+test_usable_reserve_rounding_exact_and_one_block_short (test_validate.BoundsTests.test_usable_reserve_rounding_exact_and_one_block_short) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.183s
+
+OK

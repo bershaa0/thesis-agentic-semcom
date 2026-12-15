@@ -9,7 +9,7 @@ import re
 import sys
 
 HERE = Path(__file__).resolve().parent
-PINS_SHA256 = "342f5c7cffe634e73f5de80be55900164dc3d46eecb24a93a497b0daf14e1c7c"
+PINS_SHA256 = "75d5e3efa0b86d683f0e371546b682b7bbbc221db2ce252cb5d5fc1d9fba1ea2"
 SCHEMA_PINS = {
     "bounds": "ec8475600d5a3d2df551d1cf3add83276bb7cf7dbf19844bb01f6baefe793206",
     "watchdog": "be91b32b5e402ec5098f836e85e6fedc9512b267cd541eff74dd6f246507e7bb",
@@ -238,7 +238,7 @@ def bounds(raw, verified_sha256):
             and binding["source_inventory_sha256"] == pins["source_inventory_sha256"], "$.binding", "source mismatch")
     output = []
     accepted_receipts = set()
-    for expected, fold in zip(pins["frozen_folds"], value["folds"], strict=True):
+    for expected, models, fold in zip(pins["frozen_folds"], pins["historical_models"], value["folds"], strict=True):
         path = f"$.folds[{expected['fold']}]"
         require(fold["fold"] == expected["fold"] and fold["commitments"] == expected["commitments"],
                 path, "wrong ordered fold or opaque commitments")
@@ -247,6 +247,10 @@ def bounds(raw, verified_sha256):
                 path, "fold attestation subject does not bind these inputs")
         require(attested["record_sha256"] not in accepted_receipts, path, "reused per-fold attestation receipt")
         accepted_receipts.add(attested["record_sha256"])
+        upstream = fold["input_bytes_upper"]["upstream"]
+        for name, model in models.items():
+            require(upstream[name] >= model["size"], f"{path}.input_bytes_upper.upstream.{name}",
+                    f"ceiling below mandatory historical model size of {model['size']} bytes")
         artifacts = artifact_sizes(role, fold, path)
         sizes = artifacts["artifact_bytes_upper"]
         output.append({"fold": fold["fold"], **artifacts, **disk_envelope(fold, sizes, path),

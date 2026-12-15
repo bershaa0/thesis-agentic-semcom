@@ -24,7 +24,7 @@ def fake_bounds(role="shift"):
     files = dict.fromkeys(shapes["artifact_residual_bytes_upper"]["properties"], 100)
     room = dict(disk=dict(media=120 * v.GIB, evidence=120 * v.GIB), memavailable_bytes=20 * v.GIB)
     value = {"schema": "fd001-v2-non-outcome-bounds-v1", "role": role, "binding": binding, "folds": []}
-    for expected in PINS["frozen_folds"]:
+    for expected, models in zip(PINS["frozen_folds"], PINS["historical_models"], strict=True):
         fold = {
             **deepcopy(expected),
             "package_inventory_sha256": SYN, "upstream_inventory_sha256": SYN,
@@ -55,6 +55,7 @@ def fake_bounds(role="shift"):
                            for name in PHASES},
             },
         }
+        fold["input_bytes_upper"]["upstream"].update({name: model["size"] for name, model in models.items()})
         fold["attestation"] = dict(issuer="synthetic-only",
                                    record_sha256=v.digest(str(fold["fold"]).encode()),
                                    subject_sha256=v.fold_subject(binding, role, fold))
@@ -145,7 +146,7 @@ class BoundsTests(unittest.TestCase):
         value = fake_bounds()
         r = run(v.bounds, value)["folds"][0]
         phases = r["host_phases_allocated_bytes_upper"]
-        self.assertEqual(phases["attach"]["evidence"], 19 * 8192 + 4096)
+        self.assertEqual(phases["attach"]["evidence"], 16 * 8192 + 3 * 24576 + 4096)
         self.assertEqual(phases["extract"]["evidence"], 7 * 4096 + 4096)
         self.assertEqual(phases["journal"]["evidence"], 24576 + 4096)
         self.assertEqual(phases["rebuild"]["evidence"], 4096)
@@ -159,11 +160,12 @@ class BoundsTests(unittest.TestCase):
         value = fake_bounds()
         r = run(v.bounds, value)["folds"][0]
         raw = r["host_named_buffers_bytes_upper"]
-        self.assertEqual(raw["run"], 13 * 5001)
-        self.assertEqual(raw["rebuild"], (2 * 13 + 3) * 5001 + 913 + 813)
-        self.assertEqual(raw["seal"], 13 * 5001 + 913 + 813 + 390 + 242)
+        upstream = 10 * 5001 + 22124 + 22189 + 22181
+        self.assertEqual(raw["run"], upstream)
+        self.assertEqual(raw["rebuild"], 2 * upstream + 3 * 5001 + 913 + 813)
+        self.assertEqual(raw["seal"], upstream + 913 + 813 + 390 + 242)
         self.assertEqual(r["host_phases_charge_bytes_upper"]["run"], raw["run"] + 2300 + 13 * v.GIB)
-        self.assertEqual(r["guest_peak_bytes_upper"], 16 * 5001 + 913 + 17000)
+        self.assertEqual(r["guest_peak_bytes_upper"], upstream + 3 * 5001 + 913 + 17000)
         self.assertTrue(r["fits_guest_memory"])
         value["folds"][0]["memory"]["guest_memtotal_lower_bytes"] = r["guest_peak_bytes_upper"] - 1
         resubject(value)
@@ -179,7 +181,7 @@ class BoundsTests(unittest.TestCase):
         r = run(v.bounds, value)["folds"][0]
         self.assertFalse(r["fits_controller_headroom_checks"])
         self.assertFalse(r["fits_host_disk"])
-        self.assertEqual(r["host_peak_allocated_bytes_upper"]["evidence"], 19 * 8192 + 4096)
+        self.assertEqual(r["host_peak_allocated_bytes_upper"]["evidence"], 16 * 8192 + 3 * 24576 + 4096)
 
     def test_authentication_and_fold_subject_are_separate(self):
         value = fake_bounds()
@@ -210,6 +212,27 @@ class BoundsTests(unittest.TestCase):
                     value["folds"][1]["attestation"]["record_sha256"] = value["folds"][0]["attestation"]["record_sha256"]
                 with self.assertRaises(v.Invalid):
                     run(v.bounds, value)
+
+    def test_mandatory_model_size_floors_in_each_fold(self):
+        names = ("full-model.json", "inner0-model.json", "inner1-model.json")
+        source_sizes = (
+            (22124, 22189, 22181), (22096, 22091, 21995), (22220, 22025, 22242),
+            (21959, 22156, 21776), (22128, 21886, 22250),
+        )
+        for fold_index, sizes in enumerate(source_sizes):
+            for name, size in zip(names, sizes, strict=True):
+                with self.subTest(fold=fold_index, model=name):
+                    value = fake_bounds()
+                    upstream = value["folds"][fold_index]["input_bytes_upper"]["upstream"]
+                    self.assertEqual(upstream[name], size)
+                    run(v.bounds, value)
+                    upstream[name] = size + 1
+                    resubject(value, fold_index)
+                    run(v.bounds, value)
+                    upstream[name] = size - 1
+                    resubject(value, fold_index)
+                    with self.assertRaisesRegex(v.Invalid, f"below mandatory historical model size of {size} bytes"):
+                        run(v.bounds, value)
 
     def test_reject_inconsistent_geometry_and_structural_bounds(self):
         for broken in ("cycle", "occurrences", "rows", "one_fs", "reserved", "qemu", "bool", "digest"):

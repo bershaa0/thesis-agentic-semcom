@@ -200,6 +200,78 @@
       "fold": 4
     }
   ],
+  "historical_models": [
+    {
+      "full-model.json": {
+        "sha256": "ac509108cb05d6dc832f0c124d87088d56b88e29f13f5a2e556ead460f159b33",
+        "size": 22124
+      },
+      "inner0-model.json": {
+        "sha256": "d03762e0755e2d7a188f555ef49054b1bd990aa314593b3c54d1a4584cb60acc",
+        "size": 22189
+      },
+      "inner1-model.json": {
+        "sha256": "692554a6e628ae7769b6c8ec2dcdba5a6139ce0133a387048be6d9a20fbabb54",
+        "size": 22181
+      }
+    },
+    {
+      "full-model.json": {
+        "sha256": "5025333076e52b69e53ed206322d5521c1325c1b5c3e9cd70c3a6e2126362995",
+        "size": 22096
+      },
+      "inner0-model.json": {
+        "sha256": "da8ab0f18696a99eded0ec8d117e141ddfb7f6f3e5105fa644bda9ea96cedbbf",
+        "size": 22091
+      },
+      "inner1-model.json": {
+        "sha256": "118357f25bef6ca7948394969f8408705604174590b81edc0dffc3346894013f",
+        "size": 21995
+      }
+    },
+    {
+      "full-model.json": {
+        "sha256": "24b9100d45dcc05319a5ec7d9ca71e64317b1a895d43a7dcb7240213ad047c0b",
+        "size": 22220
+      },
+      "inner0-model.json": {
+        "sha256": "3409d59737d0e0f0b89065e1ecba2f4c3849907779b1f13443c6ae7f3a060937",
+        "size": 22025
+      },
+      "inner1-model.json": {
+        "sha256": "8a397ceac8db9ba9fe19e2e013594ab1dc51187a484609d78c8c7f39c7cfbe97",
+        "size": 22242
+      }
+    },
+    {
+      "full-model.json": {
+        "sha256": "b9a2cd175919e96b9f8cc182b24c27afdcbc4fa1f67e7c51dfcf8f8a83b64731",
+        "size": 21959
+      },
+      "inner0-model.json": {
+        "sha256": "128c397b04c53196edddab031d7e752d183658b165c60347b43ba170a76ead51",
+        "size": 22156
+      },
+      "inner1-model.json": {
+        "sha256": "eb8eb376239ed2038a2074867a131228134cfaa7b04886a6cd200037ad9a61f6",
+        "size": 21776
+      }
+    },
+    {
+      "full-model.json": {
+        "sha256": "4414d8755082a835c9f56e6fc4cec849532c612d96309f46996576520d236bdd",
+        "size": 22128
+      },
+      "inner0-model.json": {
+        "sha256": "d17bbb8ae770f2b66f80246282a0b6db3980ad2700605e3466e00fa103e07a44",
+        "size": 21886
+      },
+      "inner1-model.json": {
+        "sha256": "09fd6109212e2e33a436d9edfdd0ca616064fd098d870fc2b5bd67ab02b7f060",
+        "size": 22250
+      }
+    }
+  ],
   "integrated_candidate": "6053fa57d07795268aaf0fccfb59dd2ec2bd728b",
   "readiness_head": "2b474ba7e5f0a8ab75b2055c53799a946abef3ca",
   "readiness_manifest_entries_verified": 33,
