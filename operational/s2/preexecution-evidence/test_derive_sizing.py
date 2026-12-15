@@ -6,8 +6,10 @@ import derive_sizing as d
 
 PINS=json.loads(Path(__file__).with_name("source-pins.json").read_bytes())
 def fixture(role):
-    return {"schema":"fd001-sizing-aggregate-v1","role":role,"folds":[
-        {"fold":i,"max_cycles_upper":100,"sum_cycles_upper":40,
+    return {"schema":"fd001-sizing-aggregate-v2","role":role,
+        "candidate":PINS["integrated_candidate"],
+        "source_inventory_sha256":PINS["source_inventory_sha256"],
+        "folds":[{"fold":i,"max_cycles_upper":100,"sum_cycles_upper":40,
          "rows_per_array_upper":5,"row_pair_encoded_bytes_upper":8,
          "artifact_residual_bytes_upper":{k:100 for k in d.FILES}} for i in range(5)]}
 class Tests(unittest.TestCase):
@@ -34,6 +36,27 @@ class Tests(unittest.TestCase):
                           ("payload","not permitted")):
             x=fixture("shift");x["folds"][0][key]=value
             with self.assertRaises(ValueError):d.derive(PINS,"shift",x)
+
+    def test_source_derived_row_width_and_count(self):
+        x=fixture("shift")
+        for f in x["folds"]:
+            f.update(max_cycles_upper=40,sum_cycles_upper=40,
+                     rows_per_array_upper=40,row_pair_encoded_bytes_upper=d.MAX_ROW_PAIR_BYTES)
+        row=d.derive(PINS,"shift",x)["folds"][0]
+        self.assertEqual(d.MAX_ROW_PAIR_BYTES,23)
+        self.assertEqual(row["array_bytes_upper"],1+40*(23+1))
+        self.assertTrue(d.derive(PINS,"shift",x)["source_limits"]["support_rows_upper_must_not_exceed_sum_cycles"])
+
+    def test_reject_structural_overruns(self):
+        for key,value in (("rows_per_array_upper",41),("row_pair_encoded_bytes_upper",24)):
+            x=fixture("shift");x["folds"][0][key]=value
+            with self.assertRaises(ValueError):d.derive(PINS,"shift",x)
+
+    def test_reject_candidate_binding_mismatch(self):
+        for key in ("candidate","source_inventory_sha256"):
+            x=fixture("shift");x[key]="0"*64
+            with self.assertRaises(ValueError):d.derive(PINS,"shift",x)
+
     def test_role_mismatch(self):
         with self.assertRaises(ValueError):d.derive(PINS,"test",fixture("shift"))
     def test_duplicate(self):
