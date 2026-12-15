@@ -701,6 +701,39 @@ def run_smoke(control, cleanup):
     print(identity(receipt))
 
 
+def require_empirical_watchdog_lane():
+    """Fail closed unless execute is the main process of the designated system unit.
+
+    Candidate admission check only: does not itself establish global exclusion,
+    guest cleanup, scheduler authority, or permission to access protected data.
+    """
+    cgroups = Path("/proc/self/cgroup").read_text().splitlines()
+    matches = [line.removeprefix("0::/system.slice/") for line in cgroups
+               if line.startswith("0::/system.slice/")]
+    if len(matches) != 1 or not re.fullmatch(r"fd001-v2-fold-[0-9a-f]{32}\\.service", matches[0]):
+        raise PermissionError("empirical execute requires the dedicated system watchdog lane")
+    unit = matches[0]
+    keys = ("Id", "MainPID", "InvocationID", "RuntimeMaxUSec", "KillMode",
+            "Restart", "SendSIGKILL", "User", "ActiveState")
+    result = subprocess.run(
+        ["/usr/bin/systemctl", "--system", "show", unit,
+         *[f"--property={key}" for key in keys]],
+        check=True, capture_output=True, text=True, timeout=5,
+        env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+    pairs = [line.split("=", 1) for line in result.stdout.splitlines()]
+    if any(len(pair) != 2 for pair in pairs) or len(pairs) != len(keys):
+        raise PermissionError("invalid watchdog unit properties")
+    props = dict(pairs)
+    expected = {"Id": unit, "MainPID": str(os.getpid()),
+                "InvocationID": os.environ.get("INVOCATION_ID"),
+                "RuntimeMaxUSec": "40min", "KillMode": "control-group",
+                "Restart": "no", "SendSIGKILL": "yes", "User": "iot",
+                "ActiveState": "active"}
+    if (not re.fullmatch(r"[0-9a-f]{32}", expected["InvocationID"] or "")
+            or props != expected or os.geteuid() == 0):
+        raise PermissionError("watchdog unit identity or policy mismatch")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--control", required=True)
@@ -720,6 +753,8 @@ def main():
     args = parser.parse_args()
     protected = args.stage in PROTECTED_STAGES
     empirical = args.control == str(EMPIRICAL_CONTROL)
+    if empirical and args.action == "execute":
+        require_empirical_watchdog_lane()
     if empirical and (not protected or args.action in {"execute-generated-logical", "telemetry-smoke", "smoke-cleanup"}):
         raise PermissionError("empirical protected stages are physical only")
     if args.action == "execute-generated-logical" and not protected:
