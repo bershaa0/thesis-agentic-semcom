@@ -1,0 +1,8 @@
+Command: python3 -B demo/workflow/workflow_demo.py
+Python: 3.12.14
+Exit code: 0
+Stdout:
+WORKFLOW_DEMO_001
+{"demo_id": "WORKFLOW_DEMO_001", "result": 42, "status": "success"}
+Stderr: empty
+PASS: marker, JSON result, status and process exit verified.
