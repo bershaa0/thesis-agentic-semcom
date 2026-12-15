@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-15",
+  "implementation": "93ab24d8d9ca2e51918499a07131f3e07b1babdc",
+  "branch": "cdx/fd001-v2-sizing-only",
+  "test_receipt": {
+    "job": "script_job_b0222e0a20c0470ab8e13fbbad1c96eb",
+    "exit": 0,
+    "tests_passed": 7,
+    "oversize_rejected": true,
+    "exact_git_blobs_verified": true,
+    "role_cli": [
+      {
+        "role": "shift",
+        "exit": 2,
+        "status": "MISSING_AGGREGATE",
+        "folds": 5
+      },
+      {
+        "role": "test",
+        "exit": 2,
+        "status": "MISSING_AGGREGATE",
+        "folds": 5
+      }
+    ]
+  },
+  "crosscheck": {
+    "job": "script_job_b4f6df583000400498ddbcaf73b063a4",
+    "exit": 0,
+    "comparisons": 150,
+    "status": "PASS",
+    "scope": "synthetic arithmetic comparison only",
+    "independent_human_verification": false
+  },
+  "decision": "HOLD01",
+  "reason": "No authenticated trajectory/support/residual aggregate. Tool computes conditional ceilings from supplied aggregate; does not derive unavailable frozen data. Full Stage0 not run; physical fixture not admitted. No protected reads, duplicate run, main merge, or Phase4. ENG independent review not performed; cross-check is PLNR technical verification, not ENG acceptance."
+}
