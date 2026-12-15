@@ -222,3 +222,22 @@ CDX corrected commit e8253e776be13bd84861c2a6b6af4849e9266994 independently revi
 | Overall resource adequacy / protected execution | HOLD |
 
 Corrected table and evidence in linked Round 03 report; prior ENG transcription errors corrected on branch without rewriting history. Local exact checkout blocked by DNS; 90 extracted-function boundary checks passed, both roles, with intake/sizing stubs. CDX nine-test transcript retained as reported, not independently rerun. Require exact full focused tests after integration. PLNR to recover and rebind already-submitted owner evidence without duplicate request. No server/protected access or deployment.
+
+
+## Round 05 — superseding acceptance matrix
+
+[Integrated acceptance](ENG_FD001_V2_round05_integrated_acceptance.md) and [rebound PLNR execution package](ENG_FD001_V2_round01_PLNR_execution_package.md). S 9aa6b0761e25342aa264475fe3413e6dbbd3bac4; T 5d8d8a39e2d0658c5204638671801111b379ff3a; CI workflow 38358f914aceea704c7da8d35bcded47529d04bf, run 49537548942/job 152517761189.
+
+| Gate | Disposition |
+|---|---|
+| ENG-R01-01 and worker correction | PASS |
+| Integrated source/tooling rebind and focused CI | PASS — 21 pins, 19 tests |
+| Prior Q32, lifecycle, opaque-copy, serializer | PASS — exact retained scopes only |
+| Authenticated five-fold aggregate envelope | HOLD — PLNR evidence location/authentication |
+| Current runtime/platform/base/media and headroom | HOLD — PLNR |
+| Uncovered maximum-envelope physical phases | HOLD — determine after aggregate intake |
+| Deployed watchdog | Separate HOLD |
+| RES factual/scientific acceptance | Separate HOLD |
+| Overall resource adequacy / protected execution | HOLD |
+
+No new qualification is yet justified. Execute rebound Stage 0 against authenticated aggregate-only inputs once located; do not request owner evidence again. No protected access, deployment or server execution by ENG. Prior test receipts remain tied to their actual commits.
