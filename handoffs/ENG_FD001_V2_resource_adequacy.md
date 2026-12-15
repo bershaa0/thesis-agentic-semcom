@@ -168,3 +168,36 @@ The candidate now rejects detached empirical V2 output with less than 20% worker
 V1's internal monotonic 1,800-second controller deadline, local quarantine and restoration are reused. Its terminal failure record does not establish an independently deployed deadline or process-tree termination. The separately retained V2 local tests do not resolve the external scheduler's 3,600-second ceiling, dispatch-time deadline, parent ancestry, retry and concurrency, administrator, configuration revision or cancellation evidence. Independent deployed watchdog gate remains HOLD. [V1/V2 compatibility](https://github.com/bershaa0/thesis-agentic-semcom/blob/ed13e362c056c03c0d3edd0bc49af58c89426461/handoffs/CDX_FD001_V2_external_watchdog_closure.md)
 
 No lifecycle, opaque storage or Q32 workload was repeated. No V1 modification, protected access, host access, scheduler or service mutation, deploy, registry, precommit, SHIFT or TEST occurred.
+
+
+## Round 01 — independent ENG disposition (2026-12-15)
+
+Superseding interpretation of the current open resource gate, not a reset of earlier accepted evidence. Reviewed CDX closure 26a9441cbb4e1293a2d1f19b64ba45fb51401c89 and exact PR12 head 70061bcadc158634a93cac164a799f497bf3994e. See [CDX independent review](ENG_FD001_V2_round01_CDX_review.md), [PR12 review](ENG_FD001_V2_round01_PR12_review.md), and [PLNR execution package](ENG_FD001_V2_round01_PLNR_execution_package.md). Existing ENG branch starting HEAD verified 54ac50a8243a00d40b8d7cd74193d09b4e50f24a. No host access or old qualification rerun.
+
+| Sub-gate | ENG disposition |
+|---|---|
+| Source group/monitor/array ceilings and conditional byte/phase arithmetic | PASS within the assumptions recorded |
+| V2 worker raw-length correction | PASS on source inspection; integration/runtime rebind pending |
+| Detached usable reserve guard | Prior scoped generated PASS reused |
+| Effective 4-vCPU/12-GiB/32-GiB allocation | PASS for recorded generated lifecycle; exact deployment identity/current readback pending |
+| Q32 generated storage and zero-OOM result | PASS for exact observed stimulus; no extrapolation |
+| Opaque generated copy/reserve | PASS for exact documented payload/copy scope |
+| 48-slot serialization/copy | PASS for exact documented local fixture |
+| Bounds intake validator | HOLD on known-minimum consistency defect ENG-R01-01; CDX correction |
+| Reachable five-fold artifact maximum and full phase disk | HOLD |
+| Worker peak memory and CPU/time for reachable maximum | HOLD |
+| Controller/QEMU/host co-timed memory and current headroom | HOLD |
+| Overall resource adequacy | HOLD |
+| PR #12 exact-head regression/workflow | PASS |
+| Deployed watchdog, RES factual/scientific acceptance | Separate HOLDs unchanged |
+
+### Reused receipts, separate observations
+- Q32 115e3f457c9ec5f92ac71a738c9c1febb62e6054, final report blob 351f6dd4e51ab1ee2031884164bade36fbee0b5c: 4,916,844,824 B science, 83.19% reported usable reserve, 8,026,198,016 B worker cgroup peak / 8,327,053,312 B guest MemTotal = 96.387%, zero OOM, QEMU sampled RSS 8,584,511,488 B. Controller peak absent. One 362-cycle generated fold.
+- job_20567451a5ed lifecycle receipt blob 2c1f88fca4931f4baa901c79d374440b17f3682d: 81.37 s exit0, 4 vCPU, 12 GiB guest with actual MemTotal 12,542,341,120 B, 32 GiB logical clean image, 275,161,088 B allocated, worker peak 248,872,960 B, controller RSS 172,134,400 B, QEMU RSS 1,137,377,280 B, min host MemAvailable 59,830,263,808 B, zero worker OOM and scoped cleanup. Small synthetic PRED lifecycle only.
+- job_d3eabcf43939 receipt blob f3c2f7232799c7cb955c24d2a34dc2db97417b79: 67.65 s exit0, 19,137,697,920 B payload, free 14,347,235,328 B (41.756% of logical disk as reported), extraction/staging each 19,137,720,320 B, host disk delta 38,562,574,336 B, copy RSS 38,293,143,552 B, min MemAvailable 22,573,543,424 B. No guest. Copy equality and staging reclamation; image remains. Reported fixture reserve accepted on prior scope, not a new free-minus-reserved readback.
+- 48-slot receipt 59df5293c2612dd1fed3b1ee5bf6535641a215ca, evidence blob eaeeef278a26c843e6fe243592aca3c7c1d788fd: 30,094,286 B serialized, 60,256,256 B scratch allocation, serializer RSS 189,358,080 B, controller RSS 318,750,720 B, sampled workspace cgroup 427,642,880 B; 32.518 s, local adapters and not physical media qualification. Retained CDX transcript reviewed, not rerun. None of these peaks is added across jobs.
+
+### Immediate closure dependency
+Search performed via Issue #10 coordination comments including 7711853434, 7711948721, 7712593119, Issue #13 and its comment, PLNR current branch 40d337ab082976899af0797a411479053d4b254b, RES current branch 6b0b3acf2363a47f2cb5c64e8c36e275e1ce3b1c and relevant ENG/CDX trees. PLNR explicitly states previously supplied owner resource evidence is retained and will not be requested again. No authenticated five-fold aggregate envelope was located in the reviewed GitHub records; do not infer it does not exist elsewhere. PLNR must resolve the location/receipt of already-submitted evidence, bind and privately authenticate it; no duplicate owner request. In parallel CDX corrects ENG-R01-01. Minimum input per approved role/fold: exact commitments, trajectory max and sum, support row and encoded-width/occurrence upper bounds, seven residual file ceilings, package/upstream/stage inventories and byte ceilings (including mandatory known model sizes), media/ISO/extract/journal/rebuild/seal/failure allocation and disjoint memory ceilings; runtime/platform/base/media identity and current runner headroom. The pinned validator requires the complete aggregate shape and does not authenticate signatures or establish truth. If already submitted evidence fills these inputs, use it before considering any additional measurement.
+
+Only after an accepted envelope exists, reconcile phase coverage against retained runs; run a new generated-only fixture solely for genuinely uncovered maxima. No fixture identity or full physical command can truthfully be supplied yet. Conditional intake commands and measurement/acceptance protocol are in the execution package. Existing known fixtures cannot establish maximum reachable computation or memory from payload size alone. No protected access, V1 change, deployment, registry, precommit, SHIFT/TEST or main merge. No new test execution claimed in this Round 01 report.
