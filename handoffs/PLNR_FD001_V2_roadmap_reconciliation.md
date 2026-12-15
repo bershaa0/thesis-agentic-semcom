@@ -1516,3 +1516,10 @@ Live GitHub reconciliation confirms:
 - Final supplement remains unlocked and unadopted. No registry, custody release, SHIFT, TEST, deployment or main merge.
 
 Next immediate ENG action: review the Round25 metadata receipt `script_job_81874dbef41a48618cc20416fb329ccb` on its exact scope and commit an acceptance or precise exception on the existing ENG branch. PLNR continues recovery of the original authenticated aggregate and the two residual administrative records. No completed physical qualification or accepted CI test is to be repeated.
+
+
+## Round 30 resource execution correction
+
+The 2026-12-14 generated lifecycle run already created and executed a guest at 4 vCPU / 12,288 MiB RAM / 32-GiB output disk. Its retained receipt SHA-256 is `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`; host telemetry SHA-256 is `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`. It completed in 78.596892 s, with QEMU max RSS 1,137,377,280 bytes, worker cgroup peak 248,872,960 bytes, zero OOM, clean 32-GiB disk and successful cleanup.
+
+This is generated lifecycle smoke only (40 engines × 34 cycles and 2-MiB guest probe), not the heavy Q32 workload. The earlier Q32 run remains 8-GiB RAM / 32-GiB disk, 4,916,844,824 output bytes, worker cgroup peak 8,026,198,016 bytes, zero OOM. No new Q32/S2-SHIFT or TEST execution was launched. HOLD01 was not expanded or falsely closed.
