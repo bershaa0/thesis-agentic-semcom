@@ -201,3 +201,24 @@ Superseding interpretation of the current open resource gate, not a reset of ear
 Search performed via Issue #10 coordination comments including 7711853434, 7711948721, 7712593119, Issue #13 and its comment, PLNR current branch 40d337ab082976899af0797a411479053d4b254b, RES current branch 6b0b3acf2363a47f2cb5c64e8c36e275e1ce3b1c and relevant ENG/CDX trees. PLNR explicitly states previously supplied owner resource evidence is retained and will not be requested again. No authenticated five-fold aggregate envelope was located in the reviewed GitHub records; do not infer it does not exist elsewhere. PLNR must resolve the location/receipt of already-submitted evidence, bind and privately authenticate it; no duplicate owner request. In parallel CDX corrects ENG-R01-01. Minimum input per approved role/fold: exact commitments, trajectory max and sum, support row and encoded-width/occurrence upper bounds, seven residual file ceilings, package/upstream/stage inventories and byte ceilings (including mandatory known model sizes), media/ISO/extract/journal/rebuild/seal/failure allocation and disjoint memory ceilings; runtime/platform/base/media identity and current runner headroom. The pinned validator requires the complete aggregate shape and does not authenticate signatures or establish truth. If already submitted evidence fills these inputs, use it before considering any additional measurement.
 
 Only after an accepted envelope exists, reconcile phase coverage against retained runs; run a new generated-only fixture solely for genuinely uncovered maxima. No fixture identity or full physical command can truthfully be supplied yet. Conditional intake commands and measurement/acceptance protocol are in the execution package. Existing known fixtures cannot establish maximum reachable computation or memory from payload size alone. No protected access, V1 change, deployment, registry, precommit, SHIFT/TEST or main merge. No new test execution claimed in this Round 01 report.
+
+
+## Round 03 — superseding acceptance matrix
+
+CDX corrected commit e8253e776be13bd84861c2a6b6af4849e9266994 independently reviewed; [Round 03 acceptance and evidence](ENG_FD001_V2_round03_acceptance.md).
+
+| Gate | Current disposition |
+|---|---|
+| ENG-R01-01 mandatory model size consistency | PASS — focused source and extracted-function regression |
+| Source-pin and schema digests | PASS — independently computed |
+| Joint trajectory envelope semantics | PASS |
+| CDX worker raw capacity correction | PASS — source/byte identity, unchanged scope |
+| Isolated candidate integration preparation | READY — PLNR may integrate |
+| Final integrated source/tooling/runtime/media rebind and tests | HOLD — not assembled yet |
+| Reachable five-fold envelope and full physical resources | HOLD — authenticated aggregate evidence not yet reconciled |
+| Retained physical and generated qualification subscopes | PASS — unchanged, no reruns |
+| PR #12 | PASS — unchanged, not reopened |
+| Deployed watchdog and RES factual/scientific acceptance | Separate HOLDs unchanged |
+| Overall resource adequacy / protected execution | HOLD |
+
+Corrected table and evidence in linked Round 03 report; prior ENG transcription errors corrected on branch without rewriting history. Local exact checkout blocked by DNS; 90 extracted-function boundary checks passed, both roles, with intake/sizing stubs. CDX nine-test transcript retained as reported, not independently rerun. Require exact full focused tests after integration. PLNR to recover and rebind already-submitted owner evidence without duplicate request. No server/protected access or deployment.
