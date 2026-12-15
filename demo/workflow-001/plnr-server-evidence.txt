@@ -1,0 +1,52 @@
+WORKFLOW_DEMO_001 — PLNR SERVER EXECUTION RECEIPT
+Host: rancher-server
+Python: 3.12.3
+Source implementation commit: f26b3a70390fe846b63c215cd860ef2bf55db652
+Execution scope: isolated temporary directory; no repository checkout persisted.
+
+Exact source identities verified before execution:
+- demo/workflow-001/digest_demo.py
+  Git blob: 884b7bb7d5dbd66a0c45c2909c13661d4b90e3b1
+- demo/workflow-001/test_digest_demo.py
+  Git blob: a81263afbd1b1f087fe5bba69f7e16e4f6eaa6e7
+
+The source files were retrieved from the authenticated GitHub repository at the pinned implementation commit. Their Git blob object IDs were independently recomputed on the host before execution and matched exactly.
+
+Command:
+python3 -B -m unittest discover -s demo/workflow-001 -v
+
+Actual result:
+test_incorrect_digest (test_digest_demo.DigestDemoTests.test_incorrect_digest) ... ok
+test_pinned_digest (test_digest_demo.DigestDemoTests.test_pinned_digest) ... ok
+
+Ran 2 tests in 0.030s
+OK
+Exit code: 0
+
+Positive CLI:
+python3 -B demo/workflow-001/digest_demo.py
+
+stdout:
+{"demo_id": "WORKFLOW_DEMO_001", "sha256": "f938520e52e7c9d710af7f4f14d4aff6aac692e03624561a607851f365aa6a02", "verified": true}
+stderr: empty
+exit: 0
+
+Negative CLI:
+python3 -B demo/workflow-001/digest_demo.py --expected-sha256 0000000000000000000000000000000000000000000000000000000000000000
+
+stdout:
+{"demo_id": "WORKFLOW_DEMO_001", "sha256": "f938520e52e7c9d710af7f4f14d4aff6aac692e03624561a607851f365aa6a02", "verified": false}
+stderr: empty
+exit: 1
+
+Final PLNR result: PASS.
+- Exact source Git blob identities: PASS.
+- Unit tests: 2/2 passed.
+- Positive behavior: PASS.
+- Negative behavior: PASS.
+- Temporary workspace cleanup: automatic on script completion.
+- No FD001/protected/production data accessed.
+- No persistent files, service changes, deployments or system configuration changes made.
+
+Execution method note:
+The host could not perform an unauthenticated git fetch because the repository requires GitHub authentication. PLNR therefore retrieved the exact two source files through the authenticated GitHub integration, transferred their contents into an ephemeral host-side temporary workspace, verified both Git blob IDs on the host, then ran the exact pinned source. No Git credential was requested or stored.
