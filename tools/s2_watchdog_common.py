@@ -123,8 +123,8 @@ def load_policy():
             "controller/source/common deployment binding mismatch")
     require(os.access(p["python"],os.X_OK),"pinned Python interpreter is not executable")
     manifest=Path(p["tools_root"]).parent/"source.sha256"
-    raw=secure_read(manifest,0,0,0o444,limit=262144)
-    require(digest(raw)==p["source_manifest_sha256"],"controller source manifest digest mismatch")
+    manifest_raw=secure_read(manifest,0,0,0o444,limit=262144)
+    require(digest(manifest_raw)==p["source_manifest_sha256"],"controller source manifest digest mismatch")
     for k in ("source_root","tools_root"):
         s=_lstat(p[k]); require(p[k] == str(Path(p[k]).resolve()) and stat.S_ISDIR(s.st_mode),"source root not directory")
     return p,raw
