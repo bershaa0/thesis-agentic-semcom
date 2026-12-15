@@ -1501,3 +1501,18 @@ RES's substantive scientific merits assessment is closed as PASS conditional on 
 PLNR should obtain independent ENG/CDX review of the two watchdog candidate commits and ENG acceptance of the exact Round25 quarantine receipt while continuing a bounded search for the already-submitted authenticated aggregate-only resource record. The next update must name exact accepted sub-gates and exact missing record/issuer; it must not repeat Q32/lifecycle/opaque-copy/serializer/watchdog probes or request previously submitted evidence again.
 
 No protected payload access, outcome inspection, Q32 rerun, deployment, scheduler/host mutation, registry/precommit, V1 mutation, main merge, SHIFT or TEST.
+
+
+## PLNR Round 29 — master reconciliation (2026-12-15)
+
+The authoritative detailed report is [Round 29 master reconciliation](PLNR_FD001_V2_round29_master_reconciliation.md), commit `1bdfc587e29024f1879ba1b8f55144efd5a3779c`.
+
+Live GitHub reconciliation confirms:
+- Integrated technical S/T/CI and ENG Round05 acceptance remain PASS at their exact scope.
+- HOLD01 remains HOLD: partial model metadata only; sizing CLI still reports MISSING_AGGREGATE for both roles. No authenticated five-fold aggregate record was recovered in the inspected repository/Issue/Project Library sources. Do not request duplicate owner evidence; continue bounded recovery.
+- HOLD02 remains HOLD: generated watchdog/dispatcher qualifications are not proof of actual upstream scheduler enforcement or administrator identity.
+- HOLD03 remains narrowed HOLD: ENG and RES decisions incorporated the new declaration; Round25 exact namespace ACL receipt closes only its observed scope. Independent identity/authority/period and full copy/export/backup/retention disposition remain.
+- HOLD04 substantive scientific merits are CLOSED as PASS conditional; formal concurrence remains dependent solely on HOLD03. No repeat scientific review.
+- Final supplement remains unlocked and unadopted. No registry, custody release, SHIFT, TEST, deployment or main merge.
+
+Next immediate ENG action: review the Round25 metadata receipt `script_job_81874dbef41a48618cc20416fb329ccb` on its exact scope and commit an acceptance or precise exception on the existing ENG branch. PLNR continues recovery of the original authenticated aggregate and the two residual administrative records. No completed physical qualification or accepted CI test is to be repeated.
