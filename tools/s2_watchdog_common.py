@@ -214,7 +214,9 @@ def pending_leases(except_id=None):
         require(re.fullmatch(r"[0-9a-f]{32}\.json",entry.name) is not None,
                 "unexpected lease entry; fail closed")
         item,_=state_read(entry.path)
-        require(type(item) is dict and item.get("schema")=="fd001-v2-watchdog-lease-v1",
+        require(type(item) is dict and item.get("schema")=="fd001-v2-watchdog-lease-v1" and
+                item.get("request_id")==entry.name[:-5] and
+                item.get("state") in {"running","cleanup_required","completed","cleaned"},
                 "invalid lease record")
         if item.get("request_id")!=except_id and item.get("state") in {"running","cleanup_required"}:
             found.append(item["request_id"])
