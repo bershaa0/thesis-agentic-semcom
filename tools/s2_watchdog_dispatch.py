@@ -6,6 +6,18 @@ from s2_watchdog_common import (CONTROL, LEASE_ROOT, OPERATOR_GID, OPERATOR_UID,
     REQUEST_ROOT, acquire_lock, cgroup_unit, digest, lease_path, load_policy,
     pending_leases, read_request, secure_dir, state_read, state_write, unit_for)
 
+def validate_dispatch_binding(request_id,request,unit,invocation):
+    if unit!=unit_for(request_id) or request.get("request_id")!=request_id:
+        raise PermissionError("request does not match the systemd unit")
+    if request.get("stage") not in {"S2-SHIFT","S2-TEST"} or type(request.get("fold")) is not int or isinstance(request.get("fold"),bool) or request["fold"] not in range(5):
+        raise PermissionError("request stage/fold is not permitted")
+    if re.fullmatch(r"[0-9a-f]{32}",invocation or "") is None:
+        raise PermissionError("missing systemd invocation identity")
+
+def controller_command(policy,request):
+    return [policy["python"],"-B",policy["controller"],"--control",policy["control"],
+            "--stage",request["stage"],"execute",str(request["fold"])]
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--request-id",required=True)
@@ -15,11 +27,8 @@ def main():
     secure_dir(LEASE_ROOT,OPERATOR_UID,OPERATOR_GID,0o700)
     request,request_raw=read_request(args.request_id,policy_raw)
     unit=unit_for(args.request_id)
-    if cgroup_unit()!=unit:
-        raise PermissionError("request does not match the systemd unit")
     invocation=os.environ.get("INVOCATION_ID","")
-    if re.fullmatch(r"[0-9a-f]{32}",invocation) is None:
-        raise PermissionError("missing systemd invocation identity")
+    validate_dispatch_binding(args.request_id,request,cgroup_unit(),invocation)
     age=time.time_ns()-request["created_ns"]
     if age < -30_000_000_000 or age > 300_000_000_000:
         raise PermissionError("stale or future request")
@@ -38,8 +47,7 @@ def main():
          "PYTHONPATH":policy["source_root"]+":"+policy["tools_root"],
          "INVOCATION_ID":invocation,"FD001_WATCHDOG_REQUEST_ID":args.request_id,
          "FD001_LANE_LOCK_FD":str(fd),"FD001_LANE_LOCK_PATH":policy["lock_path"]}
-    command=[policy["python"],"-B",policy["controller"],"--control",policy["control"],
-             "--stage",request["stage"],"execute",str(request["fold"])]
+    command=controller_command(policy,request)
     try:
         child=subprocess.run(command,env=env,pass_fds=(fd,),check=False)
         record["state"]="completed" if child.returncode==0 else "cleanup_required"
