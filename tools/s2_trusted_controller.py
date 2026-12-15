@@ -702,17 +702,21 @@ def run_smoke(control, cleanup):
 
 
 def require_empirical_watchdog_lane():
-    """Fail closed unless execute is the main process of the designated system unit.
-
-    Candidate admission check only: does not itself establish global exclusion,
-    guest cleanup, scheduler authority, or permission to access protected data.
-    """
-    cgroups = Path("/proc/self/cgroup").read_text().splitlines()
-    matches = [line.removeprefix("0::/system.slice/") for line in cgroups
-               if line.startswith("0::/system.slice/")]
-    if len(matches) != 1 or not re.fullmatch(r"fd001-v2-fold-[0-9a-f]{32}\.service", matches[0]):
-        raise PermissionError("empirical execute requires the dedicated system watchdog lane")
-    unit = matches[0]
+    """Require the controller child to run under the independently bounded host unit."""
+    import fcntl
+    unit_rows = [line for line in Path("/proc/self/cgroup").read_text().splitlines()
+                 if line.startswith("0::/system.slice/")]
+    if len(unit_rows) != 1:
+        raise PermissionError("empirical execute requires one dedicated host systemd unit")
+    unit = unit_rows[0].removeprefix("0::/system.slice/")
+    match = re.fullmatch(r"fd001-v2-fold@([0-9a-f]{32})\\.service", unit)
+    request_id = os.environ.get("FD001_WATCHDOG_REQUEST_ID")
+    if match is None or request_id != match.group(1):
+        raise PermissionError("empirical execute requires the exact watchdog request unit")
+    parent = os.getppid()
+    parent_cgroups = Path("/proc", str(parent), "cgroup").read_text().splitlines()
+    if unit_rows[0] not in parent_cgroups:
+        raise PermissionError("controller is not a child of the systemd main dispatcher")
     keys = ("Id", "MainPID", "InvocationID", "RuntimeMaxUSec", "KillMode",
             "Restart", "SendSIGKILL", "User", "ActiveState")
     result = subprocess.run(
@@ -724,14 +728,32 @@ def require_empirical_watchdog_lane():
     if any(len(pair) != 2 for pair in pairs) or len(pairs) != len(keys):
         raise PermissionError("invalid watchdog unit properties")
     props = dict(pairs)
-    expected = {"Id": unit, "MainPID": str(os.getpid()),
-                "InvocationID": os.environ.get("INVOCATION_ID"),
-                "RuntimeMaxUSec": "40min", "KillMode": "control-group",
-                "Restart": "no", "SendSIGKILL": "yes", "User": "iot",
-                "ActiveState": "active"}
-    if (not re.fullmatch(r"[0-9a-f]{32}", expected["InvocationID"] or "")
+    invocation = os.environ.get("INVOCATION_ID")
+    expected = {"Id": unit, "MainPID": str(parent),
+                "InvocationID": invocation, "RuntimeMaxUSec": "40min",
+                "KillMode": "control-group", "Restart": "no",
+                "SendSIGKILL": "yes", "User": "iot", "ActiveState": "active"}
+    if (not re.fullmatch(r"[0-9a-f]{32}", invocation or "")
             or props != expected or os.geteuid() == 0):
         raise PermissionError("watchdog unit identity or policy mismatch")
+    fd_raw = os.environ.get("FD001_LANE_LOCK_FD", "")
+    lock_path = os.environ.get("FD001_LANE_LOCK_PATH")
+    if not fd_raw.isdigit() or lock_path != "/run/lock/fd001-v2-protected-lane.lock":
+        raise PermissionError("global protected-lane lock binding missing")
+    fd = int(fd_raw)
+    if not os.get_inheritable(fd):
+        raise PermissionError("global lane lock descriptor was not inherited")
+    opened = os.fstat(fd)
+    path_info = os.stat(lock_path, follow_symlinks=False)
+    if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+            or (opened.st_uid, opened.st_gid, stat.S_IMODE(opened.st_mode)) != (0, 1000, 0o660)
+            or (opened.st_dev, opened.st_ino) != (path_info.st_dev, path_info.st_ino)):
+        raise PermissionError("global lane lock descriptor differs from the fixed lock")
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise PermissionError("global protected-lane lock is not held by this invocation") from None
+
 
 
 def main():
