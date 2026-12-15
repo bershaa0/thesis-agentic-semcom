@@ -1,0 +1,52 @@
+name: FD001 V2 Round 04 isolated generated verification
+on:
+  push:
+    branches: [plnr/fd001-v2-round04-integration]
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src:tools
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5d8d8a39e2d0658c5204638671801111b379ff3a
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            src/thesis_lab
+            tools
+            configs
+            operational/s2/preexecution-evidence
+            operational/s2/architecture_c
+            pyproject.toml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy pandas scikit-learn pyyaml matplotlib
+      - name: Verify pinned source and exact integration
+        run: |
+          test "$(git rev-parse HEAD)" = "5d8d8a39e2d0658c5204638671801111b379ff3a"
+          git diff --check 6053fa57d07795268aaf0fccfb59dd2ec2bd728b HEAD
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          p=json.loads(pathlib.Path("operational/s2/preexecution-evidence/source-pins.json").read_bytes())
+          assert p["integrated_candidate"]=="9aa6b0761e25342aa264475fe3413e6dbbd3bac4"
+          for r in p["candidate_sources"]:
+              b=pathlib.Path(r["path"]).read_bytes()
+              assert len(b)==r["bytes"] and hashlib.sha256(b).hexdigest()==r["sha256"],r["path"]
+              for ref in ("9aa6b0761e25342aa264475fe3413e6dbbd3bac4","5d8d8a39e2d0658c5204638671801111b379ff3a"):
+                  assert subprocess.check_output(["git","rev-parse",ref+":"+r["path"]],text=True).strip()==r["git_blob"],r["path"]
+          assert hashlib.sha256(json.dumps(p["candidate_sources"],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()==p["source_inventory_sha256"]
+          print("21 source pins verified at S and T")
+          PY
+      - name: Focused generated tests
+        run: |
+          python -B -m unittest discover -s operational/s2/preexecution-evidence -p test_validate.py -v
+          python -B -m unittest discover -s operational/s2/preexecution-evidence -p test_worker_capacity.py -v
+          python -m py_compile tools/run_s2_trusted.py operational/s2/preexecution-evidence/validate.py operational/s2/preexecution-evidence/test_validate.py operational/s2/preexecution-evidence/test_worker_capacity.py
