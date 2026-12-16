@@ -1577,3 +1577,18 @@ The accepted 45-file source manifest still contains an empirical README section 
 
 ### Disposition
 No new initialization, branch, run label, V1 operation or protected V2 launch. HOLD01 remains because the authenticated five-fold non-outcome aggregate is missing; HOLD02 remains because actual upstream scheduler enforcement is not authenticated/deployed; HOLD03 and formal HOLD04 remain on their two material administrative provenance dependencies; Phase5 adoption/lock and subsequent custody/registry gates remain separate. Existing generated evidence is reused at its exact scope; no accepted workload is rerun.
+
+
+## 9. Project-owner administrative direction — evidence deferred (2026-12-16)
+
+The project owner/administrator, Amir, explicitly directed PLNR to stop requesting immediate evidence submissions for HOLD01, HOLD02 and HOLD03 and to defer provision of supporting records until a later time. This instruction is recorded as an owner-level administrative decision; it is not an ENG/RES technical or factual acceptance.
+
+| Gate | Owner's administrative disposition | Independent acceptance record |
+|---|---|---|
+| HOLD01 — resource adequacy | **OWNER-ACCEPTED FOR DEFERRED EVIDENCE; no further owner submission requested now** | Not independently established |
+| HOLD02 — external watchdog | **OWNER-ACCEPTED FOR DEFERRED EVIDENCE; no further owner submission requested now** | Not independently established |
+| HOLD03 — factual provenance | **OWNER-ACCEPTED FOR DEFERRED EVIDENCE; no further owner submission requested now** | Not independently established |
+
+This entry preserves the owner's decision and removes any PLNR request for the owner to supply the records at this time. It does not create missing aggregate measurements, scheduler receipts, identity/authority records or quarantine inventory; does not retroactively establish independent acceptance; and does not change the protected-execution prerequisites. Evidence may be supplied and independently reviewed later without repeating prior declarations.
+
+No V1 reopening, protected payload access, V2 deployment, custody release, registry, SHIFT or TEST is authorized by this administrative note. Do not send duplicate evidence/authorization requests to the owner. Continue all work that is already permitted under existing project authority.
