@@ -1,13 +1,16 @@
 {
   "schema": "fd001-v2-deployment-dependency-register-v1",
   "status": "OPEN_UNRESOLVED_DEPENDENCIES",
-  "observed_at_utc": "2026-12-16T17:21:09Z",
+  "observed_at_utc": "2026-12-16T18:08:00Z",
   "repository": "bershaa0/thesis-agentic-semcom",
   "source_bindings": {
     "cdx_branch": "cdx/fd001-v2-technical-closure",
-    "cdx_evidence_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+    "cdx_evidence_commit": "81d578a65fd79362238acfee0182625720c1635d",
     "cdx_code_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
-    "candidate_resource_policy_git_blob_sha1": "5208efb8557249c17c652184c0e57c05e1cc7522"
+    "candidate_resource_policy_git_blob_sha1": "5208efb8557249c17c652184c0e57c05e1cc7522",
+    "cdx_source_transfer_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+    "cdx_verified_regression_commit": "9f21c5bf8185be496d6daa012350b6003ac1b0b0",
+    "cdx_ci_run_id": 49865225413
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -33,24 +36,26 @@
       "required": "Exact host identity and approved Architecture C runner designation"
     },
     "storage_pool": {
-      "status": "UNRESOLVED",
+      "status": "NO_CONFIGURED_LIBVIRT_POOL_OBSERVED",
       "configured_pool_id": null,
       "approved_pool_name": null,
       "approved_pool_path": null,
-      "note": "Prior PLNR read-only preflight recorded zero configured libvirt pools. /var/lib/libvirt/images exists but is not an approved pool."
+      "note": "Fresh privileged read-only virsh pool-list --all --details returned zero pools. /var/lib/libvirt/images exists as root:root mode 0711 but contains no regular image files; directory existence is not pool approval."
     },
     "base_image": {
-      "status": "UNRESOLVED",
+      "status": "NO_APPROVED_BASE_IMAGE_BOUND",
       "approved_image_name": null,
       "approved_image_sha256": null,
-      "build_recipe_sha256": null
+      "build_recipe_sha256": null,
+      "note": "Fresh read-only inventory found no regular image files in /var/lib/libvirt/images; no approved base-image identity or digest was supplied."
     },
     "media_and_guest_storage": {
       "status": "UNRESOLVED",
       "media_path": null,
       "guest_image_path": null,
       "output_filesystem_identity": null,
-      "disk_reserve_readback": null
+      "disk_reserve_readback": null,
+      "note": "No configured libvirt pool. Default image directory exists but is empty. No media/output filesystem or guest storage path is approved or bound."
     },
     "runtime": {
       "status": "UNRESOLVED",
@@ -110,7 +115,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Approved storage-pool, base-image, media, runtime and deployment bindings are unresolved."
+    "reason": "No configured libvirt storage pool exists; no approved base-image digest/build recipe, media/output filesystem, guest storage path, or approved runtime/deployment binding is established. The existing Minikube domain/networks are unrelated and must remain untouched."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -134,6 +139,51 @@
     "cdx_report": "https://github.com/bershaa0/thesis-agentic-semcom/blob/19130d85134b546e5ec27daa047c35b4ac9fc472/handoffs/CDX_FD001_V2_prospective_implementation.md",
     "host_readback_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7779496261",
     "staging_unit_readback_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7779502290",
-    "prior_zero_pool_preflight_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7778536041"
+    "prior_zero_pool_preflight_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7778536041",
+    "cdx_architecture_c_qualification": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/handoffs/CDX_FD001_V2_architecture_c_qualification.md",
+    "cdx_manifest": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/evidence/cdx/fd001-v2-architecture-qualification/evidence-manifest.json",
+    "cdx_ci": "https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413"
+  },
+  "host_inventory": {
+    "observed_at_utc": "2026-12-16T18:08:00Z",
+    "method": "SentinelX sudo script; read-only metadata inspection; no host mutation",
+    "host_id": "host_1681c0106c31b35e",
+    "hostname": "rancher-server",
+    "agent_version": "0.23.60",
+    "privileged_inspection_uid": 0,
+    "libvirt_storage_pools": 0,
+    "libvirt_networks": [
+      {
+        "name": "default",
+        "state": "active",
+        "autostart": true,
+        "persistent": true
+      },
+      {
+        "name": "mk-minikube",
+        "state": "active",
+        "autostart": true,
+        "persistent": true
+      }
+    ],
+    "domains": [
+      {
+        "name": "minikube",
+        "state": "shut off"
+      }
+    ],
+    "default_image_directory": {
+      "path": "/var/lib/libvirt/images",
+      "type": "directory",
+      "owner": "root:root",
+      "mode": "0711",
+      "regular_image_files": 0
+    },
+    "production_watchdog_paths": {
+      "/opt/fd001-v2-watchdog": "ABSENT",
+      "/etc/fd001-v2-watchdog": "ABSENT"
+    },
+    "changes_performed": false,
+    "note": "Existing Minikube domain and networks are unrelated and must not be modified."
   }
 }
