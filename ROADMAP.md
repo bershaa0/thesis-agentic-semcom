@@ -219,3 +219,16 @@ PLNR fetched the current official Canonical release `SHA256SUMS` and detached `S
 - SHA-256 from the verified signed manifest: `ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2`
 
 The image itself was NOT downloaded. The signed digest establishes candidate artifact integrity, not project approval, guest compatibility, or resource qualification. The image remains a candidate pending the approved storage path and explicit provisioning decision. See the updated machine-readable dependency register for the complete verification record.
+
+
+### 8.8 Libvirt storage and guest capability checks — 2026-12-16 19:42Z
+
+A further read-only query of `virsh pool-capabilities`, `virsh domcapabilities --virttype kvm --arch x86_64` and `virsh capabilities` established:
+- Directory storage pools are supported.
+- qcow2 volumes are supported.
+- KVM x86_64 domain is supported; libvirt reports up to 255 vCPUs.
+- Host CPU model/vendor: AMD EPYC-Rome; topology 1 socket × 8 cores × 2 threads.
+- Candidate machine type: `pc-i440fx-noble-v2`.
+- QEMU emulator path reported in the capabilities output: `/usr/bin/qemu-system-i386` (the exact x86_64 emulator path must be bound from domain capabilities, which report `/usr/bin/qemu-system-x86_64`).
+
+These capability queries confirm technical support for the proposed directory-pool/qcow2 approach, but do not authorize or create it. The exact proposed pool remains `fd001-v2-architecture-c` at `/var/lib/libvirt/images/fd001-v2-architecture-c`, NOT APPROVED / NOT CREATED. The 20261213 Canonical amd64 image digest and detached signature are now verified as recorded in Section 8.7; the image itself remains undownloaded.
