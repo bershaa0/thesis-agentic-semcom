@@ -1,0 +1,153 @@
+{
+  "record": "FD001 V1 current quarantine metadata verification — Round32",
+  "observed_at_utc": {
+    "host_reconnected": "2026-12-16T08:43:02.573450Z",
+    "primary_quarantine_check": "2026-12-16T08:57:58.118379Z",
+    "bounded_workspace_and_nested_metadata": "2026-12-16T08:58:21.401848Z",
+    "nested_acl_check": "2026-12-16T08:58:40.941285Z",
+    "media_acl_check": "2026-12-16T08:59:26.970604Z",
+    "exact_domain_query": "2026-12-16T08:59:49.193350Z"
+  },
+  "host": {
+    "hostname": "rancher-server",
+    "host_id": "host_1681c0106c31b35e",
+    "agent_version": "0.23.60",
+    "connected": true
+  },
+  "sentinelx_job_receipts": [
+    {
+      "job_id": "script_job_7aca1acc377848289fc9c7243281aeb5",
+      "returncode": 0,
+      "duration_seconds": 0.03,
+      "scope": "lstat/stat/getfacl on exact known control/quarantine paths; immediate Fold0 metadata; current iot account and sudo-group metadata"
+    },
+    {
+      "job_id": "script_job_091ad721f8fd46b0be4bd51234bd232b",
+      "returncode": 0,
+      "duration_seconds": 0.03,
+      "scope": "parent ACLs; immediate metadata-only listing of known package/upstream directories; bounded top-level filename-only check in /home/iot and two known V2 work roots"
+    },
+    {
+      "job_id": "script_job_50ac2610ddd44ebdbd92bd4a392d14d3",
+      "returncode": 0,
+      "duration_seconds": 0.03,
+      "scope": "lstat/stat/getfacl for immediate children of exact known package/upstream directories; metadata-only listing of known V1 media sibling and known V2 work root"
+    },
+    {
+      "job_id": "script_job_ba6a33ada85d471399fc0930bc6d47cb",
+      "returncode": 0,
+      "duration_seconds": 0.02,
+      "scope": "lstat/stat/getfacl for exact known V1 media root, base image and Fold0 media directory"
+    },
+    {
+      "job_id": "script_job_f24b1b78947f43ec81730fa518928fc0",
+      "returncode": 0,
+      "duration_seconds": 0.74,
+      "scope": "exact libvirt domain UUID query only; no domain info returned"
+    }
+  ],
+  "metadata_scope": {
+    "control_directory": {
+      "path": "/home/iot/thesis-s2-c-protected",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0700",
+      "acl": "owner-only; no named entries"
+    },
+    "control_ledger": {
+      "path": "/home/iot/thesis-s2-c-protected/shift.sqlite",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0600",
+      "acl": "owner-only; no named entries"
+    },
+    "quarantine_root": {
+      "path": "/home/iot/thesis-s2-c-protected-shift",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0700",
+      "acl": "owner-only; no named entries"
+    },
+    "fold0_root": {
+      "path": "/home/iot/thesis-s2-c-protected-shift/fold0",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0700",
+      "acl": "owner-only; no named entries"
+    },
+    "fold0_immediate_entries": 14,
+    "nested_directories": [
+      "package",
+      "upstream"
+    ],
+    "nested_immediate_regular_files": 16,
+    "nested_regular_file_modes": "all 0600; owner UID/GID 1000; no named ACL entries; group/other denied",
+    "symlinks_in_inspected_immediate_scopes": 0,
+    "media_root": {
+      "path": "/home/iot/thesis-s2-c-protected-shift-media",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0700",
+      "acl": "owner-only; no named entries"
+    },
+    "media_base_image": {
+      "path": "/home/iot/thesis-s2-c-protected-shift-media/base.qcow2",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0400",
+      "size_bytes": 2906456064,
+      "acl": "owner-read only; no named entries"
+    },
+    "fold0_media_directory": {
+      "path": "/home/iot/thesis-s2-c-protected-shift-media/fold0",
+      "owner_uid": 1000,
+      "group_gid": 1000,
+      "mode": "0700",
+      "acl": "owner-only; no named entries"
+    }
+  },
+  "host_identity_metadata": {
+    "iot_uid": 1000,
+    "iot_gid": 1000,
+    "home": "/home/iot",
+    "shell": "/bin/bash",
+    "current_sudo_group_members": [
+      "iot"
+    ],
+    "interpretation": "current account and sudo-group state only; not independent natural-person identity or historical appointment authentication"
+  },
+  "domain_check": {
+    "uuid": "6059d7f7-1024-456e-a00e-2d422ef44189",
+    "command": "virsh dominfo <exact UUID>",
+    "returncode": 1,
+    "stderr": "failed to get domain",
+    "disposition": "exact domain absent at query time"
+  },
+  "bounded_resource_filename_check": {
+    "searched_roots": [
+      "/home/iot",
+      "/home/iot/fd001-v2-engwrk-20261214-smoke",
+      "/home/iot/fd001-empirical-03d0a6c-build"
+    ],
+    "method": "top-level filename-only matching; no file content reads",
+    "aggregate_named_file_found": false,
+    "qualification": "bounded roots and names only; not proof of absence from other paths or archives"
+  },
+  "prohibited_actions_not_performed": [
+    "no file contents opened",
+    "no payload hashes",
+    "no mounts",
+    "no recursive content search",
+    "no file changes",
+    "no permission changes",
+    "no V1 ledger mutation",
+    "no guest start or stop",
+    "no execution workload"
+  ],
+  "disposition": {
+    "current_observed_access_control": "PASS within the exact inspected paths and immediate nested objects only",
+    "current_quarantine_copy_export_backup_retention_completeness": "not established by this metadata check",
+    "independent_person_to_account_and_historical_appointment": "not established by this metadata check",
+    "scientific_or_protected_execution_authority": "unchanged; no execution authorization inferred"
+  }
+}
