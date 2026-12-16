@@ -1,0 +1,136 @@
+{
+  "assignment": "cd0392492f0f6204529426d2bb1b8fcdf93b8316",
+  "ci": {
+    "artifact": {
+      "archive_bytes": 80078,
+      "id": 17024789908,
+      "sha256": "e13ee92f7ffb13f80690249bf6bc9ce79a6b63532af6b4de7ba2fe9cc16c5006"
+    },
+    "compile": "pass",
+    "conclusion": "success",
+    "focused_subtests_passed": 58,
+    "focused_tests_passed": 74,
+    "generated_systemd_process_timeout_cgroup_cleanup_and_lock_recovery": "pass",
+    "job_id": 153629367996,
+    "masked_install_verify_and_rollback": "pass",
+    "paired_generated_serialization_and_copies": "pass",
+    "reviewed_watchdog_tests_passed": 14,
+    "run_id": 49856450978
+  },
+  "members": [
+    {
+      "bytes": 973,
+      "git_blob": "977d937436404b7b3abb3f567fbb61a584d9cb0a",
+      "path": "evidence/cdx/fd001-v2-prospective/bundle-dry-run.json",
+      "sha256": "3eabb4e8c93ea6d63018f92a404faf1b58679b89261b0357c993e68f7adb27b7"
+    },
+    {
+      "bytes": 1457,
+      "git_blob": "66aa458a4ef342f62064a2ac652903d1b22306b2",
+      "path": "evidence/cdx/fd001-v2-prospective/host-read-only.json",
+      "sha256": "a8a26357833804c79b9406d1984106520a4f2a6ad102688a75687fdc2d86cf71"
+    },
+    {
+      "bytes": 44960,
+      "git_blob": "e183b7225b2f42dd54174b59eb184216259c9859",
+      "path": "evidence/cdx/fd001-v2-prospective/shift-generated-raw.json.gz",
+      "sha256": "c1f0aac2e56f5542bbb611fce817fc11c0102ce8f48fb5e5fed73b406c9c6f7e"
+    },
+    {
+      "bytes": 44302,
+      "git_blob": "7b3083d292c19e642316c74ecf72e8f03be9a859",
+      "path": "evidence/cdx/fd001-v2-prospective/test-generated-raw.json.gz",
+      "sha256": "39d3f1bf9c691cce8e6a9aa13c9b1b514d384d724a9d3bd1bc3e51183205588b"
+    },
+    {
+      "bytes": 1855,
+      "git_blob": "507dd08008322245a3e7518d6553262be6a76bb5",
+      "path": "evidence/cdx/fd001-v2-prospective/test-results.json",
+      "sha256": "6b93445852b2c9107798bf45536a8a34262143e3c840111d1a4ff6adefdd4eaa"
+    },
+    {
+      "bytes": 3762,
+      "git_blob": "5208efb8557249c17c652184c0e57c05e1cc7522",
+      "path": "operational/s2/resource-admission/policy.json",
+      "sha256": "b16bed93a01dbf5db0a6e55490f389dfc55764a3ff8df27dd8890f2306cfcc3a"
+    },
+    {
+      "bytes": 13842,
+      "git_blob": "6e75558183ea5b24fdb4107ac5bf73205b8a7f3e",
+      "path": "operational/s2/resource-admission/policy.schema.json",
+      "sha256": "1da0fe5d0a1ba069bdeea7c4520bf03b4178ddf72e7477cefeb4165f0eb3d857"
+    },
+    {
+      "bytes": 13762,
+      "git_blob": "954fa16a86b2a17e9f0e60fba3a6fe471175b93c",
+      "path": "operational/s2/resource-admission/fold-proof.schema.json",
+      "sha256": "9ff9403392f7383fba269f59286eeaa3ece1f18c3158a4a358b8018d619c4ed4"
+    },
+    {
+      "bytes": 17513,
+      "git_blob": "242ab96a208781a303d114add13e537ff03b8072",
+      "path": "operational/s2/host-watchdog/source-manifest.json",
+      "sha256": "40c6d3f5b2e1fafbd6a8fe43e179f668bc8f8b2f5432af0125fcb4461b6488e3"
+    },
+    {
+      "bytes": 725,
+      "git_blob": "5d9d2e33b84d6912b0ea08c454f444d029ca9bab",
+      "path": "operational/s2/host-watchdog/runtime-prerequisites.json",
+      "sha256": "116bde38fe819d49b2771198095c8aca9f4ae2f57eac12b2b370ea18d7eaa5ec"
+    },
+    {
+      "bytes": 19329,
+      "git_blob": "00ebe4a25ffddd82e80f98a95af0fb37b1727a99",
+      "path": "operational/s2/preexecution-evidence/source-pins.json",
+      "sha256": "75d5e3efa0b86d683f0e371546b682b7bbbc221db2ce252cb5d5fc1d9fba1ea2"
+    },
+    {
+      "bytes": 11131,
+      "git_blob": "43dcbd77ba0964c2471f462e7e088f590bb29529",
+      "path": "handoffs/CDX_FD001_V2_prospective_implementation.md",
+      "sha256": "b65a3ddc8bd0183e51574e13902cc63d2f4997237207129c53f3105000951802"
+    }
+  ],
+  "raw_receipt_verification": [
+    {
+      "role_cap": "shift",
+      "sample_count": 911,
+      "scope": "generated local byte carriers; no historical aggregate or VM",
+      "uncompressed_bytes": 658281,
+      "uncompressed_sha256": "4d9c0febfb8d67ceb2086bf9ebd4ce42a85406192fa26204e5199524d3904ccd",
+      "worker_bytes": 324364544
+    },
+    {
+      "role_cap": "test",
+      "sample_count": 813,
+      "scope": "generated local byte carriers; no historical aggregate or VM",
+      "uncompressed_bytes": 600037,
+      "uncompressed_sha256": "0ebb1d1346f4c679f1906a76db96c9e54a8d9fc0f04e4a0dbeedbf56eae3b074",
+      "worker_bytes": 191308544
+    }
+  ],
+  "retained_evidence": [
+    {
+      "bytes": 9952,
+      "git_blob": "eaeeef278a26c843e6fe243592aca3c7c1d788fd",
+      "path": "evidence/cdx/fd001-v2-serialized-storage-2026-12-14.json",
+      "sha256": "0f1f2e42dcbea9f47afe828ae09cf3d2ed9cb8de8f1bed23294d8d66592f36dd"
+    },
+    {
+      "bytes": 5041,
+      "git_blob": "2c1f88fca4931f4baa901c79d374440b17f3682d",
+      "path": "evidence/eng/fd001-v2-generated-lifecycle-2026-12-14.json",
+      "sha256": "dcf9a7f09472d74407f95a35d1a748c8707b6722cdfe223550998fa772e02273"
+    },
+    {
+      "bytes": 5966,
+      "git_blob": "f3c2f7232799c7cb955c24d2a34dc2db97417b79",
+      "path": "evidence/eng/fd001-v2-storage-watchdog-2026-12-14.json",
+      "sha256": "7e6d794d5ea3cd5e98207fe58e31d439f1e32df763eab327f06128a9ce2a27d9"
+    }
+  ],
+  "schema": "fd001-v2-prospective-evidence-manifest-v1",
+  "scope": "generated-only implementation qualification; tuple and production deployment unaccepted",
+  "verified_code_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
+  "watchdog_candidate_base": "70b0470460ea15b26091abb35d7c40b01662c2c6"
+}
