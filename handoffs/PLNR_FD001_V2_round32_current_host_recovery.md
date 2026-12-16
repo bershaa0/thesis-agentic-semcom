@@ -65,3 +65,10 @@ All five scripts returned exit 0. Timestamps, exact paths, scope and limitations
 5. Keep V1 permanently quarantined. No protected payload access, V1 mutation, deployment, registry, custody release, SHIFT or TEST is performed by this Round32 work.
 
 **PLNR Round32 disposition:** fresh scoped current quarantine access-control evidence obtained; the wider copy/retention and independent identity records are not established by this receipt. Existing V2 source, scientific freeze and previously accepted qualifications remain unchanged.
+
+
+### Existing V2 development fixture — read-only reuse
+
+PLNR also read the three exact existing nonprotected development metadata files in `/home/iot/fd001-v2-engwrk-20261214` (job `script_job_c0b0d53049fd4411aa95ce37770dcc97`, exit 0). The `S2-PRED` synthetic-audit fixture records 40 engines × 34 cycles, 174,802 output bytes, process `ru_maxrss` 168,550,400 bytes, 0.703 s fit and 0.038 s rebuild verification, with fit/rebuild equality. Runtime and source-manifest identities were read and their file digests recorded in the machine-readable evidence.
+
+This is an existing development fixture, not a new run, not the five-fold aggregate, and not a protected-workload upper bound. It is retained only as a source-bound fixture observation; it does not close full resource adequacy.
