@@ -1,0 +1,139 @@
+{
+  "schema": "fd001-v2-deployment-dependency-register-v1",
+  "status": "OPEN_UNRESOLVED_DEPENDENCIES",
+  "observed_at_utc": "2026-12-16T17:21:09Z",
+  "repository": "bershaa0/thesis-agentic-semcom",
+  "source_bindings": {
+    "cdx_branch": "cdx/fd001-v2-technical-closure",
+    "cdx_evidence_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+    "cdx_code_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
+    "candidate_resource_policy_sha256": "5208efb8557249c17c652184c0e57c05e1cc7522"
+  },
+  "runner": {
+    "intended_role": "Architecture C generated-only qualification candidate",
+    "host_id": "host_1681c0106c31b35e",
+    "hostname": "rancher-server",
+    "sentinelx_agent_version": "0.23.60",
+    "connected_and_pinged": true,
+    "architecture": "x86_64",
+    "kernel": "6.11.0-26-generic",
+    "logical_cpus": 16,
+    "ram_total_bytes": 66537766912,
+    "ram_available_bytes_at_readback": 61126963200,
+    "swap_bytes": 0,
+    "root_filesystem_total_bytes": 982240026624,
+    "root_filesystem_available_bytes": 684906307584,
+    "system_python": "3.12.3",
+    "kvm_device_present": true,
+    "qualification_status": "CANDIDATE_ONLY_NOT_QUALIFIED"
+  },
+  "dependencies": {
+    "host_identity": {
+      "status": "OBSERVED_NOT_FORMALLY_BOUND",
+      "required": "Exact host identity and approved Architecture C runner designation"
+    },
+    "storage_pool": {
+      "status": "UNRESOLVED",
+      "configured_pool_id": null,
+      "approved_pool_name": null,
+      "approved_pool_path": null,
+      "note": "Prior PLNR read-only preflight recorded zero configured libvirt pools. /var/lib/libvirt/images exists but is not an approved pool."
+    },
+    "base_image": {
+      "status": "UNRESOLVED",
+      "approved_image_name": null,
+      "approved_image_sha256": null,
+      "build_recipe_sha256": null
+    },
+    "media_and_guest_storage": {
+      "status": "UNRESOLVED",
+      "media_path": null,
+      "guest_image_path": null,
+      "output_filesystem_identity": null,
+      "disk_reserve_readback": null
+    },
+    "runtime": {
+      "status": "UNRESOLVED",
+      "approved_python_path": null,
+      "approved_python_version": null,
+      "virtual_environment_identity": null,
+      "dependency_lock_sha256": null,
+      "installed_package_manifest_sha256": null,
+      "note": "System Python 3.12.3 is observed only; it is not an approved candidate runtime."
+    },
+    "controller": {
+      "status": "SOURCE_CANDIDATE_ONLY",
+      "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
+      "deployed_source_root": null,
+      "deployed_source_manifest_sha256": null
+    },
+    "watchdog": {
+      "status": "STAGING_VERIFIED_PRODUCTION_NOT_INSTALLED",
+      "production_fold_unit_present": false,
+      "production_cleanup_unit_present": false,
+      "production_dispatcher_path_present": false,
+      "staging_unit": "fd001-v2-wrk02-staging@.service",
+      "staging_runtime_limit_seconds": 2400,
+      "staging_timeout_stop_seconds": 15,
+      "staging_kill_mode": "control-group",
+      "staging_send_sigkill": true,
+      "staging_restart": "no",
+      "staging_active_state": "inactive",
+      "candidate_bundle_installation": "disabled_and_not_installed"
+    },
+    "deployment_authority": {
+      "status": "NOT_ESTABLISHED_FOR_PRODUCTION_MUTATION",
+      "named_deployment_administrator": null,
+      "approved_change_record": null,
+      "note": "Preparatory and generated-only coordination is authorized. No production service activation or installation is authorized by this register."
+    },
+    "independent_acceptance": {
+      "eng_resource_contract": "PENDING",
+      "eng_watchdog_bundle": "PENDING",
+      "eng_host_runtime_image_binding": "PENDING",
+      "res_cap_based_admissibility_ruling": "PENDING",
+      "formal_res_concurrence": "PENDING",
+      "researcher_adoption_of_any_required_amendment": "NOT_APPLICABLE_UNTIL_RES_RULING"
+    }
+  },
+  "candidate_tuple": {
+    "vcpus": 4,
+    "guest_ram_bytes": 12884901888,
+    "guest_output_bytes": 34359738368,
+    "guests": 1,
+    "inner_deadline_seconds": 1800,
+    "outer_deadline_seconds": 2400,
+    "status": "UNACCEPTED_PENDING_ENG_AND_PHYSICAL_QUALIFICATION"
+  },
+  "qualification": {
+    "exact_physical_maximum_envelope": "NOT_RUN",
+    "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
+    "physical_disk_high_water_and_reserve": "NOT_MEASURED",
+    "live_effective_guest_allocation": "NOT_MEASURED",
+    "reason": "Approved storage-pool, base-image, media, runtime and deployment bindings are unresolved."
+  },
+  "gate_state": {
+    "HOLD01": "CLOSED_BY_OWNER",
+    "HOLD02": "CLOSED_BY_OWNER",
+    "HOLD03": "CLOSED_BY_OWNER",
+    "HOLD04": "CLOSED_BY_OWNER",
+    "eng_final_acceptance": "PENDING",
+    "res_formal_concurrence": "PENDING",
+    "prereg_lock": "PENDING",
+    "shift": "NOT_AUTHORIZED",
+    "test": "NOT_AUTHORIZED"
+  },
+  "safety_boundaries": [
+    "Generated-only engineering workloads; no protected scientific payload access.",
+    "No V1 artifact reuse, mutation, fitting, retuning, retry, pooling or scientific adaptation.",
+    "No production service installation or activation.",
+    "No libvirt pool creation or base-image acquisition until exact identities and authority are approved.",
+    "No SHIFT, TEST, registry approval, custody release or PREREG lock."
+  ],
+  "evidence_links": {
+    "cdx_report": "https://github.com/bershaa0/thesis-agentic-semcom/blob/19130d85134b546e5ec27daa047c35b4ac9fc472/handoffs/CDX_FD001_V2_prospective_implementation.md",
+    "host_readback_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7779496261",
+    "staging_unit_readback_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7779502290",
+    "prior_zero_pool_preflight_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7778536041"
+  }
+}
