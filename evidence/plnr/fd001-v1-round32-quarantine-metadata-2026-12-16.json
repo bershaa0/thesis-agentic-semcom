@@ -149,5 +149,42 @@
     "current_quarantine_copy_export_backup_retention_completeness": "not established by this metadata check",
     "independent_person_to_account_and_historical_appointment": "not established by this metadata check",
     "scientific_or_protected_execution_authority": "unchanged; no execution authorization inferred"
+  },
+  "existing_development_fixture": {
+    "job_id": "script_job_c0b0d53049fd4411aa95ce37770dcc97",
+    "returncode": 0,
+    "observed_utc": "2026-12-16T09:00:00Z",
+    "files": [
+      {
+        "path": "/home/iot/fd001-v2-engwrk-20261214/development-pred-fixture.json",
+        "size_bytes": 1354,
+        "sha256": "89a16071078054c765482da3bb798d321f7c34d6459294eed00e826ebc320c16"
+      },
+      {
+        "path": "/home/iot/fd001-v2-engwrk-20261214/runtime.json",
+        "size_bytes": 440,
+        "sha256": "a03ea49084b56689134a9c5efa2599ff785a4f750900a52dd4bff8a84a2ab764"
+      },
+      {
+        "path": "/home/iot/fd001-v2-engwrk-20261214/source.sha256",
+        "size_bytes": 4358,
+        "sha256": "ca39ca3e34135821b777127db7e565f1114dfea226e7b1a2f1482132cd797b94"
+      }
+    ],
+    "fixture": {
+      "mode": "synthetic-audit",
+      "stage": "S2-PRED",
+      "engines": 40,
+      "cycles_per_engine": 34,
+      "output_total_bytes": 174802,
+      "process_ru_maxrss_bytes": 168550400,
+      "fit_elapsed_s": 0.703,
+      "rebuild_verify_elapsed_s": 0.038,
+      "fit_equals_rebuild": true,
+      "config_identity": "ce16595480fca37de3a68105382bab8c9513f382fe2b0a3c735b9523f2d800a9",
+      "fixture_identity": "01344c7acf3185efe16a8890578cbdd2abdb475338ac009f838c680f8aff293a",
+      "plan_identity": "4e8852b665e86ac7ec9f6c35e2564dc4839a5b7f80df29a5d4442c1f6c8deb4b"
+    },
+    "interpretation": "Existing synthetic development fixture only; not five-fold aggregate, not a protected workload maximum, not a physical resource acceptance."
   }
 }
