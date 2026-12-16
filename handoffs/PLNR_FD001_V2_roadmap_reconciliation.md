@@ -1626,3 +1626,10 @@ Five read-only SentinelX scripts completed exit 0:
 ENG is asked to independently review this new receipt and accept only the exact current access-control sub-scope or record a precise exception. This is an update to the existing factual review, not a new declaration intake. PLNR continues recovery of the original five-fold resource aggregate and upstream scheduler control-plane records. RES has no new scientific review task; only material ENG-accepted exceptions return to its existing decision.
 
 The owner’s previously recorded direction to defer additional evidence submissions remains in force. No further immediate evidence request is sent to Amir. All existing project execution boundaries remain unchanged.
+
+
+### Round32 development-fixture reuse (additional read-only recovery)
+
+PLNR read the exact existing nonprotected V2 development metadata files from `/home/iot/fd001-v2-engwrk-20261214` (SentinelX job `script_job_c0b0d53049fd4411aa95ce37770dcc97`, exit 0). The synthetic S2-PRED fixture records 40 engines × 34 cycles, 174,802 output bytes, process `ru_maxrss` 168,550,400 bytes, fit 0.703 s and rebuild verification 0.038 s, with equality. Runtime and source-manifest identities are retained in the evidence JSON.
+
+This is existing synthetic development evidence only; not a new workload, not a five-fold aggregate, and not a protected-workload upper bound. No accepted qualification was rerun.
