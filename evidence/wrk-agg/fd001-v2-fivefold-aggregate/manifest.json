@@ -1,0 +1,242 @@
+{
+  "schema": "wrk-fd001-v2-aggregate-provenance-v1",
+  "date": "2026-12-16",
+  "disposition": "BLOCKED",
+  "candidate": "9aa6b0761e25342aa264475fe3413e6dbbd3bac4",
+  "source_inventory_sha256": "cb394666895af82aba748a03240bd312c789923ce72865cda8c96f7cdffea624",
+  "tooling_commit": "5d8d8a39e2d0658c5204638671801111b379ff3a",
+  "source_tree_readback": {
+    "treeRef": "9aa6b0761e25342aa264475fe3413e6dbbd3bac4",
+    "truncated": false,
+    "blobs_checked": 21,
+    "mismatches": [],
+    "method": "GitHub recursive Git tree metadata compared with pinned paths, Git blob IDs and sizes"
+  },
+  "authenticated_aggregate": null,
+  "aggregate_issuer": null,
+  "issuer_authority_record": null,
+  "aggregate_source_record": null,
+  "issued_at_utc": null,
+  "canonical_aggregate_sha256": null,
+  "independent_reviewer": null,
+  "independent_aggregate_sha256": null,
+  "approved_archive_locator": null,
+  "approved_secure_return_locator": null,
+  "published_partial": {
+    "source": "partial",
+    "status": "PARTIAL_NOT_STAGE0_INPUT",
+    "verified_scope": "model byte metadata matched to the pinned source register across five folds"
+  },
+  "missing_fold_values": {
+    "shift": [
+      {
+        "fold": 0,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 1,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 2,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 3,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 4,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      }
+    ],
+    "test": [
+      {
+        "fold": 0,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 1,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 2,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 3,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      },
+      {
+        "fold": 4,
+        "max_cycles_upper": null,
+        "sum_cycles_upper": null,
+        "rows_per_array_upper": null,
+        "row_pair_encoded_bytes_upper": null,
+        "array_occurrences_upper": null,
+        "artifact_residual_bytes_upper": null,
+        "input_bytes_upper": null,
+        "phase_disk_memory_time_bounds": null,
+        "issuer_attestation": null
+      }
+    ]
+  },
+  "live_host": {
+    "connector_status": "unavailable during the live inventory calls and follow-up checks",
+    "live_inventory_completed": false,
+    "approved_aggregate_metadata_locator": null
+  },
+  "minimum_external_dependency": "PLNR to resolve an approved restricted intake locator for the original authorized issuer's role-specific five-fold aggregate, issuer provenance, exact digests and independent verifier receipt, or arrange an explicitly approved non-consuming metadata export by the authorized custodian.",
+  "coordination": [
+    "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7775590118",
+    "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7774277240",
+    "https://github.com/bershaa0/thesis-agentic-semcom/issues/13#issuecomment-7737751860",
+    "https://github.com/bershaa0/thesis-agentic-semcom/issues/13#issuecomment-7734725411"
+  ],
+  "sources": [
+    {
+      "name": "pins",
+      "commit": "46f01a9dfcd4f147fb71bf45320d47c378fdde80",
+      "path": "operational/s2/preexecution-evidence/source-pins.json",
+      "git_blob": "0405e5a77054e2e88e334a7a659747509c22f4e3",
+      "sha256": "a878fce571c67820046bf37240ed8bc99bae8453d4bf5eced64f55bb959210ec",
+      "bytes": 19329
+    },
+    {
+      "name": "derive",
+      "commit": "46f01a9dfcd4f147fb71bf45320d47c378fdde80",
+      "path": "operational/s2/preexecution-evidence/derive_sizing.py",
+      "git_blob": "627555e515c5469c722060bc36fb17c199b1e7b3",
+      "sha256": "e3c0e059abf71bdd3f0c6d8d801175b0ea5856e25e6b2f1e11c70cda554a745c",
+      "bytes": 5730
+    },
+    {
+      "name": "tests",
+      "commit": "46f01a9dfcd4f147fb71bf45320d47c378fdde80",
+      "path": "operational/s2/preexecution-evidence/test_derive_sizing.py",
+      "git_blob": "87aca2ee784dcbb137d6eaa0968c282359418308",
+      "sha256": "0d3723df78ecbdb5308958c584b7aedab9d94f948844d253474fafa617bfb734",
+      "bytes": 3381
+    },
+    {
+      "name": "cdx",
+      "commit": "46f01a9dfcd4f147fb71bf45320d47c378fdde80",
+      "path": "handoffs/CDX_FD001_V2_sizing_source_bound_reconciliation.md",
+      "git_blob": "12d8c45c0e5dad4705cf504ee46436f5a0f262b8",
+      "sha256": "44c8f4a8578dde337857efb4ded1a68ff301357dbc97682678a92ac924704982",
+      "bytes": 2198
+    },
+    {
+      "name": "eng",
+      "commit": "e9665168f85e4e1d4f10585503082293660d6088",
+      "path": "handoffs/ENG_FD001_V2_final_technical_resource_acceptance.md",
+      "git_blob": "52100e1104ccd88e523e0164ff2efafa6655bce8",
+      "sha256": "03ee128bf5b08e7f19429082199714d0c46102ee0be49bf71e98b06589b39057",
+      "bytes": 19188
+    },
+    {
+      "name": "loc",
+      "commit": "892b25de490e939c9adae5baab13b554697317dd",
+      "path": "handoffs/PLNR_FD001_V2_round13_aggregate_locator_disposition.md",
+      "git_blob": "d0138ed1623f3eb097c2fa7e1fbdba8166d65200",
+      "sha256": "c29c2846dae5cf11e2910e95760129cef28bcb16e2ebafef7d94f762a89b06b0",
+      "bytes": 1634
+    },
+    {
+      "name": "partial",
+      "commit": "ad01fc81984c106a70ffb891431589ed24463e07",
+      "path": "evidence/plnr/fd001-v2-partial-resource-assessment-2026-12-15.json",
+      "git_blob": "6eaf51fb99a379beb79edf6fbcaa9b563a7ff49e",
+      "sha256": "2b5bb33661ec9723c528957e937774eaa7e81ad3ea8623d05b5c7d15d88aa36c",
+      "bytes": 2395
+    },
+    {
+      "name": "schema",
+      "commit": "5d8d8a39e2d0658c5204638671801111b379ff3a",
+      "path": "operational/s2/preexecution-evidence/bounds.schema.json",
+      "git_blob": "820570c63ab23b69a1274e39a3d672fb3de23a90",
+      "sha256": "f8b108bf1e06598a9e760c50815f43cf3ce0eae87fbc0b0d85df6567a3b29f97",
+      "bytes": 16174
+    },
+    {
+      "name": "hook",
+      "commit": "5d8d8a39e2d0658c5204638671801111b379ff3a",
+      "path": "operational/s2/preexecution-evidence/validate.py",
+      "git_blob": "2919eeb852ef026370d4a0d78f7c7bd696bf1413",
+      "sha256": "7e2a76849bbe99c39ca8acb3a30c59e7c6555b66e721b865812fdfc133273b8e",
+      "bytes": 17373
+    }
+  ]
+}

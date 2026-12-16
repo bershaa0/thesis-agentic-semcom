@@ -1,0 +1,27 @@
+Python 3.12.16
+test_arithmetic (test_derive_sizing.Tests.test_arithmetic) ... ok
+test_duplicate (test_derive_sizing.Tests.test_duplicate) ... ok
+test_missing (test_derive_sizing.Tests.test_missing) ... ok
+test_no_acceptance (test_derive_sizing.Tests.test_no_acceptance) ... ok
+test_reject (test_derive_sizing.Tests.test_reject) ... ok
+test_reject_candidate_binding_mismatch (test_derive_sizing.Tests.test_reject_candidate_binding_mismatch) ... ok
+test_reject_structural_overruns (test_derive_sizing.Tests.test_reject_structural_overruns) ... ok
+test_role_mismatch (test_derive_sizing.Tests.test_role_mismatch) ... ok
+test_source_derived_row_width_and_count (test_derive_sizing.Tests.test_source_derived_row_width_and_count) ... ok
+test_zero_support (test_derive_sizing.Tests.test_zero_support) ... ok
+test_duplicate_key (test_verify_aggregate_provenance.VerifyAggregateTests.test_duplicate_key) ... ok
+test_existing_cdx_fixtures_remain_conditional (test_verify_aggregate_provenance.VerifyAggregateTests.test_existing_cdx_fixtures_remain_conditional) ... ok
+test_missing_and_reordered_folds (test_verify_aggregate_provenance.VerifyAggregateTests.test_missing_and_reordered_folds) ... ok
+test_noncanonical_bytes (test_verify_aggregate_provenance.VerifyAggregateTests.test_noncanonical_bytes) ... ok
+test_null_is_not_a_valid_aggregate (test_verify_aggregate_provenance.VerifyAggregateTests.test_null_is_not_a_valid_aggregate) ... ok
+test_role_and_source_binding (test_verify_aggregate_provenance.VerifyAggregateTests.test_role_and_source_binding) ... ok
+test_wrong_issuer_or_reviewer_hash (test_verify_aggregate_provenance.VerifyAggregateTests.test_wrong_issuer_or_reviewer_hash) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.003s
+
+OK
+{"candidate_inventory_entries": 21, "model_size_folds_verified": 5, "source_inventory_sha256": "cb394666895af82aba748a03240bd312c789923ce72865cda8c96f7cdffea624", "sources_verified": 9, "status": "SOURCE_HASHES_VERIFIED_AGGREGATE_MISSING"}
+Pinned CDX no-input role=shift exit=2 status=MISSING_AGGREGATE stage0_ready=false
+Pinned CDX no-input role=test exit=2 status=MISSING_AGGREGATE stage0_ready=false
+Evidence manifest SHA-256 225479acb5194092c360d361dcf8d1bf2fe92c423665fbf844cda11ac8ce08d2
