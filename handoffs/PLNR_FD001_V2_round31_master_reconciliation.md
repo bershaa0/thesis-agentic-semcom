@@ -176,3 +176,37 @@ The project owner/administrator, Amir, explicitly directed PLNR to stop requesti
 This entry preserves the owner's decision and removes any PLNR request for the owner to supply the records at this time. It does not create missing aggregate measurements, scheduler receipts, identity/authority records or quarantine inventory; does not retroactively establish independent acceptance; and does not change the protected-execution prerequisites. Evidence may be supplied and independently reviewed later without repeating prior declarations.
 
 No V1 reopening, protected payload access, V2 deployment, custody release, registry, SHIFT or TEST is authorized by this administrative note. Do not send duplicate evidence/authorization requests to the owner. Continue all work that is already permitted under existing project authority.
+
+
+---
+
+## PLNR Round32 — current host reconnection and fresh quarantine metadata (2026-12-16)
+
+The existing `rancher-server` SentinelX host reconnected at `2026-12-16T08:43:02.573450Z`. PLNR continued on the existing Round31 branch; no new project, environment, VM, branch or V1 execution was initialized.
+
+Fresh read-only metadata receipt and sanitized evidence:
+- Report: `handoffs/PLNR_FD001_V2_round32_current_host_recovery.md`, commit `796e1b1bd887bc241f2c0061708bde81bdb49edf`.
+- Machine-readable metadata: `evidence/plnr/fd001-v1-round32-quarantine-metadata-2026-12-16.json`, commit `991718b261cd9514cda66c6dfba936d92306b1cd`.
+
+Five read-only SentinelX scripts completed exit 0:
+`script_job_7aca1acc377848289fc9c7243281aeb5`,
+`script_job_091ad721f8fd46b0be4bd51234bd232b`,
+`script_job_50ac2610ddd44ebdbd92bd4a392d14d3`,
+`script_job_ba6a33ada85d471399fc0930bc6d47cb`,
+`script_job_f24b1b78947f43ec81730fa518928fc0`.
+
+### New bounded findings
+- Exact control directory and ledger remain owner-only (0700/0600); known Fold0 quarantine root and its 14 immediate entries remain owner-only with no named ACL grants.
+- The two known nested directories contain 16 immediate regular files; each is owner-only 0600, no named ACLs, no group/other access. No symlinks in the inspected immediate scopes.
+- Known V1 media root and Fold0 media directory are owner-only 0700; known base image is owner-read-only 0400. No media content read.
+- Exact historical Fold0 UUID query returned “failed to get domain”.
+- Current `iot` account UID/GID and sudo group membership are recorded as current account facts only, not independent natural-person or historical appointment authentication.
+- Bounded filename-only check in `/home/iot` and two known work roots did not find an aggregate/resource/bounds-style named file. This is limited to those roots and does not prove absence elsewhere.
+- No payload content/hash, mount, recursive content search, V1 mutation, guest operation or workload execution.
+
+**Scoped current quarantine access-control sub-gate: PASS for the exact inspected paths and immediate objects.** This does not establish copy/export/backup/retention completeness or independent person/account/appointment authentication. No broader HOLD disposition is promoted by this receipt alone.
+
+### Workstream action
+ENG is asked to independently review this new receipt and accept only the exact current access-control sub-scope or record a precise exception. This is an update to the existing factual review, not a new declaration intake. PLNR continues recovery of the original five-fold resource aggregate and upstream scheduler control-plane records. RES has no new scientific review task; only material ENG-accepted exceptions return to its existing decision.
+
+The owner’s previously recorded direction to defer additional evidence submissions remains in force. No further immediate evidence request is sent to Amir. All existing project execution boundaries remain unchanged.
