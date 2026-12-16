@@ -206,3 +206,16 @@ Fresh SentinelX read-only inspection was completed on host `rancher-server` (`ho
 **Current readiness decision:** host KVM feasibility PASS; account-level iot sudo/libvirt privileges PASS; storage pool NOT APPROVED; base image candidate identified but hash/signature not verified; guest runtime NOT BOUND; Architecture C physical qualification BLOCKED. No host state was changed.
 
 **Next owners:** PLNR obtains the explicit infrastructure change decision and binds storage/image/runtime ownership; CDX supplies a compatible reproducible FD001 V2 guest/runtime bundle; ENG independently reviews resource and watchdog assumptions; RES issues the cap-contract admissibility/amendment ruling. No production service activation, SHIFT, TEST, Minikube modification, or /dev/sda partition operation.
+
+
+### 8.7 Canonical guest-image provenance completed (metadata-only; 2026-12-16 19:40Z)
+
+PLNR fetched the current official Canonical release `SHA256SUMS` and detached `SHA256SUMS.gpg` in memory only from `https://cloud-images.ubuntu.com/releases/noble/release/`. The host's installed Ubuntu cloud-image keyring verified the detached signature using `gpgv` with exit code 0:
+- Signer: `UEC Image Automatic Signing Key <cdimage@ubuntu.com>`
+- Fingerprint: `D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81`
+- Signature timestamp: 2026-12-14 20:03:59 +0330
+- Signed checksum file Last-Modified: 2026-12-14 16:33:59 GMT
+- Candidate artifact: `ubuntu-24.04-server-cloudimg-amd64.img`
+- SHA-256 from the verified signed manifest: `ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2`
+
+The image itself was NOT downloaded. The signed digest establishes candidate artifact integrity, not project approval, guest compatibility, or resource qualification. The image remains a candidate pending the approved storage path and explicit provisioning decision. See the updated machine-readable dependency register for the complete verification record.
