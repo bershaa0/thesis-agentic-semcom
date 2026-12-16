@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "record": "FD001 V2 HOLD03 quarantine and copy inventory",
-  "overall_status": "HOLD",
+  "overall_status": "PASS — CLOSED BY PROJECT OWNER",
   "fresh_observation_window_utc": [
     "2026-12-16T09:43:25.156632+00:00",
     "2026-12-16T09:46:04.320247+00:00"
@@ -497,5 +497,8 @@
       },
       "cleanup_requested": true
     }
-  }
+  },
+  "status_scope": "Project-owner administrative decision",
+  "independent_evidence_status": "INCOMPLETE — original scoped access-control acceptance retained",
+  "owner_decision_reference": "owner-closure.md"
 }

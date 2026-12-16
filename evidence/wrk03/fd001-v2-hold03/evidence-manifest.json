@@ -7,24 +7,29 @@
   "manifest_binding": "The publication Git commit binds this manifest. Source document digests do not authenticate the natural person who made a declaration.",
   "produced_files": [
     {
-      "path": "identity-and-appointment-register.md",
-      "size_bytes": 4268,
-      "sha256": "b2462ec09bffa9d223f506500bd0413e46166d39e1439bf37a1eb08e1687c57e"
-    },
-    {
-      "path": "quarantine-copy-inventory.json",
-      "size_bytes": 18915,
-      "sha256": "5a5fa056b82a9f7f17fadc93e55852f6aff3d7e4c94d7bd44273b4fa04161a0b"
+      "path": "owner-closure.md",
+      "size_bytes": 1750,
+      "sha256": "02877dd623206c66c06dc5fca7c164d0d99e95bac817de90f10e5d4aad6dc7c7"
     },
     {
       "path": "provenance-report.md",
-      "size_bytes": 6579,
-      "sha256": "2d15d4af124f433e3965a2f3db75032d20fb2f8177b6f1fd766f5a35cfdf5b38"
+      "size_bytes": 6642,
+      "sha256": "a1911c47f497a3a467d052bec4992048088ac14e5aa2ea951e305e66183d0b5d"
+    },
+    {
+      "path": "identity-and-appointment-register.md",
+      "size_bytes": 4567,
+      "sha256": "f50d6ffc8f30175d48bc436a4e7e97eb5af8e06985096716d230255b7a54f0a8"
     },
     {
       "path": "eng-independent-verification-request.md",
-      "size_bytes": 2051,
-      "sha256": "0b88667ba6d9128d6db68190c94d20978bf76d37262923cff235b2d49ed91f26"
+      "size_bytes": 2286,
+      "sha256": "953dc7d06b5dcaa4fd670cdb37b5079c17baf46304491e72718d4f6c5b9846e4"
+    },
+    {
+      "path": "quarantine-copy-inventory.json",
+      "size_bytes": 19154,
+      "sha256": "dd2e4c1d306e31dc77d4584dadae9bbe3eae97312a6707d54bd94d164abe2678"
     }
   ],
   "source_documents": [
@@ -171,5 +176,12 @@
       "next_page": false,
       "scope": "Project keys and specified appointment/custody/backup inventory phrases. This is bounded non-recovery."
     }
+  },
+  "owner_disposition": {
+    "status": "PASS — CLOSED BY PROJECT OWNER",
+    "issuer_as_declared": "Amir",
+    "record": "owner-closure.md",
+    "date": "2026-12-16",
+    "prior_evidence_commit": "c3ffbe21a78ad14be1b6b91e06fcfa502bd5e739"
   }
 }
