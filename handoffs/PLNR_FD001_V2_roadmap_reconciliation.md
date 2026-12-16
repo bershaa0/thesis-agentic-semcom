@@ -1697,3 +1697,44 @@ The separate runner branch `plnr/fd001-v2-watchdog-runner-candidate` remains exc
 5. **HOLD04 — RES:** substantive scientific merits PASS remains; formal concurrence remains dependent only on material HOLD03. RES should append the Round32 scoped quarantine PASS and confirm no change to its prior scientific merits decision; no repeat review or new scientific test.
 
 No protected payload, V1 operation, host/scheduler mutation, deployment, registry lock, adoption, SHIFT or TEST. Existing accepted tests/qualifications are not rerun except the newly added focused regression CI needed to verify D32 fixes.
+
+
+---
+
+## Round33 — focused watchdog correction CI PASS; HOLD priorities clarified
+
+### CDX candidate correction acceptance pending ENG
+- D32-01 actual newline in submitter request JSON fixed.
+- D32-02 cleanup receipt hash now uses exact canonical persisted state bytes.
+- Focused CI run `49763923477`, job `153305433734`: **14/14 tests PASS**, Python 3.13 compile check PASS.
+- Source correction commit `56bf3fbaceee547669694ebdf7b9f84061a6088b`; correction report commit `70b0470460ea15b26091abb35d7c40b01662c2c6`.
+- [Correction report](https://github.com/bershaa0/thesis-agentic-semcom/blob/70b0470460ea15b26091abb35d7c40b01662c2c6/handoffs/CDX_FD001_V2_watchdog_round33_corrections.md).
+- ENG independent source/test review requested on Issue #10. Do not mark the candidate accepted until ENG commits its review.
+- Separate hyphenated runner-guard branch is excluded; selected dispatcher candidate uses its own @-unit controller guard.
+
+### HOLD01 — resource adequacy: precise remaining facts
+Existing evidence is not absent wholesale. ENG's current resource report already records:
+- 12-GiB/32-GiB generated lifecycle smoke and its exact observed peaks.
+- Existing opaque storage rehearsal `job_d3eabcf43939`: 19,137,697,920 B payload, 14,347,235,328 B free afterward (reported 41.756%), 38,562,574,336 B host disk delta, 38,293,143,552 B copy-process RSS, 22,573,543,424 B minimum host MemAvailable.
+- Existing 48-slot serializer/controller fixture: 30,094,286 B serialized, 60,256,256 B scratch allocation, 189,358,080 B serializer RSS, 318,750,720 B controller RSS.
+- Existing Q32 and lifecycle receipts.
+
+These peaks are separate jobs and must not be added together. The serializer/opaque measurements are useful bounded observations, but do not establish the five-fold reachable maximum. Exact remaining Stage 0 inputs are: trajectory maximum and sum; support row count, encoded width and eligible occurrence ceilings; seven residual artifact ceilings; complete package/media/staging/extraction/rebuild/seal/failure phase disk bounds; worker/controller/QEMU/host co-timed memory and CPU/time bounds. The 86,880-slot dense scenario is hypothetical and is not asserted reachable. No new workload is justified before authenticated aggregate-only inputs are recovered and rebound to S/T/runtime/platform/base/media identities.
+
+### HOLD02 — deployed watchdog
+The candidate source is now corrected and generated-focused tests pass; the actual upstream scheduler is still a separate dependency. Need authenticated scheduler service identity and accountable administrator, dispatch/parent chain, active config revision+digest, 2,400 s per fold, concurrency 1, retries 0, no shared 3,600 s parent, and a same-lane expiry receipt proving durable nonzero timeout and complete process/cgroup cleanup. The connected SentinelX host-agent interface does not expose upstream scheduler control-plane operations. No local timer substitution or deployment.
+
+### HOLD03 — factual provenance
+ENG has accepted current quarantine ACL/access control only for exact inspected paths/immediate entries. Remaining material facts: independently authenticated natural-person/account/appointment/authority binding for the relevant period, and full copies/exports/backups/snapshots/retention/access/recipient disposition. No duplicate owner evidence request; the owner's deferral direction remains recorded.
+
+### HOLD04 — scientific admissibility
+RES prior scientific-merits PASS remains. Formal concurrence remains HOLD only because material HOLD03 factual dependencies remain. RES has been asked to append the Round32 scoped access-control PASS and confirm no change to the prior merits decision; no new scientific review or experiment.
+
+### Current next actions
+1. ENG: independently review D32-01/D32-02 and focused CI run 49763923477; commit a narrow source/test disposition.
+2. PLNR/CDX: continue exact source-level Stage 0 envelope reconciliation and recover the existing authenticated aggregate record from approved records; no repeat of the 19.14-GB rehearsal, Q32 or lifecycle run.
+3. PLNR: identify the actual upstream scheduler administrator through existing platform records; if no verified route is discoverable, record that precise external dependency rather than infer an owner.
+4. PLNR/independent verifier: preserve existing declaration and account activity records; do not ask Amir to resubmit. Current ACL PASS does not answer identity or copies/retention.
+5. RES: append scoped Round32 factual acceptance and keep formal HOLD04 tied only to the two material HOLD03 residuals.
+
+No protected payload, V1 operation, host/scheduler mutation, deployment, registry lock, adoption, SHIFT or TEST.
