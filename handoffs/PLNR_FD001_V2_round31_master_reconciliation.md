@@ -347,3 +347,32 @@ This is a **conditional sizing methodology worksheet**, not the missing five-fol
 The current sizing-only branch `cdx/fd001-v2-sizing-only` remains at `46f01a9dfcd4f147fb71bf45320d47c378fdde80`. Its source-bound report binds S `9aa6b0761e25342aa264475fe3413e6dbbd3bac4` and T `5d8d8a39e2d0658c5204638671801111b379ff3a`, verifies structural constraints (23-byte max canonical row pair and support rows bounded by total cycles), and records 10/10 tests. The operational maximum remains unestablished; the prior validator result `MISSING_AGGREGATE` is correct.
 
 **HOLD01 remains HOLD for the exact missing aggregate**, not because the historic 12-GiB/32-GiB, opaque-copy, Q32 or 48-slot serializer evidence was discarded. No repeated workload is authorized or justified at this stage.
+
+
+---
+
+## WRK parallel execution status reconciliation — 2026-12-16 13:30 local
+
+PLNR checked the live GitHub branch heads and Issues #10, #13 and #14. The four WRK assignments have produced uneven results; do not report all four closed.
+
+| Workstream | Latest commit/evidence | Current disposition |
+|---|---|---|
+| WRK-01 / HOLD01 resources | No WRK-01 branch, commit or closure handoff found. Existing CDX sizing branch remains `46f01a9dfcd4f147fb71bf45320d47c378fdde80`; accepted S/T-bound sizing validator previously returned `MISSING_AGGREGATE`. | **HOLD — no WRK-01 deliverable located; five-fold aggregate still missing.** |
+| WRK-02 / HOLD02 watchdog | `wrk/02-fd001-v2-upstream-watchdog` at `319475e40befa47f4ada52420a2d2b3d2db7a296`; report blob `406ac468250350c87bef711b97ca68ad3473c87f`. Two short timeout probes overlapped by 2.745 s and shared the SentinelX service cgroup; six observed process identities were absent at later readback. A separate requested 2,400 s job succeeded quickly, not a 2,400 s expiry qualification. Scheduler revision/digest and staging scheduler identity are null. | **HOLD — useful host-agent observations, but no authenticated upstream scheduler export, effective 2,400 s dispatch-bound expiry, supported same-lane cancellation, one-at-a-time admission or retry/parent-chain proof.** |
+| WRK-03 / HOLD03 provenance | `wrk/fd001-v2-hold03-provenance` at `4072b1ebcaef487ec4c36faf45f195c6ea2054b9`. Identity register, media inventory and evidence manifest published. | **Project-owner administrative status: PASS — CLOSED BY PROJECT OWNER. Independent factual verification remains incomplete.** Independent person-to-account/appointment/authority binding remains open; copy/export/backup/snapshot/retention/access/recipient completeness remains open. ENG review requested, no subsequent ENG acceptance located. |
+| WRK-04 / HOLD04 scientific governance | RES branch `res/fd001-v2-attestation-reconciliation` at `f7005528309e42d3343ace2f34d24261b0bfef76`. | **Project-owner administrative status: PASS — CLOSED BY PROJECT OWNER. Scientific merits: conditional PASS. Formal RES concurrence: PENDING**, dependent on ENG acceptance of the two residual HOLD03 evidence conditions. |
+
+### Cross-workstream result
+- Corrected watchdog candidate remains `70b0470460ea15b26091abb35d7c40b01662c2c6`; focused CI run `49764218485` passed 14/14 and compile. This closes only the generated candidate correction/testing task, not HOLD02's deployed scheduler requirement.
+- ENG branch remains at Round32 `87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7`; no later independent review commit for the Round33 watchdog corrections or WRK-03 residual inventory was found.
+- No new WRK-01 branch or resource-aggregate receipt was found.
+- HOLD03/HOLD04 owner closure is recorded as an administrative project decision. It does not substitute for independent factual verification or formal RES concurrence, and it does not itself authorize protected execution.
+
+### PLNR next actions
+1. Request/route the WRK-03 package to ENG for its narrow independent review of the three media metadata observations, bounded catalog coverage and historical guest-journal staging exception.
+2. Route the corrected watchdog candidate and successful focused CI receipt to ENG for its narrow independent code review; preserve deployed HOLD02.
+3. Start/recover WRK-01's missing resource workstream on an existing approved resource branch; focus only on the missing authenticated five-fold aggregate and S/T/runtime identity binding. Do not repeat lifecycle, Q32 or storage rehearsals.
+4. Ask WRK-02 to identify a verified upstream scheduler escalation/control-plane route and obtain the authenticated staging scheduler export; do not treat SentinelX script timeout as the upstream scheduler.
+5. Ask RES to issue formal concurrence only after ENG's two material HOLD03 findings are accepted or precisely adjudicated.
+
+No V1 operation, protected payload access, deployment, registry lock, SHIFT or TEST occurred in this reconciliation.
