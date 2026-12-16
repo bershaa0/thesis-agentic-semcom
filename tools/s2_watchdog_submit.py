@@ -18,7 +18,7 @@ def main():
     request_id=uuid.uuid4().hex
     value={"schema":"fd001-v2-watchdog-request-v1","request_id":request_id,
            "stage":stage,"fold":fold,"policy_sha256":digest(raw),"created_ns":time.time_ns()}
-    data=(json.dumps(value,sort_keys=True,separators=(",",":"))+"\\n").encode()
+    data=(json.dumps(value,sort_keys=True,separators=(",",":"))+"\n").encode()
     path=REQUEST_ROOT/(request_id+".json")
     fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o440)
     try:
