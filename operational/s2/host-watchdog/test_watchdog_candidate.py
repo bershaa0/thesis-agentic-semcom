@@ -2,6 +2,7 @@ import hashlib, json, os, re, stat, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 import s2_watchdog_common as c
+import s2_watchdog_submit as submit
 import s2_watchdog_dispatch as dispatch
 import s2_watchdog_cleanup as cleanup
 
@@ -167,5 +168,45 @@ class ControllerGuardTests(unittest.TestCase):
                     ns[node.name]()
             finally:
                 os.close(fd)
+
+
+class Round32RegressionTests(unittest.TestCase):
+    def test_submitter_main_writes_request_consumable_by_dispatch_reader(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            policy_raw=b"round32-policy-fixture"
+            with patch.object(submit.os,"geteuid",return_value=0), \
+                 patch.object(submit.sys,"argv",["s2_watchdog_submit.py","S2-SHIFT","0"]), \
+                 patch.object(submit,"load_policy",return_value=({},policy_raw)), \
+                 patch.object(submit,"secure_dir"), \
+                 patch.object(submit,"REQUEST_ROOT",root), \
+                 patch.object(submit.os,"fchown"), \
+                 patch.object(submit.subprocess,"run",return_value=SimpleNamespace(returncode=0,stderr="",stdout="")), \
+                 patch.object(c,"REQUEST_ROOT",root), \
+                 patch.object(c,"secure_read",side_effect=lambda path,*a,**k:Path(path).read_bytes()):
+                self.assertEqual(submit.main(),0)
+                files=list(root.glob("*.json"))
+                self.assertEqual(len(files),1)
+                request_id=files[0].stem
+                request,raw=c.read_request(request_id,policy_raw)
+                self.assertEqual(request["request_id"],request_id)
+                self.assertEqual(request["stage"],"S2-SHIFT")
+                self.assertEqual(request["fold"],0)
+                self.assertTrue(raw.endswith(b"\\n"))
+                self.assertFalse(raw.endswith(b"\\\\n"))
+
+    def test_cleanup_receipt_hash_matches_exact_persisted_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"receipt.json"
+            receipt={"schema":"fd001-v2-watchdog-cleanup-receipt-v1",
+                     "request_id":"a"*32,"status":"CLEANED_OR_NO_GUEST"}
+            c.state_write(path,receipt,create=True)
+            persisted=path.read_bytes()
+            lease={"cleanup_receipt_sha256":c.digest(c.state_bytes(receipt))}
+            self.assertEqual(lease["cleanup_receipt_sha256"],c.digest(persisted))
+            self.assertTrue(persisted.endswith(b"\\n"))
+            self.assertFalse(persisted.endswith(b"\\\\n"))
+
 
 if __name__=="__main__": unittest.main(verbosity=2)
