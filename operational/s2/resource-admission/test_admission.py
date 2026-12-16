@@ -162,3 +162,36 @@ def test_stale_dispatch_records_terminal_refusal_without_start(tmp_path, monkeyp
     locker.assert_not_called()
     assert not (tmp_path / "lease").exists()
     assert admission.closed_json((tmp_path / "receipt").read_bytes())["status"] == "REJECTED_BEFORE_DISPATCH"
+
+
+def test_cleanup_refuses_pending_intent_for_another_fold(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    import s2_watchdog_cleanup as cleanup
+
+    rid = "a" * 32
+    unit = cleanup.unit_for(rid)
+    request = {"stage": "S2-TEST", "fold": 1}
+    lease = {"request_id": rid, "request_sha256": cleanup.digest(b"request"), "unit": unit,
+             "stage": "S2-TEST", "fold": 1, "state": "running", "invocation_id": "b" * 32}
+    lease_file = tmp_path / "lease"
+    lease_file.touch()
+    fd = cleanup.os.open(tmp_path / "lock", cleanup.os.O_CREAT | cleanup.os.O_RDWR)
+    monkeypatch.setattr(cleanup.sys, "argv", ["cleanup", "--request-id", rid])
+    writer, runner = Mock(), Mock()
+    props = {"Id": unit, "MainPID": "0", "ActiveState": "failed", "InvocationID": "b" * 32,
+             "NRestarts": "0", "RuntimeMaxUSec": "40min", "KillMode": "control-group",
+             "Restart": "no", "SendSIGKILL": "yes", "User": "iot", "Result": "timeout"}
+    with patch.multiple(cleanup, load_policy=lambda: ({"lock_path": "lock"}, b"policy"),
+                        secure_dir=lambda *_: None, read_request=lambda *_: (request, b"request"),
+                        lease_path=lambda _: lease_file, state_read=lambda _: (lease, b"lease"),
+                        show_unit=lambda *_: props, require_empty_cgroup=lambda _: None,
+                        acquire_lock=lambda *a, **k: fd, pending_leases=lambda **_: [],
+                        receipt_path=lambda _: tmp_path / "receipt", state_write=writer,
+                        _probe=lambda *_: {"pending_folds": [2], "active_guest": True}), \
+         patch.object(cleanup.subprocess, "run", runner):
+        with pytest.raises(PermissionError, match="pending intents differ"):
+            cleanup.main()
+    runner.assert_not_called()
+    writer.assert_called_once()
+    assert writer.call_args.args[1]["state"] == "cleanup_required"
+    assert not (tmp_path / "receipt").exists()

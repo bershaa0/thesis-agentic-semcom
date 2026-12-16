@@ -642,8 +642,13 @@ class TelemetryTests(unittest.TestCase):
             successor = dict(lock, code=sha(manifest), runtime=identity(runtime))
             with self.assertRaisesRegex(PermissionError, "unauthorized generated SHIFT"):
                 generated.generated_prerequisite(self.control, "S2-TEST", successor)
-            # Map only the two immutable deployment pins to this synthetic ledger.
-            with patch.object(trusted, "ACCEPTED_SHIFT", (self.registry.fingerprint, chain)):
+            # Bind the synthetic predecessor and its normalized source export.
+            member = b"  src/thesis_lab/s2_trusted.py\n"
+            current = sha(Path(trusted.__file__).read_bytes()).encode() + member
+            self.assertEqual(manifest.count(current), 1)
+            baseline = manifest.replace(current, trusted.TELEMETRY_MODULE.encode() + member)
+            with patch.multiple(trusted, ACCEPTED_SHIFT=(self.registry.fingerprint, chain),
+                                TELEMETRY_EXPORT=sha(baseline)):
                 transition = generated.generated_prerequisite(self.control, "S2-TEST", successor)
                 self.assertEqual(transition, identity(("s2-c-generated-shift-test-v1", identity(accepted),
                                                        first.prereg, identity(successor))))
