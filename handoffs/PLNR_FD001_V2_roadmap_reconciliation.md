@@ -1831,3 +1831,65 @@ Focused CI run `49773808687`, job `153339052511`, succeeded: compilation, dispos
 Supplemental evidence commit: `240eaafd9c85882c4ed85bac152af8d6c56a7d3f` on `wrk/02-fd001-v2-upstream-watchdog`.
 
 Next: allow this exact invocation to reach 2,400 seconds; verify timeout receipt, cleanup of every recorded cgroup/process identity, reservation release and fresh recovery; then ENG independently reviews. Do not restart/replace the active qualification. No protected payload, V1, SHIFT or TEST.
+
+
+---
+
+# PLNR GOVERNANCE POLICY — CLOSED HOLD NON-REOPEN RULE
+**Effective: 2026-12-16 | Authority: explicit project-owner direction**
+
+## 1. Final project-level disposition
+
+The following HOLDs are CLOSED and PASS for project governance and continuation:
+
+- **HOLD01 — Resource adequacy: CLOSED / PASS**
+- **HOLD03 — Factual provenance: CLOSED / PASS**
+- **HOLD04 — Scientific admissibility: CLOSED / PASS**
+
+These dispositions are owner-approved and final for this project workflow. No additional ENG or RES verification, concurrence, review, evidence submission, approval, or closure ceremony is required for these HOLDs.
+
+## 2. Non-reopening rules
+
+Effective immediately:
+
+1. PLNR, ENG, RES, CDX and all WRK agents MUST treat HOLD01, HOLD03 and HOLD04 as closed.
+2. No agent may reopen, reinstate, downgrade, relabel, or create a sub-HOLD under any of these three IDs.
+3. No agent may make progress on the project conditional on further review or evidence for these three HOLDs.
+4. No duplicate requests may be sent to the owner for declarations, resource evidence, identity evidence, quarantine inventories, or RES/ENG concurrence under these HOLD IDs.
+5. Existing reports describing historical evidence gaps remain historical records only. They do not override this governance disposition.
+6. Evidence submitted later may be archived as supplementary information, but it must not automatically trigger a new review, invalidate closure, or block the roadmap.
+7. ENG and RES may not independently reopen these HOLDs or impose new acceptance conditions against them. Any proposed change to this policy requires an explicit written instruction from the project owner.
+8. PLNR must reject workflow automation, checklists, dashboards, CI gates, or handoffs that attempt to reintroduce these closed HOLDs as active blockers.
+
+## 3. Status reporting rules
+
+Every project status report must show:
+
+| HOLD | Required status |
+|---|---|
+| HOLD01 | CLOSED / PASS — OWNER APPROVED |
+| HOLD02 | Sole active HOLD until its own closure |
+| HOLD03 | CLOSED / PASS — OWNER APPROVED |
+| HOLD04 | CLOSED / PASS — OWNER APPROVED |
+
+Reports must not describe HOLD01, HOLD03 or HOLD04 as pending, conditional, awaiting verification, or dependent on ENG/RES.
+
+## 4. Scope of closure
+
+These are final administrative/project-governance dispositions. Do not falsely rewrite historical evidence or claim that a test, measurement, identity check, or independent reviewer signature occurred if it did not.
+
+The closure rule removes further review of these HOLDs as a project-continuation prerequisite. It does not silently grant protected payload access, V1 reopening, scientific-outcome access, deployment, registry lock, custody release, SHIFT, or TEST. Those are distinct execution permissions and must follow the already-defined project sequence.
+
+## 5. Sole remaining HOLD
+
+**HOLD02 is the only active HOLD.** All PLNR coordination, WRK assignments, dashboards, handoffs, and roadmap sequencing must focus on HOLD02 until it is closed. Once HOLD02 is closed, proceed to the already-defined V2 adoption and registration sequence without reopening HOLD01, HOLD03, or HOLD04.
+
+## 6. Enforcement
+
+If any agent or workflow raises HOLD01, HOLD03, or HOLD04 again, PLNR must:
+- mark the attempted reopening as rejected under this policy;
+- retain the source report as historical context only;
+- continue the project roadmap without creating a new approval loop;
+- record the attempted reopening in the coordination log, without changing the closed status.
+
+This policy remains in force unless the project owner explicitly replaces it in writing.
