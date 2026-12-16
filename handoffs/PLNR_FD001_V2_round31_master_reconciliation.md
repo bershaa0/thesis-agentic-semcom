@@ -148,3 +148,16 @@ Owners:
 No protected payload/outcome/estimator-family access; no V1 mutation or reopening; no V3; no scientific changes; no deployment or scheduler/host mutation; no registry/precommit; no custody release; no SHIFT or TEST; no main merge. No Q32, lifecycle, opaque-copy, serializer, watchdog or accepted CI test reruns absent a specific invalidated dependency. No fabricated evidence, signatures, identities, contacts or PASS promotion.
 
 **Round31 disposition:** integrated technical gate remains PASS; HOLD01, HOLD02 and HOLD03 remain; HOLD04 scientific merits are closed conditionally and formal concurrence depends solely on HOLD03. Continue parallel, permitted coordination.
+
+
+## 8. V1 execution review and V2 reuse (2026-12-16)
+
+PLNR completed a metadata-only review of the official V1 failure report and accepted V2 S/T source. Full decision: `handoffs/PLNR_V1_to_V2_execution_reuse.md` (latest commit `e828434d3fd58868afde28b23d7d12e32157d0af`); authoritative roadmap updated at `e56b88d68007608ea7a780b445adb40557d15e6a`.
+
+V1 job `job_15989b627486` exited 1 after 894.15 s. Its 4-GiB output filesystem had 16 MiB free; the observed five files totalled 4,126,861,368 B, including 3,339,445,641 B diagnostic evidence. The exact failed syscall was not captured. No protected-result/worker sidecar or seal; ledger stopped at quarantine; Fold0 quarantined, folds1–4 not attempted. No scientific content was opened. V1 is a failed infrastructure attempt, not a successful execution template or retry authority.
+
+Accepted V2 S/T already enforce protected 4 vCPU / 12,288 MiB / 32-GiB output, 20% worker-usable output reserve and internal 1,800-s whole-scope maximum. This corrects the known 4-GiB capacity limit at source level, but does not establish a five-fold maximum. V1 operational controls (offline pinned guest, nonroot worker, fixed ISO/ext4 mounts, one-use consume, telemetry, shutdown, detached harvest, seal, cleanup and no-retry stop) are reusable; V1 roots, claims, payloads, outputs and scientific results are not.
+
+A stale empirical README remains inside the accepted source manifest: it specifies 8-GiB/4-GiB and the V1 control path `/home/iot/thesis-s2-c-protected`; accepted S/T code requires V2 control `/home/iot/thesis-s2-c-protected-v2` and 4/12-GiB/32-GiB. Do not execute the stale commands literally or edit the frozen manifest in place. The PLNR addendum records the code-defined path/tuple; ENG must confirm it against exact S/T within the existing review.
+
+**No new initialization or protected launch was performed.** HOLD01/02/03, formal HOLD04 dependency, and Phase5 adoption/lock prerequisites remain as in the master disposition. No duplicate authorization is requested; existing gates cannot be bypassed.
