@@ -57,23 +57,26 @@ def physical(scope):
 
 
 
-def setup_authority(control, settings, projections, freeze, role="shift", size=1):
+def setup_authority(control, settings, projections, freeze, role="shift", size=1, *,
+                    lock=None, prerequisite=None):
     stage = "S2-" + role.upper()
     control.mkdir(mode=0o700, exist_ok=True)
     records = control/role
     records.mkdir(mode=0o700, exist_ok=True)
     _, root = namespace(control, stage, GENERATED_PROTECTED)
-    root.mkdir(mode=0o700)
+    root.mkdir(mode=0o700, exist_ok=True)
     descriptors = [{"sealed": str(root/f"fold{i}"/"sealed"), "test_fixture": i,
                     "uuid": DOMAIN, "memory": 8192, "vcpus": 4, "output_bytes": 4 * 2**30} for i in range(5)]
-    lock = dict(schema="s2-c-generated-prereg-v1", state="LOCKED", freeze=identity(freeze),
-                settings=settings.fingerprint, code="c"*64, runtime="d"*64)
+    if lock is None:
+        lock = dict(schema="s2-c-generated-prereg-v1", state="LOCKED", freeze=identity(freeze),
+                    settings=settings.fingerprint, code="c"*64, runtime="d"*64)
     bundles = [generated.generated_input(role, i, settings, p, freeze=identity(freeze),
                                          prereg=identity(lock), prerequisite=identity(lock), code=lock["code"],
                                          runtime=lock["runtime"], size=size, descriptor=identity(d))
                for i, (p, d) in enumerate(zip(projections, descriptors, strict=True))]
     if role == "test":
-        prerequisite = protected_prerequisite(control, stage)[0]
+        if prerequisite is None:
+            prerequisite = protected_prerequisite(control, stage)[0]
         updated = []
         for request, plan, package, upstream in bundles:
             request = replace(request, prerequisite=prerequisite)
@@ -173,7 +176,9 @@ def test_five_fold_dispatch_and_terminal_inventory(tmp_path, monkeypatch, settin
     monkeypatch.setattr(controller, "check_descriptor", lambda root, _, request, *args: root/f"fold{request.fold}")
     monkeypatch.setattr(controller.media, "_active_thesis", lambda tools: False)
     root, registry, evidence, descriptors, bundles, _ = setup_authority(
-        control, settings, projections, freeze, size=20)
+        control, settings, projections, freeze, size=20,
+        lock=dict(schema="s2-c-generated-prereg-v1", state="LOCKED", freeze=identity(freeze),
+                  settings=settings.fingerprint, code="c"*64, runtime=identity(generated_fixture_runtime(settings))))
     run_generated_batch(tmp_path, control, settings, registry, evidence, descriptors, bundles)
     events, chain = closed_events(control/"shift.sqlite")
     assert len(events) == 27 and all(item["status"] == "SEALED" for item in events[-1]["summary"])
@@ -188,10 +193,148 @@ def test_five_fold_dispatch_and_terminal_inventory(tmp_path, monkeypatch, settin
     assert protected_prerequisite(control, "S2-TEST")[1:] == (
         registry.requests[0].prereg, registry.requests[0].freeze,
     )
-    _, test_registry, test_evidence, test_descriptors, test_bundles, _ = setup_authority(
-        control, settings, projections, freeze, role="test")
-    run_generated_batch(tmp_path, control, settings, test_registry, test_evidence, test_descriptors, test_bundles)
-    assert len(closed_events(control/"test.sqlite")[0]) == 27
+    successor, successor_lock = generated_recovery_fixture(
+        control, registry, chain, settings, projections, freeze, monkeypatch)
+    test_root, test_registry, test_evidence, test_descriptors, test_bundles, _ = setup_authority(
+        successor, settings, projections, freeze, role="test", size=20, lock=successor_lock)
+    run_generated_batch(tmp_path, successor, settings, test_registry, test_evidence, test_descriptors, test_bundles)
+    events, _ = closed_events(successor/"test.sqlite")
+    assert len(events) == 27 and [r["status"] for r in events[-1]["summary"]] == ["SEALED"] * 5
+    for fold in range(5):
+        sealed = test_root/f"fold{fold}"/"sealed"
+        result = parse((sealed/"protected-result.json").read_bytes())
+        assert (result["inventory"], result["cohort"]["engines"], result["cohort"]["kind"]) == (
+            640, 20, "generated-full",
+        )
+        assert (result["structural"], result["reporting"]) == ("PASS", "COMPLETE")
+        assert result["cohort"]["registry_cohort_complete"]
+        reports = parse((sealed/"reporting-results.json").read_bytes())
+        assert reports["cohort"] == result["cohort"] and len(reports["records"]) == 660
+        replay = parse((sealed/"replay-evidence.json").read_bytes())["groups"]
+        assert len(replay) == 32 and all(len(group["runs"]) == 20 for group in replay)
+        assert sum(len(group["runs"]) for group in replay) == 640
+
+
+def test_recovery02_rejects_plain_cascaded_and_aliased_namespaces(tmp_path):
+    parent = tmp_path / "control"
+    parent.mkdir()
+    successor = tmp_path / "control-recovery02"
+    successor.mkdir()
+    assert trusted.recovery_parent(successor) == parent
+    alias = tmp_path / "alias"
+    alias.symlink_to(parent, target_is_directory=True)
+    for invalid in (parent, tmp_path / "control-recovery02-recovery02", tmp_path / "alias-recovery02"):
+        with pytest.raises(PermissionError):
+            trusted.recovery_parent(invalid)
+
+
+def generated_recovery_fixture(parent, original_registry, chain, settings, projections, freeze, monkeypatch):
+    """Synthesize evidence in the temporary sandbox and use the real Recovery02 validators."""
+    import sqlite3
+    from contextlib import closing
+
+    first = original_registry.requests[0]
+    accepted = parse((parent/"test/shift-acceptance.json").read_bytes())
+    original_lock = dict(schema="s2-c-generated-prereg-v1", state="LOCKED", freeze=first.freeze,
+                         settings=first.config, code=first.code, runtime=first.runtime)
+    # Both variants share the same non-code runtime fields and differ only by source.
+    # The generated predecessor's runtime must have been bound at its precommit.
+    old_export = b"generated Recovery01 source"
+    old_runtime = dict(generated_fixture_runtime(settings), code=sha(old_export))
+    old_lock = dict(original_lock, code=old_runtime["code"], runtime=identity(old_runtime))
+    prior = identity(("s2-c-generated-shift-test-v1", identity(accepted), identity(original_lock), identity(old_lock)))
+    old_root, old_registry, old_evidence, descriptors, _, _ = setup_authority(
+        parent, settings, projections, freeze, role="test", lock=old_lock, prerequisite=prior)
+    write_private(old_root/"source.sha256", old_export)
+    write_private(old_root/"runtime.json", canonical(old_runtime))
+    reviewer, researcher = trusted.approvals(old_registry, old_evidence, parent)
+    release = trusted.Release(old_registry.requests[0], old_registry.fingerprint, reviewer, researcher)
+    consumed = trusted.Consumed.for_release(release)
+    claims = parent/"test.claims"
+    claims.mkdir(mode=0o700)
+    write_private(claims/"registry", canonical(old_registry.fingerprint))
+    write_private(claims/consumed.scope, canonical(consumed.fingerprint))
+    iso = "a"*64
+    intent_payload = dict(scope=consumed.scope, descriptor=release.request.descriptor, immutable={"input": iso})
+    intent = dict(payload=intent_payload, sha256=identity(intent_payload))
+    write_private(old_root/"fold0/media-acl-intent.json", canonical(intent))
+    write_private(old_root/"fold0/media-acl-restored.json", canonical({"intent": identity(intent)}))
+    events = [
+        dict(event="precommit", registry=old_registry, evidence=old_evidence, protected_seal=trusted.V2),
+        dict(event="authorize", scope=consumed.scope, release=release.fingerprint),
+        dict(event="consume", scope=consumed.scope, consumed=consumed.fingerprint),
+        dict(event="input-sealed", scope=consumed.scope, iso=iso),
+        dict(event="launch", scope=consumed.scope, descriptor=descriptors[0], iso=iso),
+        dict(event="quarantine", scope=consumed.scope, reason="failed-stage-execution"),
+        dict(event="close", summary=[dict(fold=i, status="NOT_ATTEMPTED" if i else "STOP", manifest=None)
+                                     for i in range(5)]),
+    ]
+    with closing(sqlite3.connect(parent/"test.sqlite")) as db, db:
+        db.execute("CREATE TABLE events(seq INTEGER PRIMARY KEY,digest TEXT UNIQUE NOT NULL,data BLOB NOT NULL)")
+        previous = "0"*64
+        for seq, event in enumerate(events, 1):
+            previous = identity((seq, previous, event))
+            db.execute("INSERT INTO events VALUES(?,?,?)", (seq, previous, canonical(event)))
+
+    successor = parent.with_name(parent.name + trusted.RECOVERY_SUFFIX)
+    successor.mkdir(mode=0o700)
+    _, root = namespace(successor, "S2-TEST", GENERATED_PROTECTED)
+    root.mkdir(mode=0o700)
+    suffix = b"  src/thesis_lab/s2_trusted.py\n"
+    export = sha(Path(trusted.__file__).read_bytes()).encode() + suffix
+    successor_runtime = dict(old_runtime, code=sha(export))
+    successor_lock = dict(original_lock, code=sha(export), runtime=identity(successor_runtime))
+    write_private(root/"source.sha256", export)
+    write_private(root/"runtime.json", canonical(successor_runtime))
+    generated_smoke_fixture(successor, root, export, successor_runtime)
+    monkeypatch.setattr(trusted, "ACCEPTED_SHIFT", (original_registry.fingerprint, chain))
+    monkeypatch.setattr(trusted, "RECOVERY01_EXPORT", sha(old_export))
+    monkeypatch.setattr(trusted, "TELEMETRY_EXPORT", sha(trusted.TELEMETRY_MODULE.encode() + suffix))
+    assert trusted.recovery_parent(successor) == parent
+    assert protected_prerequisite(successor, "S2-TEST")[1:] == (identity(successor_lock), identity(freeze))
+    return successor, successor_lock
+
+
+def generated_fixture_runtime(settings):
+    return dict(schema="s2-c-runtime-v1", code="c"*64, settings=settings.fingerprint, dependencies="f"*64)
+
+
+def generated_smoke_fixture(control, target, export, runtime):
+    root = control.with_name(control.name + "-smoke")
+    folder = root/"fold0"
+    folder.mkdir(parents=True, mode=0o700)
+    policy = b"generated smoke fixture media policy"
+    platform = {"versions": {"qemu_emulator_sha256": "c"*64, "media_policy_sha256": sha(policy)}}
+    for path in (root, target):
+        write_private(path/"platform.json", canonical(platform))
+        write_private(path/"media-policy.json", policy)
+    write_private(root/"source.sha256", export)
+    write_private(root/"runtime.json", canonical(runtime))
+    descriptor = dict(stage=trusted.SMOKE, platform=identity(platform), code=runtime["code"],
+                      runtime=identity(runtime), vcpus=4, memory=8192, output_bytes=4*2**30, uuid=DOMAIN,
+                      base=str(root.with_name(root.name + "-media")/"base.qcow2"), base_hash="b"*64)
+    scope = identity(descriptor)
+    launch = dict(descriptor=descriptor, scope=scope, iso="a"*64)
+    challenge = dict(kind=trusted.SMOKE, scope=scope, code=runtime["code"], runtime=identity(runtime))
+    context = dict(challenge, outputs=artifact_index(trusted.smoke_marker(challenge)))
+    telemetry = canonical(trusted.measured_record(context, *snapshots()))
+    intent_payload = dict(descriptor=scope, scope=scope, immutable={"base": descriptor["base_hash"],
+                                                                   "input": launch["iso"]})
+    intent = dict(payload=intent_payload, sha256=identity(intent_payload))
+    metrics = physical(scope)
+    xml = b"<domain/>"
+    metrics["qemu"]["effective_xml_sha256"] = sha(xml)
+    metrics["restored"] = {"intent": identity(intent)}
+    receipt = dict(schema=trusted.SMOKE, launch=launch, metrics=metrics, start_ns=1,
+                   elapsed_ns=4*10**9, worker=sha(telemetry))
+    for name, value in {
+        "smoke-resource.json": receipt, "smoke-launch.json": launch, "media-acl-intent.json": intent,
+        "media-process.json": metrics["qemu"]["process"], "media-acl-restored.json": metrics["restored"],
+        "smoke-complete.json": dict(receipt=identity(receipt), end_ns=5*10**9),
+    }.items():
+        write_private(folder/name, canonical(value))
+    write_private(folder/trusted.SIDECAR, telemetry)
+    write_private(folder/"effective-domain.xml", xml)
 
 
 def run_generated_batch(tmp_path, control, settings, registry, evidence, descriptors, bundles):
@@ -275,62 +418,6 @@ def test_foreign_fold_evidence_does_not_change_science(settings, projections, fr
     for name in ("probability-streams.json", "replay-evidence.json", "diagnostic-evidence.json",
                  "reporting-results.json"):
         assert changed[name] == result[name]
-
-
-def test_full_generated_test_qualification(tmp_path, monkeypatch, settings, projections, freeze):
-    """Reuse the original generated SHIFT prerequisite without running SHIFT."""
-    from os import environ
-    from thesis_lab.s1_scope import sha
-
-    retained = environ.get("R3_RETAINED_GENERATED_MANIFEST")
-    if retained is None:
-        pytest.skip("requires a retained, verified generated SHIFT prerequisite")
-    record = parse(Path(retained).read_bytes().rstrip(b"\n"))
-    assert record["schema"] == "r3-original-generated-readback-v1"
-    assert record["implementation"] == "8dea817c7ee3da22f5388b23f82902f8e00490bc"
-    source = Path(record["origin"])
-    inventory = record["stages"]["shift"]
-    original = source/"control"/"shift.sqlite"
-    assert sha(original.read_bytes()) == inventory["ledger_sha256"]
-    events, chain = closed_events(original)
-    prior = Registry.from_mapping(events[0]["registry"])
-    assert chain == inventory["terminal_chain"] and prior.mode == GENERATED_PROTECTED
-    assert identity(freeze) == prior.requests[0].freeze
-    control = tmp_path/"control"
-    control.mkdir(mode=0o700)
-    write_private(control/"shift.sqlite", original.read_bytes())
-    (control/"test").mkdir(mode=0o700)
-    write_private(control/"test/shift-acceptance.json", (source/"control/test/shift-acceptance.json").read_bytes())
-    for i, fold in enumerate(inventory["folds"]):
-        sealed = tmp_path/"control-shift"/f"fold{i}"/"sealed"
-        sealed.mkdir(parents=True, mode=0o700)
-        old = source/"control-shift"/f"fold{i}"/"sealed"
-        for name, digest in (("protected-result.json", fold["seal"]["artifacts"]["protected-result.json"]["sha256"]),
-                             ("sealed.json", fold["seal_sha256"])):
-            raw = (old/name).read_bytes()
-            assert sha(raw) == digest
-            write_private(sealed/name, raw)
-    protected_prerequisite(control, "S2-TEST")
-    monkeypatch.setattr(controller, "check_descriptor", lambda root, _, request, *args: root/f"fold{request.fold}")
-    monkeypatch.setattr(controller.media, "_active_thesis", lambda tools: False)
-    root, registry, evidence, descriptors, bundles, _ = setup_authority(
-        control, settings, projections, freeze, role="test", size=20)
-    run_generated_batch(tmp_path, control, settings, registry, evidence, descriptors, bundles)
-    terminal, _ = closed_events(control/"test.sqlite")
-    assert len(terminal) == 27 and [r["status"] for r in terminal[-1]["summary"]] == ["SEALED"] * 5
-    for fold in range(5):
-        sealed = root/f"fold{fold}"/"sealed"
-        result = parse((sealed/"protected-result.json").read_bytes())
-        assert (result["inventory"], result["cohort"]["engines"], result["cohort"]["kind"]) == (
-            640, 20, "generated-full",
-        )
-        assert (result["structural"], result["reporting"]) == ("PASS", "COMPLETE")
-        assert result["cohort"]["registry_cohort_complete"]
-        reports = parse((sealed/"reporting-results.json").read_bytes())
-        assert reports["cohort"] == result["cohort"] and len(reports["records"]) == 660
-        replay = parse((sealed/"replay-evidence.json").read_bytes())["groups"]
-        assert len(replay) == 32 and all(len(group["runs"]) == 20 for group in replay)
-        assert sum(len(group["runs"]) for group in replay) == 640
 
 
 class TelemetryTests(unittest.TestCase):

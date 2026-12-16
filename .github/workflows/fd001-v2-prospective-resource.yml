@@ -18,14 +18,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.13.5"
       - name: Install generated verification dependencies
-        run: python -m pip install . pytest jsonschema
+        run: python -m pip install . "numpy==2.5.5" "pandas==3.1.1" "scikit-learn==1.9.1" pytest jsonschema
       - name: Source and generated regressions
         run: |
           python -m pytest -q operational/s2/resource-admission/test_admission.py operational/s2/preexecution-evidence \
             tests/test_s2_v2_output_reserve.py tests/test_s2_empirical_custody.py \
-            tests/test_s2_protected_controller.py::TelemetryTests
+            tests/test_s2_protected_controller.py tests/test_s2_controller.py tests/test_s2_trusted.py
           sudo env PYTHONPATH=tools PYTHONDONTWRITEBYTECODE=1 "$(command -v python)" operational/s2/host-watchdog/test_watchdog_candidate.py
           python -m compileall -q tools operational/s2/resource-admission operational/s2/host-watchdog
       - name: Verify the masked bundle in an isolated filesystem root
