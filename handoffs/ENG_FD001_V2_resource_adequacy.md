@@ -241,3 +241,10 @@ Corrected table and evidence in linked Round 03 report; prior ENG transcription 
 | Overall resource adequacy / protected execution | HOLD |
 
 No new qualification is yet justified. Execute rebound Stage 0 against authenticated aggregate-only inputs once located; do not request owner evidence again. No protected access, deployment or server execution by ENG. Prior test receipts remain tied to their actual commits.
+
+
+## Round32 resource evidence addendum — no aggregate closure
+
+PLNR Round32 existing nonprotected development fixture readback (job `script_job_c0b0d53049fd4411aa95ce37770dcc97`) records S2-PRED synthetic 40×34, 174,802 output bytes, process `ru_maxrss` 168,550,400 B, fit 0.703 s and rebuild verification 0.038 s with equality. Exact metadata file sizes/digests and config/fixture/plan identities are recorded in `afb431ccf69bb58c2a95af3ae12dadea93e265be`. ENG independently reviewed the structured record in [Round32 disposition](ENG_FD001_V2_round32_independent_verification.md).
+
+This fixture is not the five-fold aggregate, a protected-workload upper bound or a physical resource acceptance. It does not supply trajectory max/sum, support row/width/occurrence maxima, seven artifact ceilings or complete phase disk/memory/time bounds. The source-manifest file digest is recorded but the manifest content was not available in the machine receipt to independently establish a fresh S/T binding. Existing 12-GiB/32-GiB lifecycle, Q32, opaque-copy and serializer qualifications remain accepted only within their original scopes; none rerun. Resource adequacy remains HOLD; no new experiment is justified by this fixture.
