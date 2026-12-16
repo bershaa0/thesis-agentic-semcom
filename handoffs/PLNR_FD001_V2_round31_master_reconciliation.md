@@ -393,3 +393,25 @@ These are final administrative project dispositions, not claims that unperformed
 **HOLD02 remains the only operational watchdog workstream not administratively closed by this clarification.** Continue its implementation and qualification work in parallel.
 
 This administrative decision does not itself authorize protected payload access, scientific outcome access, V1 operations, deployment, registry lock, SHIFT or TEST. Those execution boundaries remain unchanged unless separately and explicitly authorized through their applicable release process.
+
+
+---
+
+## HOLD02 live staging update — direct SentinelX readback (2026-12-16)
+
+**HOLD02 remains OPEN; actual 2,400-second generated-only qualification is running.**
+
+WRK-02 deployed the dedicated systemd staging lane on `rancher-server`. Direct read-only root inspection via SentinelX observed:
+
+- Job `93ec1add63de41708ede7da101caad7e`; invocation `04967cc10c7442bdb3eaab56c96c733a`.
+- Unit `fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service`.
+- Active-enter `2026-12-16 13:47:10 +0330`; monotonic `6282873977`.
+- `RuntimeMaxUSec=40min`, `TimeoutStopUSec=15s`, `KillMode=control-group`, `Restart=no`, `NRestarts=0`.
+- Program digest `0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574`; unit digest `2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7`.
+- Unit was active/running; durable active reservation pointed to the same job; recorded main/child/grandchild identities were present in its dedicated cgroup. At readback, elapsed time was about 1,009 seconds, so expiry had not yet occurred.
+
+Focused CI run `49773808687`, job `153339052511`, succeeded: compilation, disposable install, generated normal completion, overlap rejection, explicit cancellation and recovery.
+
+Supplemental evidence commit: `240eaafd9c85882c4ed85bac152af8d6c56a7d3f` on `wrk/02-fd001-v2-upstream-watchdog`.
+
+Next: allow this exact invocation to reach 2,400 seconds; verify timeout receipt, cleanup of every recorded cgroup/process identity, reservation release and fresh recovery; then ENG independently reviews. Do not restart/replace the active qualification. No protected payload, V1, SHIFT or TEST.
