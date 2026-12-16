@@ -1,0 +1,24 @@
+{
+  "commit": "c10050288fc5c914de15bfec8cd40567748cbb16",
+  "git_blob": "708bb1cc216790c722a7473dab06703c86c7b8aa",
+  "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/c10050288fc5c914de15bfec8cd40567748cbb16/evidence/plnr/fd001-v2-deployment-dependency-register.json",
+  "status": "OPEN_UNRESOLVED_DEPENDENCIES",
+  "qualification": {
+    "exact_physical_maximum_envelope": "NOT_RUN",
+    "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
+    "physical_disk_high_water_and_reserve": "NOT_MEASURED",
+    "live_effective_guest_allocation": "NOT_MEASURED",
+    "reason": "Approved storage-pool, base-image, media, runtime and deployment bindings are unresolved."
+  },
+  "gate_state": {
+    "HOLD01": "CLOSED_BY_OWNER",
+    "HOLD02": "CLOSED_BY_OWNER",
+    "HOLD03": "CLOSED_BY_OWNER",
+    "HOLD04": "CLOSED_BY_OWNER",
+    "eng_final_acceptance": "PENDING",
+    "res_formal_concurrence": "PENDING",
+    "prereg_lock": "PENDING",
+    "shift": "NOT_AUTHORIZED",
+    "test": "NOT_AUTHORIZED"
+  }
+}

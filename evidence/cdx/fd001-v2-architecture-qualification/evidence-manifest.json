@@ -1,0 +1,145 @@
+{
+  "decisions": {
+    "authenticated_source_transfer": "PASS",
+    "focused_test_suite": "PASS",
+    "full_controller_regression": "PASS",
+    "generated_maximum_cap_workloads": "PASS",
+    "physical_architecture_c_qualification": "BLOCKED",
+    "resource_tuple_4vcpu_12gib_32gib": "NOT ACCEPTED",
+    "watchdog_deployment_bundle": "PASS"
+  },
+  "exercise_source_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+  "members": [
+    {
+      "bytes": 3475,
+      "git_blob": "624820305ccac907770569e5d855ff9d0810cebb",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/focused-test-receipt.json.gz",
+      "sha256": "e6ede48717aab070ac3bc22ff896b90bb3f3808de5b6cf184924afd3d1f1b8f4"
+    },
+    {
+      "bytes": 7524,
+      "git_blob": "4e688371ed1644d5c1ca54827a30c772bb7ab131",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-carrier-first-attempt.json",
+      "sha256": "6714acf32f38afab465a674141ef2357282972c7654c48c414d7edf1e2a3902d"
+    },
+    {
+      "bytes": 1053,
+      "git_blob": "c9cc75ec4dd0bfe48346de5feab593788d0c47ca",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-carrier-requirements.txt",
+      "sha256": "a7a32248b3d2eb025add3132a5556ff6218d9dddefaacf3d38063bcdd1361045"
+    },
+    {
+      "bytes": 5120,
+      "git_blob": "8e225ef872ad93cca1a83ef38f1e6fddae5c8364",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-carrier-run-receipt.json",
+      "sha256": "10792dc69c44af7bd35f08ed5f7092abdf8fdf431f775cbdfaf21ecae730ba26"
+    },
+    {
+      "bytes": 194,
+      "git_blob": "8f6ce3981cf0d1a77b1ce98e9d676131f21dd3c5",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-runtime-freeze.txt",
+      "sha256": "dba1a39ca329bc064e655a223b67448064c7bea7fd7d39f36da6685abd0bb702"
+    },
+    {
+      "bytes": 21260,
+      "git_blob": "14ae949bf7e9e6e105ee10325756d33640828f26",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-shift-generated-receipt.json.gz",
+      "sha256": "bb81fb394293c5062feb72f3e1fe98bae0d42a7f5a54dc7a8b483c7650fcb5b3"
+    },
+    {
+      "bytes": 18383,
+      "git_blob": "d9279a5310b73bf7ac8315621a024e3717ec07c2",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-test-generated-receipt.json.gz",
+      "sha256": "9648e9c2b64a448ddc4dcb86f671485ba9b6c876b372d483b9d73019d7a9cabf"
+    },
+    {
+      "bytes": 7462,
+      "git_blob": "3fb64793e70fa571a7bb6aaed3f195e0466e8b62",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/host-transfer-receipt.json",
+      "sha256": "1586c1af06857a706d67d4e3547a08a9175b5b1bf5a682c123b583d40cb3a3c6"
+    },
+    {
+      "bytes": 13172,
+      "git_blob": "f792dd58612825fe4b5eaaf433b3e729b8eb141b",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/local-runtime.json",
+      "sha256": "b0a658e2dd180f2053ad713e813468bc337de77a98cf354ed7f78c63cad72736"
+    },
+    {
+      "bytes": 1017,
+      "git_blob": "0a82cb476e51519e03fe829856b4efb2e4107a90",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/plnr-dependency-binding.json",
+      "sha256": "2f9ddc47648441a2ac51072fb7f0a7814c8f8bf4cad435b99510db8daa6ae498"
+    },
+    {
+      "bytes": 961,
+      "git_blob": "cd0420205a9638a5b5b57eca84ba101db378cb68",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/private-fixture-test-receipt.json.gz",
+      "sha256": "fa7182243366db36885f68a8797c164d2a274eca5ea6bc00b8ed13a966916863"
+    },
+    {
+      "bytes": 2969,
+      "git_blob": "4b025e1ccc8a6d064d3a92fa377d2d2e856b3dfb",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/qualification-results.json",
+      "sha256": "580de49aed1c62cf6af8b8c5b228d5563a6939d59a95f651e1dcda59c76acf7f"
+    },
+    {
+      "bytes": 940,
+      "git_blob": "bb618cfae0c306b2bcb2859d1cf86538b3342917",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/recovery-test-receipt.json.gz",
+      "sha256": "17ff0ebfbda39b5110304ee6f4bee461f2bb99dcff5b007508c09cb1a54f1980"
+    },
+    {
+      "bytes": 28235,
+      "git_blob": "6d4f410af288993a479797a8ef975c85615f06f4",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/resource-calculations.json",
+      "sha256": "ab8549bdd1978775ed5dfd9262906337a59cdcd5976b1e45c35670c77b7675a0"
+    },
+    {
+      "bytes": 46380,
+      "git_blob": "16b69d29731bae1bae28eb2c38ef081add9a1dff",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/shift-generated-receipt.json.gz",
+      "sha256": "cb3a34260626660f1b07d1ef185cab0f34824421c34b8ba699c76f63fb6b18b7"
+    },
+    {
+      "bytes": 35389,
+      "git_blob": "817671a271357db685818eac95bb566d9b4db295",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/test-generated-receipt.json.gz",
+      "sha256": "4f2922b4eab3fbce47235ec46ac8f43f024146d4d5c2d38157fdb203d56601af"
+    },
+    {
+      "bytes": 24298,
+      "git_blob": "8a37031794e39bd9f2468e985d29fe7162cbefab",
+      "path": "evidence/cdx/fd001-v2-architecture-qualification/transfer-source-manifest.json",
+      "sha256": "60b35035c07e79cb458717f1d353236cef97261aa8e9b979cace23e7f819645c"
+    },
+    {
+      "bytes": 12229,
+      "git_blob": "cacec9a1ebce26db1a1c5daaa30c2e069eda35a4",
+      "path": "handoffs/CDX_FD001_V2_architecture_c_qualification.md",
+      "sha256": "59ee8fed0c18b75b08c8cdcdafe25b8977cb91a028aaf076fa276a85e5680f25"
+    },
+    {
+      "bytes": 5552,
+      "git_blob": "4c3935ad7296126618b44727b5ae0217e9ce170c",
+      "path": "operational/s2/qualification/source_transfer.py",
+      "sha256": "473eddc88de80125cc9cad5a3b79114a6e8cb07ce4cf1e586c94d4553f9d3caf"
+    },
+    {
+      "bytes": 17513,
+      "git_blob": "242ab96a208781a303d114add13e537ff03b8072",
+      "path": "operational/s2/host-watchdog/source-manifest.json",
+      "sha256": "40c6d3f5b2e1fafbd6a8fe43e179f668bc8f8b2f5432af0125fcb4461b6488e3"
+    },
+    {
+      "bytes": 3762,
+      "git_blob": "5208efb8557249c17c652184c0e57c05e1cc7522",
+      "path": "operational/s2/resource-admission/policy.json",
+      "sha256": "b16bed93a01dbf5db0a6e55490f389dfc55764a3ff8df27dd8890f2306cfcc3a"
+    }
+  ],
+  "physical_qualification_receipt": null,
+  "production_changes_performed": false,
+  "schema": "fd001-v2-architecture-c-qualification-evidence-v1",
+  "scope": "generated-only qualification and authenticated source transfer",
+  "verified_regression_commit": "9f21c5bf8185be496d6daa012350b6003ac1b0b0"
+}

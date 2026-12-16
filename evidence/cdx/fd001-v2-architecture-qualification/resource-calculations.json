@@ -1,0 +1,869 @@
+{
+  "physical_qualification": "BLOCKED",
+  "policy_sha256": "b16bed93a01dbf5db0a6e55490f389dfc55764a3ff8df27dd8890f2306cfcc3a",
+  "requested_physical_tuple": {
+    "guest_memory_bytes": 12884901888,
+    "inner_deadline_s": 1800,
+    "outer_deadline_s": 2400,
+    "output_bytes": 34359738368,
+    "output_usable_reserve_percent": 20,
+    "sequential_invocations": 5,
+    "vcpus": 4
+  },
+  "resource_acceptance": "NOT ACCEPTED",
+  "roles": {
+    "shift": {
+      "calculated": {
+        "artifacts": {
+          "array_encoded_bytes_upper": 924,
+          "artifact_bytes_upper": {
+            "diagnostic-evidence.json": 210962432,
+            "probability-streams.json": 4194304,
+            "protected-plan.json": 1048576,
+            "protected-result.json": 1048576,
+            "replay-evidence.json": 67108864,
+            "reporting-results.json": 38953216,
+            "worker-telemetry.json": 1048576
+          },
+          "monitor_slots_upper": 24000,
+          "trace_cycles_upper": 128000
+        },
+        "disk": {
+          "fits_guest_reserve": true,
+          "guest_output_allocated_bytes_upper": 861241344,
+          "guest_reserve_required_bytes": 6871949312,
+          "guest_usable_free_lower_bytes": 31351013376,
+          "host_peak_allocated_bytes_upper": {
+            "shared": 41430646784
+          },
+          "host_phases_allocated_bytes_upper": {
+            "attach": {
+              "evidence": 1197473792,
+              "media": 39996882944
+            },
+            "extract": {
+              "evidence": 1398112256,
+              "media": 39996882944
+            },
+            "failure": {
+              "evidence": 1433763840,
+              "media": 39996882944
+            },
+            "journal": {
+              "evidence": 1342177280,
+              "media": 39996882944
+            },
+            "prepare": {
+              "evidence": 1073741824,
+              "media": 39728447488
+            },
+            "rebuild": {
+              "evidence": 1073741824,
+              "media": 39996882944
+            },
+            "retain": {
+              "evidence": 1433763840,
+              "media": 39996882944
+            },
+            "run": {
+              "evidence": 1073741824,
+              "media": 39996882944
+            },
+            "seal": {
+              "evidence": 1433763840,
+              "media": 39996882944
+            }
+          }
+        },
+        "memory": {
+          "fits_guest_memory": true,
+          "guest_limit_bytes": 12884901888,
+          "guest_memtotal_lower_bytes": 11811160064,
+          "guest_peak_bytes_upper": 10108627200,
+          "host_named_buffers_bytes_upper": {
+            "attach": 121634816,
+            "extract": 426076416,
+            "failure": 996006400,
+            "journal": 426076416,
+            "prepare": 0,
+            "rebuild": 869978624,
+            "retain": 996006400,
+            "run": 101711872,
+            "seal": 996006400
+          },
+          "host_peak_bytes_upper": 22470842880,
+          "host_phases_charge_bytes_upper": {
+            "attach": 6564085760,
+            "extract": 6868527360,
+            "failure": 22470842880,
+            "journal": 6868527360,
+            "prepare": 6442450944,
+            "rebuild": 7312429568,
+            "retain": 7438457344,
+            "run": 21576548352,
+            "seal": 7438457344
+          }
+        },
+        "required_free_bytes": {
+          "evidence": 153099796480,
+          "media": 153099796480
+        },
+        "required_memavailable_bytes": 26765810176
+      },
+      "measured_host_only": {
+        "cleanup_verified": true,
+        "controller_cpu_ns": 8019763180,
+        "controller_rss_hwm_bytes": 1252302848,
+        "max_scratch_allocated_bytes": 684412928,
+        "max_workspace_memory_bytes": 2617237504,
+        "min_available_filesystem_bytes": 683716747264,
+        "phase_scratch_and_copy": {
+          "detached_extraction_resident": {
+            "copy": {
+              "allocated_bytes": 324374528,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 683752398848,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733722914816
+            },
+            "scratch": {
+              "allocated_bytes": 648761344,
+              "logical_bytes": 648729088
+            }
+          },
+          "extraction_removed": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "input_staging_before_iso": {
+            "copy": {
+              "allocated_bytes": 123744256,
+              "logical_bytes": 123731968
+            },
+            "filesystem": {
+              "available_bytes": 684156813312,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734127329280
+            },
+            "scratch": {
+              "allocated_bytes": 244346880,
+              "logical_bytes": 244318208
+            }
+          },
+          "memory_and_deadline_failures_reaped": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "partial_extraction_cleaned": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "recovered_copy_and_seal_staging": {
+            "copy": {
+              "allocated_bytes": 324378624,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "seal_renamed_verified": {
+            "copy": {
+              "allocated_bytes": 325423104,
+              "logical_bytes": 325413120
+            },
+            "filesystem": {
+              "available_bytes": 683716747264,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733687263232
+            },
+            "scratch": {
+              "allocated_bytes": 684412928,
+              "logical_bytes": 684380672
+            }
+          },
+          "seal_staging_verified": {
+            "copy": {
+              "allocated_bytes": 324374528,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 683717795840,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733688311808
+            },
+            "scratch": {
+              "allocated_bytes": 683364352,
+              "logical_bytes": 683332096
+            }
+          },
+          "second_serialized_dictionary_live": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "serialized_output": {
+            "copy": {
+              "allocated_bytes": 324378624,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 684076773376,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734047289344
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          }
+        },
+        "raw_receipt_sha256": "1b08346d18c085b2ab67e424db71fccb809ae56dbb6c5cadd2d221a731ac25ed",
+        "timestamp": "2026-12-16T18:04:13.549865+00:00",
+        "wall_elapsed_ns": 12581297415,
+        "worker_cpu_ns": 3888710719,
+        "worker_rss_hwm_bytes": 728354816
+      },
+      "measured_local": {
+        "cleanup_verified": true,
+        "controller_cpu_ns": 19792720298,
+        "controller_rss_hwm_bytes": 1252282368,
+        "max_scratch_allocated_bytes": 684412928,
+        "max_workspace_memory_bytes": 2125463552,
+        "min_available_filesystem_bytes": 6547914752,
+        "phase_scratch_and_copy": {
+          "detached_extraction_resident": {
+            "copy": {
+              "allocated_bytes": 324374528,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 6583566336,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7029837824
+            },
+            "scratch": {
+              "allocated_bytes": 648761344,
+              "logical_bytes": 648729088
+            }
+          },
+          "extraction_removed": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "input_staging_before_iso": {
+            "copy": {
+              "allocated_bytes": 123744256,
+              "logical_bytes": 123731968
+            },
+            "filesystem": {
+              "available_bytes": 6987980800,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7434252288
+            },
+            "scratch": {
+              "allocated_bytes": 244346880,
+              "logical_bytes": 244318208
+            }
+          },
+          "memory_and_deadline_failures_reaped": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "partial_extraction_cleaned": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "recovered_copy_and_seal_staging": {
+            "copy": {
+              "allocated_bytes": 324378624,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "seal_renamed_verified": {
+            "copy": {
+              "allocated_bytes": 325423104,
+              "logical_bytes": 325413120
+            },
+            "filesystem": {
+              "available_bytes": 6547914752,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 6994186240
+            },
+            "scratch": {
+              "allocated_bytes": 684412928,
+              "logical_bytes": 684380672
+            }
+          },
+          "seal_staging_verified": {
+            "copy": {
+              "allocated_bytes": 324374528,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 6548963328,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 6995234816
+            },
+            "scratch": {
+              "allocated_bytes": 683364352,
+              "logical_bytes": 683332096
+            }
+          },
+          "second_serialized_dictionary_live": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          },
+          "serialized_output": {
+            "copy": {
+              "allocated_bytes": 324378624,
+              "logical_bytes": 324364544
+            },
+            "filesystem": {
+              "available_bytes": 6907940864,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7354212352
+            },
+            "scratch": {
+              "allocated_bytes": 324386816,
+              "logical_bytes": 324364544
+            }
+          }
+        },
+        "wall_elapsed_ns": 31315213215,
+        "worker_cpu_ns": 11373314370,
+        "worker_rss_hwm_bytes": 727793664
+      },
+      "raw_receipt_sha256": "71beddf2c92ca9520bbab0cd6e5a6139c5c3baca84d3aaa5beec50e56f55166c",
+      "timestamp": "2026-12-16T17:35:15Z"
+    },
+    "test": {
+      "calculated": {
+        "artifacts": {
+          "array_encoded_bytes_upper": 924,
+          "artifact_bytes_upper": {
+            "diagnostic-evidence.json": 88994432,
+            "probability-streams.json": 4194304,
+            "protected-plan.json": 1048576,
+            "protected-result.json": 1048576,
+            "replay-evidence.json": 67108864,
+            "reporting-results.json": 27865216,
+            "worker-telemetry.json": 1048576
+          },
+          "monitor_slots_upper": 12000,
+          "trace_cycles_upper": 64000
+        },
+        "disk": {
+          "fits_guest_reserve": true,
+          "guest_output_allocated_bytes_upper": 728186880,
+          "guest_reserve_required_bytes": 6871949312,
+          "guest_usable_free_lower_bytes": 31484067840,
+          "host_peak_allocated_bytes_upper": {
+            "shared": 41339060224
+          },
+          "host_phases_allocated_bytes_upper": {
+            "attach": {
+              "evidence": 1197473792,
+              "media": 39996882944
+            },
+            "extract": {
+              "evidence": 1265057792,
+              "media": 39996882944
+            },
+            "failure": {
+              "evidence": 1342177280,
+              "media": 39996882944
+            },
+            "journal": {
+              "evidence": 1342177280,
+              "media": 39996882944
+            },
+            "prepare": {
+              "evidence": 1073741824,
+              "media": 39728447488
+            },
+            "rebuild": {
+              "evidence": 1073741824,
+              "media": 39996882944
+            },
+            "retain": {
+              "evidence": 1300709376,
+              "media": 39996882944
+            },
+            "run": {
+              "evidence": 1073741824,
+              "media": 39996882944
+            },
+            "seal": {
+              "evidence": 1300709376,
+              "media": 39996882944
+            }
+          }
+        },
+        "memory": {
+          "fits_guest_memory": true,
+          "guest_limit_bytes": 12884901888,
+          "guest_memtotal_lower_bytes": 11811160064,
+          "guest_peak_bytes_upper": 9975571200,
+          "host_named_buffers_bytes_upper": {
+            "attach": 121634816,
+            "extract": 293020416,
+            "failure": 607926400,
+            "journal": 293020416,
+            "prepare": 0,
+            "rebuild": 603866624,
+            "retain": 607926400,
+            "run": 101711872,
+            "seal": 607926400
+          },
+          "host_peak_bytes_upper": 22082762880,
+          "host_phases_charge_bytes_upper": {
+            "attach": 6564085760,
+            "extract": 6735471360,
+            "failure": 22082762880,
+            "journal": 6735471360,
+            "prepare": 6442450944,
+            "rebuild": 7046317568,
+            "retain": 7050377344,
+            "run": 21576548352,
+            "seal": 7050377344
+          }
+        },
+        "required_free_bytes": {
+          "evidence": 153008209920,
+          "media": 153008209920
+        },
+        "required_memavailable_bytes": 26377730176
+      },
+      "measured_host_only": {
+        "cleanup_verified": true,
+        "controller_cpu_ns": 6931870375,
+        "controller_rss_hwm_bytes": 822059008,
+        "max_scratch_allocated_bytes": 418304000,
+        "max_workspace_memory_bytes": 1971687424,
+        "min_available_filesystem_bytes": 683982532608,
+        "phase_scratch_and_copy": {
+          "detached_extraction_resident": {
+            "copy": {
+              "allocated_bytes": 191320064,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 684018184192,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733988700160
+            },
+            "scratch": {
+              "allocated_bytes": 382652416,
+              "logical_bytes": 382617088
+            }
+          },
+          "extraction_removed": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "input_staging_before_iso": {
+            "copy": {
+              "allocated_bytes": 123744256,
+              "logical_bytes": 123731968
+            },
+            "filesystem": {
+              "available_bytes": 684156497920,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734127013888
+            },
+            "scratch": {
+              "allocated_bytes": 244346880,
+              "logical_bytes": 244318208
+            }
+          },
+          "memory_and_deadline_failures_reaped": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "partial_extraction_cleaned": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "recovered_copy_and_seal_staging": {
+            "copy": {
+              "allocated_bytes": 191324160,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "seal_renamed_verified": {
+            "copy": {
+              "allocated_bytes": 192368640,
+              "logical_bytes": 192357120
+            },
+            "filesystem": {
+              "available_bytes": 683982532608,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733953048576
+            },
+            "scratch": {
+              "allocated_bytes": 418304000,
+              "logical_bytes": 418268672
+            }
+          },
+          "seal_staging_verified": {
+            "copy": {
+              "allocated_bytes": 191320064,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 683983581184,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 733954097152
+            },
+            "scratch": {
+              "allocated_bytes": 417255424,
+              "logical_bytes": 417220096
+            }
+          },
+          "second_serialized_dictionary_live": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "serialized_output": {
+            "copy": {
+              "allocated_bytes": 191324160,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 684209504256,
+              "block_bytes": 4096,
+              "capacity_bytes": 982240026624,
+              "free_bytes": 734180020224
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          }
+        },
+        "raw_receipt_sha256": "e3860465c2016f97309c6193dede00fbc1912c0dfb5374244ccf06a23ef15439",
+        "timestamp": "2026-12-16T18:04:26.937787+00:00",
+        "wall_elapsed_ns": 11048834409,
+        "worker_cpu_ns": 3633402219,
+        "worker_rss_hwm_bytes": 484532224
+      },
+      "measured_local": {
+        "cleanup_verified": true,
+        "controller_cpu_ns": 16342548583,
+        "controller_rss_hwm_bytes": 822411264,
+        "max_scratch_allocated_bytes": 418304000,
+        "max_workspace_memory_bytes": 1445666816,
+        "min_available_filesystem_bytes": 6812930048,
+        "phase_scratch_and_copy": {
+          "detached_extraction_resident": {
+            "copy": {
+              "allocated_bytes": 191320064,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 6848581632,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7294853120
+            },
+            "scratch": {
+              "allocated_bytes": 382652416,
+              "logical_bytes": 382617088
+            }
+          },
+          "extraction_removed": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "input_staging_before_iso": {
+            "copy": {
+              "allocated_bytes": 123744256,
+              "logical_bytes": 123731968
+            },
+            "filesystem": {
+              "available_bytes": 6987337728,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7433609216
+            },
+            "scratch": {
+              "allocated_bytes": 244346880,
+              "logical_bytes": 244318208
+            }
+          },
+          "memory_and_deadline_failures_reaped": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "partial_extraction_cleaned": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "recovered_copy_and_seal_staging": {
+            "copy": {
+              "allocated_bytes": 191324160,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "seal_renamed_verified": {
+            "copy": {
+              "allocated_bytes": 192368640,
+              "logical_bytes": 192357120
+            },
+            "filesystem": {
+              "available_bytes": 6812930048,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7259201536
+            },
+            "scratch": {
+              "allocated_bytes": 418304000,
+              "logical_bytes": 418268672
+            }
+          },
+          "seal_staging_verified": {
+            "copy": {
+              "allocated_bytes": 191320064,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 6813978624,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7260250112
+            },
+            "scratch": {
+              "allocated_bytes": 417255424,
+              "logical_bytes": 417220096
+            }
+          },
+          "second_serialized_dictionary_live": {
+            "copy": null,
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          },
+          "serialized_output": {
+            "copy": {
+              "allocated_bytes": 191324160,
+              "logical_bytes": 191308544
+            },
+            "filesystem": {
+              "available_bytes": 7039901696,
+              "block_bytes": 4096,
+              "capacity_bytes": 8417406976,
+              "free_bytes": 7486173184
+            },
+            "scratch": {
+              "allocated_bytes": 191332352,
+              "logical_bytes": 191308544
+            }
+          }
+        },
+        "wall_elapsed_ns": 25005895969,
+        "worker_cpu_ns": 8407314385,
+        "worker_rss_hwm_bytes": 484057088
+      },
+      "raw_receipt_sha256": "f505d0bc27bb4c98c8c4b60c5a019c01edd48eacd89b3cd4dba4092de7d03481",
+      "timestamp": "2026-12-16T17:35:50Z"
+    }
+  },
+  "schema": "fd001-v2-architecture-resource-evaluation-v1",
+  "scope": "conditional planning arithmetic and generated-only measurements",
+  "source_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472"
+}

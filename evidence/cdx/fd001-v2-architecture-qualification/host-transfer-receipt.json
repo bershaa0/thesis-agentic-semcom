@@ -1,0 +1,144 @@
+{
+  "binaries": {
+    "duration": 0.01,
+    "ok": true,
+    "output": "/usr/bin/python3\n/usr/bin/git\n/usr/bin/virsh\n/usr/bin/qemu-system-x86_64\n/usr/bin/xorriso\n/usr/bin/guestfish\n/usr/sbin/mkfs.ext4",
+    "returncode": 0
+  },
+  "disk": {
+    "duration": 0,
+    "ok": true,
+    "output": "Filesystem        1B-blocks         Used    Available Use% Mounted on\n/dev/nvme0n1p2 982240026624 247363788800 684905721856  27% /",
+    "returncode": 0
+  },
+  "existing_paths": {
+    "duration": 0,
+    "ok": true,
+    "output": "crw-rw----+ 1 root kvm 10, 232 Dec 16 20:17 /dev/kvm\nls: cannot access '/etc/libvirt/storage': No such file or directory\nls: cannot access '/opt/fd001-v2-watchdog': No such file or directory\nls: cannot access '/etc/fd001-v2-watchdog': No such file or directory",
+    "returncode": 2
+  },
+  "memory": {
+    "duration": 0,
+    "ok": true,
+    "output": "total        used        free      shared  buff/cache   available\nMem:     66537766912  5380689920 58904915968    39825408  2970664960 61157076992\nSwap:              0           0           0",
+    "returncode": 0
+  },
+  "pool_query": {
+    "command": "virsh pool-list --all",
+    "request_id": "hreq_e40e989b9bd04419",
+    "result": "command_not_allowed"
+  },
+  "state": {
+    "arch": "x86_64",
+    "hostname": "rancher-server",
+    "kernel": "6.11.0-26-generic",
+    "loadavg": [
+      0.14,
+      0.09,
+      0.03
+    ],
+    "now_utc": "2026-12-16T17:34:38.515836+00:00",
+    "ok": true,
+    "platform": "Linux-6.11.0-26-generic-x86_64-with-glibc2.39",
+    "uptime_seconds": 12887.1
+  },
+  "transfer": {
+    "filename": null,
+    "mode": "chunked",
+    "ok": true,
+    "sha256": "f34a7f180bb4dc38fdeeec8ba275738f556d5854b630febc07402f92512add8a",
+    "size": 432208,
+    "target_path": "/var/lib/sentinelx/uploads/fd001-v2-19130d8-verified-source.zip"
+  },
+  "units": {
+    "duration": 0.01,
+    "ok": true,
+    "output": "UNIT FILE                       STATE  PRESET\nfd001-v2-qualification.service  static -\nfd001-v2-wrk02-staging@.service static -\n\n2 unit files listed.",
+    "returncode": 0
+  },
+  "verification": {
+    "cleanup": true,
+    "command": [
+      "python3",
+      "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_b35827bdbe63418589993d49fed47817/script.py"
+    ],
+    "cwd": null,
+    "duration": 0.29,
+    "interpreter": "python3",
+    "ok": true,
+    "output": "{\"archive_sha256\": \"f34a7f180bb4dc38fdeeec8ba275738f556d5854b630febc07402f92512add8a\", \"commit\": \"19130d85134b546e5ec27daa047c35b4ac9fc472\", \"dependency_inventory\": {\"PyYAML\": {\"record_sha256\": null, \"version\": \"6.0.1\"}, \"jsonschema\": {\"record_sha256\": null, \"version\": \"4.10.3\"}, \"numpy\": null, \"pandas\": null, \"pytest\": null, \"scikit-learn\": null}, \"dry_run\": {\"controller_export_members\": 45, \"deployment\": \"disabled\", \"prerequisites\": {\"base_image_path\": null, \"base_image_sha256\": null, \"bundle_source_manifest_sha256\": null, \"controller_platform_sha256\": null, \"controller_runtime_sha256\": null, \"controller_source_manifest_sha256\": null, \"dependency_inventory_sha256\": null, \"eng_acceptance_sha256\": null, \"evidence_path\": null, \"host_identity_sha256\": null, \"host_storage_pool_id\": null, \"intended_host\": \"rancher-server\", \"media_path\": null, \"plnr_acceptance_sha256\": null, \"python_sha256\": null, \"python_target\": null, \"python_version\": null, \"requirements_sha256\": null, \"schema\": \"fd001-v2-deployment-prerequisites-v1\", \"status\": \"UNRESOLVED\", \"system_python_sha256\": null, \"watchdog_policy_sha256\": null}, \"source_manifest_verified\": true, \"units\": [\"fd001-v2-fold@.service\", \"fd001-v2-cleanup@.service\"]}, \"dry_run_sha256\": \"3eabb4e8c93ea6d63018f92a404faf1b58679b89261b0357c993e68f7adb27b7\", \"elapsed_ns\": 238745931, \"extracted_source_allocated_bytes\": 1695744, \"finished_at\": \"2026-12-16T17:43:17.251732+00:00\", \"git_child_cpu_seconds\": 0.20285799999999998, \"git_child_peak_rss_bytes\": 24133632, \"host\": \"rancher-server\", \"kernel\": \"6.11.0-26-generic\", \"kvm_agent_read_write\": false, \"kvm_device\": true, \"logical_cpus\": 16, \"members\": 112, \"python\": \"3.12.3\", \"python_sha256\": \"6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410\", \"runtime_prerequisites_sha256\": \"116bde38fe819d49b2771198095c8aca9f4ae2f57eac12b2b370ea18d7eaa5ec\", \"scope\": \"authenticated transfer verification and inert dry-run\", \"source_manifest_sha256\": \"40c6d3f5b2e1fafbd6a8fe43e179f668bc8f8b2f5432af0125fcb4461b6488e3\", \"staging_available_bytes\": 684905267200, \"started_at\": \"2026-12-16T17:43:17.012987+00:00\", \"transfer_manifest_sha256\": \"60b35035c07e79cb458717f1d353236cef97261aa8e9b979cace23e7f819645c\"}",
+    "returncode": 0,
+    "sudo": false
+  },
+  "verified_receipt": {
+    "archive_sha256": "f34a7f180bb4dc38fdeeec8ba275738f556d5854b630febc07402f92512add8a",
+    "commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+    "dependency_inventory": {
+      "PyYAML": {
+        "record_sha256": null,
+        "version": "6.0.1"
+      },
+      "jsonschema": {
+        "record_sha256": null,
+        "version": "4.10.3"
+      },
+      "numpy": null,
+      "pandas": null,
+      "pytest": null,
+      "scikit-learn": null
+    },
+    "dry_run": {
+      "controller_export_members": 45,
+      "deployment": "disabled",
+      "prerequisites": {
+        "base_image_path": null,
+        "base_image_sha256": null,
+        "bundle_source_manifest_sha256": null,
+        "controller_platform_sha256": null,
+        "controller_runtime_sha256": null,
+        "controller_source_manifest_sha256": null,
+        "dependency_inventory_sha256": null,
+        "eng_acceptance_sha256": null,
+        "evidence_path": null,
+        "host_identity_sha256": null,
+        "host_storage_pool_id": null,
+        "intended_host": "rancher-server",
+        "media_path": null,
+        "plnr_acceptance_sha256": null,
+        "python_sha256": null,
+        "python_target": null,
+        "python_version": null,
+        "requirements_sha256": null,
+        "schema": "fd001-v2-deployment-prerequisites-v1",
+        "status": "UNRESOLVED",
+        "system_python_sha256": null,
+        "watchdog_policy_sha256": null
+      },
+      "source_manifest_verified": true,
+      "units": [
+        "fd001-v2-fold@.service",
+        "fd001-v2-cleanup@.service"
+      ]
+    },
+    "dry_run_sha256": "3eabb4e8c93ea6d63018f92a404faf1b58679b89261b0357c993e68f7adb27b7",
+    "elapsed_ns": 238745931,
+    "extracted_source_allocated_bytes": 1695744,
+    "finished_at": "2026-12-16T17:43:17.251732+00:00",
+    "git_child_cpu_seconds": 0.20285799999999998,
+    "git_child_peak_rss_bytes": 24133632,
+    "host": "rancher-server",
+    "kernel": "6.11.0-26-generic",
+    "kvm_agent_read_write": false,
+    "kvm_device": true,
+    "logical_cpus": 16,
+    "members": 112,
+    "python": "3.12.3",
+    "python_sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410",
+    "runtime_prerequisites_sha256": "116bde38fe819d49b2771198095c8aca9f4ae2f57eac12b2b370ea18d7eaa5ec",
+    "scope": "authenticated transfer verification and inert dry-run",
+    "source_manifest_sha256": "40c6d3f5b2e1fafbd6a8fe43e179f668bc8f8b2f5432af0125fcb4461b6488e3",
+    "staging_available_bytes": 684905267200,
+    "started_at": "2026-12-16T17:43:17.012987+00:00",
+    "transfer_manifest_sha256": "60b35035c07e79cb458717f1d353236cef97261aa8e9b979cace23e7f819645c"
+  }
+}
