@@ -1,0 +1,113 @@
+{
+  "schema": "wrk02-staging-reconnect-readback-v1",
+  "qualification_commit": "61d171c35ab09d01be90e03c7d4abb1cd659a672",
+  "qualification_boot_id": "3c60f1e9-fbfb-47b9-8c9f-1eb781720c2e",
+  "host": {
+    "configuration": {
+      "program_sha256": "0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574",
+      "unit_sha256": "2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7"
+    },
+    "receipts": {
+      "timeout": {
+        "sha256": "6d7133d4f2f773040261772cdee8b7ddf909b33ab6a24f844873402fed3d0eb7",
+        "request_sha256_matches": true,
+        "job": "93ec1add63de41708ede7da101caad7e",
+        "invocation": "04967cc10c7442bdb3eaab56c96c733a",
+        "status": "timeout",
+        "service_result": "timeout",
+        "verified": true,
+        "recorded_pids": [
+          21911,
+          21912,
+          21913
+        ],
+        "recorded_current_survivors": [],
+        "receipt_survivors": [],
+        "receipt_remaining_cgroup_members": [],
+        "cgroup_exists_now": false,
+        "exit_code": "killed",
+        "exit_status": "TERM",
+        "cleanup_started_usec": 8683026598,
+        "cleanup_finished_usec": 8683127287,
+        "submitted_usec": 6282824390,
+        "cancellation_recorded": false
+      },
+      "cancelled": {
+        "sha256": "b29933b48c0b7eb7c8c969d32ebd45ed6cba044e09698ab40a9e782536c7a1e2",
+        "request_sha256_matches": true,
+        "job": "aee777ff2b624b329c06a26d74cf0794",
+        "invocation": "86525c43241645338d976c0ba4013086",
+        "status": "cancelled",
+        "service_result": "success",
+        "verified": true,
+        "recorded_pids": [
+          21883,
+          21884,
+          21885
+        ],
+        "recorded_current_survivors": [],
+        "receipt_survivors": [],
+        "receipt_remaining_cgroup_members": [],
+        "cgroup_exists_now": false,
+        "exit_code": "killed",
+        "exit_status": "TERM",
+        "cleanup_started_usec": 6282262807,
+        "cleanup_finished_usec": 6282363515,
+        "submitted_usec": 6281891425,
+        "cancellation_recorded": true
+      },
+      "recovery": {
+        "sha256": "1af606eb59ca217d2a05fc1d93e852833f77767436d0e08b04eeb099303bab9d",
+        "request_sha256_matches": true,
+        "job": "dd1ae1c2edb742c7bb9f96777c2ce79d",
+        "invocation": "5fc75bc0b90f41d6a16c00b94fcee371",
+        "status": "succeeded",
+        "service_result": "success",
+        "verified": true,
+        "recorded_pids": [
+          22885
+        ],
+        "recorded_current_survivors": [],
+        "receipt_survivors": [],
+        "receipt_remaining_cgroup_members": [],
+        "cgroup_exists_now": false,
+        "exit_code": "exited",
+        "exit_status": "0",
+        "cleanup_started_usec": 8686088131,
+        "cleanup_finished_usec": 8686088397,
+        "submitted_usec": 8685947732,
+        "cancellation_recorded": false
+      }
+    },
+    "policy": {
+      "Restart": "no",
+      "TimeoutStopUSec": "15s",
+      "RuntimeMaxUSec": "40min",
+      "MainPID": "0",
+      "Result": "success",
+      "NRestarts": "0",
+      "Slice": "system.slice",
+      "KillMode": "control-group",
+      "SendSIGKILL": "yes",
+      "LoadState": "loaded",
+      "ActiveState": "inactive",
+      "FragmentPath": "/etc/systemd/system/fd001-v2-wrk02-staging@.service",
+      "ActiveEnterTimestampMonotonic": "0",
+      "InvocationID": ""
+    },
+    "active_jobs": 0,
+    "reservation_present": false,
+    "host": "rancher-server",
+    "manager": "systemd",
+    "boot_id": "22abc4b1-39f4-42b9-85c2-2abb74833e1e",
+    "observed_utc": "2026-12-16T14:02:27.683569+00:00"
+  },
+  "smoke": {
+    "job": "c1f9863f8dbb47d1a26daa27605d8140",
+    "receipt_sha256": "44645a3654944f422ef4d5887193bee672665121d2a573fd6d31c5472f97e019",
+    "status": "succeeded",
+    "verified": true,
+    "reservation_released": true,
+    "utc": "2026-12-16T14:03:02.239616+00:00"
+  }
+}
