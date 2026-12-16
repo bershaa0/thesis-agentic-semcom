@@ -1,7 +1,7 @@
 {
   "schema": "fd001-v2-deployment-dependency-register-v1",
   "status": "OPEN_UNRESOLVED_DEPENDENCIES",
-  "observed_at_utc": "2026-12-16T19:36:00Z",
+  "observed_at_utc": "2026-12-16T19:40:00Z",
   "repository": "bershaa0/thesis-agentic-semcom",
   "source_bindings": {
     "cdx_branch": "cdx/fd001-v2-technical-closure",
@@ -52,16 +52,30 @@
       "approval_status": "NOT_APPROVED_NOT_CREATED"
     },
     "base_image": {
-      "status": "CANDIDATE_SOURCE_IDENTIFIED_EXACT_DIGEST_AND_APPROVAL_PENDING",
+      "status": "OFFICIAL_DIGEST_AND_SIGNATURE_VERIFIED_CANDIDATE_NOT_DOWNLOADED_OR_APPROVED",
       "approved_image_name": null,
-      "approved_image_sha256": null,
+      "approved_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
       "build_recipe_sha256": null,
-      "note": "Official Canonical release listing identifies the amd64 QEMU cloud image, but the exact release-snapshot SHA256SUMS and detached signature have not yet been verified from the matching 20261213 snapshot. No download performed. Candidate only, not approved or pinned.",
+      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment.",
       "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
-      "candidate_release_snapshot": "20261213 (official Canonical release page lists 2026-12-13 build)",
+      "candidate_release_snapshot": "20261213",
       "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
       "candidate_official_source": "https://cloud-images.ubuntu.com/releases/noble/release/",
-      "candidate_artifact_size_bytes": 608174080
+      "candidate_artifact_size_bytes": 608174080,
+      "checksum_file": "SHA256SUMS",
+      "checksum_file_last_modified": "Mon, 14 Dec 2026 16:33:59 GMT",
+      "checksum_file_etag": "\"1ea3-6629a9bd69ad4\"",
+      "signature_file": "SHA256SUMS.gpg",
+      "signature_verification": {
+        "method": "gpgv --keyring /usr/share/keyrings/ubuntu-cloudimage-keyring.gpg SHA256SUMS.gpg SHA256SUMS",
+        "exit_code": 0,
+        "result": "GOOD_SIGNATURE",
+        "signer": "UEC Image Automatic Signing Key <cdimage@ubuntu.com>",
+        "key_fingerprint": "D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81",
+        "signature_time": "Mon 14 Dec 2026 08:03:59 PM +0330",
+        "image_sha256_matches_signed_manifest": true,
+        "download_performed": false
+      }
     },
     "media_and_guest_storage": {
       "status": "UNRESOLVED",
@@ -170,7 +184,9 @@
     "cdx_manifest": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/evidence/cdx/fd001-v2-architecture-qualification/evidence-manifest.json",
     "cdx_ci": "https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413",
     "host_admin_readback": "pending issue update",
-    "canonical_ubuntu_candidate": "https://cloud-images.ubuntu.com/releases/noble/release/"
+    "canonical_ubuntu_candidate": "https://cloud-images.ubuntu.com/releases/noble/release/",
+    "ubuntu_signed_sha256_manifest": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS",
+    "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
