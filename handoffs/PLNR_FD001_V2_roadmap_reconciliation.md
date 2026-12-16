@@ -1554,3 +1554,46 @@ The current next milestone and ordered work plan are now recorded in the master 
 6. PLNR reconciles the dependency register and all independent decisions before any separate PREREG lock decision.
 
 No protected payload/outcome access, protected execution, SHIFT, TEST, registry lock, custody release, production service activation, Minikube mutation or main merge.
+
+
+---
+
+## PLNR Round 32 — Architecture C infrastructure readiness readback (2026-12-16)
+
+### Verified host and operator account
+A fresh privileged, read-only SentinelX inspection was performed on `rancher-server`, host ID `host_1681c0106c31b35e`.
+- Ubuntu 24.04.5 LTS, x86_64, kernel 6.11.0-26-generic; QEMU/qemu-img 8.2.2.
+- Host account `iot`: UID/GID 1000; member of `sudo` and `libvirt`; `sudo -l -U iot` reports `(ALL : ALL) ALL`.
+- Amir's earlier project-owner declaration identifies him as operator of `iot`. This is not a separate infrastructure change record and does not itself approve creating storage or acquiring an image.
+- Machine identity digest: `499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7`.
+
+### Storage topology and proposal
+- Root ext4 `/dev/nvme0n1p2`: 982,240,026,624 bytes total; 684,850,950,144 bytes available.
+- No configured libvirt storage pools.
+- `/dev/sda2` and `/dev/sda3` are unmounted NTFS partitions on a separate WD Green 1TB disk. They are explicitly out of scope; do not mount, format, or repurpose them.
+- Existing Minikube domain UUID `847458fb-d482-4dae-ae95-2b08d1343601` is shut off; `default` and `mk-minikube` networks exist. Do not modify these resources.
+- Proposed logical directory pool: name `fd001-v2-architecture-c`; path `/var/lib/libvirt/images/fd001-v2-architecture-c`; backing filesystem is the existing root ext4. This is not separate physical storage.
+- No fixed pool cap is set before measuring base image, overlay, input ISO, 32-GiB output disk and transient copies. Preserve >=20% free on the entire backing filesystem at every phase.
+- Pool state: NOT APPROVED / NOT CREATED. No host state was changed.
+
+### Guest image and runtime
+- Candidate image source: Canonical Ubuntu Server 24.04 LTS amd64 release snapshot 20261213, artifact `ubuntu-24.04-server-cloudimg-amd64.img`. Official release listing identifies the 580-MB artifact and publishes SHA256SUMS and detached signature files: https://cloud-images.ubuntu.com/releases/noble/release/
+- Exact immutable snapshot SHA-256 and detached signature verification remain to be obtained and bound. No download performed.
+- Existing S1/S2 Architecture C source templates specify Ubuntu 24.04 amd64 and CPython 3.13.5. Historical wheel archive digest: `8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105`. These templates are not by themselves FD001 V2 runtime approval.
+- CPython executable digest, wheel archive provenance, FD001 V2 dependency lock, installed package manifest and final deployed controller root remain unresolved.
+- CDX's source transfer evidence remains valid: 112 source members and 45 controller-manifest members verified at source-transfer commit `19130d85134b546e5ec27daa047c35b4ac9fc472`.
+
+### PLNR disposition
+Host KVM feasibility and account-level technical privileges are verified. Named human project owner/operator is declared by the researcher; actual host account privileges are independently read back. However, the deployment change record and explicit infrastructure provisioning decision are not present in the records inspected. Therefore pool/image provisioning is not yet authorized under the current no-mutation boundary.
+
+Updated machine-readable dependency register: commit `418d1309fd3aac615f108c96ca3a3e4ae5a3ea7c`.
+Updated roadmap: commit `e01ca2dbcb8c932ec5cb7bc53a34743bfc29227e`.
+Updated live state: commit `3baac221ba425870246ef8bb01922a23e53e0ff7`.
+
+### Exact next actions
+1. PLNR/owner: record explicit approval or rejection of the proposed logical directory pool path and confirm it is acceptable to use the root ext4 filesystem with >=20% host-wide free-space reserve. If not, name an approved dedicated volume; do not use the unmounted NTFS disk without a separate explicit decision.
+2. CDX: publish FD001 V2 guest/runtime build recipe and exact offline dependencies, including the CPython executable hash and dependency lock; reconcile existing S1/S2 templates against current FD001 V2 source and policy.
+3. ENG: independently review the proposed storage/media budget, image provenance procedure, runtime pinning and watchdog deployment bundle.
+4. RES: publish the prospective resource-cap admissibility and PREREG amendment ruling.
+
+No pool/image was created or downloaded; no guest was launched; no service installed/activated; no Minikube or NTFS partition modified; no protected payload/outcome accessed; no SHIFT/TEST performed. HOLD01–HOLD04 remain CLOSED.
