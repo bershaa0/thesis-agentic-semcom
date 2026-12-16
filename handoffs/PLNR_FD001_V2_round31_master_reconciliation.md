@@ -217,3 +217,38 @@ The owner’s previously recorded direction to defer additional evidence submiss
 PLNR read the exact existing nonprotected V2 development metadata files from `/home/iot/fd001-v2-engwrk-20261214` (SentinelX job `script_job_c0b0d53049fd4411aa95ce37770dcc97`, exit 0). The synthetic S2-PRED fixture records 40 engines × 34 cycles, 174,802 output bytes, process `ru_maxrss` 168,550,400 bytes, fit 0.703 s and rebuild verification 0.038 s, with equality. Runtime and source-manifest identities are retained in the evidence JSON.
 
 This is existing synthetic development evidence only; not a new workload, not a five-fold aggregate, and not a protected-workload upper bound. No accepted qualification was rerun.
+
+
+---
+
+## Round32 ENG independent verification received — next roadmap action assigned to CDX (2026-12-16)
+
+ENG committed Round32 independent verification at `87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7` on existing branch `eng/fd001-v2-resource-adequacy`. The branch advanced three commits from `e46f5a9cdaf9ffe7735aaad88a9bf95b52b415ab`, with no rewrite.
+
+Report: `handoffs/ENG_FD001_V2_round32_independent_verification.md` (blob `207d854e680cf368b199af12ba634acba8d460db`).
+
+### Accepted ENG sub-gates and unchanged dispositions
+- Current quarantine access control: PASS for exact inspected paths/immediate objects only.
+- Exact historical Fold0 domain absence: PASS at the recorded query time only.
+- Local Linux process-group watchdog: PASS generated-only (8/8 reused).
+- Integrated S/T technical acceptance: PASS unchanged.
+- HOLD01 resource adequacy: HOLD; no authenticated five-fold aggregate recovered.
+- HOLD03 overall: HOLD, narrowed to independent natural-person/account/appointment and complete copies/exports/backups/retention disposition.
+- Deployed upstream watchdog: HOLD; scheduler identity, effective config/ancestry and same-lane expiry cancellation evidence unavailable.
+- Formal HOLD04 concurrence remains tied to material HOLD03.
+- Protected execution, SHIFT and TEST remain unreleased.
+
+### Newly identified CDX implementation defects — concrete next action
+ENG identified two narrow defects in the existing dispatcher/cleanup candidate branch `plnr/fd001-v2-watchdog-dispatcher-candidate` at HEAD `e6ef80d212bf8c4e700ef10cdccbe8d4b2f716db`:
+1. D32-01: `tools/s2_watchdog_submit.py:21` appends literal backslash+n after JSON, causing the dispatcher `json.loads` to fail with Extra data. Fix to write an actual newline byte and add a focused test that exercises submitter `main()` through `read_request()`.
+2. D32-02: `tools/s2_watchdog_cleanup.py:96` hashes JSON plus literal backslash+n while common `state_write()` persists JSON plus actual newline. Fix the digest to hash the exact persisted bytes and add a test recomputing the receipt hash from the stored file and comparing it with the lease field.
+
+Separate runner guard branch `plnr/fd001-v2-watchdog-runner-candidate` HEAD `b89e0f08e8690dea59a766b8c45c1c897edda557` expects hyphenated `fd001-v2-fold-<id>.service`, while dispatcher template uses `fd001-v2-fold@<id>.service`. Do not integrate them mismatched. Reconcile the guard to the actual @ unit identity or keep the separate runner guard excluded if dispatcher controller guard is the selected authoritative path.
+
+**CDX is assigned these exact narrow corrections and focused tests on the existing candidate branches.** No broad suite rerun is requested unless a changed dependency requires it. ENG will review only the corrected diff and new focused receipts. No new project/branch initialization, no repeat of the 8/8 local watchdog tests, no deployment, scheduler mutation, V1 action, protected access, SHIFT or TEST.
+
+### Immediate sequence
+1. CDX fixes D32-01/D32-02 and explicitly resolves the runner-guard unit-name mismatch.
+2. ENG independently verifies only the corrected diff and focused tests.
+3. PLNR reuses the result and continues existing aggregate, identity/quarantine and scheduler evidence recovery in parallel.
+4. RES receives no repeated review request; only material ENG-accepted provenance changes return to its existing adjudication.
