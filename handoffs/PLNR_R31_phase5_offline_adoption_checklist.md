@@ -38,13 +38,13 @@ The following are distinct later lock-package bindings required by the frozen su
 - The supplement's §8 lock conditions are represented truthfully; no reviewer signature, attestation or approval is fabricated.
 - Researcher adoption is recorded explicitly before any separate lock decision.
 
-## 3. Researcher adoption — exact statement, not signed
+## 3. Researcher adoption — exact statement, explicitly issued and recorded
 
-Only after all prerequisite checkboxes are independently satisfied should the researcher be presented the exact adoption statement below. This text is a prepared template, not an action already taken.
+The researcher explicitly issued the exact adoption statement below on 2026-12-16. It is preserved verbatim in `evidence/plnr/fd001-v2-researcher-adoption-20261216.md` (commit `b65f848ad0914d9843106c0a6e10bd593ce82c91`). This is adoption of the exact supplement only, not a PREREG lock or execution authorization.
 
 > I, Amir, explicitly adopt the prospective FD001 V2 registration supplement at commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, Git blob SHA `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. I incorporate the unchanged V1 scientific protocol and historical scientific freeze `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`. I acknowledge the permanent failed V1 attempt, consumed Fold0 scope, prior Fold0 computational access and quarantine, indirect operational metadata exposure, cross-fold role overlap and trusted-custody conflict. I accept that this is a finite-cohort same-cohort replacement and does not establish independent replication, untouched-cohort validation or population generalization. I prospectively authorize only the narrowly defined V2 exception to the one-time/no-retry P4/J4 rule: V2 is the sole replacement, with no V1 reopening, no V3, no fold retry, no outcome-guided adaptation, no pooling across attempts and no change to the original five-fold membership or frozen scientific methodology. I require authenticated custody/non-exposure attestations, independent final ENG technical/resource acceptance and RES scientific concurrence before lock. I approve no resource allocation merely by acknowledging this candidate; only the final independently accepted resource policy may be bound. This adoption is not the V2 PREREG lock, custody release, registry approval or execution grant. I will decide each separately against its exact identities. TEST remains inaccessible unless and until all-five V2 SHIFT receives accepted scientific and ENG terminal PASS and I separately authorize TEST.
 
-**Researcher adoption identity/date/signature:** PENDING. No signature or adoption is recorded by this checklist.
+**Researcher adoption:** RECORDED / EFFECTIVE for the exact supplement identities above. Evidence record: `evidence/plnr/fd001-v2-researcher-adoption-20261216.md`. No cryptographic signature is claimed.
 
 ## 4. Separate V2 PREREG lock — later decision
 
@@ -76,8 +76,22 @@ No pooling, selective repetition, fold retry, V1 salvage, V3, outcome-guided ada
 - HOLD03 factual provenance: CLOSED / PASS — owner-approved.
 - HOLD04 scientific admissibility: CLOSED / PASS — owner-approved.
 - No additional ENG/RES review is required for these four closed HOLDs.
-- Researcher adoption: PENDING.
-- Final PREREG digest: NOT ESTABLISHED.
-- V2 lock, custody release, registry, SHIFT and TEST: NOT AUTHORIZED.
+- Researcher adoption: RECORDED / EFFECTIVE — evidence commit `b65f848ad0914d9843106c0a6e10bd593ce82c91`.
+- Final unlocked V2 PREREG: commit `b1595de08fbba6db622b941bd2241a4e1f5d2983`, blob `93f2d754eaa7fd407307bfc2aa78cde95f2c6c03`, SHA-256 `f1c3667880964db738ce0a4dd232f449211874b3769f2b4538dd75086875db4e`.
+- Separate PREREG lock: NOT APPROVED / NOT CREATED.
+- Authenticated custody/non-exposure attestations, final ENG technical/resource acceptance, and RES scientific concurrence: required before lock; not inferred from HOLD closure.
+- Custody release, registry, SHIFT and TEST: NOT AUTHORIZED.
 
-**Phase 2 adoption package prepared. Adoption remains pending until the owner explicitly issues the filled statement.**
+**Phase 3: adoption recorded and exact unlocked V2 PREREG bytes/digest established.**
+
+
+## 7. Phase 3 exact unlocked PREREG record
+
+- Draft path: `handoffs/PLNR_FD001_V2_PREREG_final_unlocked_20261216.md`
+- Commit: `b1595de08fbba6db622b941bd2241a4e1f5d2983`
+- Git blob: `93f2d754eaa7fd407307bfc2aa78cde95f2c6c03`
+- Exact UTF-8 byte length: 45,479
+- SHA-256: `f1c3667880964db738ce0a4dd232f449211874b3769f2b4538dd75086875db4e`
+- Digest evidence: `evidence/plnr/fd001-v2-prereg-digest-20261216.md`
+
+The draft is not locked. The remaining pre-lock conditions are the authenticated custody/non-exposure evidence, independent final ENG technical/resource acceptance, and RES scientific concurrence expressly retained by the researcher. These do not reopen HOLD01–HOLD04.
