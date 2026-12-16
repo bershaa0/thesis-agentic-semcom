@@ -7,7 +7,7 @@
     "cdx_branch": "cdx/fd001-v2-technical-closure",
     "cdx_evidence_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
     "cdx_code_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
-    "candidate_resource_policy_sha256": "5208efb8557249c17c652184c0e57c05e1cc7522"
+    "candidate_resource_policy_git_blob_sha1": "5208efb8557249c17c652184c0e57c05e1cc7522"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
