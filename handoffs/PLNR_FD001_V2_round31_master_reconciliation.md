@@ -322,3 +322,13 @@ RES prior scientific-merits PASS remains. Formal concurrence remains HOLD only b
 5. RES: append scoped Round32 factual acceptance and keep formal HOLD04 tied only to the two material HOLD03 residuals.
 
 No protected payload, V1 operation, host/scheduler mutation, deployment, registry lock, adoption, SHIFT or TEST.
+
+
+### Round33 final CI confirmation (after correction handoff commit)
+
+The final dispatcher candidate HEAD is `70b0470460ea15b26091abb35d7c40b01662c2c6`. A push triggered the same focused workflow again and the final handoff commit also passed:
+- Run `49764218485`, job `153306458868`: success.
+- Focused watchdog candidate test step: success (14 tests).
+- Python 3.13 compile step: success.
+
+Therefore the two narrow source corrections are now covered by two consecutive successful focused CI runs (`49763923477` on source head `56bf3fb...` and `49764218485` on report head `70b047...`). ENG independent review is still pending; deployed upstream watchdog remains HOLD.
