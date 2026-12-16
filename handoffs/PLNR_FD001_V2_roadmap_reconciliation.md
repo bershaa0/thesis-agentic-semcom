@@ -1523,3 +1523,34 @@ Next immediate ENG action: review the Round25 metadata receipt `script_job_81874
 The 2026-12-14 generated lifecycle run already created and executed a guest at 4 vCPU / 12,288 MiB RAM / 32-GiB output disk. Its retained receipt SHA-256 is `2b2558fe6a923ba59f501ef44844c2abeced7c025082f1e3cdfd5f642373840f`; host telemetry SHA-256 is `bf052f4dd61e0839da4e131c0d2c42d66281a779b86947e1a1611ed147c9d66a`. It completed in 78.596892 s, with QEMU max RSS 1,137,377,280 bytes, worker cgroup peak 248,872,960 bytes, zero OOM, clean 32-GiB disk and successful cleanup.
 
 This is generated lifecycle smoke only (40 engines × 34 cycles and 2-MiB guest probe), not the heavy Q32 workload. The earlier Q32 run remains 8-GiB RAM / 32-GiB disk, 4,916,844,824 output bytes, worker cgroup peak 8,026,198,016 bytes, zero OOM. No new Q32/S2-SHIFT or TEST execution was launched. HOLD01 was not expanded or falsely closed.
+
+
+---
+
+## PLNR Round 31 — Architecture C physical qualification roadmap (2026-12-16)
+
+The current next milestone and ordered work plan are now recorded in the master `ROADMAP.md`, Section 8. The live state is reconciled in `context/01_STATE.md`. This round supersedes older operational status statements in this handoff where they conflict with the current 2026-12-16 evidence; earlier rounds remain historical records.
+
+### Current evidence and gate position
+
+- CDX Architecture C evidence commit: `81d578a65fd79362238acfee0182625720c1635d`.
+- Authenticated source transfer: PASS at `19130d85134b546e5ec27daa047c35b4ac9fc472`; 112 source members and 45 controller-manifest members verified on rancher-server.
+- Two generated maximum-cap host-carrier workloads: PASS at 12.581 s and 11.049 s, with hashes matching local runs; no VM was used.
+- CI run `49865225413`: success for the focused suite, full controller regression, Recovery02 and generated watchdog tests at the reported scopes.
+- Watchdog bundle: disabled-install verification, rollback and generated timeout/cgroup cleanup PASS; production installation/activation and upstream scheduler enforcement are not accepted.
+- Fresh root-level host preflight: QEMU 8.2.2; `virt-host-validate qemu` passed KVM, cgroup and IOMMU checks; secure-guest capability WARN/unknown.
+- Fresh privileged `virsh pool-list --all --details`: zero configured pools. `/var/lib/libvirt/images` exists but had no regular image files. No approved base-image digest/build recipe, media/output filesystem, guest path or guest/controller runtime binding is established.
+- Existing Minikube domain is shut off; `default` and `mk-minikube` networks are active. They are unrelated and must not be modified.
+- Physical Architecture C maximum-envelope qualification: NOT RUN / BLOCKED. 4-vCPU / 12-GiB / 32-GiB tuple: NOT ACCEPTED.
+- HOLD01–HOLD04 remain CLOSED BY PROJECT OWNER; ENG final acceptance and RES formal concurrence remain separate pending decisions. PREREG lock, SHIFT and TEST remain unauthorized.
+
+### Immediate sequence
+
+1. PLNR binds the approved Architecture C host role, named deployment administrator/change record, storage-pool identity/path, media/output filesystem, base-image owner and guest/runtime identities.
+2. Host administrator provisions only the specifically approved dedicated pool; do not reuse Minikube resources.
+3. CDX prepares the reproducible guest image/runtime/controller bundle; ENG independently verifies all immutable identities and the resource contract.
+4. RES publishes the cap-contract admissibility ruling and states whether a formal prospective amendment and renewed researcher adoption are required.
+5. After prerequisites are bound, CDX runs generated-only physical maximum-envelope qualification; ENG independently accepts or rejects the physical tuple, deployment bundle, installed non-startable configuration and generated integration as separate items.
+6. PLNR reconciles the dependency register and all independent decisions before any separate PREREG lock decision.
+
+No protected payload/outcome access, protected execution, SHIFT, TEST, registry lock, custody release, production service activation, Minikube mutation or main merge.
