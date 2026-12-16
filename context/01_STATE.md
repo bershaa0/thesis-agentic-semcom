@@ -62,3 +62,8 @@ Fresh privileged read-only SentinelX inspection:
 - Existing S1/S2 templates suggest CPython 3.13.5 and a pinned wheel archive, but FD001 V2 runtime provenance/lock remains unverified.
 
 **Decision:** Host and account privilege readiness PASS. Storage-pool approval, base-image hash/signature, guest runtime binding and change record remain OPEN. Physical Architecture C remains BLOCKED / NOT RUN. No infrastructure changes performed.
+
+
+### Guest image provenance update — 2026-12-16 19:40Z
+
+Canonical Ubuntu 24.04 LTS amd64 candidate image SHA256SUMS and detached signature were fetched in memory and verified using the host's Ubuntu cloud-image keyring. gpgv returned exit 0 / GOOD_SIGNATURE from UEC Image Automatic Signing Key, fingerprint `D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81`. Candidate artifact `ubuntu-24.04-server-cloudimg-amd64.img`, SHA-256 `ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2`. Image itself not downloaded; still not deployment-approved. Storage pool remains not approved/not created; runtime remains unresolved; physical qualification remains blocked.
