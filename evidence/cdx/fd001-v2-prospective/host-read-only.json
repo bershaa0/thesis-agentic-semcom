@@ -1,0 +1,48 @@
+{
+  "approved_base_image_identity": null,
+  "approved_runtime_identity": null,
+  "approved_storage_pool_identity": null,
+  "checks": [
+    {
+      "command": "systemctl list-unit-files fd001* --no-pager",
+      "returncode": 0,
+      "units": {
+        "fd001-v2-qualification.service": "static",
+        "fd001-v2-wrk02-staging@.service": "static"
+      }
+    },
+    {
+      "command": "systemctl show fd001-v2-wrk02-staging@generated.service --property=FragmentPath,RuntimeMaxUSec,KillMode,Restart,ActiveState --no-pager",
+      "properties": {
+        "ActiveState": "inactive",
+        "FragmentPath": "/etc/systemd/system/fd001-v2-wrk02-staging@.service",
+        "KillMode": "control-group",
+        "Restart": "no",
+        "RuntimeMaxUSec": "40min"
+      },
+      "returncode": 0
+    },
+    {
+      "absent": [
+        "/opt/fd001-v2-watchdog",
+        "/etc/fd001-v2-watchdog",
+        "/etc/libvirt/storage"
+      ],
+      "command": "ls -ld /opt/fd001-v2-watchdog /etc/fd001-v2-watchdog /etc/libvirt/storage /dev/kvm",
+      "present": [
+        "/dev/kvm"
+      ],
+      "returncode": 2
+    },
+    {
+      "agent_result": "command_not_allowed",
+      "command": "virsh pool-list --all",
+      "hub_request_id": "hreq_7af16e571311469e"
+    }
+  ],
+  "host": "rancher-server",
+  "production_installation_performed": false,
+  "schema": "fd001-v2-cdx-host-inventory-v1",
+  "scope": "read-only service and path metadata",
+  "transport": "SentinelX"
+}

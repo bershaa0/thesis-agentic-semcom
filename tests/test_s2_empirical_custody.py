@@ -11,6 +11,7 @@ from thesis_lab import data, s2_predictor, s2_protected as frozen, s2_scope as s
 from thesis_lab.s1_scope import canonical, identity, parse, sha
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+from s2_resource_admission import Admission
 import prepare_s2_empirical_custody as custody
 import s2_trusted_controller as host
 import run_s2_trusted as worker
@@ -309,7 +310,8 @@ def test_physical_adapter_and_terminal_gate(prepared, monkeypatch):
         dict(execution="physical", fixture=True))})
     launches = []
 
-    def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior):
+    def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior, *, admission):
+        assert admission.scope == release.request.scope
         ledger.require_live(consumed, phase="consume")
         inputs = [(folder/"package"/n).read_bytes() for n in worker.PACKAGE_FILES]
         rows, ends = scope.protected_payload(release.request, settings, plan, *inputs)
@@ -321,7 +323,8 @@ def test_physical_adapter_and_terminal_gate(prepared, monkeypatch):
         launches.append(consumed.request.fold)
         return {}
 
-    def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical):
+    def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical, *, artifact_caps):
+        assert artifact_caps == {name: 2**20 for name in (*t.INVENTORIES[STAGE], t.SIDECAR)}
         assert physical["execution"] == "physical"
         return ledger.seal_rebuilt(consumed, rebuild({}), rebuild, metrics=physical, start=tools.start)
 
@@ -333,8 +336,13 @@ def test_physical_adapter_and_terminal_gate(prepared, monkeypatch):
         for i in range(5):
             folder = x.root/f"fold{i}"
             descriptor = parse((folder/"descriptor.json").read_bytes())
-            host.execute_fold(ledger, x.root, ledger.release_for(i), descriptor, SimpleNamespace(), x.runtime,
-                              x.settings, None)
+            release = ledger.release_for(i)
+            sizes = {area: {path.name: path.stat().st_size for path in (folder / area).iterdir()}
+                     for area in ("package", "upstream")}
+            caps = {name: 2**20 for name in (*t.INVENTORIES[STAGE], t.SIDECAR)}
+            admission = Admission(release.request.scope, sizes, caps)
+            host.execute_fold(ledger, x.root, release, descriptor, SimpleNamespace(), x.runtime,
+                              x.settings, None, admission=admission)
         assert [e["status"] for e in ledger.close_batch()] == ["SEALED"]*5
     assert launches == list(range(5))
     events, chain = t.closed_events(x.control/"shift.sqlite")

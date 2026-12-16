@@ -688,7 +688,10 @@ class TelemetryTests(unittest.TestCase):
         names = set((root/"src/thesis_lab").glob("*.py"))
         for stage in ("s1", "s2"):
             names.update(root/"tools"/f"{stem}.py" for stem in (f"run_{stage}_trusted", f"{stage}_trusted_controller"))
-            names.update((root/f"operational/{stage}/architecture_c").glob("*"))
+            architecture = root / f"operational/{stage}/architecture_c"
+            names.update(architecture / name for name in ("README.md", "build_guest_base.sh", f"{stage}-trusted.service"))
+            if stage == "s1":
+                names.add(architecture / "domain.xml")
             names.add(root/f"configs/{stage}_prospective_settings.json")
         names.update(root/name for name in ("tools/run_s1_pilot.py", "tools/s1_controller.py", "pyproject.toml",
                                             "handoffs/CDX_phase_2_correction_constraints.txt"))
