@@ -168,3 +168,41 @@ Latest read-only SentinelX inspection of `rancher-server` (host ID `host_1681c01
 - No main-branch merge until the project’s separate review/merge process authorizes it.
 
 **Next review point:** once the pool, base image, media/output paths and guest/controller runtime are all immutably bound, ENG can issue a physical qualification plan and CDX can execute the generated-only guest maximum-envelope run. Until then, Architecture C remains BLOCKED and the 4/12/32 tuple remains NOT ACCEPTED.
+
+
+### 8.6 PLNR infrastructure-readiness readback — 2026-12-16 19:36Z
+
+Fresh SentinelX read-only inspection was completed on host `rancher-server` (`host_1681c0106c31b35e`).
+
+**Host identity and operator privileges**
+- Ubuntu 24.04.5 LTS, kernel 6.11.0-26-generic, QEMU/qemu-img 8.2.2, x86_64.
+- The host account `iot` is UID/GID 1000, belongs to `sudo` and `libvirt`, and `sudo -l -U iot` reports `(ALL : ALL) ALL`.
+- Amir previously declared that he operates the `iot` account. This verifies account-level technical privileges, but it does not supply an independently authenticated infrastructure change record or a specific approval to create a pool/download an image.
+- Machine identity digest: `499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7`.
+
+**Storage findings**
+- Root filesystem: `/dev/nvme0n1p2`, ext4, 982,240,026,624 bytes total; 684,850,950,144 bytes available at readback.
+- `virsh pool-list --all --details`: zero configured pools.
+- `/dev/sda` is a WD Green 1TB disk containing unmounted NTFS partitions `/dev/sda2` and `/dev/sda3`; these may contain unrelated data and must not be mounted, formatted or repurposed.
+- Existing Minikube domain UUID `847458fb-d482-4dae-ae95-2b08d1343601` is not running. Existing `default` and `mk-minikube` networks must remain untouched.
+
+**Proposed storage design — not approved or created**
+- Proposed libvirt directory-pool name: `fd001-v2-architecture-c`.
+- Proposed path: `/var/lib/libvirt/images/fd001-v2-architecture-c`.
+- Backing filesystem: existing root ext4 on `/dev/nvme0n1p2`; this is logical path isolation, not a separate physical volume.
+- Do not set a fixed pool cap until the base image, overlay, input ISO, 32-GiB output disk and all transient copies have measured sizes. Preserve at least 20% free on the entire backing filesystem at every phase.
+- Status: **NOT APPROVED / NOT CREATED**. Explicit infrastructure change approval remains required.
+
+**Base-image candidate**
+- Candidate: Canonical Ubuntu Server 24.04 LTS amd64 cloud image, artifact `ubuntu-24.04-server-cloudimg-amd64.img`, release snapshot 20261213. Canonical's official release listing reports a 580-MB image and publishes SHA256SUMS plus detached signature files. [Official release listing](https://cloud-images.ubuntu.com/releases/noble/release/).
+- Exact SHA-256 from the matching immutable snapshot and detached signature verification are not yet bound. No image was downloaded.
+- Candidate only; not approved or pinned.
+
+**Runtime/controller**
+- Existing S1/S2 Architecture C templates use Ubuntu 24.04 amd64 and CPython 3.13.5. The wheel ZIP pin in the historical template is `8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105`. These are useful source templates, not automatic FD001 V2 runtime approval.
+- The CPython executable hash, wheel bundle provenance, FD001-specific dependency lock, installed package manifest and final deployed controller root remain unresolved.
+- CDX's 112 source members and 45 controller-manifest members were verified in its source-transfer qualification. The deployed guest/runtime identity still needs binding.
+
+**Current readiness decision:** host KVM feasibility PASS; account-level iot sudo/libvirt privileges PASS; storage pool NOT APPROVED; base image candidate identified but hash/signature not verified; guest runtime NOT BOUND; Architecture C physical qualification BLOCKED. No host state was changed.
+
+**Next owners:** PLNR obtains the explicit infrastructure change decision and binds storage/image/runtime ownership; CDX supplies a compatible reproducible FD001 V2 guest/runtime bundle; ENG independently reviews resource and watchdog assumptions; RES issues the cap-contract admissibility/amendment ruling. No production service activation, SHIFT, TEST, Minikube modification, or /dev/sda partition operation.
