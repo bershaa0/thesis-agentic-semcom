@@ -1,7 +1,7 @@
 {
   "schema": "fd001-v2-deployment-dependency-register-v1",
   "status": "OPEN_UNRESOLVED_DEPENDENCIES",
-  "observed_at_utc": "2026-12-16T19:40:00Z",
+  "observed_at_utc": "2026-12-16T19:42:00Z",
   "repository": "bershaa0/thesis-agentic-semcom",
   "source_bindings": {
     "cdx_branch": "cdx/fd001-v2-technical-closure",
@@ -43,7 +43,7 @@
       "configured_pool_id": null,
       "approved_pool_name": null,
       "approved_pool_path": null,
-      "note": "Candidate path is under existing libvirt images directory on root ext4; this would be a logical directory pool, not isolated physical storage. /dev/sda2 and /dev/sda3 are unmounted NTFS partitions and must not be touched. Minikube domain and networks must remain untouched.",
+      "note": "Candidate path is under existing libvirt images directory on root ext4; this would be a logical directory pool, not isolated physical storage. /dev/sda2 and /dev/sda3 are unmounted NTFS partitions and must not be touched. Minikube domain and networks must remain untouched. Read-only libvirt capability query confirms directory pools and qcow2 volume format are supported; no pool created.",
       "proposed_pool_name": "fd001-v2-architecture-c",
       "proposed_pool_type": "dir",
       "proposed_pool_path": "/var/lib/libvirt/images/fd001-v2-architecture-c",
@@ -56,7 +56,7 @@
       "approved_image_name": null,
       "approved_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
       "build_recipe_sha256": null,
-      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment.",
+      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified.",
       "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
       "candidate_release_snapshot": "20261213",
       "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
@@ -355,7 +355,30 @@
       ],
       "production_fd001_fold_cleanup_deployment": "NOT PRESENT AT PREVIOUSLY INSPECTED TARGET PATHS; existing static generated/staging units are not production acceptance",
       "changes_performed": false,
-      "secrets_or_credential_contents_read": false
+      "secrets_or_credential_contents_read": false,
+      "libvirt_capabilities": {
+        "uri": "qemu:///system",
+        "directory_pool_supported": true,
+        "directory_pool_volume_formats": [
+          "raw",
+          "qcow2",
+          "iso"
+        ],
+        "qemu_kvm_domain_supported": true,
+        "architecture": "x86_64",
+        "max_vcpus_reported": 255,
+        "host_cpu_vendor": "AMD",
+        "host_cpu_model": "EPYC-Rome",
+        "host_topology": {
+          "sockets": 1,
+          "cores": 8,
+          "threads_per_core": 2
+        },
+        "qemu_emulator": "/usr/bin/qemu-system-i386",
+        "machine_type_candidate": "pc-i440fx-noble-v2",
+        "changes_performed": false,
+        "note": "virsh pool-capabilities and domcapabilities are read-only capability queries. These show libvirt can support a directory pool and qcow2 volumes; they do not create or approve the proposed pool."
+      }
     }
   }
 }
