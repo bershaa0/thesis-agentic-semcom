@@ -183,9 +183,13 @@ def state_read(path):
     raw=secure_read(path,OPERATOR_UID,OPERATOR_GID,0o600)
     return parse(raw),raw
 
+def state_bytes(value):
+    """Return canonical bytes used by durable state records."""
+    return (json.dumps(value,sort_keys=True,separators=(",",":"))+"\n").encode()
+
 def state_write(path,value,create=False):
     p=Path(path); p.parent
-    data=(json.dumps(value,sort_keys=True,separators=(",",":"))+"\n").encode()
+    data=state_bytes(value)
     if create:
         fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         try:
