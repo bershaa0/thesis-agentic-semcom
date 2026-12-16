@@ -1,7 +1,7 @@
 {
   "schema": "fd001-v2-deployment-dependency-register-v1",
   "status": "OPEN_UNRESOLVED_DEPENDENCIES",
-  "observed_at_utc": "2026-12-16T18:09:00Z",
+  "observed_at_utc": "2026-12-16T19:36:00Z",
   "repository": "bershaa0/thesis-agentic-semcom",
   "source_bindings": {
     "cdx_branch": "cdx/fd001-v2-technical-closure",
@@ -32,22 +32,36 @@
   },
   "dependencies": {
     "host_identity": {
-      "status": "OBSERVED_NOT_FORMALLY_BOUND",
-      "required": "Exact host identity and approved Architecture C runner designation"
+      "status": "HOST_IDENTITY_AND_ACCOUNT_PRIVILEGES_VERIFIED_HUMAN_CHANGE_AUTHORITY_PENDING",
+      "required": "Exact host identity and approved Architecture C runner designation",
+      "exact_host_id": "host_1681c0106c31b35e",
+      "host_designation_proposal": "rancher-server / Architecture C generated-only physical qualification runner",
+      "note": "Hostname, host ID, OS, QEMU, machine-id digest and host capabilities are observed. Account iot is uid 1000 and has sudo ALL and libvirt group membership. Amir previously declared operating iot. No approved change record or explicit pool/image provisioning change authorization was located."
     },
     "storage_pool": {
-      "status": "NO_CONFIGURED_LIBVIRT_POOL_OBSERVED",
+      "status": "PROPOSED_DIRECTORY_POOL_PENDING_EXPLICIT_INFRA_APPROVAL",
       "configured_pool_id": null,
       "approved_pool_name": null,
       "approved_pool_path": null,
-      "note": "Fresh privileged read-only virsh pool-list --all --details returned zero pools. /var/lib/libvirt/images exists as root:root mode 0711 on the ext4 root filesystem (684,861,325,312 B available at latest readback) but contains no regular image files; directory existence is not pool approval. virt-host-validate qemu passes host KVM/cgroup prerequisites as root."
+      "note": "Candidate path is under existing libvirt images directory on root ext4; this would be a logical directory pool, not isolated physical storage. /dev/sda2 and /dev/sda3 are unmounted NTFS partitions and must not be touched. Minikube domain and networks must remain untouched.",
+      "proposed_pool_name": "fd001-v2-architecture-c",
+      "proposed_pool_type": "dir",
+      "proposed_pool_path": "/var/lib/libvirt/images/fd001-v2-architecture-c",
+      "proposed_backing_filesystem": "/dev/nvme0n1p2 ext4 (shared host root filesystem; not a separate physical volume)",
+      "proposed_capacity_policy": "Do not set a fixed pool cap until the pinned base image, overlay, input ISO and output-disk allocation are measured. Preserve at least 20% free on the entire backing root filesystem at every phase. Current root free: 684850950144 bytes.",
+      "approval_status": "NOT_APPROVED_NOT_CREATED"
     },
     "base_image": {
-      "status": "NO_APPROVED_BASE_IMAGE_BOUND",
+      "status": "CANDIDATE_SOURCE_IDENTIFIED_EXACT_DIGEST_AND_APPROVAL_PENDING",
       "approved_image_name": null,
       "approved_image_sha256": null,
       "build_recipe_sha256": null,
-      "note": "Fresh read-only inventory found no regular image files in /var/lib/libvirt/images; no approved base-image identity or digest/build recipe was supplied."
+      "note": "Official Canonical release listing identifies the amd64 QEMU cloud image, but the exact release-snapshot SHA256SUMS and detached signature have not yet been verified from the matching 20261213 snapshot. No download performed. Candidate only, not approved or pinned.",
+      "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
+      "candidate_release_snapshot": "20261213 (official Canonical release page lists 2026-12-13 build)",
+      "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
+      "candidate_official_source": "https://cloud-images.ubuntu.com/releases/noble/release/",
+      "candidate_artifact_size_bytes": 608174080
     },
     "media_and_guest_storage": {
       "status": "UNRESOLVED",
@@ -55,22 +69,31 @@
       "guest_image_path": null,
       "output_filesystem_identity": null,
       "disk_reserve_readback": null,
-      "note": "No configured libvirt pool. Default image directory exists but is empty. No media/output filesystem or guest storage path is approved or bound."
+      "note": "These paths are candidate layout only. Existing S1/S2 Architecture C docs describe similar private control/media sibling roots and labels; their S1/S2 scope is not automatic authorization or proof of FD001 V2 compatibility.",
+      "proposed_control_root": "/home/iot/fd001-v2-architecture-c",
+      "proposed_media_root": "/home/iot/fd001-v2-architecture-c-media"
     },
     "runtime": {
-      "status": "UNRESOLVED",
+      "status": "SOURCE_TEMPLATE_FOUND_RUNTIME_ARTIFACT_AND_LOCK_UNVERIFIED",
       "approved_python_path": null,
       "approved_python_version": null,
       "virtual_environment_identity": null,
       "dependency_lock_sha256": null,
       "installed_package_manifest_sha256": null,
-      "note": "System Python 3.12.3 is observed only; it is not an approved candidate runtime."
+      "note": "Repository template expects authenticated CPython 3.13.5 and a wheel ZIP with the above hash. The interpreter binary, wheel bundle provenance, FD001-specific dependency lock and installed manifest have not been independently recovered/verified. Host system Python 3.12.3 is not the guest runtime.",
+      "candidate_python_version": "3.13.5",
+      "candidate_source": "Existing S1/S2 Architecture C guest builder in repository; not yet revalidated as the approved FD001 V2 runtime",
+      "candidate_wheel_bundle_sha256": "8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105"
     },
     "controller": {
       "status": "SOURCE_CANDIDATE_ONLY",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
-      "deployed_source_manifest_sha256": null
+      "deployed_source_manifest_sha256": null,
+      "transferred_source_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+      "transferred_source_members": 112,
+      "controller_manifest_members": 45,
+      "note": "Host verified the 112-member source transfer and 45-member controller manifest. Deployment root and immutable deployed manifest hash still need binding after guest/runtime qualification."
     },
     "watchdog": {
       "status": "STAGING_VERIFIED_PRODUCTION_NOT_INSTALLED",
@@ -84,13 +107,14 @@
       "staging_send_sigkill": true,
       "staging_restart": "no",
       "staging_active_state": "inactive",
-      "candidate_bundle_installation": "disabled_and_not_installed"
+      "candidate_bundle_installation": "disabled_and_not_installed",
+      "note": "Existing S1/S2 guest worker templates and current disabled-install/rollback bundle are source candidates only. Existing host units fd001-v2-qualification.service and fd001-v2-wrk02-staging@.service are static generated/staging units, not evidence of production fold/cleanup service. Need exact FD001 V2 disabled deployment package and independent ENG review."
     },
     "deployment_authority": {
-      "status": "NOT_ESTABLISHED_FOR_PRODUCTION_MUTATION",
-      "named_deployment_administrator": null,
+      "status": "ACCOUNT_PRIVILEGES_VERIFIED_CHANGE_RECORD_AND_PROVISIONING_APPROVAL_PENDING",
+      "named_deployment_administrator": "Amir (project owner/operator declaration); host account iot privilege mapping independently read back",
       "approved_change_record": null,
-      "note": "Preparatory and generated-only coordination is authorized. No production service activation or installation is authorized by this register."
+      "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records."
     },
     "independent_acceptance": {
       "eng_resource_contract": "PENDING",
@@ -115,7 +139,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Host QEMU/KVM preflight passes as root, but no configured libvirt storage pool exists; no approved base-image digest/build recipe, media/output filesystem, guest storage path, or approved runtime/deployment binding is established. The existing Minikube domain/networks are unrelated and must remain untouched."
+    "reason": "Fresh read-only host inventory verifies iot sudo ALL and libvirt membership, QEMU 8.2.2 and root ext4 free space. No libvirt pool exists; candidate pool path is on shared root filesystem and awaits explicit change approval. /dev/sda partitions are NTFS and not to be repurposed. Official Ubuntu 24.04 amd64 image candidate identified but exact snapshot signature/hash, guest runtime lock and media/output paths are not bound. No physical VM qualification can start."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -133,6 +157,8 @@
     "No V1 artifact reuse, mutation, fitting, retuning, retry, pooling or scientific adaptation.",
     "No production service installation or activation.",
     "No libvirt pool creation or base-image acquisition until exact identities and authority are approved.",
+    "Do not modify, mount, format, or repurpose /dev/sda NTFS partitions.",
+    "Do not modify or repurpose the existing Minikube domain or networks.",
     "No SHIFT, TEST, registry approval, custody release or PREREG lock."
   ],
   "evidence_links": {
@@ -142,7 +168,9 @@
     "prior_zero_pool_preflight_issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7778536041",
     "cdx_architecture_c_qualification": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/handoffs/CDX_FD001_V2_architecture_c_qualification.md",
     "cdx_manifest": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/evidence/cdx/fd001-v2-architecture-qualification/evidence-manifest.json",
-    "cdx_ci": "https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413"
+    "cdx_ci": "https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413",
+    "host_admin_readback": "pending issue update",
+    "canonical_ubuntu_candidate": "https://cloud-images.ubuntu.com/releases/noble/release/"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -225,6 +253,93 @@
       },
       "changes_performed": false,
       "qualification_note": "Host virtualization prerequisites pass for root-level QEMU/KVM feasibility. This does not create an approved pool, approve a base image, bind the deployment service identity, or qualify the guest/resource tuple."
+    },
+    "latest_readonly_preflight": {
+      "observed_at_utc": "2026-12-16T19:36:00Z",
+      "method": "SentinelX sudo bash; read-only account, disk, mount, libvirt and service inventory",
+      "host_id": "host_1681c0106c31b35e",
+      "hostname": "rancher-server",
+      "os": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.11.0-26-generic",
+      "qemu": "8.2.2",
+      "machine_id_sha256": "499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7",
+      "root_filesystem": {
+        "device": "/dev/nvme0n1p2",
+        "type": "ext4",
+        "total_bytes": 982240026624,
+        "used_bytes": 247418560512,
+        "available_bytes": 684850950144
+      },
+      "physical_disks": [
+        {
+          "device": "/dev/nvme0n1",
+          "model": "Samsung SSD 980 1TB",
+          "bytes": 1000204886016,
+          "role": "contains mounted root ext4"
+        },
+        {
+          "device": "/dev/sda",
+          "model": "WD Green 2.5 1000GB",
+          "bytes": 1000204886016,
+          "role": "contains unmounted NTFS partitions; DO NOT FORMAT/MOUNT/REPURPOSE"
+        }
+      ],
+      "unmounted_partitions": [
+        {
+          "device": "/dev/sda1",
+          "partlabel": "Microsoft reserved partition"
+        },
+        {
+          "device": "/dev/sda2",
+          "filesystem": "ntfs",
+          "uuid": "98567EC4567EA324"
+        },
+        {
+          "device": "/dev/sda3",
+          "filesystem": "ntfs",
+          "uuid": "B61E57001E56B957"
+        }
+      ],
+      "iot_account": {
+        "username": "iot",
+        "uid": 1000,
+        "gid": 1000,
+        "groups": [
+          "adm",
+          "cdrom",
+          "sudo",
+          "dip",
+          "plugdev",
+          "users",
+          "lpadmin",
+          "docker",
+          "libvirt"
+        ],
+        "sudo_authorization": "(ALL : ALL) ALL"
+      },
+      "human_mapping": "Project owner previously declared that Amir operates the iot account. Host readback proves the account's sudo/libvirt privileges, not independent human identity authentication or a deployment change record.",
+      "libvirt": {
+        "uri": "qemu:///system",
+        "configured_pools": 0,
+        "domains": [
+          {
+            "name": "minikube",
+            "uuid": "847458fb-d482-4dae-ae95-2b08d1343601",
+            "state": "not running"
+          }
+        ]
+      },
+      "networks": [
+        "default",
+        "mk-minikube"
+      ],
+      "existing_units": [
+        "fd001-v2-qualification.service (static)",
+        "fd001-v2-wrk02-staging@.service (static)"
+      ],
+      "production_fd001_fold_cleanup_deployment": "NOT PRESENT AT PREVIOUSLY INSPECTED TARGET PATHS; existing static generated/staging units are not production acceptance",
+      "changes_performed": false,
+      "secrets_or_credential_contents_read": false
     }
   }
 }
