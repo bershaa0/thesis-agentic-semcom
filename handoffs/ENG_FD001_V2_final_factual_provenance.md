@@ -44,3 +44,14 @@ Two material dependencies remain:
 No fresh host commands were executed because exact current quarantine administrative inventory and scope identifiers were not established in the reviewed records; no protected payload inspection to resolve them. This is a concrete documentary disposition, not independent host re-verification. Existing administrator authorization does not remove independent corroboration requirements of §4. RES receives newly closed testimony sub-gates and independently adjudicates remaining scientific implications; PLNR coordinates the two exact residual records. HOLD01/02 separate unchanged, HOLD04 not claimed closed, no effective adoption/lock/release. Accepted integrated S/T and ENG technical PASS unchanged. No experiments, V1 change, deployment or main merge.
 
 ENG FINAL FACTUAL PROVENANCE — RETURN TO RES AND PLNR.
+
+
+## Round32 addendum — current quarantine access-control scope accepted
+
+Superseding only the present-access-control sub-gate, not the overall HOLD03 disposition. PLNR report commit `1bde9fe09b94024b8ecc92f8c80a596bfad2853e` (blob `8f0a3e5ea78fec1e7b50fcf238f6fdbfe3bfee12`) and machine evidence commit `afb431ccf69bb58c2a95af3ae12dadea93e265be` (JSON blob `dbfd002f18fd09f5b84b29c362983e661b2e7c1b`) were independently reconciled. ENG's exact-scope disposition is in `ENG_FD001_V2_round32_independent_verification.md`.
+
+**PASS for exact inspected paths/immediate objects only:** control root/ledger; quarantine and Fold0 roots; 14 immediate Fold0 entries; two known nested directories and 16 immediate regular files; known media root, base image and Fold0 media directory. Owner UID/GID 1000, owner-only modes/ACLs; no named ACL grants, group/other access or symlinks in the inspected immediate scopes. Exact historical Fold0 UUID `6059d7f7-1024-456e-a00e-2d422ef44189` matches the UUID in historical ENG failure report and was absent at the 2026-12-16T08:59:49.193350Z query.
+
+The five job receipts are committed as structured evidence; current SentinelX notifications no longer return their raw outputs. No payload content/hash, mount, recursive content search, V1 mutation or guest operation. No copies/export/backup/snapshot/retention completeness is inferred. Current `iot` sudo membership does not establish natural-person identity or historical appointment.
+
+**HOLD03 overall remains HOLD, narrowed to the same two material dependencies:** independently authenticated person-to-account/appointment/authority for a bounded historical period; and a current quarantine/copy/export/backup/retention/access/recipient disposition. No declaration intake restarted, no owner evidence request repeated. RES substantive decision remains unchanged; formal HOLD04 dependency remains.
