@@ -1,0 +1,254 @@
+{
+  "schema": "cdx2-fd001-v2-sentinelx-readback-v1",
+  "collection_utc": "2026-12-16T15:25Z to 2026-12-16T15:29Z",
+  "provenance": "Structured responses from the connected SentinelX tools, archived as JSON. The notification bodies contain only generated workload or observer output.",
+  "reads": [
+    {
+      "tool": "sentinel_list_hosts",
+      "result": {
+        "ok": true,
+        "hosts": [],
+        "count": 0,
+        "slots": {
+          "plan": "free",
+          "plan_label": "Free",
+          "limit": 1,
+          "active": 0,
+          "parked": 0,
+          "available": 1,
+          "enforced": true
+        },
+        "offline": [
+          {
+            "host_id": "host_1681c0106c31b35e",
+            "hostname": "rancher-server",
+            "label": null,
+            "agent_version": "0.23.60",
+            "status": "offline",
+            "last_connected_at": "2026-12-16T14:01:32.212501+00:00",
+            "last_disconnected_at": "2026-12-16T15:24:01.553279+00:00",
+            "last_disconnect_reason": "connection_lost",
+            "note": "enrolled but not connected right now; its enrollment is intact and it reappears under hosts when its agent reconnects. If it should be online, check that the machine is on, awake and has network, and that the SentinelX agent is running."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "sentinel_capabilities",
+      "host_id": "host_1681c0106c31b35e",
+      "result": {
+        "ok": false,
+        "error": "agent_offline",
+        "message": "you have 1 enrolled host, but none are connected right now. This usually means the machine is powered off, asleep or has lost network, or its agent stopped. On Linux, check that the server is on and that `systemctl status sentinelx-cloud-core` is active, then retry.",
+        "hub_request_id": "hreq_099ff6c4f72d40f9"
+      }
+    },
+    {
+      "tool": "sentinel_state",
+      "host_id": "host_1681c0106c31b35e",
+      "result": {
+        "ok": false,
+        "error": "agent_offline",
+        "message": "you have 1 enrolled host, but none are connected right now. This usually means the machine is powered off, asleep or has lost network, or its agent stopped. On Linux, check that the server is on and that `systemctl status sentinelx-cloud-core` is active, then retry.",
+        "hub_request_id": "hreq_b1545ff23eab46fc"
+      }
+    },
+    {
+      "tool": "sentinel_read",
+      "path": "/etc/systemd/system/sentinelx-cloud-core.service",
+      "result": {
+        "ok": false,
+        "error": "agent_offline",
+        "message": "you have 1 enrolled host, but none are connected right now. This usually means the machine is powered off, asleep or has lost network, or its agent stopped. On Linux, check that the server is on and that `systemctl status sentinelx-cloud-core` is active, then retry.",
+        "hub_request_id": "hreq_e37ef71d2ec84e68"
+      }
+    },
+    {
+      "tool": "sentinel_read",
+      "path": "/etc/systemd/system/fd001-v2-fold@.service",
+      "result": {
+        "ok": false,
+        "error": "agent_offline",
+        "message": "you have 1 enrolled host, but none are connected right now. This usually means the machine is powered off, asleep or has lost network, or its agent stopped. On Linux, check that the server is on and that `systemctl status sentinelx-cloud-core` is active, then retry.",
+        "hub_request_id": "hreq_3e4bd96228e346c0"
+      }
+    },
+    {
+      "tool": "sentinel_read",
+      "path": "/etc/systemd/system/fd001-v2-cleanup@.service",
+      "result": {
+        "ok": false,
+        "error": "agent_offline",
+        "message": "you have 1 enrolled host, but none are connected right now. This usually means the machine is powered off, asleep or has lost network, or its agent stopped. On Linux, check that the server is on and that `systemctl status sentinelx-cloud-core` is active, then retry.",
+        "hub_request_id": "hreq_01b1ae6680ae46c0"
+      }
+    },
+    {
+      "tool": "sentinel_list_hosts",
+      "observed_utc_approximately": "2026-12-16T15:28:42Z",
+      "result": {
+        "ok": true,
+        "hosts": [],
+        "count": 0,
+        "slots": {
+          "plan": "free",
+          "plan_label": "Free",
+          "limit": 1,
+          "active": 0,
+          "parked": 0,
+          "available": 1,
+          "enforced": true
+        },
+        "offline": [
+          {
+            "host_id": "host_1681c0106c31b35e",
+            "hostname": "rancher-server",
+            "label": null,
+            "agent_version": "0.23.60",
+            "status": "offline",
+            "last_connected_at": "2026-12-16T14:01:32.212501+00:00",
+            "last_disconnected_at": "2026-12-16T15:24:01.553279+00:00",
+            "last_disconnect_reason": "connection_lost",
+            "note": "enrolled but not connected right now; its enrollment is intact and it reappears under hosts when its agent reconnects. If it should be online, check that the machine is on, awake and has network, and that the SentinelX agent is running."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_integrations",
+      "result": {
+        "ok": true,
+        "items": [],
+        "count": 0
+      }
+    },
+    {
+      "tool": "sentinel_context_search",
+      "query": "FD001",
+      "result": {
+        "ok": true,
+        "operation": "search",
+        "query": "FD001",
+        "search_mode": "deterministic_keyword_scan",
+        "count": 0,
+        "matches": []
+      }
+    }
+  ],
+  "notifications": {
+    "job_20567451a5ed": {
+      "ok": false,
+      "error": "not_found",
+      "message": "no job 'job_20567451a5ed' in your notifications — it may have expired or been ack'd.",
+      "hub_request_id": "hreq_164c0baeb3684eaf"
+    },
+    "job_7db9bc8d9d0b": {
+      "ok": true,
+      "job": {
+        "id": "job_7db9bc8d9d0b",
+        "type": "job_result",
+        "source": "script_run@host_1681c0106c31b35e",
+        "severity": "warning",
+        "tool": "script_run",
+        "host": "host_1681c0106c31b35e",
+        "status": "timeout",
+        "exit_code": -1,
+        "created_at": 1797414333.23682,
+        "started_at": "2026-12-16T09:45:33.344861+00:00",
+        "finished_at": "2026-12-16T09:45:41.351777+00:00",
+        "duration_s": 8.01,
+        "error": null,
+        "output_truncated": false,
+        "timeout_s": 8,
+        "read": true,
+        "notified": {
+          "telegram": null,
+          "resend": null
+        },
+        "notify_spec": {},
+        "output": "⏱️ Timeout. Output written before the timeout:\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-a\", \"role\": \"parent\", \"pid\": 20614, \"ppid\": 5425, \"pgid\": 20614, \"start_ticks\": 438535, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-a\", \"role\": \"child\", \"pid\": 20615, \"ppid\": 20614, \"pgid\": 20614, \"start_ticks\": 438536, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-a\", \"role\": \"grandchild\", \"pid\": 20616, \"ppid\": 20615, \"pgid\": 20614, \"start_ticks\": 438538, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}"
+      }
+    },
+    "job_e023d435d934": {
+      "ok": true,
+      "job": {
+        "id": "job_e023d435d934",
+        "type": "job_result",
+        "source": "script_run@host_1681c0106c31b35e",
+        "severity": "warning",
+        "tool": "script_run",
+        "host": "host_1681c0106c31b35e",
+        "status": "timeout",
+        "exit_code": -1,
+        "created_at": 1797414338.5055504,
+        "started_at": "2026-12-16T09:45:38.606373+00:00",
+        "finished_at": "2026-12-16T09:45:47.615294+00:00",
+        "duration_s": 9.01,
+        "error": null,
+        "output_truncated": false,
+        "timeout_s": 9,
+        "read": true,
+        "notified": {
+          "telegram": null,
+          "resend": null
+        },
+        "notify_spec": {},
+        "output": "⏱️ Timeout. Output written before the timeout:\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-b\", \"role\": \"parent\", \"pid\": 20619, \"ppid\": 5425, \"pgid\": 20619, \"start_ticks\": 439061, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-b\", \"role\": \"child\", \"pid\": 20620, \"ppid\": 20619, \"pgid\": 20619, \"start_ticks\": 439062, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}\n{\"probe\": \"WRK02\", \"case\": \"overlap-timeout-b\", \"role\": \"grandchild\", \"pid\": 20621, \"ppid\": 20620, \"pgid\": 20619, \"start_ticks\": 439064, \"cgroup\": \"0::/system.slice/sentinelx-cloud-core.service\"}"
+      }
+    },
+    "job_57ed7e4ff5c4": {
+      "ok": true,
+      "job": {
+        "id": "job_57ed7e4ff5c4",
+        "type": "job_result",
+        "source": "script_run@host_1681c0106c31b35e",
+        "severity": "info",
+        "tool": "script_run",
+        "host": "host_1681c0106c31b35e",
+        "status": "succeeded",
+        "exit_code": 0,
+        "created_at": 1797414371.5317924,
+        "started_at": "2026-12-16T09:46:11.632011+00:00",
+        "finished_at": "2026-12-16T09:46:11.899034+00:00",
+        "duration_s": 0.27,
+        "error": null,
+        "output_truncated": false,
+        "timeout_s": 2400,
+        "read": true,
+        "notified": {
+          "telegram": null,
+          "resend": null
+        },
+        "notify_spec": {},
+        "output": "WRK02 recovery at requested budget=2400 20698 0::/system.slice/sentinelx-cloud-core.service"
+      }
+    },
+    "job_0715fb5b1d89": {
+      "ok": true,
+      "job": {
+        "id": "job_0715fb5b1d89",
+        "type": "job_result",
+        "source": "script_run@host_1681c0106c31b35e",
+        "severity": "info",
+        "tool": "script_run",
+        "host": "host_1681c0106c31b35e",
+        "status": "succeeded",
+        "exit_code": 0,
+        "created_at": 1797416369.363081,
+        "started_at": "2026-12-16T10:19:29.480232+00:00",
+        "finished_at": "2026-12-16T10:57:14.236490+00:00",
+        "duration_s": 2264.76,
+        "error": null,
+        "output_truncated": false,
+        "timeout_s": 2700,
+        "read": true,
+        "notified": {
+          "telegram": null,
+          "resend": null
+        },
+        "notify_spec": {},
+        "output": "Observing already-dispatched staging job 93ec1add63de41708ede7da101caad7e separately\n{\"check\": \"deadline_terminal\", \"data\": {\"dispatch_to_cleanup_seconds\": 2400.152621, \"receipt\": {\"before\": [{\"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"invocation_id\": \"04967cc10c7442bdb3eaab56c96c733a\", \"observed\": {\"monotonic_usec\": 6282893768, \"wall_ns\": 1797416230887022697}, \"pgid\": 21911, \"pid\": 21911, \"ppid\": 1, \"role\": \"main\", \"start_ticks\": 628283, \"state\": \"R\"}, {\"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"invocation_id\": \"04967cc10c7442bdb3eaab56c96c733a\", \"observed\": {\"monotonic_usec\": 6282915795, \"wall_ns\": 1797416230909049298}, \"pgid\": 21911, \"pid\": 21912, \"ppid\": 21911, \"role\": \"child\", \"start_ticks\": 628289, \"state\": \"R\"}, {\"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"invocation_id\": \"04967cc10c7442bdb3eaab56c96c733a\", \"observed\": {\"monotonic_usec\": 6282937705, \"wall_ns\": 1797416230930959230}, \"pgid\": 21911, \"pid\": 21913, \"ppid\": 21912, \"role\": \"grandchild\", \"start_ticks\": 628291, \"state\": \"R\"}], \"cancel\": null, \"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"cleanup_finished\": {\"monotonic_usec\": 8683127287, \"wall_ns\": 1797418631120542996}, \"cleanup_started\": {\"monotonic_usec\": 8683026598, \"wall_ns\": 1797418631019852894}, \"invocation_id\": \"04967cc10c7442bdb3eaab56c96c733a\", \"main_exit_code\": \"killed\", \"main_exit_status\": \"TERM\", \"remaining_cgroup_members\": [], \"request\": {\"deadline_seconds\": 2400, \"job\": \"93ec1add63de41708ede7da101caad7e\", \"revision\": {\"program_sha256\": \"0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574\", \"unit_sha256\": \"2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7\"}, \"submitted\": {\"monotonic_usec\": 6282824390, \"wall_ns\": 1797416230817645118}, \"unit\": \"fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"workload\": \"long\"}, \"request_sha256\": \"88b7b0fab90f3dd0dc6246a508feb6861ef6d7231bf28d2800a3f440987a5e70\", \"schema\": \"fd001-v2-wrk02-staging-receipt-v1\", \"service_result\": \"timeout\", \"signalled_cgroup_members\": [21912, 21913], \"status\": \"timeout\", \"survivors\": [], \"verified\": true}, \"receipt_sha256\": \"6d7133d4f2f773040261772cdee8b7ddf909b33ab6a24f844873402fed3d0eb7\", \"request\": {\"deadline_seconds\": 2400, \"job\": \"93ec1add63de41708ede7da101caad7e\", \"revision\": {\"program_sha256\": \"0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574\", \"unit_sha256\": \"2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7\"}, \"submitted\": {\"monotonic_usec\": 6282824390, \"wall_ns\": 1797416230817645118}, \"unit\": \"fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\", \"workload\": \"long\"}, \"systemd\": {\"ActiveEnterTimestampMonotonic\": \"6282873977\", \"ActiveState\": \"failed\", \"ControlGroup\": \"\", \"ExecMainStartTimestampMonotonic\": \"6282846040\", \"InactiveEnterTimestampMonotonic\": \"8683139281\", \"InvocationID\": \"04967cc10c7442bdb3eaab56c96c733a\", \"KillMode\": \"control-group\", \"MainPID\": \"0\", \"NRestarts\": \"0\", \"Restart\": \"no\", \"Result\": \"timeout\", \"RuntimeMaxUSec\": \"40min\", \"SendSIGKILL\": \"yes\", \"Slice\": \"system.slice\", \"SubState\": \"failed\", \"TriggeredBy\": \"\"}}}\n{\"check\": \"recovery_after_timeout\", \"data\": {\"receipt\": {\"before\": [{\"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@dd1ae1c2edb742c7bb9f96777c2ce79d.service\", \"invocation_id\": \"5fc75bc0b90f41d6a16c00b94fcee371\", \"observed\": {\"monotonic_usec\": 8686019134, \"wall_ns\": 1797418634012388799}, \"pgid\": 22885, \"pid\": 22885, \"ppid\": 1, \"role\": \"main\", \"start_ticks\": 868595, \"state\": \"R\"}], \"cancel\": null, \"cgroup\": \"/system.slice/fd001-v2-wrk02-staging@dd1ae1c2edb742c7bb9f96777c2ce79d.service\", \"cleanup_finished\": {\"monotonic_usec\": 8686088397, \"wall_ns\": 1797418634081651564}, \"cleanup_started\": {\"monotonic_usec\": 8686088131, \"wall_ns\": 1797418634081385557}, \"invocation_id\": \"5fc75bc0b90f41d6a16c00b94fcee371\", \"main_exit_code\": \"exited\", \"main_exit_status\": \"0\", \"remaining_cgroup_members\": [], \"request\": {\"deadline_seconds\": 2400, \"job\": \"dd1ae1c2edb742c7bb9f96777c2ce79d\", \"revision\": {\"program_sha256\": \"0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574\", \"unit_sha256\": \"2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7\"}, \"submitted\": {\"monotonic_usec\": 8685947732, \"wall_ns\": 1797418633940986443}, \"unit\": \"fd001-v2-wrk02-staging@dd1ae1c2edb742c7bb9f96777c2ce79d.service\", \"workload\": \"normal\"}, \"request_sha256\": \"7466516497d6a8d7ca5b45abc51bd0e162f892622a0a5e20b14a8be58589f2aa\", \"schema\": \"fd001-v2-wrk02-staging-receipt-v1\", \"service_result\": \"success\", \"signalled_cgroup_members\": [], \"status\": \"succeeded\", \"survivors\": [], \"verified\": true}, \"receipt_sha256\": \"1af606eb59ca217d2a05fc1d93e852833f77767436d0e08b04eeb099303bab9d\", \"request\": {\"deadline_seconds\": 2400, \"job\": \"dd1ae1c2edb742c7bb9f96777c2ce79d\", \"revision\": {\"program_sha256\": \"0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574\", \"unit_sha256\": \"2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7\"}, \"submitted\": {\"monotonic_usec\": 8685947732, \"wall_ns\": 1797418633940986443}, \"unit\": \"fd001-v2-wrk02-staging@dd1ae1c2edb742c7bb9f96777c2ce79d.service\", \"workload\": \"normal\"}, \"systemd\": {\"ActiveEnterTimestampMonotonic\": \"0\", \"ActiveState\": \"inactive\", \"ControlGroup\": \"\", \"ExecMainStartTimestampMonotonic\": \"0\", \"InactiveEnterTimestampMonotonic\": \"0\", \"InvocationID\": \"\", \"KillMode\": \"control-group\", \"MainPID\": \"0\", \"NRestarts\": \"0\", \"Restart\": \"no\", \"Result\": \"success\", \"RuntimeMaxUSec\": \"40min\", \"SendSIGKILL\": \"yes\", \"Slice\": \"system.slice\", \"SubState\": \"dead\", \"TriggeredBy\": \"\"}}}"
+      }
+    }
+  }
+}

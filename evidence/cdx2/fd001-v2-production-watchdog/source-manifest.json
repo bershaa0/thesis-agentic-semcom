@@ -1,0 +1,142 @@
+{
+  "schema": "cdx2-fd001-v2-evidence-manifest-v1",
+  "git": {
+    "assignment": {
+      "commit": "02eff4959901abf94f2ad92a8b4792c93dd5d4b5",
+      "path": "handoffs/CDX2_FD001_V2_production_watchdog_verification_assignment.md",
+      "git_blob": "5e413cee346d407a06cce9e3a1c66998185d1dea",
+      "sha256": "5312f0bf8f5d9f34729d0b2d9f065e4332d6e7736dc00c795896efa5e531d20e"
+    },
+    "eng_identity": {
+      "commit": "516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89",
+      "path": "handoffs/ENG_FD001_V2_deployment_identity_reconciliation.md",
+      "git_blob": "7031940751d77019f0e305fb98fffb2e66d87b73",
+      "sha256": "2be27a3a22c178091cb85a9a6c279ab5dadb20f7b89dcb1b74caf4ab74c61860"
+    },
+    "eng_host_identity": {
+      "commit": "516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89",
+      "path": "handoffs/evidence/FD001_V2_deployment_identity_20261213.md",
+      "git_blob": "64da0a82cca64632d985ebf0c4ac2633f4cd57de",
+      "sha256": "9e4f97fa6dde0b77ba2607a7b0c6f6ec8e61c6f7689820326404fb6f4a3c64db"
+    },
+    "eng_final": {
+      "commit": "e9665168f85e4e1d4f10585503082293660d6088",
+      "path": "handoffs/ENG_FD001_V2_final_technical_resource_acceptance.md",
+      "git_blob": "52100e1104ccd88e523e0164ff2efafa6655bce8",
+      "sha256": "03ee128bf5b08e7f19429082199714d0c46102ee0be49bf71e98b06589b39057"
+    },
+    "eng_lifecycle": {
+      "commit": "02eff4959901abf94f2ad92a8b4792c93dd5d4b5",
+      "path": "evidence/eng/fd001-v2-generated-lifecycle-2026-12-14.json",
+      "git_blob": "2c1f88fca4931f4baa901c79d374440b17f3682d",
+      "sha256": "dcf9a7f09472d74407f95a35d1a748c8707b6722cdfe223550998fa772e02273"
+    },
+    "eng_watchdog_inventory": {
+      "commit": "02eff4959901abf94f2ad92a8b4792c93dd5d4b5",
+      "path": "evidence/eng/fd001-v2-storage-watchdog-2026-12-14.json",
+      "git_blob": "f3c2f7232799c7cb955c24d2a34dc2db97417b79",
+      "sha256": "7e6d794d5ea3cd5e98207fe58e31d439f1e32df763eab327f06128a9ce2a27d9"
+    },
+    "lifecycle_harness_source": {
+      "commit": "6d3d24c490f85f4eb9f7f292add7c5c841fbd90f",
+      "path": "operational/s2/architecture_c/run_fd001_v2_generated_lifecycle.py",
+      "git_blob": "65b221bf3d260c372840380ac8cd47dd22d2f828",
+      "sha256": "6b252c1d2dea104d4963edd344b95ab9986aab3371be1f442477de3058d29aab"
+    },
+    "cdx_closure": {
+      "commit": "84998caddebf035f0fa7386baf04b218ce1019ae",
+      "path": "handoffs/CDX_FD001_V2_external_watchdog_closure.md",
+      "git_blob": "d051cb149c42eabf354d18ba0b84196c8ef7ea4f",
+      "sha256": "b7ec60e5a0133a6aff0294e43b4368d49966f32e111f6d618b5cdff836214805"
+    },
+    "cdx_control_plane": {
+      "commit": "84998caddebf035f0fa7386baf04b218ce1019ae",
+      "path": "handoffs/CDX_FD001_V2_external_watchdog_control_plane_followup.md",
+      "git_blob": "1b633d2c18a474b7f2211785f61990b3e1e470ca",
+      "sha256": "b2b35934e6b7054577867ed58de9ab0441e7d3b4ea29c71dba248190361cdf40"
+    },
+    "cdx_host_inventory": {
+      "commit": "84998caddebf035f0fa7386baf04b218ce1019ae",
+      "path": "handoffs/evidence/FD001_V2_host_resource_scheduler_inventory_20261214.md",
+      "git_blob": "dead50bd08901591db6ca88f963ce75262fb7d65",
+      "sha256": "79d8eff45924931976a1511e048320350776e93beed70703210d717129ed2801"
+    },
+    "local_candidate_policy": {
+      "commit": "a7b4ffc7e0168881f076354fa3b0697b906f0360",
+      "path": "operational/s2/watchdog-candidate/policy.json",
+      "git_blob": "d89fa1994a77b154e0b8acc5324d959aa3af469c",
+      "sha256": "4fdc918d39309d3a1ba4e4b258488ec83af25d6c227d913f96bbff59f780cdf7"
+    },
+    "wrk02_upstream": {
+      "commit": "319475e40befa47f4ada52420a2d2b3d2db7a296",
+      "path": "handoffs/WRK02_FD001_V2_upstream_watchdog.md",
+      "git_blob": "406ac468250350c87bef711b97ca68ad3473c87f",
+      "sha256": "5d969c4cbf96e10317ab87b285024ce34b185a7eaa0d0eb55597ad94d9853558"
+    },
+    "staging_notes": {
+      "commit": "c44208ffa573a65ad15319d76eb188c995dae85f",
+      "path": "operational/s2/wrk02-staging/README.md",
+      "git_blob": "3ced9e1e33c5a916184d0649229197ef80647952",
+      "sha256": "a3ccb375812237da26ca75c433545d25f339da8dc19692e6122c899f519cd772"
+    },
+    "staging_program": {
+      "commit": "c44208ffa573a65ad15319d76eb188c995dae85f",
+      "path": "operational/s2/wrk02-staging/staging.py",
+      "git_blob": "d8b630fd9056b3109eb9cc323fecf0f0e82c841e",
+      "sha256": "0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574"
+    },
+    "staging_unit": {
+      "commit": "c44208ffa573a65ad15319d76eb188c995dae85f",
+      "path": "operational/s2/wrk02-staging/fd001-v2-wrk02-staging@.service",
+      "git_blob": "f39ff0c4a7dba783a25efa818c7683513db3bda2",
+      "sha256": "2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7"
+    },
+    "staging_live_status": {
+      "commit": "240eaafd9c85882c4ed85bac152af8d6c56a7d3f",
+      "path": "handoffs/WRK02_FD001_V2_live_staging_status_20261216.md",
+      "git_blob": "4c0f63a2037a2986c375b49ab477f4334f5d24d3",
+      "sha256": "5fdb570450ae32a202103a57bdadb7604a558c2fc3d6eaef7fb324954ef2e1eb"
+    },
+    "staging_qualification": {
+      "commit": "61d171c35ab09d01be90e03c7d4abb1cd659a672",
+      "path": "handoffs/WRK02_FD001_V2_staging_watchdog_qualification_20261216.md",
+      "git_blob": "15e1c7d15b9398bb195f020c8c8cfa9ddd1fc9c8",
+      "sha256": "38c154e3d6e8b05a393aeec5241ed6295745e18e82ffd721964510dc7009ca2d"
+    },
+    "staging_receipts": {
+      "commit": "3921d4001cc4e53f7b5fc4794e70d8893b400a19",
+      "path": "evidence/wrk02/fd001-v2-staging-deadline-20261216.jsonl",
+      "git_blob": "11d12b2b99f4c6edddb03635764802017b139830",
+      "sha256": "ccb82e196cce3408e99dc2ae99e58e8830e5d5742a5894a02072a981f7d8baab"
+    },
+    "staging_reconnect": {
+      "commit": "72c13b4b0ceb98513ab3b829676924e55b650dd4",
+      "path": "evidence/wrk02/fd001-v2-staging-reconnect-readback-20261216.json",
+      "git_blob": "43b082c0608cd47135e6e6cd415ad86db2efaaf3",
+      "sha256": "83c5905e5a8181c75a8865f4ed7bff2f20074a5a244f3aaaa24fbfd68faa4ef3"
+    },
+    "dispatcher_candidate": {
+      "commit": "70b0470460ea15b26091abb35d7c40b01662c2c6",
+      "path": "tools/s2_watchdog_dispatch.py",
+      "git_blob": "b785456c2cb37047d180423896125b8adfd84c87",
+      "sha256": "30085017e45dbf040e6854fe94f3029980bd6295e86264090b3c954a3d22506e"
+    },
+    "dispatcher_candidate_fold_unit": {
+      "commit": "70b0470460ea15b26091abb35d7c40b01662c2c6",
+      "path": "operational/s2/host-watchdog/fd001-v2-fold@.service",
+      "git_blob": "188ac123b00666bfaa0f39b86d3e26b27d4d4c85",
+      "sha256": "2d2af1c593ca4df14c5cf6415e353130094dc0391084ec099c90169b4ee93a1f"
+    },
+    "dispatcher_candidate_cleanup_unit": {
+      "commit": "70b0470460ea15b26091abb35d7c40b01662c2c6",
+      "path": "operational/s2/host-watchdog/fd001-v2-cleanup@.service",
+      "git_blob": "49d41f25f62804b94d451bb7c31882e1faf187bf",
+      "sha256": "47d4912d982ef52300a1177c45074a7aa8ce3163e4e7ad6abeac2aee5effd37f"
+    }
+  },
+  "captures": {
+    "sentinelx-readback.json": "7ad9b3ed6e9bc430fdd0e2f3b9cb15361df35ecbdada9bc18be95c4e39644312",
+    "staging-ci-extract.json": "860f292628d0cd0ced9417f3afb83ed06d43f9deff6cdc9e6490e4b6a18bf8f9",
+    "host-readback.json": "13e021ddfd3516c311dd5828743dda6c534e57833664f7ba5206f43cca3e85de"
+  }
+}

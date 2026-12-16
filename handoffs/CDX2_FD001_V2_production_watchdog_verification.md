@@ -1,0 +1,97 @@
+# FD001 V2 production watchdog verification
+
+**Decision — NOT ACCEPTED.** The documented production fold scheduler is **not deployed on `rancher-server`**. On 16 December 2026, connected SentinelX file reads, systemd queries and filesystem metadata checks confirmed the absence of the production fold and cleanup units and dispatcher. No authenticated record identifies an alternate production deployment. The external SentinelX hub control plane is inaccessible through the connected interfaces. The deployed WRK-02 watchdog retains its **PASS for generated-only staging**. [Live host readback](../evidence/cdx2/fd001-v2-production-watchdog/host-readback.json) · [Final ENG disposition](https://github.com/bershaa0/thesis-agentic-semcom/blob/e9665168f85e4e1d4f10585503082293660d6088/handoffs/ENG_FD001_V2_final_technical_resource_acceptance.md)
+
+## Execution and parent chains
+
+```mermaid
+flowchart TD
+    M["Connected SentinelX client / MCP"]
+    H["SentinelX hub / background job broker<br/>mcp.sentinelx.app"]
+    A["Host agent / sentinelx-cloud-core.service<br/>system.slice; PID 1 parent"]
+    G["Generic background script handler → subprocess process group<br/>shared agent cgroup"]
+    L["Historical generated lifecycle harness<br/>2,400 s local bound"]
+    LC["Host controller → libvirt / QEMU generated guest<br/>1,800 s internal ceiling"]
+    LW["Guest systemd → s2-trusted.service → generated worker"]
+    SD["WRK-02 staging dispatcher<br/>one durable reservation; submits and returns"]
+    S["Host systemd PID 1 → system.slice → isolated staging job unit<br/>2,400 s, zero restarts"]
+    W["Generated Python main → child → grandchild<br/>stop-post verifies scope before releasing reservation"]
+    P["Actual production submission and upstream chain<br/>unidentified"]
+    C["Documented production dispatcher + fd001-v2-fold@.service<br/>absent on enrolled host"]
+    PC["Controller / libvirt / QEMU → guest worker<br/>production identities and process joins unavailable"]
+    M --> H --> A
+    A --> G --> L --> LC --> LW
+    A --> SD --> S --> W
+    P -.-> C -.-> PC
+```
+
+In the generic lane, the hub supplies a background job ID and sends it to the agent over WebSocket. The agent timestamps arrival before background execution, then starts its subprocess timeout after spawning. The installed source defines a 3,600-second background ceiling and describes a hub backstop. The historical successful lifecycle job `job_20567451a5ed` had a reported 3,600-second ceiling. Its 2,400-second harness budget and 1,800-second controller cap were internal execution limits. That job's notification now returns `not_found`. Its complete hub, parent and dispatch history is unavailable. The agent uses per-execution process groups and a best-effort descendant walk. The connector exposes terminal notifications, with no scheduler export or supported job-scoped cancellation action in the discovered interface. [WRK-02 upstream trace](https://github.com/bershaa0/thesis-agentic-semcom/blob/319475e40befa47f4ada52420a2d2b3d2db7a296/handoffs/WRK02_FD001_V2_upstream_watchdog.md) · [CDX control-plane reconciliation](https://github.com/bershaa0/thesis-agentic-semcom/blob/84998caddebf035f0fa7386baf04b218ce1019ae/handoffs/CDX_FD001_V2_external_watchdog_control_plane_followup.md)
+
+In staging, the submission call starts a systemd unit and returns. PID 1 directly parents the generated main process. Systemd runs each instance in its own cgroup under `system.slice`. A 15-second systemctl call bound and the unit's 15-second start and stop budgets are distinct from the 2,400-second runtime timer. Staging starts that runtime timer at systemd active entry. The separate observer job had a 2,700-second SentinelX request budget and was outside the job's execution parent chain. Live readback found infinite systemd job and job-running timeouts on the root and system slices. A durable single-job reservation covers dispatch through verified cleanup. Systemd has zero restarts and the staging submitter has no retry loop. Explicit cancellation records the target invocation before requesting a unit stop. Expiry and stop both use control-group signaling and the same stop-post verification. The staging submitter accepts only fixed generated workloads. [Staging deployment](https://github.com/bershaa0/thesis-agentic-semcom/tree/c44208ffa573a65ad15319d76eb188c995dae85f/operational/s2/wrk02-staging) · [Staging qualification](https://github.com/bershaa0/thesis-agentic-semcom/blob/61d171c35ab09d01be90e03c7d4abb1cd659a672/handoffs/WRK02_FD001_V2_staging_watchdog_qualification_20261216.md)
+
+## Identity register and effective configuration
+
+| Layer | Authenticated evidence and limits |
+|---|---|
+| Client, provider and broker | Connected SentinelX notifications identify the generic tool `script_run`, host ID and job IDs. The installed agent unit identifies `https://mcp.sentinelx.app` as its hub. The account or tenant ID, API gateway chain, scheduler identity, immutable hub revision, effective hub configuration, deployment time and operator identity were unavailable. |
+| Host and agent | `rancher-server`, `host_1681c0106c31b35e`, Linux `6.11.0-26-generic` x86_64, systemd `255.4-1ubuntu8.19`, boot ID `22abc4b1-39f4-42b9-85c2-2abb74833e1e`. SentinelX agent `0.23.60`, installed checkout `94f06bcbc9257ac1164fbca90e78af7df8a8ce52`. Current session connected at `2026-12-16T15:31:35.475378Z`. The current agent PID 3164, start ticks 761, has PPID 1 and cgroup `/system.slice/sentinelx-cloud-core.service`. Starting the agent service and connecting the session are different events. |
+| Agent service | `sentinelx-cloud-core.service`, user `sentinelx`, active enter 2026-12-16 15:10:48 +0330, no drop-ins, `RuntimeMaxUSec=infinity`, `WatchdogUSec=0`, systemd job limits infinite, start/stop 90 s, `Restart=always` with 5 s delay, `KillMode=process`. Service restart policy supplies no job retry evidence. A scoped sudo command returned hashes of named host files. The ordinary command identity was `sentinelx`. |
+| Production host scheduler and dispatcher | Two exact unit file reads returned `not_found`. Both inert exemplar instance queries returned `LoadState=not-found`, empty fragment/drop-ins/cgroup and PID 0. Unit-file discovery found only the agent, generated staging and the static generated qualification unit. `stat` returned ENOENT on `/opt/fd001-v2-watchdog` and both exact dispatcher/cleanup executable paths. The current connector's unprivileged journal query returned insufficient permissions. This leaves past journal contents unverified. |
+| Deployed staging | Host systemd PID 1, `fd001-v2-wrk02-staging@.service`, exact content equivalent to pinned deployment commit `c44208ffa573a65ad15319d76eb188c995dae85f`. Installed unit file mtime `2026-12-16T10:16:55.604379083Z`, with the first observed long instance active at about 10:17:10 UTC. No separate deployment event ID was supplied. The live instance query has no drop-ins, `RuntimeMaxUSec=40min`, `Restart=no`, `KillMode=control-group`, `SendSIGKILL=yes` and 15-second start/stop budgets. |
+| Generated qualification fixture | `fd001-v2-qualification.service`, static and inactive, 40-minute runtime, 30-second stop budget, group kill, no restarts. Its unit starts a generated-only worker and cleanup helper under `/opt/fd001-v2-generated-qualification`. |
+| Production guest/controller/worker | Provider/project, deployed runtime and image identities, source and deployment manifests, concrete descriptor/domain UUID, effective XML, controller PID, QEMU scope and worker identity unavailable. ENG's 13 December readback found no domain matching the Architecture C pattern on this host. The source defines the domain name from study/run and UUID from a per-fold descriptor. Guest mounts and `s2-trusted.service` belong to the guest namespace. This review used no protected descriptor, image, mount or workload. |
+| Administrator | PLNR records Amir as project owner/administrator and the declared `iot` operator. The project record establishes a route through Issue #10 for PLNR and ENG. Neither the declaration nor the Unix `sentinelx` identity authenticates the production scheduler administrator. WRK-02 verified Pensa Software's SentinelX support route for the known hub. There is no authenticated alternate production provider, tenant owner or administrator contact. |
+
+[ENG deployment reconciliation](https://github.com/bershaa0/thesis-agentic-semcom/blob/516fd44f0c5378fb3f8bafc1b1c6a534c2ecaf89/handoffs/ENG_FD001_V2_deployment_identity_reconciliation.md) · [Project administrator record](https://github.com/bershaa0/thesis-agentic-semcom/issues/14#issuecomment-7766504345) · [Live host readback](../evidence/cdx2/fd001-v2-production-watchdog/host-readback.json)
+
+The host was disconnected at the start of this verification. Those initial calls returned `agent_offline`. After reconnect, direct file and systemd reads established the scoped absence above. The evidence manifest hashes the captures and the pinned repository bytes. The following SHA-256 values were computed on the reconnected host from the exact files. The agent config was hashed without collecting its contents. No production config exists at the inspected locations to export.
+
+| Read-only file or export | SHA-256 |
+|---|---|
+| `/etc/systemd/system/sentinelx-cloud-core.service` | `27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb` |
+| `/etc/sentinelx/config.yaml` | `ce9d8c7cb22f1cb7fb81c68f3ddb849dc339aec676a7404567d6280338d6bf47` |
+| `/etc/systemd/system/fd001-v2-qualification.service` | `c6115a01f46da4c64eb77806b3275a0c2bbd12eb466dbca805e38a0da546413b` |
+| `/etc/systemd/system/fd001-v2-wrk02-staging@.service` | `2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7` |
+| `/opt/fd001-v2-wrk02-staging/staging.py` | `0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574` |
+| Live host readback JSON, including unit text, properties and exact lookup results | `13e021ddfd3516c311dd5828743dda6c534e57833664f7ba5206f43cca3e85de` |
+| Source and capture manifest | `7fb4587a1abaa88eb2f3d5a96ba624b9f42fd44cf0b75664f099cad381fbf50d` |
+
+ENG's candidate review and 14/14 focused CI at run `49764218485` are source-level evidence. The candidate declares a 40-minute runtime, restart disabled, control-group kill and a failed-unit cleanup hook. A normal stop can have different systemd failure semantics. The candidate's `OnFailure` hook alone supplies no explicit-cancel cleanup evidence. Candidate byte hashes and blob IDs are pinned in the manifest. [Candidate CI](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49764218485) · [Source and capture manifest](../evidence/cdx2/fd001-v2-production-watchdog/source-manifest.json)
+
+## Retained generated receipts and production criteria
+
+The generic SentinelX timeout notifications `job_7db9bc8d9d0b` and `job_e023d435d934` were retrieved again. The reported intervals overlapped by **2.745404 s**. Both reported `timeout`, exit −1, and different process groups in the same agent cgroup. The six PID/start-tick pairs match the retained later absence readback. That readback establishes absence of those six processes at its observation time. The fresh generic recovery job with a requested 2,400-second budget completed in 0.27 s. Its receipt establishes parameter admission. The generic lane failed the concurrency-one requirement and its hub retry and deadline ancestry are unverified. [Connector notifications](../evidence/cdx2/fd001-v2-production-watchdog/sentinelx-readback.json)
+
+The staging host observer `job_0715fb5b1d89` returned the historical timeout and recovery records again. Its zero exit describes the observer's successful verification. The workload receipt for job `93ec1add63de41708ede7da101caad7e`, invocation `04967cc10c7442bdb3eaab56c96c733a`, records `timeout`, a killed main process and zero restarts. Submitted, main-start, active-entry and cleanup-start monotonic timestamps were `6282824390`, `6282846040`, `6282873977` and `8683026598` µs. Cleanup began **2,400.152621 s after active entry**, distinct from request submission. The receipt binds the request, invocation, per-job cgroup and three recorded PIDs with start ticks. It reports empty survivor and cgroup-member arrays. Systemd reported PID 0 and an empty cgroup property. Recovery was admitted 2.820445 s after cleanup finished. The timeout SHA-256 `6d7133d4f2f773040261772cdee8b7ddf909b33ab6a24f844873402fed3d0eb7` and recovery SHA-256 `1af606eb59ca217d2a05fc1d93e852833f77767436d0e08b04eeb099303bab9d` recompute against the exact staging serialization and match the post-boot readback. [Observer records](https://github.com/bershaa0/thesis-agentic-semcom/blob/3921d4001cc4e53f7b5fc4794e70d8893b400a19/evidence/wrk02/fd001-v2-staging-deadline-20261216.jsonl) · [Post-boot readback](https://github.com/bershaa0/thesis-agentic-semcom/blob/72c13b4b0ceb98513ab3b829676924e55b650dd4/evidence/wrk02/fd001-v2-staging-reconnect-readback-20261216.json)
+
+The staging cancellation receipt from disposable CI recomputes to `11b96e511b786c57f8bbebe2c18931ab1ab3cc2fb1eac3f61bd1a65dda23cc49`. CI tied the busy rejection and cancel request to the same active job. The terminal receipt identifies cancellation and a killed process even though systemd reports a successful unit stop. The recovery receipt joins to a later invocation. The separate enrolled-host cancellation `aee777ff2b624b329c06a26d74cf0794` is supported by WRK-02's post-boot readback with reported SHA-256 `b29933b48c0b7eb7c8c969d32ebd45ed6cba044e09698ab40a9e782536c7a1e2`. That readback preserves the job, invocation, recorded PIDs and absence results. The exact host cancellation bytes are unavailable in the retained records, so the verifier independently recomputed the CI cancellation digest and checked the documented host readback fields. [Staging CI](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49773808687) · [CI log extract](../evidence/cdx2/fd001-v2-production-watchdog/staging-ci-extract.json)
+
+| Production prerequisite | Decision |
+|---|---|
+| Authenticated provider, tenant, lane, deployment and effective properties | **Absent.** The documented production units and dispatcher are absent on the enrolled host. No alternate deployment is authenticated. |
+| Independent 2,400-second deadline from the defined fold execution boundary | **Unverified.** Effective production dispatch and expiry events are unavailable. |
+| Concurrency one across every launcher and retries/re-dispatch zero at each layer | **Unverified.** The generic SentinelX lane admitted overlap. Staging admission and systemd restart settings apply only to staging. |
+| No shared 3,600-second parent capable of pre-emption | **Unverified.** Host slice and agent job limits are known. Effective hub/gateway/orchestrator ancestry and any inherited deadlines are unavailable. |
+| Full deadline and explicit-cancel cleanup, durable receipt, recovery and accurate terminal status | **Unverified.** The production service, controller, hypervisor/guest and worker scope have no attempt-bound receipt or before/after membership evidence. |
+| Independent review of this evidence commit | **Pending ENG review through Issue #10.** Prior ENG review supports the historical staging and production findings within their respective scopes. |
+
+## Independent reproduction and external dependency
+
+The read-only verifier checked 22 pinned Git blobs and three captured exports, reconciled the initial access error and later live absence, joined the generic receipts to the historical process readback, and recomputed staging request/receipt digests and deadline arithmetic. Nine local tests passed, including altered receipt bytes, PID reuse, cross-invocation process records, incorrect timer start, false success, recovery before cleanup, and a loaded unit being reported absent. To reproduce, fetch the immutable commits listed in the manifest if the checkout lacks them and run from the repository root.
+
+```sh
+python3 -B evidence/cdx2/fd001-v2-production-watchdog/verify_evidence.py
+python3 -B -m unittest discover -s evidence/cdx2/fd001-v2-production-watchdog -v
+```
+
+ENG should independently confirm the live host and boot/agent/cgroup joins, each hash and receipt scope, systemd active-entry deadline arithmetic, the six generic and three staging process identities, and the post-cleanup ordering. ENG should record its disposition against this exact commit in Issue #10. The read-only verifier provides a reproducible check of existing bytes. Independent ENG review of this handoff is pending. [Verifier](../evidence/cdx2/fd001-v2-production-watchdog/verify_evidence.py) · [Issue #10](https://github.com/bershaa0/thesis-agentic-semcom/issues/10)
+
+**Smallest external dependency.** Through PLNR on Issue #10, obtain an authenticated deployment inventory statement for the project confirming that production is undeployed, or identifying the actual provider, tenant/project and lane with its accountable operator. The first outcome establishes the deployment status and leaves production acceptance pending deployment. If the deployment statement names SentinelX as a production control-plane component, use Pensa Software's published [SentinelX support route](https://get.sentinelx.app/support) for the tenant-specific hub export. The known provider route does not establish that SentinelX owns this project's production scheduler. [WRK-02 route and provider evidence](https://github.com/bershaa0/thesis-agentic-semcom/blob/319475e40befa47f4ada52420a2d2b3d2db7a296/handoffs/WRK02_FD001_V2_upstream_watchdog.md#verified-operational-route-and-remaining-closure-work)
+
+For an identified deployment, request a single authenticated, sanitized export and existing generated receipt set from that operator. The minimum package includes:
+
+1. Provider, project/tenant, responsible operator or service principal and authenticated role, deployment timestamp, immutable scheduler/dispatcher revision, and exact sanitized effective configuration bytes with issuer SHA-256. Include host/VM/base-image/runtime, deployment and descriptor identity digests, and exact unit and drop-in identities.
+2. One correlated submission-to-terminal chain with submission, job, attempt, dispatch, invocation and parent identifiers, stage and controller/guest/worker scope bindings, authoritative clock/start event, effective 2,400-second deadline, concurrency lease across launchers, every retry/re-dispatch limit, and all parent/gateway/worker deadlines including the disposition of the 3,600-second ceiling.
+3. Supported exact-attempt cancellation action and permission, plus same-revision benign deadline and explicit-cancel evidence. Include terminal non-success reason, before/after host and guest PID/start-time and cgroup membership including libvirt-managed scopes, cleanup completion, no survivors/retry, durable receipt bytes and SHA-256 with later readback, overlap rejection and recovery after cleanup.
+
+The connected environment exposed the already qualified generated-only staging route and the generic SentinelX lane. A distinct authorized production staging route was not established. This verification used read-only inspection and offline tests. It launched no workload, repeated no qualification and made no deployment or service change. The verification concerns the distinct production prerequisite and leaves the owner-closed HOLD register outside its scope.

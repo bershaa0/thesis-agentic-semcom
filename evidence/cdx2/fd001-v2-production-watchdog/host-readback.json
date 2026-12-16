@@ -1,0 +1,308 @@
+{
+  "schema": "cdx2-fd001-v2-host-readback-v1",
+  "inventory": {
+    "ok": true,
+    "hosts": [
+      {
+        "host_id": "host_1681c0106c31b35e",
+        "hostname": "rancher-server",
+        "label": null,
+        "session_id": "sess_ef094d0d8137",
+        "connected_at": "2026-12-16T15:31:35.475378+00:00",
+        "agent_version": "0.23.60",
+        "capabilities": [
+          "capabilities",
+          "chmod",
+          "chown",
+          "copy",
+          "delete",
+          "edit",
+          "edit_secret",
+          "edit_upload_complete",
+          "edit_upload_file",
+          "edit_upload_init",
+          "exec",
+          "file_export_chunk",
+          "file_export_complete",
+          "file_export_init",
+          "git",
+          "help",
+          "list",
+          "move",
+          "opaque_ref",
+          "ping",
+          "project_snapshot",
+          "read",
+          "read_audit",
+          "restart",
+          "script_run",
+          "search",
+          "service",
+          "state",
+          "upload_chunk",
+          "upload_complete",
+          "upload_file",
+          "upload_init"
+        ],
+        "operational": true
+      }
+    ],
+    "count": 1,
+    "slots": {
+      "plan": "free",
+      "plan_label": "Free",
+      "limit": 1,
+      "active": 1,
+      "parked": 0,
+      "available": 0,
+      "enforced": true
+    }
+  },
+  "host_state": {
+    "ok": true,
+    "hostname": "rancher-server",
+    "kernel": "6.11.0-26-generic",
+    "arch": "x86_64",
+    "platform": "Linux-6.11.0-26-generic-x86_64-with-glibc2.39",
+    "now_utc": "2026-12-16T15:33:15.915761+00:00",
+    "uptime_seconds": 5604.5,
+    "loadavg": [
+      0.09,
+      0.07,
+      0.02
+    ]
+  },
+  "capability_projection": {
+    "agent": "sentinelx-cloud-core",
+    "version": "0.23.60",
+    "host": {
+      "hostname": "rancher-server",
+      "label": null,
+      "kernel": "6.11.0-26-generic",
+      "arch": "x86_64"
+    },
+    "ops_supported": [
+      "capabilities",
+      "chmod",
+      "chown",
+      "copy",
+      "delete",
+      "edit",
+      "edit_upload_complete",
+      "edit_upload_file",
+      "edit_upload_init",
+      "exec",
+      "file_export_chunk",
+      "file_export_complete",
+      "file_export_init",
+      "git",
+      "help",
+      "list",
+      "move",
+      "ping",
+      "project_snapshot",
+      "read",
+      "read_audit",
+      "restart",
+      "script_run",
+      "search",
+      "service",
+      "state",
+      "upload_chunk",
+      "upload_complete",
+      "upload_file",
+      "upload_init"
+    ],
+    "hub_features": {
+      "async_jobs": "Long exec/script_run (and compute create) can run with background=true: the call returns a job_id at once and the result lands in the notifications pool, read with notifications_check. Optional notify_telegram / notify_resend push when the job finishes.",
+      "compute": "Cloud VMs can be listed, created (with auto-enroll), powered, snapshotted and destroyed via the compute tool, e.g. compute(operation='create', ...)."
+    }
+  },
+  "production_template_reads": [
+    {
+      "path": "/etc/systemd/system/fd001-v2-fold@.service",
+      "result": {
+        "ok": false,
+        "error": "not_found",
+        "message": "path does not exist: '/etc/systemd/system/fd001-v2-fold@.service'",
+        "details": {},
+        "hub_request_id": "hreq_7fce0187b5864ff2"
+      }
+    },
+    {
+      "path": "/etc/systemd/system/fd001-v2-cleanup@.service",
+      "result": {
+        "ok": false,
+        "error": "not_found",
+        "message": "path does not exist: '/etc/systemd/system/fd001-v2-cleanup@.service'",
+        "details": {},
+        "hub_request_id": "hreq_2efd39b55819475b"
+      }
+    }
+  ],
+  "exec": {
+    "unit_inventory": {
+      "command": "systemctl list-unit-files --no-pager --no-legend 'fd001*' '*watchdog*' 'sentinelx*'",
+      "result": {
+        "ok": true,
+        "output": "fd001-v2-qualification.service  static  -\nfd001-v2-wrk02-staging@.service static  -\nsentinelx-cloud-core.service    enabled enabled",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "loaded_units": {
+      "command": "systemctl list-units --all --no-pager --no-legend 'fd001*' '*watchdog*' 'sentinelx*'",
+      "result": {
+        "ok": true,
+        "output": "sentinelx-cloud-core.service loaded active running SentinelX Core agent",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "production_properties": {
+      "command": "systemctl show --no-pager -p Id -p LoadState -p ActiveState -p FragmentPath -p DropInPaths -p UnitFileState -p MainPID -p ControlGroup fd001-v2-fold@cdx2wd-readback.service fd001-v2-cleanup@cdx2wd-readback.service",
+      "result": {
+        "ok": true,
+        "output": "MainPID=0\nControlGroup=\nId=fd001-v2-fold@cdx2wd-readback.service\nLoadState=not-found\nActiveState=inactive\nFragmentPath=\nDropInPaths=\nUnitFileState=\n\nMainPID=0\nControlGroup=\nId=fd001-v2-cleanup@cdx2wd-readback.service\nLoadState=not-found\nActiveState=inactive\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "live_properties": {
+      "command": "systemctl show --no-pager -p Id -p LoadState -p ActiveState -p FragmentPath -p DropInPaths -p UnitFileState -p User -p Slice -p MainPID -p ControlGroup -p Type -p RuntimeMaxUSec -p WatchdogUSec -p TimeoutStartUSec -p TimeoutStopUSec -p JobTimeoutUSec -p JobRunningTimeoutUSec -p Restart -p NRestarts -p KillMode -p SendSIGKILL -p ActiveEnterTimestamp sentinelx-cloud-core.service fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service fd001-v2-qualification.service",
+      "result": {
+        "ok": true,
+        "output": "Type=simple\nRestart=always\nTimeoutStartUSec=1min 30s\nTimeoutStopUSec=1min 30s\nRuntimeMaxUSec=infinity\nWatchdogUSec=0\nMainPID=3164\nNRestarts=0\nSlice=system.slice\nControlGroup=/system.slice/sentinelx-cloud-core.service\nUser=sentinelx\nKillMode=process\nSendSIGKILL=yes\nId=sentinelx-cloud-core.service\nLoadState=loaded\nActiveState=active\nFragmentPath=/etc/systemd/system/sentinelx-cloud-core.service\nDropInPaths=\nUnitFileState=enabled\nActiveEnterTimestamp=Wed 2026-12-16 15:10:48 +0330\nJobTimeoutUSec=infinity\nJobRunningTimeoutUSec=infinity\n\nType=exec\nRestart=no\nTimeoutStartUSec=15s\nTimeoutStopUSec=15s\nRuntimeMaxUSec=40min\nWatchdogUSec=infinity\nMainPID=0\nNRestarts=0\nSlice=system.slice\nControlGroup=\nUser=\nKillMode=control-group\nSendSIGKILL=yes\nId=fd001-v2-wrk02-staging@93ec1add63de41708ede7da101caad7e.service\nLoadState=loaded\nActiveState=inactive\nFragmentPath=/etc/systemd/system/fd001-v2-wrk02-staging@.service\nDropInPaths=\nUnitFileState=static\nActiveEnterTimestamp=\nJobTimeoutUSec=infinity\nJobRunningTimeoutUSec=infinity\n\nType=exec\nRestart=no\nTimeoutStartUSec=1min 30s\nTimeoutStopUSec=30s\nRuntimeMaxUSec=40min\nWatchdogUSec=infinity\nMainPID=0\nNRestarts=0\nSlice=system.slice\nControlGroup=\nUser=\nKillMode=control-group\nSendSIGKILL=yes\nId=fd001-v2-qualification.service\nLoadState=loaded\nActiveState=inactive\nFragmentPath=/etc/systemd/system/fd001-v2-qualification.service\nDropInPaths=\nUnitFileState=static\nActiveEnterTimestamp=\nJobTimeoutUSec=infinity\nJobRunningTimeoutUSec=infinity",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "candidate_paths": {
+      "command": "stat -- /opt/fd001-v2-watchdog /opt/fd001-v2-watchdog/s2_watchdog_dispatch.py /opt/fd001-v2-watchdog/s2_watchdog_cleanup.py",
+      "result": {
+        "ok": true,
+        "output": "stat: cannot statx '/opt/fd001-v2-watchdog': No such file or directory\nstat: cannot statx '/opt/fd001-v2-watchdog/s2_watchdog_dispatch.py': No such file or directory\nstat: cannot statx '/opt/fd001-v2-watchdog/s2_watchdog_cleanup.py': No such file or directory",
+        "duration": 0.01,
+        "returncode": 1
+      }
+    },
+    "execution_identity": {
+      "command": "id -un",
+      "result": {
+        "ok": true,
+        "output": "sentinelx",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "host_boot": {
+      "command": "cat /proc/sys/kernel/random/boot_id",
+      "result": {
+        "ok": true,
+        "output": "22abc4b1-39f4-42b9-85c2-2abb74833e1e",
+        "duration": 0,
+        "returncode": 0
+      }
+    },
+    "systemd_version": {
+      "command": "systemctl --version",
+      "result": {
+        "ok": true,
+        "output": "systemd 255 (255.4-1ubuntu8.19)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified",
+        "duration": 0,
+        "returncode": 0
+      }
+    },
+    "slices": {
+      "command": "systemctl show --no-pager -p Id -p LoadState -p ActiveState -p ControlGroup -p Slice -p JobTimeoutUSec -p JobRunningTimeoutUSec -- system.slice -.slice",
+      "result": {
+        "ok": true,
+        "output": "Slice=-.slice\nControlGroup=/system.slice\nId=system.slice\nLoadState=loaded\nActiveState=active\nJobTimeoutUSec=infinity\nJobRunningTimeoutUSec=infinity\n\nSlice=\nControlGroup=/\nId=-.slice\nLoadState=loaded\nActiveState=active\nJobTimeoutUSec=infinity\nJobRunningTimeoutUSec=infinity",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "known_config_hashes": {
+      "command": "sudo python3 -B -c 'import hashlib, json; from pathlib import Path; names = (\"/etc/systemd/system/sentinelx-cloud-core.service\", \"/etc/sentinelx/config.yaml\", \"/etc/systemd/system/fd001-v2-wrk02-staging@.service\", \"/opt/fd001-v2-wrk02-staging/staging.py\", \"/etc/systemd/system/fd001-v2-qualification.service\"); print(json.dumps({name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in names}, sort_keys=True))'",
+      "result": {
+        "ok": true,
+        "output": "{\"/etc/sentinelx/config.yaml\": \"ce9d8c7cb22f1cb7fb81c68f3ddb849dc339aec676a7404567d6280338d6bf47\", \"/etc/systemd/system/fd001-v2-qualification.service\": \"c6115a01f46da4c64eb77806b3275a0c2bbd12eb466dbca805e38a0da546413b\", \"/etc/systemd/system/fd001-v2-wrk02-staging@.service\": \"2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7\", \"/etc/systemd/system/sentinelx-cloud-core.service\": \"27271df3ab7bb29d8897b6695f4c47a01faeb61112db4d3117aa3cc229e2fddb\", \"/opt/fd001-v2-wrk02-staging/staging.py\": \"0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574\"}",
+        "duration": 0.02,
+        "returncode": 0
+      }
+    },
+    "known_units_journal": {
+      "command": "journalctl --quiet --no-pager -n 10 -o json --output-fields=_SYSTEMD_UNIT,UNIT,_SYSTEMD_INVOCATION_ID,MESSAGE_ID -u 'fd001-v2-fold@*.service' -u 'fd001-v2-cleanup@*.service'",
+      "result": {
+        "ok": true,
+        "output": "No journal files were opened due to insufficient permissions.",
+        "duration": 0.01,
+        "returncode": 1
+      }
+    },
+    "staging_unit": {
+      "command": "systemctl cat --no-pager fd001-v2-wrk02-staging@.service",
+      "result": {
+        "ok": true,
+        "output": "# /etc/systemd/system/fd001-v2-wrk02-staging@.service\n[Unit]\nDescription=FD001 V2 WRK-02 generated staging job %i\n\n[Service]\nType=exec\nSlice=system.slice\nExecStart=/usr/bin/python3 -B /opt/fd001-v2-wrk02-staging/staging.py worker %i main\nExecStopPost=/usr/bin/python3 -B /opt/fd001-v2-wrk02-staging/staging.py cleanup %i\nRuntimeMaxSec=2400s\nTimeoutStartSec=15s\nTimeoutStopSec=15s\nKillMode=control-group\nSendSIGKILL=yes\nRestart=no\nTasksMax=24\nNoNewPrivileges=yes\nProtectSystem=strict\nProtectHome=yes\nProtectControlGroups=yes\nProtectKernelTunables=yes\nPrivateTmp=yes\nPrivateNetwork=yes\nRestrictAddressFamilies=AF_UNIX\nUMask=0077\nReadWritePaths=/var/lib/fd001-v2-wrk02-staging",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "agent_unit": {
+      "command": "systemctl cat --no-pager sentinelx-cloud-core.service",
+      "result": {
+        "ok": true,
+        "output": "# /etc/systemd/system/sentinelx-cloud-core.service\n[Unit]\nDescription=SentinelX Core agent\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=sentinelx\nGroup=sentinelx\nExecStart=/opt/sentinelx-cloud-core/.venv/bin/sentinelx-cloud-core \\\n    --hub https://mcp.sentinelx.app \\\n    --identity /etc/sentinelx/identity.json \\\n    --config /etc/sentinelx/config.yaml\nRestart=always\nRestartSec=5\n\n# Stopping or restarting the agent ends the agent, not what it started. With\n# the default (control-group), systemd kills every process in this unit's\n# cgroup, and everything launched through SentinelX lives there, nohup or not:\n# an update or a restart took down users' long-running workloads with it\n# (one host had ~20 GB of project processes in this cgroup). Those processes\n# stay in the cgroup until they exit, and systemd logs them as left over.\nKillMode=process\n\n# Scheduling priority. The agent needs very little of the machine, but it needs\n# it promptly. On a saturated host it otherwise cannot answer its keepalive --\n# or even finish the handshake within the connect deadline -- and the operator\n# loses remote access at exactly the moment they need it to diagnose the load.\n# Three users reported that shape in one day, one of them unable to get back in\n# at all. Cheap to grant: a process that is idle most of the time costs a busy\n# host nothing by being scheduled first when it does wake.\nNice=-5\nIOSchedulingClass=best-effort\nIOSchedulingPriority=0\n\n# And it must not be what the kernel sacrifices when memory runs short. The\n# agent is the way back into the machine, not a workload competing for it; a\n# host that OOM-kills it goes dark with no remote way to find out why.\nOOMScoreAdjust=-500\n\n# This host granted the agent passwordless sudo, so NoNewPrivileges\n# is deliberately NOT set: it would block sudo and every root operation\n# would fail with a permission error. The agent is root-equivalent here.\n# To lock it down, remove /etc/sudoers.d/sentinelx and re-run the installer.\n\n[Install]\nWantedBy=multi-user.target",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "qualification_unit": {
+      "command": "systemctl cat --no-pager fd001-v2-qualification.service",
+      "result": {
+        "ok": true,
+        "output": "# /etc/systemd/system/fd001-v2-qualification.service\n[Unit]\nDescription=FD001 V2 generated-only watchdog qualification\n[Service]\nType=exec\nRuntimeDirectory=fd001-v2-qualification\nRuntimeDirectoryMode=0700\nExecStart=/usr/bin/python3 /opt/fd001-v2-generated-qualification/worker.py\nExecStopPost=/usr/bin/python3 /opt/fd001-v2-generated-qualification/cleanup.py\nRuntimeMaxSec=2400s\nTimeoutStopSec=30s\nKillMode=control-group\nSendSIGKILL=yes\nRestart=no",
+        "duration": 0.01,
+        "returncode": 0
+      }
+    },
+    "installed_agent_identity": {
+      "command": "python3 -B -c 'from pathlib import Path; import hashlib, json; repo = Path(\"/opt/sentinelx-cloud-core\"); head = (repo / \".git/HEAD\").read_text().strip(); ref = repo / \".git\" / head[5:]; print(json.dumps({\"head\": head, \"revision\": ref.read_text().strip() if head.startswith(\"ref: \") and ref.is_file() else None, \"package\": {name: hashlib.sha256((repo / \"src/sentinelx_cloud_core\" / name).read_bytes()).hexdigest() for name in (\"client.py\", \"jobs.py\", \"executor_engine.py\", \"handlers/script.py\", \"handlers/exec.py\") if (repo / \"src/sentinelx_cloud_core\" / name).is_file()}}, sort_keys=True))'",
+      "result": {
+        "ok": true,
+        "output": "{\"head\": \"ref: refs/heads/main\", \"package\": {}, \"revision\": \"94f06bcbc9257ac1164fbca90e78af7df8a8ce52\"}",
+        "duration": 0.03,
+        "returncode": 0
+      }
+    },
+    "staging_metadata": {
+      "command": "stat -c '%n %U:%G %a %y' -- /etc/systemd/system/fd001-v2-wrk02-staging@.service /opt/fd001-v2-wrk02-staging/staging.py",
+      "result": {
+        "ok": true,
+        "output": "/etc/systemd/system/fd001-v2-wrk02-staging@.service root:root 644 2026-12-16 13:46:55.604379083 +0330\nstat: cannot statx '/opt/fd001-v2-wrk02-staging/staging.py': Permission denied",
+        "duration": 0,
+        "returncode": 1
+      }
+    }
+  },
+  "process_identity_projection": {
+    "command": "cat /proc/1/stat /proc/1/cgroup /proc/3164/stat /proc/3164/cgroup",
+    "records": [
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "ppid": 0,
+        "start_ticks": 14,
+        "cgroup": "0::/init.scope"
+      },
+      {
+        "pid": 3164,
+        "comm": "sentinelx-cloud",
+        "ppid": 1,
+        "start_ticks": 761,
+        "cgroup": "0::/system.slice/sentinelx-cloud-core.service"
+      }
+    ]
+  }
+}
