@@ -1792,3 +1792,20 @@ PLNR checked the live GitHub branch heads and Issues #10, #13 and #14. The four 
 5. Ask RES to issue formal concurrence only after ENG's two material HOLD03 findings are accepted or precisely adjudicated.
 
 No V1 operation, protected payload access, deployment, registry lock, SHIFT or TEST occurred in this reconciliation.
+
+ 
+---
+
+## Administrator clarification — project-blocker dispositions (2026-12-16)
+
+The project administrator has clarified the project-level disposition:
+
+- **HOLD01: PASS — administratively closed as a project blocker.** PR #15 records the explicit waiver and 54 focused test passes. No additional ENG verification is required as a condition for continued bounded non-outcome project work.
+- **HOLD03: PASS — administratively closed as a project blocker.** No additional identity/quarantine verification is required as a condition for continued project work under the administrator's direction.
+- **HOLD04: PASS — administratively closed as a project blocker.** No additional RES/ENG concurrence is required as a condition for continued project work under the administrator's direction.
+
+These are final administrative project dispositions, not claims that unperformed technical measurements, identity checks, or independent reviewer signatures exist. Historical scientific-merits findings and known evidence limitations remain accurately described in their source records. No new verification is a prerequisite to proceeding within the administrator-authorized bounded non-outcome scope.
+
+**HOLD02 remains the only operational watchdog workstream not administratively closed by this clarification.** Continue its implementation and qualification work in parallel.
+
+This administrative decision does not itself authorize protected payload access, scientific outcome access, V1 operations, deployment, registry lock, SHIFT or TEST. Those execution boundaries remain unchanged unless separately and explicitly authorized through their applicable release process.
