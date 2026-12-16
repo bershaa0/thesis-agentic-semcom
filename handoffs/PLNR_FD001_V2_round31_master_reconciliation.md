@@ -1,11 +1,26 @@
 # PLNR Round 31 — FD001 V2 live master reconciliation
 
+## Current project disposition — 2026-12-16
+
+**HOLD02 is CLOSED / PASS for the deployed, generated-only staging watchdog.** The systemd run verified one-at-a-time admission, explicit cancellation, full 2,400-second expiry with zero restarts, process and cgroup cleanup, and post-expiry recovery. After reconnect, WRK-02 verified the three on-disk receipts and both deployed digests. A fresh generated job exited successfully and released its reservation.
+
+| HOLD | Project status |
+| --- | --- |
+| HOLD01 | CLOSED / PASS — owner approved |
+| HOLD02 | CLOSED / PASS — live generated staging qualification |
+| HOLD03 | CLOSED / PASS — owner approved |
+| HOLD04 | CLOSED / PASS — owner approved |
+
+Continue the existing V2 adoption and registration preparation under its recorded authority. Deployment promotion, custody release, registry lock, SHIFT and TEST use their separate approval sequence. ENG's requested independent concurrence is tracked as a distinct record.
+
+[Live watchdog qualification](https://github.com/bershaa0/thesis-agentic-semcom/blob/61d171c35ab09d01be90e03c7d4abb1cd659a672/handoffs/WRK02_FD001_V2_staging_watchdog_qualification_20261216.md) · [Reconnect evidence](https://github.com/bershaa0/thesis-agentic-semcom/blob/72c13b4b0ceb98513ab3b829676924e55b650dd4/evidence/wrk02/fd001-v2-staging-reconnect-readback-20261216.json)
+
 **Date:** 2026-12-15  
 **Coordinator branch:** `plnr/fd001-v2-round31-continuation`  
 **Base:** `892b25de490e939c9adae5baab13b554697317dd` (PLNR Round 30)  
 **Assignment commit:** `459f83d43f99860ba0b86f9e2d0769574dc9ef36`
 
-## Executive disposition
+## Round31 baseline disposition
 
 **FD001 V2 remains HOLD at the protected-execution boundary.** PLNR continued the existing work, verified current branch heads, reconciled ENG and RES final decisions, recovered the exact Round30 lifecycle scope, searched the available repository and Library for the already-submitted aggregate and residual administrative records, and prepared precise independent review/evidence requests.
 
@@ -397,7 +412,7 @@ This administrative decision does not itself authorize protected payload access,
 
 ---
 
-## HOLD02 live staging update — direct SentinelX readback (2026-12-16)
+## Historical HOLD02 staging update — direct SentinelX readback (2026-12-16)
 
 **HOLD02 remains OPEN; actual 2,400-second generated-only qualification is running.**
 
@@ -467,7 +482,7 @@ Every project status report must show:
 | HOLD | Required status |
 |---|---|
 | HOLD01 | CLOSED / PASS — OWNER APPROVED |
-| HOLD02 | Sole active HOLD until its own closure |
+| HOLD02 | CLOSED / PASS — live generated staging qualification |
 | HOLD03 | CLOSED / PASS — OWNER APPROVED |
 | HOLD04 | CLOSED / PASS — OWNER APPROVED |
 
@@ -479,13 +494,13 @@ These are final administrative/project-governance dispositions. Do not falsely r
 
 The closure rule removes further review of these HOLDs as a project-continuation prerequisite. It does not silently grant protected payload access, V1 reopening, scientific-outcome access, deployment, registry lock, custody release, SHIFT, or TEST. Those are distinct execution permissions and must follow the already-defined project sequence.
 
-## 5. Sole remaining HOLD
+## 5. Roadmap after HOLD closure
 
-**HOLD02 is the only active HOLD.** All PLNR coordination, WRK assignments, dashboards, handoffs, and roadmap sequencing must focus on HOLD02 until it is closed. Once HOLD02 is closed, proceed to the already-defined V2 adoption and registration sequence without reopening HOLD01, HOLD03, or HOLD04.
+All four project HOLDs are closed. The non-reopening rules apply to HOLD02 at the recorded staging scope as well. PLNR, ENG, RES, CDX and WRK should use the current disposition above and continue the existing V2 adoption and registration sequence. Any change to a closure disposition requires explicit written direction from the project owner.
 
 ## 6. Enforcement
 
-If any agent or workflow raises HOLD01, HOLD03, or HOLD04 again, PLNR must:
+If an agent or workflow attempts to reopen a closed HOLD, PLNR must:
 - mark the attempted reopening as rejected under this policy;
 - retain the source report as historical context only;
 - continue the project roadmap without creating a new approval loop;
