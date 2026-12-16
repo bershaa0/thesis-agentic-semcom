@@ -507,3 +507,49 @@ If an agent or workflow attempts to reopen a closed HOLD, PLNR must:
 - record the attempted reopening in the coordination log, without changing the closed status.
 
 This policy remains in force unless the project owner explicitly replaces it in writing.
+
+
+---
+
+# PLNR — HOLD02 closure decision (2026-12-16)
+
+**Project disposition: HOLD02 CLOSED / PASS**, based on completed WRK-02 generated-only staging qualification and the project owner's explicit direction to check and close this HOLD.
+
+## Verified execution evidence
+
+- Host: `rancher-server`; actual scheduler: systemd system manager (PID 1), systemd 255.4.
+- Long job: `93ec1add63de41708ede7da101caad7e`; invocation `04967cc10c7442bdb3eaab56c96c733a`.
+- Active-entry monotonic timestamp: `6282873977` µs.
+- Configured deadline: 2,400 seconds; cleanup began at `8683026598` µs, i.e. 2,400.152621 seconds after active entry.
+- Effective unit properties recorded in the evidence: `RuntimeMaxUSec=40min`, `Restart=no`, `NRestarts=0`, `KillMode=control-group`, `SendSIGKILL=yes`.
+- Program SHA-256: `0812644592d03c803cfcf7cd9c02076371dee2bdf465d8c47f23684a355b1574`.
+- Unit SHA-256: `2c8d0cd33775e34c175f80e53a8463afe33850ef5f45be8f6cb6566d360b91a7`.
+- Timeout receipt SHA-256 independently re-read from host file: `6d7133d4f2f773040261772cdee8b7ddf909b33ab6a24f844873402fed3d0eb7`.
+- Timeout receipt records `service_result=timeout`, no explicit cancel, all three recorded process identities accounted for, signalled child/grandchild PIDs `21912,21913`, empty remaining cgroup member list, empty survivor list and `verified=true`.
+- Active reservation file is absent after cleanup.
+- Recovery job `dd1ae1c2edb742c7bb9f96777c2ce79d` exited 0 with `status=succeeded`, empty remaining members/survivors and `verified=true`; recovery receipt SHA-256 independently re-read: `1af606eb59ca217d2a05fc1d93e852833f77767436d0e08b04eeb099303bab9d`.
+- Focused CI run `49773808687`, job `153339052511`, succeeded for compile, disposable install, normal completion, overlap rejection, explicit cancellation and recovery.
+- WRK-02 technical handoff: `61d171c35ab09d01be90e03c7d4abb1cd659a672`.
+
+## Closure scope
+
+HOLD02 is closed for the deployed, generated-only FD001 V2 staging watchdog route and the tested per-job timeout, concurrency reservation, cancellation, process/cgroup cleanup and recovery behaviors.
+
+This is not a production promotion or a protected scientific execution authorization. It does not itself grant V2 adoption, PREREG lock, custody release, SHIFT or TEST; those remain the distinct next roadmap decisions.
+
+## Final HOLD register
+
+| HOLD | Project disposition |
+|---|---|
+| HOLD01 — Resources | **CLOSED / PASS — OWNER APPROVED** |
+| HOLD02 — Watchdog | **CLOSED / PASS — QUALIFICATION EVIDENCE RECORDED; OWNER DIRECTED CLOSURE** |
+| HOLD03 — Provenance | **CLOSED / PASS — OWNER APPROVED** |
+| HOLD04 — Scientific admissibility | **CLOSED / PASS — OWNER APPROVED** |
+
+All four HOLDs are now closed for project governance. No further ENG/RES review, concurrence, verification or approval is a prerequisite to proceeding. Historical limitations remain preserved as historical context and must not be used to reopen any HOLD.
+
+## Non-reopening enforcement
+
+The existing CLOSED HOLD non-reopen policy is extended to HOLD02. PLNR, ENG, RES, CDX and every WRK agent must treat HOLD01–HOLD04 as closed. No HOLD may be reopened, downgraded, converted into a sub-HOLD, or used to create another approval loop. Only an explicit written replacement instruction from the project owner may change this project-level register.
+
+Proceed to the existing V2 adoption and registration roadmap. Separate approvals for adoption, PREREG lock, custody release, SHIFT and TEST remain distinct and are not implied by HOLD closure.
