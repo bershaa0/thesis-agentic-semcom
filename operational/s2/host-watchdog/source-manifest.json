@@ -1,4 +1,26 @@
 {
+  "admin": {
+    "bundle.py": {
+      "git_blob": "b5109dfcbb4b0f75d7e7d5d87a45573d1d69c87a",
+      "sha256": "d2ba30032fb8b7e97aae1ebe5448953e62a2261715d5dc99b99b02e5401be5b8",
+      "size": 15327
+    },
+    "prepare_runtime.py": {
+      "git_blob": "4eda9ee972cb0a06dc8837391f69cdaebe4acc6c",
+      "sha256": "cab1fe39c84fb5da5c142f55821dcf8faab5741b9ab057041ef028e2afb91dbc",
+      "size": 5387
+    },
+    "rollback.sh": {
+      "git_blob": "20a2a204ff5e2e87b82e4b9bc8dc23f75f285790",
+      "sha256": "edb3af7034dc7a4aeb6459ce133c1541b38fe907c875570a2056db1893ec2783",
+      "size": 76
+    },
+    "runtime-prerequisites.json": {
+      "git_blob": "5d9d2e33b84d6912b0ea08c454f444d029ca9bab",
+      "sha256": "116bde38fe819d49b2771198095c8aca9f4ae2f57eac12b2b370ea18d7eaa5ec",
+      "size": 725
+    }
+  },
   "controller_source_manifest_sha256": "9ec8e1cb3cd0266e93eda34e0ec363bf6b18e1e27d5472950f91fc4c8b2773e4",
   "members": {
     "configs/s1_prospective_settings.json": {
@@ -315,9 +337,9 @@
     },
     "tools/s2_watchdog_cleanup.py": {
       "destination": "opt/fd001-v2-watchdog/s2_watchdog_cleanup.py",
-      "git_blob": "e5df365a1b7550162816c42f6dee52acbaf2d79e",
-      "sha256": "a7a20cde19821df1f5e44fca4c9cb4eb2077faa4346af048602f9f48658bab11",
-      "size": 8009
+      "git_blob": "cda051b7df4d04c6f7a34115460ad90823f56e7a",
+      "sha256": "c7ad1391b3d3cb61aacaa4adffbce24ad08b3d16c37295209ae1d5a3e8f50d5d",
+      "size": 8500
     },
     "tools/s2_watchdog_common.py": {
       "destination": "opt/fd001-v2-watchdog/s2_watchdog_common.py",
@@ -327,9 +349,9 @@
     },
     "tools/s2_watchdog_dispatch.py": {
       "destination": "opt/fd001-v2-watchdog/s2_watchdog_dispatch.py",
-      "git_blob": "47a7a7b7246723269e3a219745d44027b93e78f8",
-      "sha256": "e2ad706b8f7fe3dafbf61ac1d7c1290a1f2182d5958ae86d2313955953366834",
-      "size": 4572
+      "git_blob": "4dc62d4bdd4dbd1f0c160fcb51a13fcf796d1839",
+      "sha256": "f4992b1f90f432bb6ad12fe0bf7f38bb3f99c5a275454943dc20fe84b4a6ed43",
+      "size": 5372
     },
     "tools/s2_watchdog_submit.py": {
       "destination": "opt/fd001-v2-watchdog/s2_watchdog_submit.py",

@@ -4,6 +4,7 @@
   "prerequisites": {
     "base_image_path": null,
     "base_image_sha256": null,
+    "bundle_source_manifest_sha256": null,
     "controller_platform_sha256": null,
     "controller_runtime_sha256": null,
     "controller_source_manifest_sha256": null,

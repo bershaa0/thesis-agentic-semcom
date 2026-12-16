@@ -138,3 +138,27 @@ def test_dispatch_persists_rejection_and_never_retries(tmp_path, monkeypatch):
     assert persisted["terminal_receipt_sha256"] == dispatch.digest(receipt.read_bytes())
     assert admission.closed_json(receipt.read_bytes())["status"] == "REJECTED_BEFORE_CONSUME"
     runner.assert_called_once()
+
+
+def test_stale_dispatch_records_terminal_refusal_without_start(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    rid = "c" * 32
+    request = {"request_id": rid, "stage": "S2-TEST", "fold": 1, "created_ns": 1}
+    monkeypatch.setattr(dispatch.sys, "argv", ["dispatch", "--request-id", rid])
+    monkeypatch.setenv("INVOCATION_ID", "d" * 32)
+    runner = Mock()
+    locker = Mock()
+    with patch.multiple(dispatch, load_policy=lambda: ({"lock_path": "lock"}, b"policy"),
+                        secure_dir=lambda *_: None, read_request=lambda *_: (request, b"raw"),
+                        cgroup_unit=lambda: dispatch.unit_for(rid), acquire_lock=locker,
+                        lease_path=lambda _: tmp_path / "lease", receipt_path=lambda _: tmp_path / "receipt"), \
+         patch.object(dispatch.subprocess, "run", runner):
+        with pytest.raises(PermissionError, match="stale"):
+            dispatch.main()
+        with pytest.raises(PermissionError, match="already terminal"):
+            dispatch.main()
+    runner.assert_not_called()
+    locker.assert_not_called()
+    assert not (tmp_path / "lease").exists()
+    assert admission.closed_json((tmp_path / "receipt").read_bytes())["status"] == "REJECTED_BEFORE_DISPATCH"

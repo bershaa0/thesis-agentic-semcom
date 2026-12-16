@@ -63,8 +63,18 @@ def main():
     secure_dir(LEASE_ROOT,OPERATOR_UID,OPERATOR_GID,0o700)
     secure_dir(RECEIPT_ROOT,OPERATOR_UID,OPERATOR_GID,0o700)
     request,request_raw=read_request(args.request_id,policy_raw)
-    lease,lease_raw=state_read(lease_path(args.request_id))
     unit=unit_for(args.request_id)
+    lease_file = lease_path(args.request_id)
+    if not lease_file.exists():
+        receipt, _ = state_read(receipt_path(args.request_id))
+        if (receipt.get("status"), receipt.get("request_sha256"), receipt.get("unit")) != (
+            "REJECTED_BEFORE_DISPATCH", digest(request_raw), unit
+        ):
+            raise PermissionError("no exact terminal pre-dispatch record")
+        validate_failed_unit(show_unit(unit, UNIT_KEYS), unit, receipt)
+        require_empty_cgroup(unit)
+        return 0
+    lease,lease_raw=state_read(lease_file)
     if (lease.get("request_id")!=args.request_id or lease.get("unit")!=unit or
         lease.get("request_sha256")!=digest(request_raw) or lease.get("stage")!=request["stage"] or
         lease.get("fold")!=request["fold"] or lease.get("state") not in {"running","cleanup_required","completed","rejected"}):

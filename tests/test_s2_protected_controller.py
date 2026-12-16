@@ -223,9 +223,9 @@ def run_generated_batch(tmp_path, control, settings, registry, evidence, descrip
                 continue
             ledger.authorize(release)
             consumed = ledger.consume_once(release)
-            worker = tmp_path/f"worker-{plan.role}-{i}"
-            worker.mkdir(mode=0o700)
-            isolated, out = worker/"input", worker/"output"
+            worker_dir = tmp_path/f"worker-{plan.role}-{i}"
+            worker_dir.mkdir(mode=0o700)
+            isolated, out = worker_dir/"input", worker_dir/"output"
             isolated.mkdir(mode=0o700)
             out.mkdir(mode=0o700)
             stage_worker(isolated, release, consumed, plan, package, upstream)

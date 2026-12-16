@@ -19,6 +19,15 @@ def controller_command(policy,request):
     return [policy["python"],"-B",policy["controller"],"--control",policy["control"],
             "--stage",request["stage"],"execute",str(request["fold"])]
 
+def terminal_receipt(request_id, request_raw, unit, invocation, status, result):
+    receipt = {"schema": "fd001-v2-watchdog-terminal-receipt-v1", "status": status,
+               "request_id": request_id, "request_sha256": digest(request_raw),
+               "unit": unit, "invocation_id": invocation, "controller_exit": result,
+               "completed_ns": time.time_ns()}
+    state_write(receipt_path(request_id), receipt, create=True)
+    return digest(state_bytes(receipt))
+
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--request-id",required=True)
@@ -31,19 +40,35 @@ def main():
     unit=unit_for(args.request_id)
     invocation=os.environ.get("INVOCATION_ID","")
     validate_dispatch_binding(args.request_id,request,cgroup_unit(),invocation)
-    age=time.time_ns()-request["created_ns"]
-    if age < -30_000_000_000 or age > 300_000_000_000:
-        raise PermissionError("stale or future request")
-    fd=acquire_lock(policy["lock_path"],blocking=False)
-    lease=lease_path(args.request_id)
-    if lease.exists() or pending_leases(except_id=args.request_id):
-        os.close(fd)
-        raise PermissionError("unreconciled prior lane lease blocks new admission")
+    lease = lease_path(args.request_id)
+    receipt = receipt_path(args.request_id)
+    if lease.exists() or receipt.exists():
+        raise PermissionError("this watchdog request is already terminal or in use")
+    fd = None
+    try:
+        age = time.time_ns() - request["created_ns"]
+        if age < -30_000_000_000 or age > 300_000_000_000:
+            raise PermissionError("stale or future request")
+        fd = acquire_lock(policy["lock_path"], blocking=False)
+        if lease.exists() or receipt.exists():
+            raise PermissionError("this watchdog request is already terminal or in use")
+        if pending_leases(except_id=args.request_id):
+            raise PermissionError("unreconciled prior lane lease blocks new admission")
+    except BaseException:
+        if fd is not None:
+            os.close(fd)
+        if not lease.exists() and not receipt.exists():
+            terminal_receipt(args.request_id, request_raw, unit, invocation, "REJECTED_BEFORE_DISPATCH", None)
+        raise
     record={"schema":"fd001-v2-watchdog-lease-v1","request_id":args.request_id,
         "stage":request["stage"],"fold":request["fold"],"unit":unit,
         "invocation_id":invocation,"request_sha256":digest(request_raw),
         "state":"running","created_ns":time.time_ns()}
-    state_write(lease,record,create=True)
+    try:
+        state_write(lease,record,create=True)
+    except BaseException:
+        os.close(fd)
+        raise
     env={"PATH":"/usr/bin:/bin","HOME":"/home/iot","OMP_NUM_THREADS":"1",
          "OPENBLAS_NUM_THREADS":"1","PYTHONDONTWRITEBYTECODE":"1",
          "PYTHONPATH":str(Path(__file__).parent)+":"+policy["source_root"]+":"+policy["tools_root"],
@@ -54,12 +79,8 @@ def main():
         child=subprocess.run(command,env=env,pass_fds=(fd,),check=False)
         if child.returncode in (0, REJECTED_EXIT):
             status = "REJECTED_BEFORE_CONSUME" if child.returncode == REJECTED_EXIT else "COMPLETED"
-            receipt = {"schema": "fd001-v2-watchdog-terminal-receipt-v1", "status": status,
-                       "request_id": args.request_id, "request_sha256": digest(request_raw),
-                       "unit": unit, "invocation_id": invocation, "controller_exit": child.returncode,
-                       "completed_ns": time.time_ns()}
-            state_write(receipt_path(args.request_id), receipt, create=True)
-            record["terminal_receipt_sha256"] = digest(state_bytes(receipt))
+            record["terminal_receipt_sha256"] = terminal_receipt(
+                args.request_id, request_raw, unit, invocation, status, child.returncode)
             record["state"] = "rejected" if child.returncode == REJECTED_EXIT else "completed"
         else:
             record["state"] = "cleanup_required"

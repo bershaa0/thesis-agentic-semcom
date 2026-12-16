@@ -30,6 +30,7 @@ FILES = {
     "operational/s2/resource-admission/fold-proof.schema.json": PREFIX / "fold-proof.schema.json",
     **{f"operational/s2/host-watchdog/{name}": PREFIX / "units" / name
        for name in (*UNITS, "fd001-v2-watchdog.tmpfiles")},
+
 }
 SHARED = {name: PREFIX / "code" / name for name in (
     "pyproject.toml", "configs/s1_prospective_settings.json", "configs/s2_prospective_settings.json",
@@ -74,8 +75,10 @@ def emit_source_manifest():
     require(len(SHARED) == 45, "unexpected size of controller source export")
     inputs = {path: {**pin((REPO / path).read_bytes()), "destination": dest.as_posix()}
               for path, dest in sorted({**FILES, **SHARED}.items())}
+    admin = {name: pin((HERE / name).read_bytes()) for name in (
+        "bundle.py", "prepare_runtime.py", "rollback.sh", "runtime-prerequisites.json")}
     return {"schema": "fd001-v2-bundle-source-v1", "watchdog_base": PINNED, "members": inputs,
-            "controller_source_manifest_sha256": digest(controller_manifest(inputs))}
+            "admin": admin, "controller_source_manifest_sha256": digest(controller_manifest(inputs))}
 
 
 def controller_manifest(inputs):
@@ -147,6 +150,8 @@ def approvals(path, expected, source):
             require(type(data[key]) is str and HEX.fullmatch(data[key]), f"unresolved {key}")
         elif template[key] is None:
             require(type(data[key]) is str and data[key].strip(), f"unresolved {key}")
+    require(data["bundle_source_manifest_sha256"] == digest((HERE / "source-manifest.json").read_bytes()),
+            "approved complete bundle source manifest differs")
     require(data["controller_source_manifest_sha256"] == source["controller_source_manifest_sha256"],
             "approved controller source differs from bundle")
     return data
