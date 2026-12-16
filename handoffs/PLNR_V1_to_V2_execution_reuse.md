@@ -58,7 +58,7 @@ The V1 and V2 source retain the same Architecture C operational pattern. Reuse t
 1. One pinned offline guest image/runtime and immutable source manifest; nonroot worker UID/GID 2111:2111.
 2. Fixed read-only ISO input and private ext4 output mounts; no network, host filesystem or management mount in the guest.
 3. Pinned KVM/QEMU/libvirt and media tools; exact domain descriptor, base/overlay/output hashes and effective XML.
-4. One physical guest at a time; sequential per-fold controller invocations under the shared exclusive lane lock.
+4. One physical guest at a time; sequential per-fold controller invocations under the existing stage controller. The separate host-wide watchdog candidate supplies a global lock/lease, but its deployed upstream acceptance remains HOLD.
 5. Durable one-use claims/consume before protected input is staged; interrupted or consumed work is never retried.
 6. Existing worker sidecar, QEMU observer, paused admission, cgroup/RSS telemetry, shutdown/detach verification, read-only detached harvest, reconstruction, immutable seal, completion witness and exact cleanup/ACL restoration.
 7. Stop immediately on the first failure; preserve the exact journal/claims/media evidence; close only through the existing exact controller reconciliation path. No next fold after a failed fold.
