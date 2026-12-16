@@ -17,18 +17,26 @@
 
 The final supplement's Git blob SHA, its document SHA-256 and the final `PREREG.md` byte digest are three distinct identities. Never substitute one for another.
 
-## 2. Prerequisites before researcher adoption can be requested
+## 2. Current project gate status and prerequisites
 
-- [ ] HOLD01: authenticated complete five-fold aggregate resource bounds, issuer and independent verification; ENG acceptance.
-- [ ] HOLD02: authenticated actual upstream scheduler identity/configuration, dispatch-relative 2,400-second enforcement, concurrency=1, retries=0, no shared parent deadline, supported cancellation and same-lane timeout/cleanup evidence; ENG/CDX acceptance.
-- [ ] HOLD03: independent natural-person/account/authority/period record and complete current quarantine/copy/export/backup/retention record; ENG factual acceptance.
-- [ ] HOLD04: RES formal concurrence after ENG accepts material HOLD03 records; existing substantive scientific merits PASS conditional is not by itself final concurrence.
-- [ ] Exact final supplement commit/blob reverified and unchanged.
-- [ ] Exact final `PREREG.md` bytes identified and its own SHA-256 computed/reviewed.
-- [ ] Final ENG implementation/resource acceptance and RES concurrence identities fixed.
-- [ ] No contradiction, unreviewed exception or new material exposure record.
+The project owner has closed all four project HOLDs for governance and continuation. This supersedes the earlier HOLD01–HOLD04 checkboxes in the original Round31 draft:
 
-If any item is missing, adoption remains pending and the supplement remains unlocked.
+| HOLD | Current status |
+|---|---|
+| HOLD01 — Resources | CLOSED / PASS — owner-approved |
+| HOLD02 — Watchdog | CLOSED / PASS — generated-only staging qualification recorded |
+| HOLD03 — Factual provenance | CLOSED / PASS — owner-approved |
+| HOLD04 — Scientific admissibility | CLOSED / PASS — owner-approved |
+
+No further ENG/RES review, concurrence, evidence submission or approval is required to reopen or re-close these HOLDs. The non-reopening rule applies to all four.
+
+The following are distinct later lock-package bindings required by the frozen supplement; they are not reopened HOLDs:
+- Exact final supplement commit/blob/document digest reverified and unchanged.
+- Exact final `PREREG.md` bytes authored and their own SHA-256 computed.
+- The immutable scientific freeze and original five-fold membership remain unchanged.
+- Exact accepted implementation/source/runtime/base/platform/media/resource identities are bound without substituting candidate hashes.
+- The supplement's §8 lock conditions are represented truthfully; no reviewer signature, attestation or approval is fabricated.
+- Researcher adoption is recorded explicitly before any separate lock decision.
 
 ## 3. Researcher adoption — exact statement, not signed
 
@@ -63,12 +71,13 @@ No pooling, selective repetition, fold retry, V1 salvage, V3, outcome-guided ada
 ## 6. Current Round31 status
 
 - Integrated technical S/T/CI: PASS at exact accepted identities.
-- HOLD01 resources: HOLD.
-- HOLD02 deployed upstream watchdog: HOLD.
-- HOLD03 identity/quarantine completeness: HOLD.
-- HOLD04 scientific merits: PASS conditional; formal concurrence HOLD solely via HOLD03.
+- HOLD01 resources: CLOSED / PASS — owner-approved.
+- HOLD02 deployed staging watchdog: CLOSED / PASS — qualification evidence recorded.
+- HOLD03 factual provenance: CLOSED / PASS — owner-approved.
+- HOLD04 scientific admissibility: CLOSED / PASS — owner-approved.
+- No additional ENG/RES review is required for these four closed HOLDs.
 - Researcher adoption: PENDING.
 - Final PREREG digest: NOT ESTABLISHED.
 - V2 lock, custody release, registry, SHIFT and TEST: NOT AUTHORIZED.
 
-**STOP at offline preparation.**
+**Phase 2 adoption package prepared. Adoption remains pending until the owner explicitly issues the filled statement.**
