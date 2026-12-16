@@ -1,0 +1,25 @@
+[Unit]
+Description=FD001 V2 WRK-02 generated staging job %i
+
+[Service]
+Type=exec
+Slice=system.slice
+ExecStart=/usr/bin/python3 -B /opt/fd001-v2-wrk02-staging/staging.py worker %i main
+ExecStopPost=/usr/bin/python3 -B /opt/fd001-v2-wrk02-staging/staging.py cleanup %i
+RuntimeMaxSec=2400s
+TimeoutStartSec=15s
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+Restart=no
+TasksMax=24
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+UMask=0077
+ReadWritePaths=/var/lib/fd001-v2-wrk02-staging
