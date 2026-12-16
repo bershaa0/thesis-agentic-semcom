@@ -1969,3 +1969,36 @@ PLNR prepared a filled-but-unsigned exact adoption statement in `handoffs/PLNR_F
 The current `experiments/PREREG.md` is an obsolete placeholder, not the final V2 PREREG. Final V2 PREREG bytes and their separate SHA-256 remain to be prepared after explicit adoption. No `prereg-locked` tag, registry, custody release, SHIFT or TEST is created or authorized in Phase 2.
 
 The supplement's own lock-package conditions are preserved as distinct future bindings, not as reopened HOLDs. No reviewer identity or attestation is fabricated.
+
+
+---
+
+## Phase 3 — researcher adoption recorded; final unlocked V2 PREREG established (2026-12-16)
+
+### Researcher adoption
+
+Amir explicitly issued the exact adoption statement for supplement commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, Git blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. The statement is preserved verbatim in `evidence/plnr/fd001-v2-researcher-adoption-20261216.md`, commit `b65f848ad0914d9843106c0a6e10bd593ce82c91`. It adopts the prospective supplement only; it is not a PREREG lock, custody release, registry approval or execution grant.
+
+Supplement document SHA-256 remains `bdb69f52a99c3d9ce02d0870ff46754196d80861972eb7c862c27b0fe6e93144`; historical scientific freeze remains `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`.
+
+### Final unlocked PREREG
+
+The final unlocked V2 draft is `handoffs/PLNR_FD001_V2_PREREG_final_unlocked_20261216.md`:
+- Commit: `b1595de08fbba6db622b941bd2241a4e1f5d2983`
+- Git blob: `93f2d754eaa7fd407307bfc2aa78cde95f2c6c03`
+- Exact UTF-8 byte length: 45,479
+- SHA-256: `f1c3667880964db738ce0a4dd232f449211874b3769f2b4538dd75086875db4e`
+- Digest evidence: `evidence/plnr/fd001-v2-prereg-digest-20261216.md`
+
+The draft preserves the original scientific protocol/five-fold commitments and binds the adopted V2 supplement. The obsolete `experiments/PREREG.md` placeholder remains unchanged. No `prereg-locked` tag, lock, registry, custody release or protected execution was created.
+
+### Remaining distinct pre-lock conditions
+
+The four project HOLDs remain CLOSED / PASS and are not reopened. The researcher expressly requires, before lock:
+1. Authenticated custody/non-exposure attestations and corroborating provenance/quarantine records.
+2. Independent final ENG technical/resource acceptance against exact V2 implementation/deployment/resource identities.
+3. RES scientific/governance concurrence against the actual attestation and custody evidence.
+
+Current RES final residual adjudication records formal concurrence as pending the independent identity/appointment and copy/retention/access-disposition evidence, plus ENG acceptance and a commit-bound RES decision. ENG's Round32 report retains its resource and some implementation/deployment scopes as conditional/HOLD. These are preserved as separate lock prerequisites, not relabeled as reopened HOLDs. The V2 12-GiB/32-GiB tuple remains a candidate; adoption alone does not approve it.
+
+**Current state:** adoption RECORDED; final unlocked PREREG bytes and SHA-256 ESTABLISHED; PREREG lock NOT APPROVED; custody release, registry, SHIFT and TEST NOT AUTHORIZED.
