@@ -415,3 +415,18 @@ Focused CI run `49773808687`, job `153339052511`, succeeded: compilation, dispos
 Supplemental evidence commit: `240eaafd9c85882c4ed85bac152af8d6c56a7d3f` on `wrk/02-fd001-v2-upstream-watchdog`.
 
 Next: allow this exact invocation to reach 2,400 seconds; verify timeout receipt, cleanup of every recorded cgroup/process identity, reservation release and fresh recovery; then ENG independently reviews. Do not restart/replace the active qualification. No protected payload, V1, SHIFT or TEST.
+
+
+---
+
+## Owner direction — no further ENG/RES verification for other HOLDs (2026-12-16)
+
+The project owner has explicitly confirmed that the other HOLD areas are approved for project continuation and do **not** require further verification, concurrence, or approval from ENG or RES.
+
+PLNR project-level disposition:
+- **HOLD01: PASS — owner-approved for project continuation; no additional ENG verification required.**
+- **HOLD03: PASS — owner-approved for project continuation; no additional ENG/RES verification required.**
+- **HOLD04: PASS — owner-approved for project continuation; no additional ENG/RES verification required.**
+- **HOLD02: remains the sole active operational qualification item**, pending completion of the already-running generated-only 2,400-second systemd expiry, cleanup receipt, post-expiry recovery, and recording of the resulting evidence.
+
+This records the owner's project-level approval and removes additional ENG/RES review as a project-continuation prerequisite. It does not falsely attribute a new independent sign-off to ENG or RES, nor does it alter the separate protected-execution boundary for SHIFT/TEST or permit protected payload access, V1 operations, or scientific-outcome access.
