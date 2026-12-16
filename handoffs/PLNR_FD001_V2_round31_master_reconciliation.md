@@ -252,3 +252,32 @@ Separate runner guard branch `plnr/fd001-v2-watchdog-runner-candidate` HEAD `b89
 2. ENG independently verifies only the corrected diff and focused tests.
 3. PLNR reuses the result and continues existing aggregate, identity/quarantine and scheduler evidence recovery in parallel.
 4. RES receives no repeated review request; only material ENG-accepted provenance changes return to its existing adjudication.
+
+
+---
+
+## Round33 priority HOLD resolution — watchdog source corrections committed; focused CI executing
+
+**ENG source:** `87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7`.
+
+### Immediate CDX candidate corrections (committed, not yet accepted)
+Existing branch: `plnr/fd001-v2-watchdog-dispatcher-candidate`.
+
+- D32-01 fixed: submitter now writes an actual newline byte after canonical JSON. A focused regression invokes submitter `main()`, captures the emitted request and passes it through the real common `read_request()` parser.
+- D32-02 fixed: common module now exposes `state_bytes()`; `state_write()` persists those exact bytes; cleanup hashes `digest(state_bytes(receipt))`. A focused regression recomputes SHA-256 from the exact persisted receipt bytes and compares it with the lease field.
+- Candidate test file now contains 14 tests total (12 retained + 2 focused regressions). The 12 existing tests were not changed/re-run by PLNR as a separate broad qualification.
+- Added a branch-scoped focused GitHub Actions workflow. First CI attempt `49763625145` exposed an existing fixture requirement: the controller-guard test needs root to model the root:iot lock. Workflow was corrected to run the focused suite under `sudo`; retry run `49763709595` is queued. This first failure is a test-runner privilege mismatch, not a D32 source regression.
+
+Current dispatcher candidate head: `25c58ba77081dfa68f936bf477bb981de6007978`.
+
+### Runner-guard mismatch disposition
+The separate runner branch `plnr/fd001-v2-watchdog-runner-candidate` remains excluded from the selected integration. Its hyphenated unit regex is incompatible with the dispatcher's @-templated unit. The selected dispatcher candidate's own controller guard binds `fd001-v2-fold@<request-id>.service` and is retained as the single authoritative guard. No mismatched branch merge.
+
+### Priority gates and next owners
+1. **CDX/ENG — immediate:** finish focused CI run `49763709595`; CDX fixes any newly exposed regression; ENG independently reviews only the two focused paths and selected @-unit guard, then commits a narrow acceptance disposition.
+2. **HOLD01 — PLNR/ENG:** recover and authenticate the already-submitted five-fold aggregate envelope, bind to S `9aa6b0761e25342aa264475fe3413e6dbbd3bac4`, T `5d8d8a39e2d0658c5204638671801111b379ff3a`, and runtime/platform/base/media identity; run the accepted sizing-only validator. Existing 12-GiB/32-GiB lifecycle and Q32 evidence remain exact-scope qualifications, not a substitute for the aggregate. No new experiment until the authenticated envelope is recovered and the exact uncovered maxima are known.
+3. **HOLD02 — PLNR/external scheduler administrator:** recover actual scheduler service identity, accountable administrator and verified route; obtain authenticated active revision/digest, dispatch/parent chain, 2,400-second per-fold deadline, concurrency 1, retries 0, no shared 3,600-second parent, and same-lane expiry cancellation/reaping receipt. SentinelX host-agent interface does not expose upstream scheduler control. No guessed owner/API or local timer substitution.
+4. **HOLD03 — PLNR/independent identity verifier and actual custodian:** Round32 current access-control subgate is PASS for exact inspected paths only. Remaining facts are independent natural-person-to-account/appointment/authority binding for the relevant period, plus copy/export/backup/snapshot/retention/access/recipient disposition and exceptions. Owner previously directed no immediate duplicate evidence request; preserve that direction. Reuse existing records, do not invent identity or infer copy absence from ACLs.
+5. **HOLD04 — RES:** substantive scientific merits PASS remains; formal concurrence remains dependent only on material HOLD03. RES should append the Round32 scoped quarantine PASS and confirm no change to its prior scientific merits decision; no repeat review or new scientific test.
+
+No protected payload, V1 operation, host/scheduler mutation, deployment, registry lock, adoption, SHIFT or TEST. Existing accepted tests/qualifications are not rerun except the newly added focused regression CI needed to verify D32 fixes.
