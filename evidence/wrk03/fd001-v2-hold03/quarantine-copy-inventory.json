@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "record": "FD001 V2 HOLD03 quarantine and copy inventory",
+  "overall_status": "HOLD",
+  "fresh_observation_window_utc": [
+    "2026-12-16T09:43:25.156632+00:00",
+    "2026-12-16T09:46:04.320247+00:00"
+  ],
+  "scope": "Known V1 objects and bounded metadata catalogs. Protected contents and image internals were not accessed.",
+  "accountability": [
+    {
+      "category": "Original protected quarantine and V1 ledger",
+      "status": "Scoped acceptance reused",
+      "details": "Controls and exact inspected counts in round32_accepted_metadata. No contemporary content verification."
+    },
+    {
+      "category": "V1 Fold0 input, output and overlay",
+      "status": "Observed retained",
+      "details": "Exact three immediate media files in receipts.media.output.children. No extended POSIX access ACL was present. A link count of one pertains to that inode and does not enumerate byte copies."
+    },
+    {
+      "category": "Shared base image",
+      "status": "Observed by Round32",
+      "details": "Known base.qcow2 is recorded as UID/GID 1000 and 0400. Any template or upstream replica and continued retention terms are unresolved."
+    },
+    {
+      "category": "Libvirt registration, pools, and snapshots",
+      "status": "Partial",
+      "details": "Exact historical UUID absent in Round32. Fresh ordinary-agent system/session catalogs showed no matching project name and no visible pools. Known local libvirt directories had no immediate project-name matches under approved sudo. Other sessions, registrations, arbitrary names, hypervisor-side backups and internal snapshots remain unresolved."
+    },
+    {
+      "category": "Copy/replica catalogs and external media",
+      "status": "Unresolved",
+      "details": "Immediate filename filter and agent mount view are recorded. No authoritative system and copy mapping covers aliases, other mount namespaces, external media, cloud replicas or off-host copies."
+    },
+    {
+      "category": "Exports, downloads and redistribution",
+      "status": "Unresolved",
+      "details": "Connected host has transport capabilities. No object-scoped hub/API/download/export/recipient ledger covering the V1 window or external tools was obtained."
+    },
+    {
+      "category": "Backups, provider snapshots and retention",
+      "status": "Unresolved",
+      "details": "Cinder default-project attempts gave no usable index. There is no provider-side inventory, storage-layer snapshot catalog, object mapping, lifecycle record, or retention attestation in the reviewed sources. A Cinder service entry does not establish that it held a V1 object."
+    },
+    {
+      "category": "Caches, staging and temporary copies",
+      "status": "Partial; material disposition unresolved",
+      "details": "Bounded filename scans were negative. Historical guest-journal temporary copy reported removed. Other caches, runner staging volumes, transfer queues and snapshots or backups of that copy are unverified."
+    },
+    {
+      "category": "Access and permitted/direct/onward recipients",
+      "status": "Partial; completeness unresolved",
+      "details": "ENG accepted owner-only access for the exact Round32 scope. December 16 media entry metadata corroborates owner-only modes for these files. Sole human operator and recipient are declared. Host SSH/sudo logs establish account activity, not file access, and privileged and onward-recipient history remains unverified."
+    },
+    {
+      "category": "Historical exceptions and remediation",
+      "status": "Historical exceptions documented; no current change justified",
+      "details": "Historical temporary journal copy, absence of seal/close at observation, and then-pending diagnostic job retained explicitly. No unauthorized accessible copy was demonstrated by the bounded new inspection. No files or access controls were changed."
+    }
+  ],
+  "round32_accepted_metadata": {
+    "source": "https://github.com/bershaa0/thesis-agentic-semcom/blob/afb431ccf69bb58c2a95af3ae12dadea93e265be/evidence/plnr/fd001-v1-round32-quarantine-metadata-2026-12-16.json",
+    "independent_review": "https://github.com/bershaa0/thesis-agentic-semcom/blob/87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7/handoffs/ENG_FD001_V2_round32_independent_verification.md",
+    "observation_utc": {
+      "host_reconnected": "2026-12-16T08:43:02.573450Z",
+      "primary_quarantine_check": "2026-12-16T08:57:58.118379Z",
+      "bounded_workspace_and_nested_metadata": "2026-12-16T08:58:21.401848Z",
+      "nested_acl_check": "2026-12-16T08:58:40.941285Z",
+      "media_acl_check": "2026-12-16T08:59:26.970604Z",
+      "exact_domain_query": "2026-12-16T08:59:49.193350Z"
+    },
+    "objects": {
+      "control_directory": {
+        "path": "/home/iot/thesis-s2-c-protected",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0700",
+        "acl": "owner-only; no named entries"
+      },
+      "control_ledger": {
+        "path": "/home/iot/thesis-s2-c-protected/shift.sqlite",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0600",
+        "acl": "owner-only; no named entries"
+      },
+      "quarantine_root": {
+        "path": "/home/iot/thesis-s2-c-protected-shift",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0700",
+        "acl": "owner-only; no named entries"
+      },
+      "fold0_root": {
+        "path": "/home/iot/thesis-s2-c-protected-shift/fold0",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0700",
+        "acl": "owner-only; no named entries"
+      },
+      "fold0_immediate_entries": 14,
+      "nested_directories": [
+        "package",
+        "upstream"
+      ],
+      "nested_immediate_regular_files": 16,
+      "nested_regular_file_modes": "all 0600; owner UID/GID 1000; no named ACL entries; group/other denied",
+      "symlinks_in_inspected_immediate_scopes": 0,
+      "media_root": {
+        "path": "/home/iot/thesis-s2-c-protected-shift-media",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0700",
+        "acl": "owner-only; no named entries"
+      },
+      "media_base_image": {
+        "path": "/home/iot/thesis-s2-c-protected-shift-media/base.qcow2",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0400",
+        "size_bytes": 2906456064,
+        "acl": "owner-read only; no named entries"
+      },
+      "fold0_media_directory": {
+        "path": "/home/iot/thesis-s2-c-protected-shift-media/fold0",
+        "owner_uid": 1000,
+        "group_gid": 1000,
+        "mode": "0700",
+        "acl": "owner-only; no named entries"
+      }
+    },
+    "domain_check": {
+      "uuid": "6059d7f7-1024-456e-a00e-2d422ef44189",
+      "command": "virsh dominfo <exact UUID>",
+      "returncode": 1,
+      "stderr": "failed to get domain",
+      "disposition": "exact domain absent at query time"
+    },
+    "scope": "Reused accepted observations; no repeat of the exact UUID or baseline permissions checks"
+  },
+  "historical_events": {
+    "source": "https://github.com/bershaa0/thesis-agentic-semcom/blob/59d6421342344ef573d5802181c13c236e251ab9/handoffs/ENG_FD001_empirical_SHIFT_failure_reconciliation.md",
+    "run_job_id": "job_15989b627486",
+    "fold0_domain_uuid": "6059d7f7-1024-456e-a00e-2d422ef44189",
+    "ledger_last_record": "quarantine",
+    "sealed_or_close_event_observed": false,
+    "folds1_to_4": "not_attempted",
+    "media_grants_after_historical_acl_restore": {
+      "pending": [],
+      "active": []
+    },
+    "historical_digest_claims": [
+      {
+        "object": "shift.sqlite",
+        "algorithm": "SHA-256",
+        "digest": "4c6977fe970e8e3a4c5d9ba6fb9baddd0f47f455b3a633aa7ef46d4f968673eb",
+        "scope": "Previously recorded immutable SQLite digest. Historical full chain was not independently reconstructed."
+      },
+      {
+        "object": "input.iso",
+        "algorithm": "SHA-256",
+        "digest": "cb484187bc18a8e5d996f91b0f34b2d10acbd16d0a23aec4c552e63a6d19a450",
+        "scope": "Previously reported digest. Historical ENG did not independently rehash the ISO."
+      }
+    ],
+    "current_payload_hashes": null,
+    "exceptions": [
+      {
+        "type": "temporary_guest_journal_staging",
+        "disposition": "REMOVAL_REPORTED",
+        "limitation": "No independent disposal receipt or onward-copy history in the reviewed evidence."
+      },
+      {
+        "type": "historical_host_journal_log_query",
+        "job_id": "job_8df681d745ed",
+        "disposition": "PENDING_IN_HISTORICAL_RECEIPT",
+        "limitation": "No result attributed from this source."
+      }
+    ]
+  },
+  "filename_match_scope": {
+    "pattern": "fd001|thesis[-_ ]s2|thesis[-_ ]agentic|6059d7f7-1024-456e-a00e-2d422ef44189",
+    "ignore_case": true,
+    "depth": 1,
+    "symlink_targets_inspected": false
+  },
+  "receipts": {
+    "catalog": {
+      "system": "SentinelX",
+      "host": "rancher-server",
+      "agent_version": "0.23.60",
+      "job_id": "script_job_83cde1ae13a241588c55975d5c8ac4e9",
+      "classification": "Read-only libvirt, mount and system unit metadata",
+      "exit_code": 0,
+      "wall_seconds": 1.28,
+      "explicit_sudo": false,
+      "output": {
+        "catalog_queries": {
+          "session_domain_names": {
+            "diagnostic_category": null,
+            "matching_count": 0,
+            "matching_rows": [],
+            "returncode": 0,
+            "rows": 0
+          },
+          "session_pool_names": {
+            "diagnostic_category": null,
+            "matching_count": 0,
+            "matching_rows": [],
+            "returncode": 0,
+            "rows": 0,
+            "volume_query_limit": 12
+          },
+          "storage_and_audit_systemd_units": {
+            "diagnostic_category": null,
+            "matching_count": 4,
+            "matching_rows": [
+              "dpkg-db-backup.service                             static          -",
+              "fd001-v2-qualification.service                     static          -",
+              "snap.microstack.cinder-backup.service              disabled        enabled",
+              "dpkg-db-backup.timer                               enabled         enabled"
+            ],
+            "returncode": 0,
+            "rows": 371
+          },
+          "system_domain_names": {
+            "diagnostic_category": null,
+            "matching_count": 0,
+            "matching_rows": [],
+            "returncode": 0,
+            "rows": 1
+          },
+          "system_pool_names": {
+            "diagnostic_category": null,
+            "matching_count": 0,
+            "matching_rows": [],
+            "returncode": 0,
+            "rows": 0,
+            "volume_query_limit": 12
+          }
+        },
+        "completed_utc": "2026-12-16T09:43:26.416417+00:00",
+        "effective_uid": 997,
+        "host": "rancher-server",
+        "media_children": [],
+        "media_error": {
+          "errno": 13,
+          "type": "PermissionError"
+        },
+        "media_scope": "/home/iot/thesis-s2-c-protected-shift-media/fold0",
+        "mount_view": {
+          "project_ancestor_mounts": [
+            {
+              "target": "/",
+              "type": "ext4"
+            }
+          ],
+          "remote_or_snapshot_capable_mounts": [],
+          "scope": "current agent mount namespace; mount sources and options omitted"
+        },
+        "started_utc": "2026-12-16T09:43:25.156632+00:00"
+      },
+      "cleanup_requested": true
+    },
+    "media": {
+      "system": "SentinelX",
+      "host": "rancher-server",
+      "agent_version": "0.23.60",
+      "job_id": "script_job_063bd7a84b9046b89f12f86dae7bd694",
+      "classification": "Immediate Fold0 media-entry metadata through explicit sudo lane",
+      "exit_code": 0,
+      "wall_seconds": 0.03,
+      "explicit_sudo": true,
+      "output": {
+        "children": [
+          {
+            "access_acl": "no_extended_access_acl",
+            "allocated_bytes": 53137408,
+            "ctime_ns": 1797097449166091000,
+            "ctime_utc": "2026-12-12T17:44:09.166091+00:00",
+            "device": 66306,
+            "gid": 1000,
+            "hard_link_count": 1,
+            "inode": 10486524,
+            "mode": "0400",
+            "mtime_ns": 1797096602035567400,
+            "mtime_utc": "2026-12-12T17:30:02.035567+00:00",
+            "path": "/home/iot/thesis-s2-c-protected-shift-media/fold0/input.iso",
+            "size_bytes": 53137408,
+            "type": "-",
+            "uid": 1000
+          },
+          {
+            "access_acl": "no_extended_access_acl",
+            "allocated_bytes": 4196323328,
+            "ctime_ns": 1797097449181090600,
+            "ctime_utc": "2026-12-12T17:44:09.181091+00:00",
+            "device": 66306,
+            "gid": 1000,
+            "hard_link_count": 1,
+            "inode": 10486469,
+            "mode": "0600",
+            "mtime_ns": 1797097446903166700,
+            "mtime_utc": "2026-12-12T17:44:06.903167+00:00",
+            "path": "/home/iot/thesis-s2-c-protected-shift-media/fold0/output.raw",
+            "size_bytes": 4294967296,
+            "type": "-",
+            "uid": 1000
+          },
+          {
+            "access_acl": "no_extended_access_acl",
+            "allocated_bytes": 24715264,
+            "ctime_ns": 1797097449200089900,
+            "ctime_utc": "2026-12-12T17:44:09.200090+00:00",
+            "device": 66306,
+            "gid": 1000,
+            "hard_link_count": 1,
+            "inode": 10486468,
+            "mode": "0600",
+            "mtime_ns": 1797097447001163500,
+            "mtime_utc": "2026-12-12T17:44:07.001163+00:00",
+            "path": "/home/iot/thesis-s2-c-protected-shift-media/fold0/overlay.qcow2",
+            "size_bytes": 24772608,
+            "type": "-",
+            "uid": 1000
+          }
+        ],
+        "completed_utc": "2026-12-16T09:44:32.143782+00:00",
+        "effective_uid": 0,
+        "read_started_utc": "2026-12-16T09:44:32.135396+00:00",
+        "scope": "/home/iot/thesis-s2-c-protected-shift-media/fold0"
+      },
+      "cleanup_requested": true
+    },
+    "provider": {
+      "system": "SentinelX",
+      "host": "rancher-server",
+      "agent_version": "0.23.60",
+      "job_id": "script_job_7537b279d2514ea2bce51be0cde64ae6",
+      "classification": "Storage client and known catalog path presence",
+      "exit_code": 0,
+      "wall_seconds": 0.01,
+      "explicit_sudo": false,
+      "output": {
+        "catalog_paths": {
+          "/run/libvirt/libvirt-sock-ro": {
+            "traversable": null,
+            "type": "s"
+          },
+          "/snap/bin/microstack.openstack": {
+            "traversable": null,
+            "type": "l"
+          },
+          "/usr/bin/openstack": {
+            "errno": 2
+          },
+          "/var/lib/libvirt/images": {
+            "traversable": true,
+            "type": "d"
+          },
+          "/var/lib/libvirt/qemu/snapshot": {
+            "errno": 13
+          },
+          "/var/lib/sentinelx/uploads": {
+            "traversable": true,
+            "type": "d"
+          },
+          "/var/log/audit/audit.log": {
+            "errno": 2
+          },
+          "/var/snap/microstack/common/lib/cinder": {
+            "errno": 2
+          },
+          "/var/snap/microstack/common/log": {
+            "traversable": true,
+            "type": "d"
+          }
+        },
+        "command_available": {
+          "aws": false,
+          "az": false,
+          "borg": false,
+          "gcloud": false,
+          "kopia": false,
+          "microstack.openstack": true,
+          "openstack": true,
+          "rclone": false,
+          "restic": false,
+          "velero": false,
+          "virsh": true
+        },
+        "effective_uid": 997,
+        "observed_at_utc": "2026-12-16T09:44:38.136556+00:00"
+      },
+      "cleanup_requested": true
+    },
+    "copyCatalog": {
+      "system": "SentinelX",
+      "host": "rancher-server",
+      "agent_version": "0.23.60",
+      "job_id": "script_job_c420afd17ef44d7aaf75beca96760575",
+      "classification": "Ordinary-agent directory and Cinder catalog attempt",
+      "exit_code": 0,
+      "wall_seconds": 0.06,
+      "explicit_sudo": false,
+      "output": {
+        "cinder_project_scope": {
+          "backup": {
+            "returncode": 1,
+            "status": "unclassified_cli_error"
+          },
+          "snapshot": {
+            "returncode": 1,
+            "status": "unclassified_cli_error"
+          }
+        },
+        "effective_uid": 997,
+        "nonrecursive_filename_catalogs": {
+          "/var/cache/libvirt/qemu": {
+            "status": "EACCES"
+          },
+          "/var/lib/libvirt/images": {
+            "status": "EACCES"
+          },
+          "/var/lib/libvirt/qemu/snapshot": {
+            "status": "EACCES"
+          },
+          "/var/lib/sentinelx/uploads": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          }
+        },
+        "observed_at_utc": "2026-12-16T09:45:17.994606+00:00"
+      },
+      "cleanup_requested": true
+    },
+    "copyRoot": {
+      "system": "SentinelX",
+      "host": "rancher-server",
+      "agent_version": "0.23.60",
+      "job_id": "script_job_51f6e205a7354f1b9f9a839f522245b9",
+      "classification": "Privileged bounded directory and Cinder catalog attempt",
+      "exit_code": 0,
+      "wall_seconds": 16.06,
+      "explicit_sudo": true,
+      "output": {
+        "cinder_project_scope": {
+          "backup": {
+            "status": "timeout"
+          },
+          "snapshot": {
+            "status": "timeout"
+          }
+        },
+        "effective_uid": 0,
+        "nonrecursive_filename_catalogs": {
+          "/media": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/mnt": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/srv": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/backups": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/cache": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/cache/libvirt/qemu": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/lib/libvirt/images": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/lib/libvirt/qemu/snapshot": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          },
+          "/var/lib/sentinelx/uploads": {
+            "project_name_matches": [],
+            "status": "enumerated"
+          }
+        },
+        "observed_at_utc": "2026-12-16T09:46:04.320247+00:00",
+        "scope": "immediate name metadata only; Cinder CLI uses existing default project"
+      },
+      "cleanup_requested": true
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "record": "TH11x FD001 V2 WRK-03 HOLD03 evidence manifest",
+  "digest_algorithm": "SHA-256",
+  "digest_scope": "Exact document bytes and canonical serialized SentinelX receipt records; never protected payload bytes. Git blob IDs verified from the remotely returned source document bytes.",
+  "receipt_canonicalization": "Sorted keys; compact JSON with comma and colon separators; ASCII escapes; UTF-8 bytes; no final newline.",
+  "manifest_binding": "The publication Git commit binds this manifest. Source document digests do not authenticate the natural person who made a declaration.",
+  "produced_files": [
+    {
+      "path": "identity-and-appointment-register.md",
+      "size_bytes": 4268,
+      "sha256": "b2462ec09bffa9d223f506500bd0413e46166d39e1439bf37a1eb08e1687c57e"
+    },
+    {
+      "path": "quarantine-copy-inventory.json",
+      "size_bytes": 18915,
+      "sha256": "5a5fa056b82a9f7f17fadc93e55852f6aff3d7e4c94d7bd44273b4fa04161a0b"
+    },
+    {
+      "path": "provenance-report.md",
+      "size_bytes": 6579,
+      "sha256": "2d15d4af124f433e3965a2f3db75032d20fb2f8177b6f1fd766f5a35cfdf5b38"
+    },
+    {
+      "path": "eng-independent-verification-request.md",
+      "size_bytes": 2051,
+      "sha256": "0b88667ba6d9128d6db68190c94d20978bf76d37262923cff235b2d49ed91f26"
+    }
+  ],
+  "source_documents": [
+    {
+      "commit": "2c7a42802bb0b0929eb027c02ae70d938c67b4f3",
+      "path": "handoffs/PLNR_FD001_V2_round22_final_factual_addendum.md",
+      "git_blob": "9f0bc37eb76dc90772c68226b6ba93db768d95f6",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/2c7a42802bb0b0929eb027c02ae70d938c67b4f3/handoffs/PLNR_FD001_V2_round22_final_factual_addendum.md",
+      "purpose": "PLNR factual addendum",
+      "git_blob_verified": true,
+      "sha256": "0e6e746d6c70e239c42c1f093c6fce974806cae52b8d2482cdc016763bd29bbb",
+      "size_bytes": 2253
+    },
+    {
+      "commit": "e46f5a9cdaf9ffe7735aaad88a9bf95b52b415ab",
+      "path": "handoffs/ENG_FD001_V2_final_factual_provenance.md",
+      "git_blob": "a96be5270587d939f39001736f3de9e0b6dfb43b",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/e46f5a9cdaf9ffe7735aaad88a9bf95b52b415ab/handoffs/ENG_FD001_V2_final_factual_provenance.md",
+      "purpose": "ENG final identity and custody reconciliation",
+      "git_blob_verified": true,
+      "sha256": "23c3218ee7806f1f365d4f5e7fcea1cbe2b10ac36d29c7302967e103d08292ac",
+      "size_bytes": 9393
+    },
+    {
+      "commit": "87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7",
+      "path": "handoffs/ENG_FD001_V2_round32_independent_verification.md",
+      "git_blob": "207d854e680cf368b199af12ba634acba8d460db",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/87bd1bd0fca049ab3495fdac0b8ac13dd65f23a7/handoffs/ENG_FD001_V2_round32_independent_verification.md",
+      "purpose": "ENG Round32 independent scoped acceptance",
+      "git_blob_verified": true,
+      "sha256": "82b51745ffe58f01e01ed27a918e15a9ec3b8f708af50ebd889bde516e73bc4a",
+      "size_bytes": 17677
+    },
+    {
+      "commit": "59d6421342344ef573d5802181c13c236e251ab9",
+      "path": "handoffs/ENG_FD001_empirical_SHIFT_failure_reconciliation.md",
+      "git_blob": "fe85c1a3de96e82d5d291cc9153cfedda4fe8d55",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/59d6421342344ef573d5802181c13c236e251ab9/handoffs/ENG_FD001_empirical_SHIFT_failure_reconciliation.md",
+      "purpose": "ENG historical V1 failure receipt",
+      "git_blob_verified": true,
+      "sha256": "d94fdd508f81c33d845123cd5872a44c4a7f25b43f6f36ba6578f32ae3a43ded",
+      "size_bytes": 4618
+    },
+    {
+      "commit": "fa836e66ae06b18bb6920f69d0aefa2a9d806be0",
+      "path": "handoffs/PLNR_FD001_V2_round14_custody_host_corroboration.md",
+      "git_blob": "22fddf640ecbf657216cb621dc1557e214a5eb9f",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/fa836e66ae06b18bb6920f69d0aefa2a9d806be0/handoffs/PLNR_FD001_V2_round14_custody_host_corroboration.md",
+      "purpose": "PLNR Round14 administrative host corroboration",
+      "git_blob_verified": true,
+      "sha256": "0cbb93368c0b321cdc71744ff876e8c9633cd81de58da353846f4aba0e3f8bf5",
+      "size_bytes": 2539
+    },
+    {
+      "commit": "afb431ccf69bb58c2a95af3ae12dadea93e265be",
+      "path": "evidence/plnr/fd001-v1-round32-quarantine-metadata-2026-12-16.json",
+      "git_blob": "dbfd002f18fd09f5b84b29c362983e661b2e7c1b",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/afb431ccf69bb58c2a95af3ae12dadea93e265be/evidence/plnr/fd001-v1-round32-quarantine-metadata-2026-12-16.json",
+      "purpose": "PLNR Round32 machine receipt",
+      "git_blob_verified": true,
+      "sha256": "d006c8cba6b240b705ac975f14a7bb088d60ce508baa08728d60f9bca8559b28",
+      "size_bytes": 7090
+    },
+    {
+      "commit": "155403fd8f9c8b082791cb0507c80e02bbca35bd",
+      "path": "handoffs/PLNR_FD001_V2_round31_master_reconciliation.md",
+      "git_blob": "b3191918c88da3f0af3533070190dee5b9cfa725",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/155403fd8f9c8b082791cb0507c80e02bbca35bd/handoffs/PLNR_FD001_V2_round31_master_reconciliation.md",
+      "purpose": "PLNR recorded owner deferral and master reconciliation",
+      "git_blob_verified": true,
+      "sha256": "a35b0945cafce75b2a9504df3f97f02680cfba18c0a5152d49c4f24b096bd6cc",
+      "size_bytes": 19240
+    },
+    {
+      "commit": "58964f5d2e6f0052982b0a95376d201397005c93",
+      "path": "handoffs/PLNR_FD001_V2_round17_phase2_declaration_reconciliation.md",
+      "git_blob": "87e5a7a4d7554cb51ebe557143acb5c209ca75a5",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/58964f5d2e6f0052982b0a95376d201397005c93/handoffs/PLNR_FD001_V2_round17_phase2_declaration_reconciliation.md",
+      "purpose": "PLNR recorded Phase 2 declaration",
+      "git_blob_verified": true,
+      "sha256": "4a763c24089b4f9fbc574c030d954dc9e90d98088dfc1c59fe9f5edc43f36610",
+      "size_bytes": 2640
+    },
+    {
+      "commit": "d13f87e4f086636e5451fe5ef4549a97bc8525ff",
+      "path": "handoffs/RES_FD001_V2_attestation_evidence_register.md",
+      "git_blob": "9441c9b2816ec392d763b698a2bda335881616bf",
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/blob/d13f87e4f086636e5451fe5ef4549a97bc8525ff/handoffs/RES_FD001_V2_attestation_evidence_register.md",
+      "purpose": "RES final residual register",
+      "git_blob_verified": true,
+      "sha256": "cd504a19f680fd5a8692bf936065cb5cc4f83bacbf3bd58ecc9207783977f4cb",
+      "size_bytes": 60643
+    }
+  ],
+  "live_receipts": [
+    {
+      "inventory_key": "catalog",
+      "job_id": "script_job_83cde1ae13a241588c55975d5c8ac4e9",
+      "sha256_canonical_receipt": "741a519f6887d2bdef573b4aee3e59b52a4e27a1fcf6fd18146579c87e270151",
+      "sha256_submitted_script_utf8": "ffe6f14ab373dd641d5328ec43ba80c9486f2f4156013d2c41770a36691449c6"
+    },
+    {
+      "inventory_key": "media",
+      "job_id": "script_job_063bd7a84b9046b89f12f86dae7bd694",
+      "sha256_canonical_receipt": "86c7dae27747e46fd75fb2a423a28aa1ab3907f308a4b85d45acfdc6833a021b",
+      "sha256_submitted_script_utf8": "ac2b867cc73ea580d9c0e4aa4914b090018a48d770732a6625e7ea30c3b3e1d6"
+    },
+    {
+      "inventory_key": "provider",
+      "job_id": "script_job_7537b279d2514ea2bce51be0cde64ae6",
+      "sha256_canonical_receipt": "fb765ad80a7c8870d8179198eabde638bb67136032394d0570a283f45c00d35a",
+      "sha256_submitted_script_utf8": "fad6f4a8510f18454e5f6ddcd7e1af7f560e231cc61bad89c40653f00a6b773e"
+    },
+    {
+      "inventory_key": "copyCatalog",
+      "job_id": "script_job_c420afd17ef44d7aaf75beca96760575",
+      "sha256_canonical_receipt": "4ef0c5917568c0208aa2ce0584994fe7ec43f68b53f85e4d032d686df6b6d7d1",
+      "sha256_submitted_script_utf8": "eb9ab660186f984668607b11bc0bdaaf77bc817e4c3779f94de284f3a1899940"
+    },
+    {
+      "inventory_key": "copyRoot",
+      "job_id": "script_job_51f6e205a7354f1b9f9a839f522245b9",
+      "sha256_canonical_receipt": "5b9350d0cdf6a05611b18da62d8e85b8fb3df0fee6ffc40f5c08d5df8ad22737",
+      "sha256_submitted_script_utf8": "9d71c2ef65f85cde89a189844664583354f20fe890eec048897eea880e36c5b2"
+    }
+  ],
+  "connector_observations": {
+    "github_repository": {
+      "owner": "bershaa0",
+      "owner_type": "User",
+      "visibility": "private",
+      "owner_permission": "admin",
+      "scope": "Current authenticated GitHub response."
+    },
+    "sentinelx_host_discovery": {
+      "hosts": [
+        "rancher-server"
+      ],
+      "configured_provider_integrations": 0,
+      "local_api_status": "unsupported_op"
+    },
+    "limited_mail_query": {
+      "match_count": 0,
+      "next_page": false,
+      "scope": "Project keys and specified appointment/custody/backup inventory phrases. This is bounded non-recovery."
+    }
+  }
+}
