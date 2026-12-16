@@ -1,7 +1,7 @@
 {
   "schema": "fd001-v2-deployment-dependency-register-v1",
   "status": "OPEN_UNRESOLVED_DEPENDENCIES",
-  "observed_at_utc": "2026-12-16T18:08:00Z",
+  "observed_at_utc": "2026-12-16T18:09:00Z",
   "repository": "bershaa0/thesis-agentic-semcom",
   "source_bindings": {
     "cdx_branch": "cdx/fd001-v2-technical-closure",
@@ -40,14 +40,14 @@
       "configured_pool_id": null,
       "approved_pool_name": null,
       "approved_pool_path": null,
-      "note": "Fresh privileged read-only virsh pool-list --all --details returned zero pools. /var/lib/libvirt/images exists as root:root mode 0711 but contains no regular image files; directory existence is not pool approval."
+      "note": "Fresh privileged read-only virsh pool-list --all --details returned zero pools. /var/lib/libvirt/images exists as root:root mode 0711 on the ext4 root filesystem (684,861,325,312 B available at latest readback) but contains no regular image files; directory existence is not pool approval. virt-host-validate qemu passes host KVM/cgroup prerequisites as root."
     },
     "base_image": {
       "status": "NO_APPROVED_BASE_IMAGE_BOUND",
       "approved_image_name": null,
       "approved_image_sha256": null,
       "build_recipe_sha256": null,
-      "note": "Fresh read-only inventory found no regular image files in /var/lib/libvirt/images; no approved base-image identity or digest was supplied."
+      "note": "Fresh read-only inventory found no regular image files in /var/lib/libvirt/images; no approved base-image identity or digest/build recipe was supplied."
     },
     "media_and_guest_storage": {
       "status": "UNRESOLVED",
@@ -115,7 +115,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "No configured libvirt storage pool exists; no approved base-image digest/build recipe, media/output filesystem, guest storage path, or approved runtime/deployment binding is established. The existing Minikube domain/networks are unrelated and must remain untouched."
+    "reason": "Host QEMU/KVM preflight passes as root, but no configured libvirt storage pool exists; no approved base-image digest/build recipe, media/output filesystem, guest storage path, or approved runtime/deployment binding is established. The existing Minikube domain/networks are unrelated and must remain untouched."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -184,6 +184,47 @@
       "/etc/fd001-v2-watchdog": "ABSENT"
     },
     "changes_performed": false,
-    "note": "Existing Minikube domain and networks are unrelated and must not be modified."
+    "note": "Existing Minikube domain and networks are unrelated and must not be modified.",
+    "virtualization_preflight": {
+      "observed_at_utc": "2026-12-16T18:09:00Z",
+      "method": "SentinelX sudo script; read-only virt-host-validate and version/service/filesystem inspection",
+      "host_os": "Ubuntu 24.04.5 LTS",
+      "qemu_version": "8.2.2",
+      "qemu_img_version": "8.2.2",
+      "virt_host_validate_qemu": {
+        "hardware_virtualization": "PASS",
+        "kvm_device_exists": "PASS",
+        "kvm_device_accessible_as_root": "PASS",
+        "vhost_net": "PASS",
+        "tun": "PASS",
+        "cgroup_cpu": "PASS",
+        "cgroup_cpuacct": "PASS",
+        "cgroup_cpuset": "PASS",
+        "cgroup_memory": "PASS",
+        "cgroup_devices": "PASS",
+        "cgroup_blkio": "PASS",
+        "iommu_device_assignment": "PASS",
+        "secure_guest": "WARN_UNKNOWN"
+      },
+      "services": {
+        "libvirtd": "active",
+        "virtqemud": "inactive",
+        "virtlogd": "active"
+      },
+      "image_directory_filesystem": {
+        "path": "/var/lib/libvirt/images",
+        "mount_target": "/",
+        "source": "/dev/nvme0n1p2",
+        "filesystem": "ext4",
+        "available_bytes": 684861325312
+      },
+      "kvm_device": {
+        "path": "/dev/kvm",
+        "owner": "root:kvm",
+        "mode": "0660"
+      },
+      "changes_performed": false,
+      "qualification_note": "Host virtualization prerequisites pass for root-level QEMU/KVM feasibility. This does not create an approved pool, approve a base image, bind the deployment service identity, or qualify the guest/resource tuple."
+    }
   }
 }
