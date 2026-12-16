@@ -8,7 +8,7 @@
 **PLNR V2 authority candidate:** `1b8a134f15fca6d809aafeec3d7104abf633cbc9`  
 **Scientific freeze:** `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`
 
-**Latest decision:** [Round32 evidence reconciliation and HOLD04 decision](#round32-evidence-reconciliation-and-hold04-decision-2026-12-16). Earlier dated entries document the status at their respective reviews.
+**Latest decision:** [HOLD04 owner closure and formal RES concurrence](#owner-closure-and-formal-res-concurrence-2026-12-16). Earlier dated entries document the status at their respective reviews.
 
 ## 1. Independent RES disposition
 
@@ -443,7 +443,7 @@ HOLD04 scientific merits CLOSED/PASS conditional on declared facts; formal scien
 
 ## Round32 evidence reconciliation and HOLD04 decision (2026-12-16)
 
-**Current disposition:** scientific merits **PASS, conditional on the declared facts and material containment**. Round32 current quarantine access-control **PASS within the exact inspected scope**. HOLD03 remains open on HOLD03-1 and HOLD03-2. Formal HOLD04 remains **OPEN** through those two findings. Protected execution eligibility is **WITHHELD**. This section controls over earlier dated status entries and request trackers. [Current RES adjudication](RES_FD001_V2_final_residual_adjudication.md)
+**Disposition before the owner closures:** scientific merits **PASS, conditional on the declared facts and material containment**. Round32 current quarantine access-control **PASS within the exact inspected scope**. HOLD03 remains open on HOLD03-1 and HOLD03-2. Formal HOLD04 remains **OPEN** through those two findings. Protected execution eligibility is **WITHHELD**. This section records the pre-closure disposition. [Round32 RES adjudication](https://github.com/bershaa0/thesis-agentic-semcom/blob/92ae3d553059d2acedb30bc1cd296f76551a1680/handoffs/RES_FD001_V2_final_residual_adjudication.md)
 
 | Evidence | Immutable source | Finding and accepted scope | Exception or decision |
 |---|---|---|---|
@@ -463,3 +463,14 @@ HOLD04 scientific merits CLOSED/PASS conditional on declared facts; formal scien
 | HOLD03-2 | Documented copy/export/backup/snapshot/external-media and retention disposition covering material access, permitted recipients, relevant onward disclosure and exceptions | WRK-03 and the custodian reconcile the approved records. ENG accepts completeness or records exact material gaps. This determines whether the received non-exposure testimony has adequate containment corroboration. |
 
 **Review status:** prior RES scientific merits and Round32 ENG scope acceptance are on record. Independent reviewer concurrence on this revision and formal RES concurrence after HOLD03 remain pending. This record is a workstream adjudication. Human signatures and independent historical appointment evidence were not established. After the two ENG dispositions, RES reconciles their exact findings and exceptions under §§4 and 7. The scope of scientific review changes only if new material contradictory evidence emerges.
+
+## Owner closure and formal RES concurrence (2026-12-16)
+
+**HOLD04 project status: PASS — CLOSED BY PROJECT OWNER.** RES's scientific-merits PASS remains conditional on the declared facts and material containment. Formal RES concurrence under §§4 and 7 is **PENDING**. Protected execution eligibility remains **WITHHELD** under the existing approvals. [Current RES adjudication and decision matrix](RES_FD001_V2_final_residual_adjudication.md)
+
+| Evidence | Source | Disposition and scope |
+|---|---|---|
+| E10 | `4072b1ebcaef487ec4c36faf45f195c6ea2054b9`. [HOLD03 owner closure](https://github.com/bershaa0/thesis-agentic-semcom/blob/4072b1ebcaef487ec4c36faf45f195c6ea2054b9/evidence/wrk03/fd001-v2-hold03/owner-closure.md) · [Identity and appointment register](https://github.com/bershaa0/thesis-agentic-semcom/blob/4072b1ebcaef487ec4c36faf45f195c6ea2054b9/evidence/wrk03/fd001-v2-hold03/identity-and-appointment-register.md) · [Copy inventory](https://github.com/bershaa0/thesis-agentic-semcom/blob/4072b1ebcaef487ec4c36faf45f195c6ea2054b9/evidence/wrk03/fd001-v2-hold03/quarantine-copy-inventory.json) · [WRK-03 coordination update](https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7766508722) | HOLD03 **PASS — CLOSED BY PROJECT OWNER**, superseding the owner deferral. ENG's Round32 access-control PASS remains scoped. WRK-03's three file metadata observations, account-level evidence and bounded catalog searches leave the independent conditions below outstanding. |
+| E11 | Amir's direct declaration and instruction in the WRK-04 project conversation on 2026-12-16, recorded in the [RES adjudication](RES_FD001_V2_final_residual_adjudication.md). | The declarant identified himself as project owner, administrator and Unix `iot` operator and authorized immediate HOLD04 administrative closure and publication. Existing approvals for custody release, SHIFT and TEST apply. |
+
+Formal RES concurrence awaits ENG acceptance of two independent evidence conditions and a recorded RES decision against that evidence. First, the accountable person's identity, account binding, appointment and custody authority during the V1/quarantine period require independent corroboration. Second, the copy, export, backup, snapshot, external media, retention, access and recipient disposition requires independent verification of completeness and any material exceptions. The existing ENG review request remains recorded. The owner decisions require no further owner confirmation or evidence. [Final unlocked supplement, §§4 and 7](https://github.com/bershaa0/thesis-agentic-semcom/blob/a0ec954e41c73cb8e7deab2608fe41eb74881284/handoffs/RES_FD001_prospective_V2_registration_supplement.md) · [ENG review request](https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7766359341)
