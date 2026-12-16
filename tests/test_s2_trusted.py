@@ -9,7 +9,7 @@ from thesis_lab.s2_predictor import PRED_FILES
 from thesis_lab.s2_trusted import Consumed, Registry, StageLedger, approvals, closed_events, seal_record, verify_upstream
 
 from thesis_lab.s1_trusted import Consumed as S1Consumed
-from thesis_lab.s1_trusted import TARGET_CHECKS, TrustedRelease, check_evidence
+from thesis_lab.s1_trusted import TARGET_CHECKS, TrustedRelease, check_evidence, write_private
 from thesis_lab.s2_scope import HistoricalPins
 from thesis_lab.s2_trusted import CONTROL, ROOTS, Release, accepted_pred_closure, historical_admission
 from test_s1_trusted import study
@@ -220,7 +220,7 @@ def generated_history(tmp_path, monkeypatch):
     authority["reviewer"]["checks"]=list(TARGET_CHECKS)
     authority["researcher"]["reviewer"]=identity(authority["reviewer"])
     researcher,reviewer=check_evidence(registry,authority)
-    (claims/"registry").write_bytes(canonical(registry.fingerprint))
+    write_private((claims/"registry"), canonical(registry.fingerprint))
     events=[{"event":"precommit","registry":parse(canonical(registry)),"evidence":authority}]
     pins=[]
     membership_pins=[]
@@ -233,7 +233,7 @@ def generated_history(tmp_path, monkeypatch):
         sealed.mkdir(mode=0o700)
         release=TrustedRelease(request,researcher,reviewer,registry.fingerprint)
         con=S1Consumed.for_release(release)
-        (claims/request.scope).write_bytes(canonical(con.fingerprint))
+        write_private((claims/request.scope), canonical(con.fingerprint))
         result=canonical({"scope":request.scope,"science":{"selected":40,"s_plan":"PASS","attempts":[
             {"p":40,"status":"PASS"},{"p":42,"status":"NOT_RUN_FIRST_ADMISSIBLE"},
             {"p":44,"status":"NOT_RUN_FIRST_ADMISSIBLE"}]}})
@@ -241,14 +241,14 @@ def generated_history(tmp_path, monkeypatch):
                         "consumed":con.fingerprint,"reserve":request.data,"config":request.config,
                         "descriptor":request.descriptor,"schedule":request.schedule,
                         "result":sha(result),"selected":40,"scientific":"a"*64})
-        (sealed/"result.json").write_bytes(result)
-        (sealed/"sealed.json").write_bytes(seal)
-        (folder/"schedule.json").write_bytes(canonical(schedule))
+        write_private((sealed/"result.json"), result)
+        write_private((sealed/"sealed.json"), seal)
+        write_private((folder/"schedule.json"), canonical(schedule))
         candidate=schedule.candidates[0]
         membership=canonical({"fold": k, "reserve": schedule.reserve, "schedule": schedule.fingerprint,
                               "sealed_complement": candidate.shift.engines, "tune": schedule.outer.tune,
                               "test": schedule.outer.test})
-        (custody/f"fold{k}-membership.json").write_bytes(membership)
+        write_private((custody/f"fold{k}-membership.json"), membership)
         membership_pins.append(sha(membership))
         universe=set(schedule.outer.residual+schedule.outer.tune+schedule.outer.test)
         manifest=canonical({"schema":"a1b-selected-manifest-v1","config":request.config,"fold":k,
@@ -258,7 +258,7 @@ def generated_history(tmp_path, monkeypatch):
           "schedule":schedule.fingerprint,"scope":request.scope,"seal":sha(seal),
           "selection_result":sha(result),"shift":candidate.shift.engines,"shift_plan":identity(candidate.shift),
           "study":request.study,"test":schedule.outer.test,"tune":schedule.outer.tune})
-        (confirm/f"fold{k}-manifest.json").write_bytes(manifest)
+        write_private((confirm/f"fold{k}-manifest.json"), manifest)
         pins.append((sha(manifest),schedule.fingerprint,sha(result),sha(seal)))
         events += [{"event":"authorize","scope":request.scope,"release":release.fingerprint},
                    {"event":"consume","scope":request.scope,"consumed":con.fingerprint},
@@ -268,9 +268,10 @@ def generated_history(tmp_path, monkeypatch):
         summary.append({"fold":k,"status":"SEALED","manifest":sha(seal)})
     events.append({"event":"close","summary":summary})
     ledger=root/"host.sqlite"
+    ledger.touch(mode=0o600)
     write_journal(ledger,events)
     terminal=root/"accepted-s1-terminal.json"
-    terminal.write_bytes(canonical({"generated_only":True,"ledger":sha(ledger.read_bytes())}))
+    write_private(terminal, canonical({"generated_only":True,"ledger":sha(ledger.read_bytes())}))
     confirmation=canonical({"authority":"generated documentary fixture","eng":"a"*40,"res":"b"*40,
         "manifests":[{"fold":k,"manifest":m,"schedule":s,"result":r,"seal":z,
                       "counts":{"pred":40,"shift":20,"tune":20,"test":20}}
@@ -278,7 +279,7 @@ def generated_history(tmp_path, monkeypatch):
         "no_protected_access_authority":True,"no_reallocation":True,
         "registry":registry.fingerprint,"schema":"a1b-researcher-confirmation-v1",
         "status":"IRREVERSIBLY_CONFIRMED","study":registry.study,"terminal_ledger":sha(ledger.read_bytes())})
-    (confirm/"confirmation.json").write_bytes(confirmation)
+    write_private((confirm/"confirmation.json"), confirmation)
     monkeypatch.setattr(scope,"PRODUCTION",HistoricalPins(sha(confirmation),registry.study,registry.fingerprint,
         sha(ledger.read_bytes()),sha(terminal.read_bytes()),"a"*40,"b"*40,tuple(pins),tuple(membership_pins)))
     return root,confirm,terminal,stage_fixture()[1].inherited

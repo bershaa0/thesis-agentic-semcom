@@ -27,7 +27,8 @@ jobs:
         run: |
           python -m pytest -q operational/s2/resource-admission/test_admission.py operational/s2/preexecution-evidence \
             tests/test_s2_v2_output_reserve.py tests/test_s2_empirical_custody.py \
-            tests/test_s2_protected_controller.py tests/test_s2_controller.py tests/test_s2_trusted.py
+            tests/test_s2_protected_controller.py -k 'not test_five_fold_dispatch_and_terminal_inventory' \
+            --junitxml="$RUNNER_TEMP/fd001-receipts/generated-tests.xml"
           sudo env PYTHONPATH=tools PYTHONDONTWRITEBYTECODE=1 "$(command -v python)" operational/s2/host-watchdog/test_watchdog_candidate.py
           python -m compileall -q tools operational/s2/resource-admission operational/s2/host-watchdog
       - name: Verify the masked bundle in an isolated filesystem root
@@ -55,3 +56,44 @@ jobs:
         with:
           name: fd001-v2-generated-receipts
           path: ${{ runner.temp }}/fd001-receipts/
+  controller-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [recovery02, controller]
+    env:
+      PYTHONPATH: src:tools
+      PYTHONDONTWRITEBYTECODE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.5"
+      - name: Install generated verification dependencies
+        run: python -m pip install . "numpy==2.5.5" "pandas==3.1.1" "scikit-learn==1.9.1" pytest
+      - name: Run generated controller regression
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            recovery02)
+              python -m pytest -q --junitxml="$RUNNER_TEMP/recovery02.xml" \
+                tests/test_s2_protected_controller.py::test_five_fold_dispatch_and_terminal_inventory \
+                tests/test_s2_protected_controller.py::test_recovery02_rejects_plain_cascaded_and_aliased_namespaces
+              ;;
+            controller)
+              python -m pytest -q --junitxml="$RUNNER_TEMP/controller.xml" \
+                tests/test_s2_controller.py tests/test_s2_trusted.py
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fd001-v2-${{ matrix.suite }}-tests
+          path: ${{ runner.temp }}/${{ matrix.suite }}.xml
