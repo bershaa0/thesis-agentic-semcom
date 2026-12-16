@@ -1555,3 +1555,25 @@ Coordinator branch: `plnr/fd001-v2-round31-continuation`. Round30 base: `892b25d
 - Phase5: `handoffs/PLNR_R31_phase5_offline_adoption_checklist.md` — exact adoption template and separate gate checklist, NOT EFFECTIVE / NOT AUTHORIZATION.
 
 No protected access, V1 mutation, deployment, scheduler/host mutation, registry/precommit, custody release, SHIFT, TEST or main merge. No completed workload or accepted test rerun.
+
+
+---
+
+## V1 execution review → V2 operational reuse (2026-12-16)
+
+PLNR completed a metadata-only review of the original V1 SHIFT failure and compared it with accepted V2 source S/T. Full report:
+`handoffs/PLNR_V1_to_V2_execution_reuse.md`, latest commit `e828434d3fd58868afde28b23d7d12e32157d0af`.
+
+### V1 factual result
+ENG's official V1 failure report is `handoffs/ENG_FD001_empirical_SHIFT_failure_reconciliation.md`, blob `fe85c1a3de96e82d5d291cc9153cfedda4fe8d55`, branch commit `59d6421342344ef573d5802181c13c236e251ab9`. Actual job `job_15989b627486` exited 1 after 894.15 s. The 4-GiB output image had only 16 MiB free (4,096 of 1,048,576 4-KiB blocks); observed five output files totalled 4,126,861,368 B, including 3,339,445,641 B diagnostic evidence. Protected-result and worker sidecar were absent. The generic worker error suppresses the failed syscall, so this is strongly supported output-capacity exhaustion, not a captured ENOSPC trace. Ledger stopped at quarantine; Fold0 quarantined; folds1–4 not attempted; no seal or terminal close. No scientific content was opened. V1 is not a successful execution or a retry template.
+
+### Exact V2 source comparison
+Accepted source S `9aa6b0761e25342aa264475fe3413e6dbbd3bac4` and tooling T `5d8d8a39e2d0658c5204638671801111b379ff3a` already implement the protected 4-vCPU / 12,288-MiB / 32-GiB tuple and 20% worker-usable output reserve. Internal protected whole-scope ceiling remains 1,800 s. This directly corrects the known V1 4-GiB output-capacity weakness at code level, but does not prove a five-fold upper envelope or authorize execution.
+
+V2 reuses the V1 Architecture C operational pattern: pinned offline guest/runtime, nonroot worker, fixed ISO/ext4 mounts, exact descriptors/media identities, one physical guest at a time, one-use consume, telemetry/observer, shutdown, detached harvest, reconstruction/seal, cleanup and no-retry stop behavior. V1 stage roots, claims, payloads, outputs and scientific results are never reused.
+
+### Material stale-runbook mismatch
+The accepted 45-file source manifest still contains an empirical README section specifying 8,192 MiB / 4-GiB resources and using `/home/iot/thesis-s2-c-protected` as CONTROL. Accepted S/T code requires `/home/iot/thesis-s2-c-protected-v2` and exact 4/12-GiB/32-GiB protected allocation. The V1 root must not be used. Do not edit the accepted README silently; the PLNR addendum records the exact code-defined V2 path and tuple. ENG must confirm the addendum against exact S/T as part of the existing review before operational use. No new researcher authorization is requested.
+
+### Disposition
+No new initialization, branch, run label, V1 operation or protected V2 launch. HOLD01 remains because the authenticated five-fold non-outcome aggregate is missing; HOLD02 remains because actual upstream scheduler enforcement is not authenticated/deployed; HOLD03 and formal HOLD04 remain on their two material administrative provenance dependencies; Phase5 adoption/lock and subsequent custody/registry gates remain separate. Existing generated evidence is reused at its exact scope; no accepted workload is rerun.
