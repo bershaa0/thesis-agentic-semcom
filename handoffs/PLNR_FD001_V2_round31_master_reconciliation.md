@@ -332,3 +332,18 @@ The final dispatcher candidate HEAD is `70b0470460ea15b26091abb35d7c40b01662c2c6
 - Python 3.13 compile step: success.
 
 Therefore the two narrow source corrections are now covered by two consecutive successful focused CI runs (`49763923477` on source head `56bf3fb...` and `49764218485` on report head `70b047...`). ENG independent review is still pending; deployed upstream watchdog remains HOLD.
+
+
+### Round34 — exact historical resource worksheet recovered; aggregate still absent
+
+PLNR recovered the historical worksheet referenced by prior publication checksum `466980a9ad68109772cead8d753082e15ecbc7062a69b37d1afab35253ce9368`:
+- Path: `handoffs/CDX_FD001_V2_resource_worksheet.md`
+- Historical source branch: `cdx/fd001-v2-technical-closure`
+- Current branch file blob: `c4ec3a58b8061527dcaf4c23d5b5bf0a3eaa2d22`
+- Historical commit containing earlier worksheet version: `26a9441cbb4e1293a2d1f19b64ba45fb51401c89`.
+
+This is a **conditional sizing methodology worksheet**, not the missing five-fold aggregate values. It explicitly states that per-fold frozen trajectory/support row-width bounds and complete residual artifact ceilings were not supplied. It also names source `6053fa57d07795268aaf0fccfb59dd2ec2bd728b`, not the final accepted S `9aa6b0761e25342aa264475fe3413e6dbbd3bac4`. Do not treat it as current S-bound aggregate evidence or feed it to the accepted validator as though it were the owner's missing bounds.
+
+The current sizing-only branch `cdx/fd001-v2-sizing-only` remains at `46f01a9dfcd4f147fb71bf45320d47c378fdde80`. Its source-bound report binds S `9aa6b0761e25342aa264475fe3413e6dbbd3bac4` and T `5d8d8a39e2d0658c5204638671801111b379ff3a`, verifies structural constraints (23-byte max canonical row pair and support rows bounded by total cycles), and records 10/10 tests. The operational maximum remains unestablished; the prior validator result `MISSING_AGGREGATE` is correct.
+
+**HOLD01 remains HOLD for the exact missing aggregate**, not because the historic 12-GiB/32-GiB, opaque-copy, Q32 or 48-slot serializer evidence was discarded. No repeated workload is authorized or justified at this stage.
