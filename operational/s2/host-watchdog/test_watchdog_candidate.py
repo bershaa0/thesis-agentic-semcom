@@ -193,8 +193,8 @@ class Round32RegressionTests(unittest.TestCase):
                 self.assertEqual(request["request_id"],request_id)
                 self.assertEqual(request["stage"],"S2-SHIFT")
                 self.assertEqual(request["fold"],0)
-                self.assertTrue(raw.endswith(b"\\n"))
-                self.assertFalse(raw.endswith(b"\\\\n"))
+                self.assertTrue(raw.endswith(b"\n"))
+                self.assertFalse(raw.endswith(b"\\n"))
 
     def test_cleanup_receipt_hash_matches_exact_persisted_bytes(self):
         with tempfile.TemporaryDirectory() as d:
@@ -205,8 +205,8 @@ class Round32RegressionTests(unittest.TestCase):
             persisted=path.read_bytes()
             lease={"cleanup_receipt_sha256":c.digest(c.state_bytes(receipt))}
             self.assertEqual(lease["cleanup_receipt_sha256"],c.digest(persisted))
-            self.assertTrue(persisted.endswith(b"\\n"))
-            self.assertFalse(persisted.endswith(b"\\\\n"))
+            self.assertTrue(persisted.endswith(b"\n"))
+            self.assertFalse(persisted.endswith(b"\\n"))
 
 
 if __name__=="__main__": unittest.main(verbosity=2)
