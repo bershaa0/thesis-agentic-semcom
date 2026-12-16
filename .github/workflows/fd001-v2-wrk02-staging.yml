@@ -1,0 +1,33 @@
+name: FD001 V2 WRK-02 generated staging watchdog
+
+on:
+  push:
+    branches:
+      - wrk/02-fd001-v2-upstream-watchdog
+    paths:
+      - operational/s2/wrk02-staging/**
+      - .github/workflows/fd001-v2-wrk02-staging.yml
+
+permissions:
+  contents: read
+
+jobs:
+  generated-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: operational/s2/wrk02-staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile dispatcher and qualification harness
+        run: python3 -m py_compile staging.py qualify.py
+      - name: Install on the disposable runner
+        run: |
+          sudo install -d -m 0700 /opt/fd001-v2-wrk02-staging /var/lib/fd001-v2-wrk02-staging
+          sudo install -m 0500 staging.py /opt/fd001-v2-wrk02-staging/staging.py
+          sudo install -m 0644 fd001-v2-wrk02-staging@.service /etc/systemd/system/fd001-v2-wrk02-staging@.service
+          sudo systemd-analyze verify /etc/systemd/system/fd001-v2-wrk02-staging@.service
+          sudo systemctl daemon-reload
+      - name: Verify generated normal completion, overlap rejection, cancellation and recovery
+        run: sudo python3 -B qualify.py short
