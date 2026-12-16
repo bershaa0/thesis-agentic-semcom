@@ -5,8 +5,8 @@
 **Roadmap owner:** Researcher  
 **Coordination roles:** [RES] Research & Methodology · [ENG] Engineering & Experiments · [CDX] Codex  
 **Source of truth:** this repository  
-**Last reviewed:** 2026-11-30  
-**Current baseline:** `main` at `26f3bfc` (verify HEAD before starting a task)
+**Last reviewed:** 2026-12-16  
+**Active V2 coordination branch:** `plnr/fd001-v2-roadmap-reconciliation` (verify branch HEAD before starting a task; this coordination branch is not merged to `main`)
 
 ## 1. Purpose and operating rule
 
@@ -92,3 +92,79 @@ A phase is complete only when:
 **[ENG]:** independently review `proposal/agent_decision_models_v0.1.md` using `handoffs/RES_to_ENG_agent_decision_models_v0.1.md`. Deliver `handoffs/ENG_review_agent_decision_models_v0.1.md`. Do not code, select research parameters or change frozen choices.
 
 After ENG's review: **[RES] reconciles → researcher approves → [CDX] implements the approved contract → [ENG] verifies.**
+
+
+---
+
+## 8. TH11x FD001 V2 — active deployment-qualification roadmap (2026-12-16)
+
+**This section is the current operational roadmap for the TH11x FD001 V2 continuation.** The earlier generic phases above are retained as project history and do not override the V2-specific gates below. GitHub branches and commit-bound evidence remain authoritative; a roadmap entry is not itself an acceptance.
+
+### 8.1 Current verified position
+
+| Workstream / gate | Current disposition | Evidence / qualification boundary |
+|---|---|---|
+| HOLD01–HOLD04 | **CLOSED BY PROJECT OWNER** | Administrative closures remain closed; these do not substitute for ENG technical acceptance or RES formal concurrence. |
+| CDX authenticated source transfer | **PASS** | Commit `19130d85134b546e5ec27daa047c35b4ac9fc472`; rancher-server verified all 112 source members and 45 controller-manifest members. |
+| Generated maximum-cap carrier runs | **PASS — GENERATED ONLY** | Two host-side runs completed in 12.581 s and 11.049 s with artifact hashes matching local runs. No VM was used. |
+| Focused tests / controller regression / Recovery02 | **PASS** | CI run [49865225413](https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413); 58 subtests and 14 watchdog tests reported in the qualification evidence. |
+| Watchdog bundle | **PASS — DISABLED INSTALL / ROLLBACK / GENERATED CLEANUP ONLY** | No production service installed or activated; no actual production scheduler enforcement accepted. |
+| Host QEMU/KVM preflight | **PASS — HOST FEASIBILITY ONLY** | On rancher-server, QEMU 8.2.2 and `virt-host-validate qemu` passed hardware virtualization, KVM, cgroup and IOMMU checks as root. Secure-guest support returned WARN/unknown. |
+| Libvirt storage pool | **BLOCKED** | Fresh privileged inventory found zero configured pools. `/var/lib/libvirt/images` exists but contains no regular image files. |
+| Base image / media / guest runtime bindings | **UNRESOLVED** | No approved base-image digest/build recipe, media/output filesystem, guest path, runtime lock or deployed controller identity is bound. |
+| Physical Architecture C maximum-envelope qualification | **NOT RUN / BLOCKED** | No VM was launched; no physical guest memory/disk high-water or co-timed controller/worker/QEMU/host measurement exists. |
+| 4-vCPU / 12-GiB / 32-GiB tuple | **NOT ACCEPTED** | Remains a candidate allocation only until ENG review and physical qualification pass. |
+| ENG final acceptance / RES formal concurrence | **PENDING** | New independent reviews are required against the current CDX evidence. |
+| PREREG lock / SHIFT / TEST | **NOT AUTHORIZED** | Remain separate later gates; no protected workload or outcome access is authorized by this roadmap update. |
+
+Evidence: [CDX Architecture C report](https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/handoffs/CDX_FD001_V2_architecture_c_qualification.md) · [Evidence manifest](https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/evidence/cdx/fd001-v2-architecture-qualification/evidence-manifest.json) · [PLNR dependency register](evidence/plnr/fd001-v2-deployment-dependency-register.json).
+
+### 8.2 Next milestone — prepare and qualify a dedicated Architecture C guest
+
+**Milestone owner:** PLNR. **Independent acceptance:** ENG and RES within their separate remits. **Implementation/evidence:** CDX. **Infrastructure changes:** named host/deployment administrator after exact identities and change authority are recorded.
+
+The milestone is complete only when all prerequisites are bound, the candidate can be installed in a disabled/non-startable state with verified rollback, and a generated-only physical maximum-envelope run passes independent review. This is not authorization for protected scientific execution.
+
+| Order | Work item | Owner | Required output / exit condition |
+|---|---|---|---|
+| A | Bind the Architecture C host identity and named deployment administrator/change record | PLNR + host administrator | Exact host ID, approved host role, responsible administrator and change reference recorded. |
+| B | Approve a dedicated libvirt storage pool | Host administrator; PLNR records | Explicit pool name, type, canonical path, filesystem/device identity, ownership/mode, capacity and reserve policy. Do not repurpose or alter Minikube storage. |
+| C | Select/build and pin the guest base image | CDX proposes; ENG verifies; PLNR records | Reproducible build recipe, immutable image identity and SHA-256; source provenance and guest OS identity. No unpinned image. |
+| D | Bind guest media/output paths and capacity | ENG + host administrator; PLNR records | Exact host and guest paths, filesystem identity, allocation behavior, initial free bytes, output cap and reserve calculation. Require at least 20% disk reserve at every required measurement point. |
+| E | Bind guest/controller runtime | CDX prepares; ENG independently verifies | Exact Python/runtime version, virtual environment, dependency lock and installed-package manifest hashes; immutable controller source root and manifest. |
+| F | Review the prospective resource-admission contract | ENG; RES rules on scientific admissibility | Verify every cap is explicit and source/schema-bound; guard executes before protected admission; over-cap inputs fail closed without clipping, truncation, sampling, pooling, retries or automatic cap expansion. RES determines whether a formal prospective amendment and renewed researcher adoption are required. |
+| G | Qualify disabled deployment bundle and rollback | CDX prepares; ENG accepts | Verify source/dependency closure, ownership/modes, policy hash, runtime, units, global concurrency lock, no retries, per-fold 2,400-second outer deadline, cleanup and durable terminal receipts. Install remains disabled/non-startable. |
+| H | Run physical generated-only maximum-envelope qualification | CDX executes after prerequisite binding; ENG witnesses/reviews | Exact pinned pipeline and guest at every declared cap; phase-resolved and simultaneous RAM/disk high-water, host reserve, no OOM, deadline behavior, cleanup/recovery and raw receipt hashes. No protected data or outcomes. |
+| I | Independent final decisions | ENG + RES | Separate commit-bound decisions for resource contract, physical 4/12/32 tuple, disabled deployment bundle, installed non-startable configuration and generated-only integration; RES issues its cap-policy/adoption ruling and formal concurrence status. |
+| J | PLNR gate reconciliation | PLNR + researcher | Update dependency register and decision package. Consider PREREG lock only after all adopted prerequisites, independent acceptances and any required researcher adoption are satisfied. |
+
+### 8.3 Immediate assignments
+
+- **PLNR:** obtain/bind the approved host role, named deployment administrator/change record, storage-pool identity/path, media/output filesystem and image/runtime owners. Keep the dependency register current. Do not create a pool or download an image merely because host disk capacity is available.
+- **ENG — existing branch `eng/fd001-v2-resource-adequacy`:** independently review CDX evidence commit `81d578a65fd79362238acfee0182625720c1635d`, source-transfer commit `19130d85134b546e5ec27daa047c35b4ac9fc472`, policy blob `5208efb8557249c17c652184c0e57c05e1cc7522` and CI run `49865225413`. Publish separate decisions for the cap contract, generated-only carrier, physical tuple, runtime/image binding and watchdog production acceptance. Do not repeat completed synthetic tests.
+- **RES — existing branch `res/fd001-v2-registration-finalization`:** publish the narrow ruling on cap-contract admissibility, preservation of the frozen estimand/fold membership, structural over-cap rejection, and whether a formal amendment plus renewed adoption is required. Preserve scientific-merits PASS and HOLD01–HOLD04 closures; do not access protected payloads or outcomes.
+- **CDX — existing branch `cdx/fd001-v2-technical-closure`:** preserve exact receipts and hashes; do not rerun the completed source transfer, generated carrier tests or CI suite. Address concrete ENG findings and prepare the reproducible guest/runtime/build bundle after infrastructure identities are approved.
+- **Researcher:** only if RES determines that the prospective cap contract substantively amends the adopted supplement, provide the exact prospective adoption required by RES. No duplicate declarations are requested pre-emptively.
+
+### 8.4 Infrastructure observations and non-destructive boundaries
+
+Latest read-only SentinelX inspection of `rancher-server` (host ID `host_1681c0106c31b35e`, agent 0.23.60) established:
+- Ubuntu 24.04.5 LTS; QEMU/qemu-img 8.2.2; `/dev/kvm` present and accessible to root.
+- `virt-host-validate qemu` passed hardware virtualization, KVM, vhost-net/TUN, cgroup and IOMMU checks; secure-guest capability was WARN/unknown.
+- `libvirtd` and `virtlogd` active; `virtqemud` inactive.
+- No configured libvirt storage pools.
+- `/var/lib/libvirt/images` is an empty directory on the root ext4 filesystem; no regular image files were present at inspection.
+- Existing `minikube` domain is shut off; `default` and `mk-minikube` networks exist and are active.
+
+**Do not modify, stop, delete or repurpose the existing Minikube domain or networks.** Do not create a storage pool, download/build an image, install/activate production services, or change host configuration until exact resource identities, ownership and change authority are recorded. Host KVM feasibility and free root-disk capacity do not establish guest qualification.
+
+### 8.5 Explicit stop conditions
+
+- No protected scientific payloads, outcomes, fold execution, SHIFT or TEST during this milestone.
+- No clipping, truncation, sampling, pooling, outcome-guided cap selection, retries or automatic cap expansion.
+- No promotion of generated-only measurements into empirical five-fold evidence.
+- No inference that HOLD01–HOLD04 closure equals ENG acceptance, RES concurrence, PREREG lock or deployment approval.
+- No production watchdog acceptance from disabled-install tests or staging configuration alone.
+- No main-branch merge until the project’s separate review/merge process authorizes it.
+
+**Next review point:** once the pool, base image, media/output paths and guest/controller runtime are all immutably bound, ENG can issue a physical qualification plan and CDX can execute the generated-only guest maximum-envelope run. Until then, Architecture C remains BLOCKED and the 4/12/32 tuple remains NOT ACCEPTED.
