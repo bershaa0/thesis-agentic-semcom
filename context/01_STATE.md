@@ -46,3 +46,19 @@ Prepare and qualify a dedicated Architecture C guest using the ordered work in R
 9. Reconcile all remaining prerequisites before any separate PREREG lock decision.
 
 No protected payloads/outcomes, SHIFT, TEST, registry lock, custody release, production service activation, or main merge is authorized by this status update.
+
+
+## Infrastructure readiness readback — 2026-12-16 19:36Z
+
+Fresh privileged read-only SentinelX inspection:
+- Host `rancher-server`, ID `host_1681c0106c31b35e`; Ubuntu 24.04.5 LTS; QEMU 8.2.2.
+- Host account `iot` UID/GID 1000 belongs to sudo and libvirt; `sudo -l -U iot` reports full sudo command authorization. Amir previously declared operating this account. No independent change record or pool/image provisioning approval is recorded.
+- Root ext4 `/dev/nvme0n1p2`: 684,850,950,144 bytes available.
+- Zero libvirt storage pools.
+- `/dev/sda2` and `/dev/sda3` are unmounted NTFS partitions; do not touch.
+- Existing Minikube domain and networks remain unrelated; do not modify.
+- Proposed logical directory pool: `fd001-v2-architecture-c` at `/var/lib/libvirt/images/fd001-v2-architecture-c` on root ext4. Not approved or created.
+- Canonical Ubuntu 24.04 LTS amd64 cloud image release 20261213 identified as candidate; exact snapshot digest/signature not verified and no image downloaded.
+- Existing S1/S2 templates suggest CPython 3.13.5 and a pinned wheel archive, but FD001 V2 runtime provenance/lock remains unverified.
+
+**Decision:** Host and account privilege readiness PASS. Storage-pool approval, base-image hash/signature, guest runtime binding and change record remain OPEN. Physical Architecture C remains BLOCKED / NOT RUN. No infrastructure changes performed.
