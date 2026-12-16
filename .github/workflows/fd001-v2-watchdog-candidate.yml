@@ -1,0 +1,26 @@
+name: FD001 V2 watchdog candidate focused regressions
+
+on:
+  push:
+    branches:
+      - plnr/fd001-v2-watchdog-dispatcher-candidate
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watchdog-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run focused watchdog candidate regressions
+        env:
+          PYTHONPATH: tools
+        run: python operational/s2/host-watchdog/test_watchdog_candidate.py
+      - name: Compile watchdog helpers and focused test
+        run: python -m py_compile tools/s2_watchdog_common.py tools/s2_watchdog_submit.py tools/s2_watchdog_dispatch.py tools/s2_watchdog_cleanup.py operational/s2/host-watchdog/test_watchdog_candidate.py
