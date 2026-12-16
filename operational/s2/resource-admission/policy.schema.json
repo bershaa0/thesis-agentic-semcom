@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "allocation": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_seconds_upper": {
+          "const": 7200
+        },
+        "guest_memory_bytes": {
+          "const": 12884901888
+        },
+        "guest_output_bytes": {
+          "const": 34359738368
+        },
+        "guests": {
+          "const": 1
+        },
+        "inner_seconds": {
+          "const": 1800
+        },
+        "outer_seconds": {
+          "const": 2400
+        },
+        "vcpus": {
+          "const": 4
+        }
+      },
+      "required": [
+        "cpu_seconds_upper",
+        "guest_memory_bytes",
+        "guest_output_bytes",
+        "guests",
+        "inner_seconds",
+        "outer_seconds",
+        "vcpus"
+      ],
+      "type": "object"
+    },
+    "calculator_sha256": {
+      "const": "3ef3f397a5f32a082d9a3d6898d26b03bd149c5600ec19fc2007ca280423a031"
+    },
+    "disk": {
+      "additionalProperties": false,
+      "properties": {
+        "allocation_unit_bytes": {
+          "const": 4096
+        },
+        "guest_incremental_overhead_bytes_upper": {
+          "const": 536870912
+        },
+        "guest_initial_free_bytes_lower": {
+          "const": 33285996544
+        },
+        "guest_reserved_bytes_upper": {
+          "const": 1073741824
+        },
+        "guest_usable_reserve_bytes_lower": {
+          "const": 6871949312
+        },
+        "host_reserve_bytes_per_pool": {
+          "const": 8589934592
+        },
+        "iso_allocated_bytes_upper": {
+          "const": 268435456
+        },
+        "journal_scratch_allocated_bytes_upper": {
+          "const": 268435456
+        },
+        "other_incremental_bytes_upper": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence": {
+              "const": 1073741824
+            },
+            "media": {
+              "const": 1073741824
+            }
+          },
+          "required": [
+            "evidence",
+            "media"
+          ],
+          "type": "object"
+        },
+        "overlay_allocated_bytes_upper": {
+          "const": 4294967296
+        },
+        "seal_sidecar_bytes_upper": {
+          "additionalProperties": false,
+          "properties": {
+            "completion.json": {
+              "const": 1048576
+            },
+            "protected-resource.json": {
+              "const": 33554432
+            },
+            "sealed.json": {
+              "const": 1048576
+            }
+          },
+          "required": [
+            "completion.json",
+            "protected-resource.json",
+            "sealed.json"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "allocation_unit_bytes",
+        "guest_incremental_overhead_bytes_upper",
+        "guest_initial_free_bytes_lower",
+        "guest_reserved_bytes_upper",
+        "guest_usable_reserve_bytes_lower",
+        "host_reserve_bytes_per_pool",
+        "iso_allocated_bytes_upper",
+        "journal_scratch_allocated_bytes_upper",
+        "other_incremental_bytes_upper",
+        "overlay_allocated_bytes_upper",
+        "seal_sidecar_bytes_upper"
+      ],
+      "type": "object"
+    },
+    "input_bytes_upper": {
+      "additionalProperties": false,
+      "properties": {
+        "package": {
+          "additionalProperties": false,
+          "properties": {
+            "endpoints.json": {
+              "const": 1048576
+            },
+            "header.json": {
+              "const": 1048576
+            },
+            "rows.csv": {
+              "const": 16777216
+            }
+          },
+          "required": [
+            "endpoints.json",
+            "header.json",
+            "rows.csv"
+          ],
+          "type": "object"
+        },
+        "stage": {
+          "additionalProperties": false,
+          "properties": {
+            "consumed.json": {
+              "const": 1048576
+            },
+            "plan.json": {
+              "const": 1048576
+            },
+            "release.json": {
+              "const": 1048576
+            }
+          },
+          "required": [
+            "consumed.json",
+            "plan.json",
+            "release.json"
+          ],
+          "type": "object"
+        },
+        "upstream": {
+          "additionalProperties": false,
+          "properties": {
+            "branch-evidence.json": {
+              "const": 33554432
+            },
+            "estimator-families.json": {
+              "const": 33554432
+            },
+            "frozen-fold.json": {
+              "const": 16777216
+            },
+            "full-model.json": {
+              "const": 1048576
+            },
+            "inner0-model.json": {
+              "const": 1048576
+            },
+            "inner1-model.json": {
+              "const": 1048576
+            },
+            "policy-config.json": {
+              "const": 1048576
+            },
+            "pred-plan.json": {
+              "const": 1048576
+            },
+            "pred-request.json": {
+              "const": 1048576
+            },
+            "reference-plans.json": {
+              "const": 1048576
+            },
+            "reporting-registry.json": {
+              "const": 8388608
+            },
+            "sealed.json": {
+              "const": 1048576
+            },
+            "selected-thresholds.json": {
+              "const": 1048576
+            }
+          },
+          "required": [
+            "branch-evidence.json",
+            "estimator-families.json",
+            "frozen-fold.json",
+            "full-model.json",
+            "inner0-model.json",
+            "inner1-model.json",
+            "policy-config.json",
+            "pred-plan.json",
+            "pred-request.json",
+            "reference-plans.json",
+            "reporting-registry.json",
+            "sealed.json",
+            "selected-thresholds.json"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "package",
+        "stage",
+        "upstream"
+      ],
+      "type": "object"
+    },
+    "memory": {
+      "additionalProperties": false,
+      "properties": {
+        "controller_other_bytes_upper": {
+          "const": 4294967296
+        },
+        "guest_memtotal_lower_bytes": {
+          "const": 11811160064
+        },
+        "guest_os_other_bytes_upper": {
+          "const": 2147483648
+        },
+        "guest_worker_other_bytes_upper": {
+          "const": 7516192768
+        },
+        "host_reserve_bytes": {
+          "const": 4294967296
+        },
+        "other_host_bytes_upper": {
+          "const": 2147483648
+        },
+        "qemu_including_guest_bytes_upper": {
+          "const": 15032385536
+        }
+      },
+      "required": [
+        "controller_other_bytes_upper",
+        "guest_memtotal_lower_bytes",
+        "guest_os_other_bytes_upper",
+        "guest_worker_other_bytes_upper",
+        "host_reserve_bytes",
+        "other_host_bytes_upper",
+        "qemu_including_guest_bytes_upper"
+      ],
+      "type": "object"
+    },
+    "roles": {
+      "additionalProperties": false,
+      "properties": {
+        "shift": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_residual_bytes_upper": {
+              "additionalProperties": false,
+              "properties": {
+                "diagnostic-evidence.json": {
+                  "const": 33554432
+                },
+                "probability-streams.json": {
+                  "const": 4194304
+                },
+                "protected-plan.json": {
+                  "const": 1048576
+                },
+                "protected-result.json": {
+                  "const": 1048576
+                },
+                "replay-evidence.json": {
+                  "const": 67108864
+                },
+                "reporting-results.json": {
+                  "const": 16777216
+                },
+                "worker-telemetry.json": {
+                  "const": 1048576
+                }
+              },
+              "required": [
+                "diagnostic-evidence.json",
+                "probability-streams.json",
+                "protected-plan.json",
+                "protected-result.json",
+                "replay-evidence.json",
+                "reporting-results.json",
+                "worker-telemetry.json"
+              ],
+              "type": "object"
+            },
+            "support": {
+              "additionalProperties": false,
+              "properties": {
+                "array_occurrences_upper": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "diagnostic-evidence.json": {
+                      "const": 192000
+                    },
+                    "reporting-results.json": {
+                      "const": 24000
+                    }
+                  },
+                  "required": [
+                    "diagnostic-evidence.json",
+                    "reporting-results.json"
+                  ],
+                  "type": "object"
+                },
+                "row_pair_encoded_bytes_upper": {
+                  "const": 12
+                },
+                "rows_per_array_upper": {
+                  "const": 71
+                }
+              },
+              "required": [
+                "array_occurrences_upper",
+                "row_pair_encoded_bytes_upper",
+                "rows_per_array_upper"
+              ],
+              "type": "object"
+            },
+            "trajectory": {
+              "additionalProperties": false,
+              "properties": {
+                "max_cycles_upper": {
+                  "const": 100
+                },
+                "sum_cycles_upper": {
+                  "const": 2000
+                }
+              },
+              "required": [
+                "max_cycles_upper",
+                "sum_cycles_upper"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "artifact_residual_bytes_upper",
+            "support",
+            "trajectory"
+          ],
+          "type": "object"
+        },
+        "test": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_residual_bytes_upper": {
+              "additionalProperties": false,
+              "properties": {
+                "diagnostic-evidence.json": {
+                  "const": 33554432
+                },
+                "probability-streams.json": {
+                  "const": 4194304
+                },
+                "protected-plan.json": {
+                  "const": 1048576
+                },
+                "protected-result.json": {
+                  "const": 1048576
+                },
+                "replay-evidence.json": {
+                  "const": 67108864
+                },
+                "reporting-results.json": {
+                  "const": 16777216
+                },
+                "worker-telemetry.json": {
+                  "const": 1048576
+                }
+              },
+              "required": [
+                "diagnostic-evidence.json",
+                "probability-streams.json",
+                "protected-plan.json",
+                "protected-result.json",
+                "replay-evidence.json",
+                "reporting-results.json",
+                "worker-telemetry.json"
+              ],
+              "type": "object"
+            },
+            "support": {
+              "additionalProperties": false,
+              "properties": {
+                "array_occurrences_upper": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "diagnostic-evidence.json": {
+                      "const": 60000
+                    },
+                    "reporting-results.json": {
+                      "const": 12000
+                    }
+                  },
+                  "required": [
+                    "diagnostic-evidence.json",
+                    "reporting-results.json"
+                  ],
+                  "type": "object"
+                },
+                "row_pair_encoded_bytes_upper": {
+                  "const": 12
+                },
+                "rows_per_array_upper": {
+                  "const": 71
+                }
+              },
+              "required": [
+                "array_occurrences_upper",
+                "row_pair_encoded_bytes_upper",
+                "rows_per_array_upper"
+              ],
+              "type": "object"
+            },
+            "trajectory": {
+              "additionalProperties": false,
+              "properties": {
+                "max_cycles_upper": {
+                  "const": 100
+                },
+                "sum_cycles_upper": {
+                  "const": 2000
+                }
+              },
+              "required": [
+                "max_cycles_upper",
+                "sum_cycles_upper"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "artifact_residual_bytes_upper",
+            "support",
+            "trajectory"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "shift",
+        "test"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "fd001-v2-prospective-resource-policy-v1"
+    },
+    "scope": {
+      "const": "conditional-generated-engineering-candidate"
+    },
+    "source_pins_sha256": {
+      "const": "75d5e3efa0b86d683f0e371546b682b7bbbc221db2ce252cb5d5fc1d9fba1ea2"
+    }
+  },
+  "required": [
+    "allocation",
+    "calculator_sha256",
+    "disk",
+    "input_bytes_upper",
+    "memory",
+    "roles",
+    "schema",
+    "scope",
+    "source_pins_sha256"
+  ],
+  "title": "FD001 V2 pinned prospective resource policy",
+  "type": "object"
+}

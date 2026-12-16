@@ -1,0 +1,2 @@
+# Candidate only. This file stays outside tmpfiles.d in the inert installation.
+f /run/lock/fd001-v2-protected-lane.lock 0660 root iot -

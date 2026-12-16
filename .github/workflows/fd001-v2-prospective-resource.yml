@@ -1,0 +1,53 @@
+name: FD001 V2 prospective resource and watchdog
+on:
+  push:
+    branches: [cdx/fd001-v2-technical-closure]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src:tools
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install generated verification dependencies
+        run: python -m pip install . pytest jsonschema
+      - name: Source and generated regressions
+        run: |
+          python -m pytest -q operational/s2/resource-admission/test_admission.py operational/s2/preexecution-evidence tests/test_s2_v2_output_reserve.py
+          sudo env PYTHONPATH=tools PYTHONDONTWRITEBYTECODE=1 "$(command -v python)" operational/s2/host-watchdog/test_watchdog_candidate.py
+          python -m compileall -q tools operational/s2/resource-admission operational/s2/host-watchdog
+      - name: Verify the masked bundle in an isolated filesystem root
+        run: |
+          bundle=operational/s2/host-watchdog/bundle.py
+          python "$bundle" dry-run
+          root="$(mktemp -d)"
+          sudo "$(command -v python)" "$bundle" install-disabled --root "$root"
+          sudo "$(command -v python)" "$bundle" verify --root "$root"
+          for unit in fd001-v2-fold@.service fd001-v2-cleanup@.service; do
+            test "$(systemctl --root="$root" is-enabled "$unit" || true)" = masked
+          done
+          sudo "$(command -v python)" "$bundle" rollback --root "$root"
+          test ! -e "$root/opt/fd001-v2-watchdog"
+      - name: Generated systemd watchdog integration
+        run: sudo env GITHUB_ACTIONS=true bash operational/s2/host-watchdog/ci_systemd.sh
+      - name: Generated exact-cap serialization and copies
+        run: |
+          mkdir -p "$RUNNER_TEMP/fd001-receipts"
+          for role in shift test; do
+            python operational/s2/resource-admission/generated_maximum.py "$role" --scratch "$RUNNER_TEMP" > "$RUNNER_TEMP/fd001-receipts/$role.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fd001-v2-generated-receipts
+          path: ${{ runner.temp }}/fd001-receipts/

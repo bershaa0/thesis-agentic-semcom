@@ -195,6 +195,8 @@ class DirectoryDownload:
             return b"true" if stat.S_ISLNK(meta.st_mode) else b"false"
         if operation == "is-file":
             return b"true" if stat.S_ISREG(meta.st_mode) else b"false"
+        if operation == "filesize":
+            return f"{meta.st_size}\n".encode()
         if operation == "stat":
             return f"nlink: {meta.st_nlink}\n".encode()
         require(operation == "download" and len(rest) == 1, "unexpected media command")
@@ -209,7 +211,7 @@ class StopBeforeCommit(Exception):
     pass
 
 
-def input_staging(root, controls, measurements):
+def input_staging(root, controls, measurements, *, payloads=None, stage_caps=None):
     @dataclass(frozen=True)
     class InputRequest:
         upstream_manifest: str
@@ -225,6 +227,8 @@ def input_staging(root, controls, measurements):
                "rows.csv": b"engine,cycle\n1041,1\n", "endpoints.json": canonical([(1041, 1)])}
     upstream = {"generated-input.json": canonical([(e, t) for e in range(1001, 1041)
                                                    for t in range(1, CYCLES+1)])}
+    if payloads is not None:
+        package, upstream = payloads
     for subdir, files in (("package", package), ("upstream", upstream)):
         (controls/subdir).mkdir()
         for name, raw in files.items():
@@ -242,16 +246,33 @@ def input_staging(root, controls, measurements):
         for directory, files in (("package", package), ("upstream", upstream)):
             require(all(regular_file(staging/directory, name) == raw for name, raw in files.items()),
                     "input staging changed source bytes")
+        if stage_caps is not None:
+            require({name: (staging/name).stat().st_size for name in stage_caps} == stage_caps,
+                    "staged metadata differs from cap")
         measurements.phase("input_staging_before_iso", root, staging)
         raise StopBeforeCommit
 
-    with patch.dict(controller.PROTECTED_STAGES, {STAGE: None}), \
+    plan = {"fixture": STAGE}
+
+    def staged_json(value):
+        raw = canonical(value)
+        if stage_caps is None:
+            return raw
+        names = {id(plan): "plan.json", id(token): "release.json", id(consumed): "consumed.json"}
+        room = stage_caps[names[id(value)]] - len(raw)
+        return raw + b" " * room
+
+    consumed = InputToken(token.request)
+    ledger.require_live = lambda observed, *, phase: require(
+        observed is consumed and phase == "consume", "unexpected fixture input phase")
+    with patch.object(controller, "canonical", side_effect=staged_json), \
+         patch.dict(controller.PROTECTED_STAGES, {STAGE: None}), \
          patch.object(controller, "UPSTREAM_FILES", tuple(upstream)), \
          patch.object(controller, "protected_payload", return_value=(None, None)), \
          patch.object(controller.media, "safe_media_path", return_value=None):
         try:
-            controller.attach(ledger, token, token, {"input": str(image)}, controls, None,
-                              {"fixture": STAGE}, SimpleNamespace(call=stop_before_iso), None)
+            controller.attach(ledger, token, consumed, {"input": str(image)}, controls, None,
+                              plan, SimpleNamespace(call=stop_before_iso), None)
         except StopBeforeCommit:
             require(staging is not None and not staging.exists() and not image.exists(), "input staging remained")
         else:
@@ -261,7 +282,7 @@ def input_staging(root, controls, measurements):
     require(not any(controls.iterdir()), "input fixture cleanup failed")
 
 
-def output_copies(root, output, controls, measurements, worker_index):
+def output_copies(root, output, controls, measurements, worker_index, *, make_files=None, caps=None, sidecar_caps=None):
     descriptor = dict(output=str(output), sealed=str(controls/"sealed"), memory=12288,
                       output_bytes=CAPACITY, vcpus=4)
     adapter = DirectoryDownload(output, NAMES)
@@ -272,17 +293,21 @@ def output_copies(root, output, controls, measurements, worker_index):
             return super().__exit__(*exc)
 
     with patch.object(controller, "TemporaryDirectory", MeasuredExtract):
-        files = controller.read_outputs(descriptor, controls, adapter, NAMES, True)
+        files = controller.read_outputs(descriptor, controls, adapter, NAMES, True, caps=caps)
     require(artifact_index(files) == worker_index and not any(controls.iterdir()), "extraction or cleanup mismatch")
     measurements.phase("extraction_removed", root)
     worker = files.pop(trusted.SIDECAR)
     request, small_files, population = fixture(1)
-    _, larger_files, _ = fixture(2)
+    if make_files is None:
+        _, larger_files, _ = fixture(2)
     consumed = SimpleNamespace(request=request, scope=request.scope, fingerprint="2"*64)
 
     def rebuild(original):
         require(original is files, "wrong reconstruction input")
-        _, fresh, _ = fixture(SLOTS)
+        if make_files is None:
+            _, fresh, _ = fixture(SLOTS)
+        else:
+            fresh = make_files()
         measurements.phase("second_serialized_dictionary_live", root)
         return fresh
 
@@ -292,7 +317,8 @@ def output_copies(root, output, controls, measurements, worker_index):
         require(disk_index(stage, files) == {n: worker_index[n] for n in files}, "staged copy mismatch")
         require(regular_file(controls, trusted.SIDECAR) == worker, "staged sidecar mismatch")
         measurements.phase("seal_staging_verified", root, stage)
-        raise StopBeforeCommit
+        if make_files is None:
+            raise StopBeforeCommit
 
     # Exercise the protected staging branch with a scratch-only label. No ledger,
     # registry, precommit, authority checks, worker dispatch or physical evidence.
@@ -303,8 +329,25 @@ def output_copies(root, output, controls, measurements, worker_index):
         _registry=lambda _: SimpleNamespace(fingerprint="3"*64), _append=stop,
     )
     operational = {trusted.SIDECAR: worker, trusted.RESOURCE: canonical({"fixture": "storage-only"})}
+    if sidecar_caps is not None:
+        raw = operational[trusted.RESOURCE]
+        operational[trusted.RESOURCE] = raw + b" " * (sidecar_caps[trusted.RESOURCE] - len(raw))
+
+    def seal_bytes(value):
+        raw = canonical(value)
+        if sidecar_caps is None or type(value) is not dict:
+            return raw
+        if value.get("schema") == trusted.V2:
+            name = "sealed.json"
+        elif set(value) == {"commit", "committed_ns"}:
+            name = "completion.json"
+        else:
+            return raw
+        return raw + b" " * (sidecar_caps[name] - len(raw))
+
     start = monotonic_ns()
-    with patch.dict(trusted.INVENTORIES, {STAGE: PROTECTED_FILES}), \
+    with patch.object(trusted, "canonical", side_effect=seal_bytes), \
+         patch.dict(trusted.INVENTORIES, {STAGE: PROTECTED_FILES}), \
          patch.dict(trusted.PROTECTED_STAGES, {STAGE: None}), \
          patch.object(trusted, "telemetry_index", return_value=operational):
         try:
@@ -322,15 +365,27 @@ def output_copies(root, output, controls, measurements, worker_index):
         except StopBeforeCommit:
             require(not (controls/"sealed").exists(), "unexpected result publication")
         else:
-            raise RuntimeError("did not stop before commit")
+            if make_files is None:
+                raise RuntimeError("did not stop before commit")
     stage = controls/".s2-seal-staging"
-    require(set(p.name for p in stage.iterdir()) == {*files, "sealed.json"}, "unexpected staging inventory")
+    if make_files is None:
+        require(set(p.name for p in stage.iterdir()) == {*files, "sealed.json"}, "unexpected staging inventory")
+    else:
+        require(not stage.exists(), "seal staging remained after rename")
+        stage = controls/"sealed"
+        require(set(p.name for p in stage.iterdir()) == {*files, "sealed.json", "completion.json"},
+                "unexpected renamed seal inventory")
+        require(all(((controls if name == trusted.RESOURCE else stage)/name).stat().st_size == size
+                    for name, size in sidecar_caps.items()), "seal sidecar cap not attained")
+        measurements.phase("seal_renamed_verified", root, stage)
     shutil.rmtree(stage)
     for name in operational:
         (controls/name).unlink()
     require(not any(controls.iterdir()), "seal staging remained")
     require(disk_index(output, NAMES) == worker_index, "source changed")
 
+    if make_files is not None:
+        return
     for name, copies in (("diagnostic-evidence.json", 3), ("reporting-results.json", 1)):
         require(files[name].count(population) == copies*SLOTS
                 and small_files[name].count(population) == copies

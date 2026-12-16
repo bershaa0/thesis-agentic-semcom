@@ -5,6 +5,7 @@ import json
 import re
 import resource
 import shutil
+import stat
 import subprocess
 from threading import Event, Thread
 from time import process_time_ns
@@ -162,7 +163,7 @@ def verify_parent(control, root, registry, settings, evidence=None, *, precommit
     return None
 
 
-def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior):
+def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools, prior, *, admission=None):
     ledger.require_live(consumed, phase="consume")
     request = release.request
     if request.mode == EMPIRICAL_PROTECTED and (ledger.mode != request.mode or ledger.stage != request.stage):
@@ -170,14 +171,17 @@ def attach(ledger, release, consumed, descriptor, folder, settings, plan, tools,
     if request != consumed.request:
         raise PermissionError("foreign stage release")
     protected = request.stage in PROTECTED_STAGES
+    def read(area, name):
+        return admitted_read(folder, area, name, admission)
+
     upstream = ()
     if protected:
         inventory(folder/"upstream", UPSTREAM_FILES)
-        upstream = {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}
+        upstream = {name: read("upstream", name) for name in UPSTREAM_FILES}
         if identity(artifact_index(upstream)) != request.upstream_manifest:
             raise PermissionError("protected upstream projection changed")
     inventory(folder/"package", PACKAGE_FILES)
-    inputs = tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
+    inputs = tuple(read("package", name) for name in PACKAGE_FILES)
     loader = protected_payload if protected else load_local_payload
     rows, ends = loader(request, settings, plan, *inputs)
     if request.role == "tune":
@@ -410,7 +414,7 @@ def headroom(descriptor):
     return dict(available_memory_bytes=memory, media_free_bytes=disk, evidence_free_bytes=evidence)
 
 
-def detached_disk(descriptor, tools, *, require_v2_reserve=False):
+def detached_disk(descriptor, tools, *, require_v2_reserve=False, initial_budget=None):
     path = Path(descriptor["output"])
     info = path.stat()
     raw = tools.call("guestfish", "--ro", "--format=raw", "-a", path, "run", ":", "tune2fs-l", "/dev/sda")
@@ -425,16 +429,22 @@ def detached_disk(descriptor, tools, *, require_v2_reserve=False):
         raise ValueError("unclean or invalid detached filesystem")
     disk = dict(logical_bytes=info.st_size, allocated_bytes=info.st_blocks*512,
                 capacity_bytes=capacity, free_bytes=free, state="clean")
-    if require_v2_reserve:
+    if require_v2_reserve or initial_budget is not None:
         if size <= 0 or len(entries) != len(fields) or "Reserved block count" not in fields:
             raise ValueError("missing or ambiguous V2 output-disk counters")
         reserved = int(fields["Reserved block count"])*size
         disk.update(reserved_bytes=reserved, usable_free_bytes=free-reserved)
         require_v2_output_reserve(disk)
+        if initial_budget is not None and (
+            size != initial_budget["allocation_unit_bytes"]
+            or free < initial_budget["guest_initial_free_bytes_lower"]
+            or reserved > initial_budget["guest_reserved_bytes_upper"]
+        ):
+            raise ValueError("detached output violates the initial ext4 resource budget")
     return disk
 
 
-def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None):
+def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None, *, artifact_caps=None):
     ledger.require_live(consumed, phase="launch")
     media.verify_shutdown(descriptor, tools)
     media.restore_media(folder, consumed.scope, descriptor, ledger, tools, schema=SCHEMA)
@@ -446,7 +456,8 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None)
         physical["restored"] = media.record(folder, media.RESTORED)
         if media._active_thesis(tools):
             raise PermissionError("active guest after cleanup")
-    files = read_outputs(descriptor, folder, tools, paths, physical is not None)
+    files = read_outputs(descriptor, folder, tools, paths, physical is not None,
+                         **({"caps": artifact_caps} if artifact_caps is not None else {}))
     if physical is None:
         return ledger.seal_rebuilt(consumed, files, rebuild)
     worker = files.pop(SIDECAR)
@@ -456,7 +467,7 @@ def harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical=None)
                                metrics=physical)
 
 
-def read_outputs(descriptor, folder, tools, paths, physical):
+def read_outputs(descriptor, folder, tools, paths, physical, *, caps=None):
     image = ("--ro", "--format=raw", "-a", descriptor["output"], "-m", "/dev/sda")
     members = tools.call("guestfish", *image, "ls", "/").decode().splitlines()
     if sorted(members) != sorted((*paths, "lost+found")) or tools.call(
@@ -474,9 +485,15 @@ def read_outputs(descriptor, folder, tools, paths, physical):
                 stat = tools.call("guestfish", *image, "stat", guest)
                 if b"nlink: 1" not in stat.splitlines():
                     raise PermissionError("linked stage member")
+            if caps is not None:
+                filesize = tools.call("guestfish", *image, "filesize", guest).strip()
+                if not filesize.isdigit() or len(filesize) > 20 or int(filesize) > caps[name]:
+                    raise PermissionError("detached artifact exceeds admitted size")
             tools.call("guestfish", *image, "download", guest, work/name)
-        files = {name: regular_file(work, name) for name in paths}
-        return files
+        if caps is not None:
+            from s2_resource_admission import bound_read
+            return {name: bound_read(work, name, caps[name]) for name in paths}
+        return {name: regular_file(work, name) for name in paths}
 
 
 def systemd_metrics(physical, tools, descriptor, row, folder):
@@ -497,11 +514,25 @@ def bind_upstream(folder, request, prior, settings):
     return bundle, upstream_consume
 
 
-def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior):
+def admitted_read(folder, area, name, admission):
+    if admission is None:
+        return regular_file(folder / area, name)
+    from s2_resource_admission import Rejected, bound_read
+
+    expected = admission.input_sizes[area][name]
+    raw = bound_read(folder / area, name, expected)
+    if len(raw) != expected:
+        raise Rejected("input bytes changed after resource admission")
+    return raw
+
+
+def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior, *, admission=None):
     ledger._open_batch(ledger._read())
     request = release.request
     protected = request.stage in PROTECTED_STAGES
     if request.mode == EMPIRICAL_PROTECTED:
+        if admission is None or admission.scope != request.scope:
+            raise PermissionError("missing exact prospective resource admission")
         namespace(ledger.control, request.stage, request.mode, root)
     if protected and request.mode == GENERATED_PROTECTED and request.fold:
         raise PermissionError("generated physical qualification is fold zero only")
@@ -525,7 +556,8 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         if protected:
             remaining(started)
         digest, rows, ends, upstream = attach(ledger, release, consumed, descriptor, folder,
-                                              settings, plan, tools, prior)
+                                              settings, plan, tools, prior,
+                                              **({"admission": admission} if admission else {}))
         check_descriptor(root, descriptor, request, runtime, has_iso=True)
         if initial != media.media_binding(descriptor, has_iso=False):
             raise PermissionError("stage media changed after consume")
@@ -538,10 +570,10 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         if protected:
             def rebuild(files):
                 # Reread only under the live consumed scope. A changed input cannot be sealed.
-                stored = {name: regular_file(folder/"upstream", name) for name in UPSTREAM_FILES}
+                stored = {name: admitted_read(folder, "upstream", name, admission) for name in UPSTREAM_FILES}
                 if stored != upstream:
                     raise PermissionError("protected inputs changed after attach")
-                inputs = tuple(regular_file(folder/"package", name) for name in PACKAGE_FILES)
+                inputs = tuple(admitted_read(folder, "package", name, admission) for name in PACKAGE_FILES)
                 local_rows, local_ends = protected_payload(request, settings, plan, *inputs)
                 if local_ends != ends or not local_rows.equals(rows):
                     raise PermissionError("protected package changed after attach")
@@ -554,7 +586,8 @@ def execute_fold(ledger, root, release, descriptor, tools, runtime, settings, pr
         else:
             def rebuild(files):
                 return verify_tune_outputs(files, request, settings, plan, rows, ends, *upstream)
-        return harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical)
+        return harvest(ledger, consumed, descriptor, folder, tools, rebuild, physical,
+                       **({"artifact_caps": admission.artifact_caps} if admission else {}))
     except BaseException:
         ledger.quarantine(consumed.scope, "failed-stage-execution")
         if media._optional_record(folder, media.INTENT) is not None and media._optional_record(folder, media.RESTORED) is None:
@@ -693,6 +726,106 @@ def run_smoke(control, cleanup):
     print(identity(receipt))
 
 
+def require_empirical_watchdog_lane():
+    """Require the controller child to run under the independently bounded host unit."""
+    import fcntl
+    unit_rows = [line for line in Path("/proc/self/cgroup").read_text().splitlines()
+                 if line.startswith("0::/system.slice/")]
+    if len(unit_rows) != 1:
+        raise PermissionError("empirical execute requires one dedicated host systemd unit")
+    unit = unit_rows[0].removeprefix("0::/system.slice/")
+    match = re.fullmatch(r"fd001-v2-fold@([0-9a-f]{32})\.service", unit)
+    request_id = os.environ.get("FD001_WATCHDOG_REQUEST_ID")
+    if match is None or request_id != match.group(1):
+        raise PermissionError("empirical execute requires the exact watchdog request unit")
+    parent = os.getppid()
+    parent_cgroups = Path("/proc", str(parent), "cgroup").read_text().splitlines()
+    if unit_rows[0] not in parent_cgroups:
+        raise PermissionError("controller is not a child of the systemd main dispatcher")
+    keys = ("Id", "MainPID", "InvocationID", "RuntimeMaxUSec", "KillMode",
+            "Restart", "SendSIGKILL", "User", "ActiveState")
+    result = subprocess.run(
+        ["/usr/bin/systemctl", "--system", "show", unit,
+         *[f"--property={key}" for key in keys]],
+        check=True, capture_output=True, text=True, timeout=5,
+        env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+    pairs = [line.split("=", 1) for line in result.stdout.splitlines()]
+    if any(len(pair) != 2 for pair in pairs) or len(pairs) != len(keys):
+        raise PermissionError("invalid watchdog unit properties")
+    props = dict(pairs)
+    invocation = os.environ.get("INVOCATION_ID")
+    expected = {"Id": unit, "MainPID": str(parent),
+                "InvocationID": invocation, "RuntimeMaxUSec": "40min",
+                "KillMode": "control-group", "Restart": "no",
+                "SendSIGKILL": "yes", "User": "iot", "ActiveState": "active"}
+    if (not re.fullmatch(r"[0-9a-f]{32}", invocation or "")
+            or props != expected or os.geteuid() == 0):
+        raise PermissionError("watchdog unit identity or policy mismatch")
+    fd_raw = os.environ.get("FD001_LANE_LOCK_FD", "")
+    lock_path = os.environ.get("FD001_LANE_LOCK_PATH")
+    if not fd_raw.isdigit() or lock_path != "/run/lock/fd001-v2-protected-lane.lock":
+        raise PermissionError("global protected-lane lock binding missing")
+    fd = int(fd_raw)
+    if not os.get_inheritable(fd):
+        raise PermissionError("global lane lock descriptor was not inherited")
+    opened = os.fstat(fd)
+    path_info = os.stat(lock_path, follow_symlinks=False)
+    if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+            or (opened.st_uid, opened.st_gid, stat.S_IMODE(opened.st_mode)) != (0, 1000, 0o660)
+            or (opened.st_dev, opened.st_ino) != (path_info.st_dev, path_info.st_ino)):
+        raise PermissionError("global lane lock descriptor differs from the fixed lock")
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise PermissionError("global protected-lane lock is not held by this invocation") from None
+
+
+
+def prospective_admission(release, root, descriptor):
+    from s2_resource_admission import (
+        POLICY_SHA256, Rejected, check_inventory, policy, read_approval, verify,
+    )
+    from thesis_lab.s2_trusted import Consumed
+
+    request = release.request
+    try:
+        contract = policy()
+        limits = contract["allocation"]
+        expected = (limits["vcpus"], limits["guest_memory_bytes"] // 2**20, limits["guest_output_bytes"])
+        if (descriptor["vcpus"], descriptor["memory"], descriptor["output_bytes"]) != expected:
+            raise Rejected("descriptor differs from the exact resource tuple")
+        proof = read_approval(request.scope)
+        binding = dict(role=request.role, fold=request.fold, scope=request.scope, release=release.fingerprint,
+                       code=request.code, runtime=request.runtime, descriptor=request.descriptor,
+                       base=descriptor["base_hash"], policy_sha256=POLICY_SHA256)
+        if identity(descriptor) != request.descriptor:
+            raise Rejected("descriptor does not bind to the release")
+        folder, _ = media.media_paths(root, request.fold)
+        media_path = Path(descriptor["output"])
+        evidence_path = Path(descriptor["sealed"]).parent
+        unit = contract["disk"]["allocation_unit_bytes"]
+        if any(os.statvfs(path).f_frsize != unit for path in (media_path, evidence_path)):
+            raise Rejected("host allocation unit differs from the policy")
+        admission = verify(
+            proof, binding, contract, shared=media_path.stat().st_dev == evidence_path.stat().st_dev,
+            memavailable=kib(Path("/proc/meminfo").read_text(), "MemAvailable"),
+            free={key: os.statvfs(path).f_bavail * unit
+                  for key, path in (("media", media_path), ("evidence", evidence_path))})
+        for area in ("package", "upstream"):
+            check_inventory(folder / area, admission.input_sizes[area])
+        stage = {"release.json": len(canonical(release)),
+                 "consumed.json": len(canonical(Consumed.for_release(release)))}
+        plan_info = (folder / "plan.json").lstat()
+        if not stat.S_ISREG(plan_info.st_mode) or plan_info.st_nlink != 1:
+            raise Rejected("unsafe stage plan")
+        stage["plan.json"] = plan_info.st_size
+        if stage != admission.input_sizes["stage"]:
+            raise Rejected("stage metadata lengths differ from proof")
+        return admission
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise Rejected("resource preflight unavailable or invalid") from exc
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--control", required=True)
@@ -712,6 +845,8 @@ def main():
     args = parser.parse_args()
     protected = args.stage in PROTECTED_STAGES
     empirical = args.control == str(EMPIRICAL_CONTROL)
+    if empirical and args.action == "execute":
+        require_empirical_watchdog_lane()
     if empirical and (not protected or args.action in {"execute-generated-logical", "telemetry-smoke", "smoke-cleanup"}):
         raise PermissionError("empirical protected stages are physical only")
     if args.action == "execute-generated-logical" and not protected:
@@ -774,6 +909,15 @@ def main():
         if args.action == "close" and not pending and ledger.has_preconsume_abort():
             print(canonical(ledger.close_batch()).decode())
             return
+        admission = None
+        if empirical and args.action == "execute":
+            from s2_resource_admission import REJECTED_EXIT, Rejected, bound_read
+            release = ledger.release_for(args.fold)
+            try:
+                descriptor = parse(bound_read(root / f"fold{args.fold}", "descriptor.json", 65536))
+                admission = prospective_admission(release, root, descriptor)
+            except (Rejected, OSError, ValueError):
+                raise SystemExit(REJECTED_EXIT) from None
         tools, platform = media.pinned_tools(root)
         if evidence["target"]["platform"] != platform:
             raise PermissionError("wrong approved stage platform")
@@ -793,6 +937,15 @@ def main():
         runtime_hash, runtime, settings = config(root)
         if (registry.requests[0].code, registry.requests[0].runtime) != (runtime["code"], runtime_hash):
             raise PermissionError("stage runtime differs from its exact precommit")
+        if admission is not None:
+            from s2_resource_admission import policy
+            check_descriptor(root, descriptor, release.request, runtime)
+            if media._active_thesis(tools):
+                raise PermissionError("existing thesis guest blocks detached resource preflight")
+            try:
+                detached_disk(descriptor, tools, initial_budget=policy()["disk"])
+            except (ValueError, KeyError, OSError):
+                raise SystemExit(REJECTED_EXIT) from None
         if not empirical and args.stage == "S2-TEST":
             _, smoke = verify_smoke(control, root)
             desc = media.record(root/"fold0", "descriptor.json")
@@ -811,15 +964,17 @@ def main():
             ledger.precommit(registry, evidence, verify_parent=lambda r: verify_parent(control, root, r, settings, evidence, precommit=True))
         else:
             prior = verify_parent(control, root, registry, settings, evidence)
-            release = ledger.release_for(args.fold)
-            descriptor = parse(regular_file(root/f"fold{args.fold}", "descriptor.json"))
+            if admission is None:
+                release = ledger.release_for(args.fold)
+                descriptor = parse(regular_file(root/f"fold{args.fold}", "descriptor.json"))
             if args.action == "execute-generated-logical":
                 execute_generated_logical(ledger, root, release, descriptor, tools, runtime, settings)
             else:
                 seconds = custody_receipt(control, args.stage)[2]["seconds"] if empirical else 1800
                 token = SCOPE_SECONDS.set(seconds)
                 try:
-                    execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior)
+                    execute_fold(ledger, root, release, descriptor, tools, runtime, settings, prior,
+                                 admission=admission)
                 finally:
                     SCOPE_SECONDS.reset(token)
             print("Local S2 result sealed. Review remains embargoed until terminal stage closure.")

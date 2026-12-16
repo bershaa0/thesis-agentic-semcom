@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "properties": {
+              "role": {
+                "const": "test"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "additionalProperties": false,
+            "properties": {
+              "artifact_residual_bytes_upper": {
+                "additionalProperties": false,
+                "properties": {
+                  "diagnostic-evidence.json": {
+                    "maximum": 33554432,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "probability-streams.json": {
+                    "maximum": 4194304,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "protected-plan.json": {
+                    "maximum": 1048576,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "protected-result.json": {
+                    "maximum": 1048576,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "replay-evidence.json": {
+                    "maximum": 67108864,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "reporting-results.json": {
+                    "maximum": 16777216,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "worker-telemetry.json": {
+                    "maximum": 1048576,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "diagnostic-evidence.json",
+                  "probability-streams.json",
+                  "protected-plan.json",
+                  "protected-result.json",
+                  "replay-evidence.json",
+                  "reporting-results.json",
+                  "worker-telemetry.json"
+                ],
+                "type": "object"
+              },
+              "support": {
+                "additionalProperties": false,
+                "properties": {
+                  "array_occurrences_upper": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "diagnostic-evidence.json": {
+                        "maximum": 60000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "reporting-results.json": {
+                        "maximum": 12000,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "diagnostic-evidence.json",
+                      "reporting-results.json"
+                    ],
+                    "type": "object"
+                  },
+                  "row_pair_encoded_bytes_upper": {
+                    "maximum": 12,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "rows_per_array_upper": {
+                    "maximum": 71,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "array_occurrences_upper",
+                  "row_pair_encoded_bytes_upper",
+                  "rows_per_array_upper"
+                ],
+                "type": "object"
+              },
+              "trajectory": {
+                "additionalProperties": false,
+                "properties": {
+                  "max_cycles_upper": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "sum_cycles_upper": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "max_cycles_upper",
+                  "sum_cycles_upper"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "artifact_residual_bytes_upper",
+              "support",
+              "trajectory"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "code": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "descriptor": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "fold": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "policy_sha256": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "release": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "shift",
+            "test"
+          ]
+        },
+        "runtime": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "release",
+        "code",
+        "runtime",
+        "descriptor",
+        "base",
+        "policy_sha256",
+        "role",
+        "fold"
+      ],
+      "type": "object"
+    },
+    "bounds": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_residual_bytes_upper": {
+          "additionalProperties": false,
+          "properties": {
+            "diagnostic-evidence.json": {
+              "maximum": 33554432,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "probability-streams.json": {
+              "maximum": 4194304,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "protected-plan.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "protected-result.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "replay-evidence.json": {
+              "maximum": 67108864,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reporting-results.json": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "worker-telemetry.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "diagnostic-evidence.json",
+            "probability-streams.json",
+            "protected-plan.json",
+            "protected-result.json",
+            "replay-evidence.json",
+            "reporting-results.json",
+            "worker-telemetry.json"
+          ],
+          "type": "object"
+        },
+        "support": {
+          "additionalProperties": false,
+          "properties": {
+            "array_occurrences_upper": {
+              "additionalProperties": false,
+              "properties": {
+                "diagnostic-evidence.json": {
+                  "maximum": 192000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "reporting-results.json": {
+                  "maximum": 24000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "diagnostic-evidence.json",
+                "reporting-results.json"
+              ],
+              "type": "object"
+            },
+            "row_pair_encoded_bytes_upper": {
+              "maximum": 12,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rows_per_array_upper": {
+              "maximum": 71,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "array_occurrences_upper",
+            "row_pair_encoded_bytes_upper",
+            "rows_per_array_upper"
+          ],
+          "type": "object"
+        },
+        "trajectory": {
+          "additionalProperties": false,
+          "properties": {
+            "max_cycles_upper": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sum_cycles_upper": {
+              "maximum": 2000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_cycles_upper",
+            "sum_cycles_upper"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "artifact_residual_bytes_upper",
+        "support",
+        "trajectory"
+      ],
+      "type": "object"
+    },
+    "evidence_sha256": {
+      "pattern": "^(?!0{64}$)[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "input_bytes": {
+      "additionalProperties": false,
+      "properties": {
+        "package": {
+          "additionalProperties": false,
+          "properties": {
+            "endpoints.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "header.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rows.csv": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "endpoints.json",
+            "header.json",
+            "rows.csv"
+          ],
+          "type": "object"
+        },
+        "stage": {
+          "additionalProperties": false,
+          "properties": {
+            "consumed.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "plan.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "release.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "consumed.json",
+            "plan.json",
+            "release.json"
+          ],
+          "type": "object"
+        },
+        "upstream": {
+          "additionalProperties": false,
+          "properties": {
+            "branch-evidence.json": {
+              "maximum": 33554432,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "estimator-families.json": {
+              "maximum": 33554432,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "frozen-fold.json": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "full-model.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inner0-model.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inner1-model.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "policy-config.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pred-plan.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pred-request.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reference-plans.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reporting-registry.json": {
+              "maximum": 8388608,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sealed.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "selected-thresholds.json": {
+              "maximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "branch-evidence.json",
+            "estimator-families.json",
+            "frozen-fold.json",
+            "full-model.json",
+            "inner0-model.json",
+            "inner1-model.json",
+            "policy-config.json",
+            "pred-plan.json",
+            "pred-request.json",
+            "reference-plans.json",
+            "reporting-registry.json",
+            "sealed.json",
+            "selected-thresholds.json"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "package",
+        "stage",
+        "upstream"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "fd001-v2-prospective-fold-proof-v1"
+    }
+  },
+  "required": [
+    "schema",
+    "binding",
+    "evidence_sha256",
+    "bounds",
+    "input_bytes"
+  ],
+  "title": "FD001 V2 single-fold resource proof",
+  "type": "object"
+}

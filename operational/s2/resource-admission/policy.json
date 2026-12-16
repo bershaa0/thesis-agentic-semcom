@@ -1,0 +1,119 @@
+{
+  "allocation": {
+    "cpu_seconds_upper": 7200,
+    "guest_memory_bytes": 12884901888,
+    "guest_output_bytes": 34359738368,
+    "guests": 1,
+    "inner_seconds": 1800,
+    "outer_seconds": 2400,
+    "vcpus": 4
+  },
+  "calculator_sha256": "3ef3f397a5f32a082d9a3d6898d26b03bd149c5600ec19fc2007ca280423a031",
+  "disk": {
+    "allocation_unit_bytes": 4096,
+    "guest_incremental_overhead_bytes_upper": 536870912,
+    "guest_initial_free_bytes_lower": 33285996544,
+    "guest_reserved_bytes_upper": 1073741824,
+    "guest_usable_reserve_bytes_lower": 6871949312,
+    "host_reserve_bytes_per_pool": 8589934592,
+    "iso_allocated_bytes_upper": 268435456,
+    "journal_scratch_allocated_bytes_upper": 268435456,
+    "other_incremental_bytes_upper": {
+      "evidence": 1073741824,
+      "media": 1073741824
+    },
+    "overlay_allocated_bytes_upper": 4294967296,
+    "seal_sidecar_bytes_upper": {
+      "completion.json": 1048576,
+      "protected-resource.json": 33554432,
+      "sealed.json": 1048576
+    }
+  },
+  "input_bytes_upper": {
+    "package": {
+      "endpoints.json": 1048576,
+      "header.json": 1048576,
+      "rows.csv": 16777216
+    },
+    "stage": {
+      "consumed.json": 1048576,
+      "plan.json": 1048576,
+      "release.json": 1048576
+    },
+    "upstream": {
+      "branch-evidence.json": 33554432,
+      "estimator-families.json": 33554432,
+      "frozen-fold.json": 16777216,
+      "full-model.json": 1048576,
+      "inner0-model.json": 1048576,
+      "inner1-model.json": 1048576,
+      "policy-config.json": 1048576,
+      "pred-plan.json": 1048576,
+      "pred-request.json": 1048576,
+      "reference-plans.json": 1048576,
+      "reporting-registry.json": 8388608,
+      "sealed.json": 1048576,
+      "selected-thresholds.json": 1048576
+    }
+  },
+  "memory": {
+    "controller_other_bytes_upper": 4294967296,
+    "guest_memtotal_lower_bytes": 11811160064,
+    "guest_os_other_bytes_upper": 2147483648,
+    "guest_worker_other_bytes_upper": 7516192768,
+    "host_reserve_bytes": 4294967296,
+    "other_host_bytes_upper": 2147483648,
+    "qemu_including_guest_bytes_upper": 15032385536
+  },
+  "roles": {
+    "shift": {
+      "artifact_residual_bytes_upper": {
+        "diagnostic-evidence.json": 33554432,
+        "probability-streams.json": 4194304,
+        "protected-plan.json": 1048576,
+        "protected-result.json": 1048576,
+        "replay-evidence.json": 67108864,
+        "reporting-results.json": 16777216,
+        "worker-telemetry.json": 1048576
+      },
+      "support": {
+        "array_occurrences_upper": {
+          "diagnostic-evidence.json": 192000,
+          "reporting-results.json": 24000
+        },
+        "row_pair_encoded_bytes_upper": 12,
+        "rows_per_array_upper": 71
+      },
+      "trajectory": {
+        "max_cycles_upper": 100,
+        "sum_cycles_upper": 2000
+      }
+    },
+    "test": {
+      "artifact_residual_bytes_upper": {
+        "diagnostic-evidence.json": 33554432,
+        "probability-streams.json": 4194304,
+        "protected-plan.json": 1048576,
+        "protected-result.json": 1048576,
+        "replay-evidence.json": 67108864,
+        "reporting-results.json": 16777216,
+        "worker-telemetry.json": 1048576
+      },
+      "support": {
+        "array_occurrences_upper": {
+          "diagnostic-evidence.json": 60000,
+          "reporting-results.json": 12000
+        },
+        "row_pair_encoded_bytes_upper": 12,
+        "rows_per_array_upper": 71
+      },
+      "trajectory": {
+        "max_cycles_upper": 100,
+        "sum_cycles_upper": 2000
+      }
+    }
+  },
+  "schema": "fd001-v2-prospective-resource-policy-v1",
+  "scope": "conditional-generated-engineering-candidate",
+  "source_pins_sha256": "75d5e3efa0b86d683f0e371546b682b7bbbc221db2ce252cb5d5fc1d9fba1ea2"
+}

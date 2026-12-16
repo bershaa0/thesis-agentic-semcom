@@ -1,0 +1,140 @@
+from copy import deepcopy
+from pathlib import Path
+import runpy
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+
+import s2_resource_admission as admission
+import s2_trusted_controller as controller
+import s2_watchdog_dispatch as dispatch
+
+HERE = Path(__file__).resolve().parent
+
+
+def setup_proof(role):
+    contract = admission.policy()
+    binding = {"role": role, "fold": 0, "scope": "a" * 64, "release": "b" * 64,
+               "code": "c" * 64, "runtime": "d" * 64, "descriptor": "e" * 64,
+               "base": "f" * 64, "policy_sha256": admission.POLICY_SHA256}
+    proof = {"schema": "fd001-v2-prospective-fold-proof-v1", "binding": dict(binding),
+             "evidence_sha256": "1" * 64, "bounds": deepcopy(contract["roles"][role]),
+             "input_bytes": deepcopy(contract["input_bytes_upper"])}
+    result = admission.calculate(contract, role, proof["bounds"])
+    observed = {"shared": True, "memavailable": result["required_memavailable_bytes"],
+                "free": result["required_free_bytes"]}
+    return proof, binding, contract, observed
+
+
+def all_leaves(tree):
+    for key, value in tree.items():
+        if isinstance(value, dict):
+            for path in all_leaves(value):
+                yield (key, *path)
+        else:
+            yield (key,)
+
+
+@pytest.mark.parametrize("role", ("shift", "test"))
+def test_every_dimension_at_cap_and_one_over(role):
+    proof, binding, policy, observed = setup_proof(role)
+    outcome = admission.verify(proof, binding, policy, **observed)
+    assert outcome.scope == binding["scope"]
+    for field in ("bounds", "input_bytes"):
+        for path in all_leaves(proof[field]):
+            over = deepcopy(proof)
+            node = over[field]
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] += 1
+            with pytest.raises(admission.Rejected, match="outside declared cap"):
+                admission.verify(over, binding, policy, **observed)
+
+
+def test_build_matches_pinned_policy_and_schema():
+    import json
+    from jsonschema import Draft202012Validator
+
+    policy = admission.policy()
+    assert runpy.run_path(str(HERE / "build_policy.py"))["build"]() == policy
+    policy_schema = json.loads((HERE / "policy.schema.json").read_text())
+    Draft202012Validator(policy_schema).validate(policy)
+    proof_schema = json.loads((HERE / "fold-proof.schema.json").read_text())
+    for role in policy["roles"]:
+        proof, *_ = setup_proof(role)
+        Draft202012Validator(proof_schema).validate(proof)
+
+
+def test_exact_proof_and_live_reserve_required():
+    proof, binding, policy, observed = setup_proof("shift")
+    for key in binding:
+        other = dict(binding)
+        other[key] = "test" if key == "role" else 1 if key == "fold" else "0" * 64
+        with pytest.raises(admission.Rejected, match="exact fold"):
+            admission.verify(proof, other, policy, **observed)
+    for pool in observed["free"]:
+        smaller = {**observed, "free": dict(observed["free"])}
+        smaller["free"][pool] -= 1
+        with pytest.raises(admission.Rejected, match="host reserve"):
+            admission.verify(proof, binding, policy, **smaller)
+    observed["memavailable"] -= 1
+    with pytest.raises(admission.Rejected, match="host reserve"):
+        admission.verify(proof, binding, policy, **observed)
+
+
+def test_bounded_input_reads_and_mutations(tmp_path):
+    path = tmp_path / "input"
+    path.write_bytes(b"123")
+    admission.check_inventory(tmp_path, {"input": 3})
+    assert admission.bound_read(tmp_path, "input", 3) == b"123"
+    path.write_bytes(b"1234")
+    with pytest.raises(admission.Rejected):
+        admission.check_inventory(tmp_path, {"input": 3})
+    with pytest.raises(admission.Rejected):
+        admission.bound_read(tmp_path, "input", 3)
+    path.unlink()
+    path.symlink_to(tmp_path / "unknown")
+    with pytest.raises(OSError):
+        admission.bound_read(tmp_path, "input", 3)
+
+
+def test_empirical_execute_requires_admission_before_authorize():
+    from unittest.mock import Mock
+
+    ledger = Mock()
+    release = SimpleNamespace(request=SimpleNamespace(
+        stage="S2-SHIFT", mode=controller.EMPIRICAL_PROTECTED, scope="x"))
+    with pytest.raises(PermissionError, match="missing exact prospective"):
+        controller.execute_fold(ledger, None, release, {}, None, None, None, None)
+    ledger.authorize.assert_not_called()
+    ledger.consume_once.assert_not_called()
+
+
+def test_dispatch_persists_rejection_and_never_retries(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    rid = "a" * 32
+    invocation = "b" * 32
+    lease, receipt = tmp_path / "lease", tmp_path / "receipt"
+    req = {"request_id": rid, "stage": "S2-SHIFT", "fold": 0, "created_ns": dispatch.time.time_ns()}
+    raw = b"exact request"
+    fd = dispatch.os.open(tmp_path / "lock", dispatch.os.O_CREAT | dispatch.os.O_RDWR)
+    monkeypatch.setattr(dispatch.sys, "argv", ["dispatch", "--request-id", rid])
+    monkeypatch.setenv("INVOCATION_ID", invocation)
+    policy = {"lock_path": "lock", "source_root": "/src", "tools_root": "/tools",
+              "python": "/python", "controller": "/controller", "control": "/control"}
+    runner = Mock(return_value=SimpleNamespace(returncode=admission.REJECTED_EXIT))
+    def write(path, data, create=False):
+        path.write_bytes(dispatch.state_bytes(data))
+    with patch.multiple(dispatch, load_policy=lambda: (policy, b"policy"), secure_dir=lambda *_: None,
+                        read_request=lambda *_: (req, raw), cgroup_unit=lambda: dispatch.unit_for(rid),
+                        acquire_lock=lambda *a, **k: fd, lease_path=lambda _: lease,
+                        pending_leases=lambda **_: [], state_write=write, receipt_path=lambda _: receipt), \
+         patch.object(dispatch.subprocess, "run", runner):
+        assert dispatch.main() == admission.REJECTED_EXIT
+    persisted = admission.closed_json(lease.read_bytes())
+    assert persisted["state"] == "rejected"
+    assert persisted["terminal_receipt_sha256"] == dispatch.digest(receipt.read_bytes())
+    assert admission.closed_json(receipt.read_bytes())["status"] == "REJECTED_BEFORE_CONSUME"
+    runner.assert_called_once()
