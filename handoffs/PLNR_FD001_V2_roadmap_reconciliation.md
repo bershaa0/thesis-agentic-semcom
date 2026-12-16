@@ -1954,3 +1954,18 @@ All four HOLDs are now closed for project governance. No further ENG/RES review,
 The existing CLOSED HOLD non-reopen policy is extended to HOLD02. PLNR, ENG, RES, CDX and every WRK agent must treat HOLD01–HOLD04 as closed. No HOLD may be reopened, downgraded, converted into a sub-HOLD, or used to create another approval loop. Only an explicit written replacement instruction from the project owner may change this project-level register.
 
 Proceed to the existing V2 adoption and registration roadmap. Separate approvals for adoption, PREREG lock, custody release, SHIFT and TEST remain distinct and are not implied by HOLD closure.
+
+
+---
+
+## Phase 2 — V2 adoption package prepared (2026-12-16)
+
+All four project HOLDs remain CLOSED / PASS under the owner's non-reopening policy. No further ENG/RES review is required for those HOLDs.
+
+The exact prospective supplement was re-read at commit `a0ec954e41c73cb8e7deab2608fe41eb74881284`, Git blob `ad99f34b6bb0c145cfa9e1453b571ee91339c08d`. Its UTF-8 document SHA-256 was computed as `bdb69f52a99c3d9ce02d0870ff46754196d80861972eb7c862c27b0fe6e93144`. Historical scientific freeze remains `bf3ca9a55976358930c0248ad749199dcf6bda0d7179f004cc61a17591ec4d72`.
+
+PLNR prepared a filled-but-unsigned exact adoption statement in `handoffs/PLNR_FD001_V2_phase2_adoption_package_20261216.md`. Researcher adoption remains PENDING; no signature or adoption is claimed.
+
+The current `experiments/PREREG.md` is an obsolete placeholder, not the final V2 PREREG. Final V2 PREREG bytes and their separate SHA-256 remain to be prepared after explicit adoption. No `prereg-locked` tag, registry, custody release, SHIFT or TEST is created or authorized in Phase 2.
+
+The supplement's own lock-package conditions are preserved as distinct future bindings, not as reopened HOLDs. No reviewer identity or attestation is fabricated.
