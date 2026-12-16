@@ -4,7 +4,7 @@ import argparse, json, os, re, subprocess, sys, time
 from pathlib import Path
 from s2_watchdog_common import (LEASE_ROOT, OPERATOR_GID, OPERATOR_UID, RECEIPT_ROOT,
     acquire_lock, digest, lease_path, load_policy, pending_leases, read_request,
-    receipt_path, secure_dir, show_unit, state_read, state_write, unit_for)
+    receipt_path, secure_dir, show_unit, state_bytes, state_read, state_write, unit_for)
 
 UNIT_KEYS=("Id","MainPID","InvocationID","Result","ActiveState","NRestarts",
            "RuntimeMaxUSec","KillMode","Restart","SendSIGKILL","User")
@@ -92,8 +92,7 @@ def main():
           "preflight":before,"postflight":after,"action":action,"controller_close_exit":controller_exit,
           "completed_ns":time.time_ns(),"status":"CLEANED_OR_NO_GUEST"}
         state_write(receipt_path(args.request_id),receipt,create=True)
-        lease["state"]="cleaned";lease["cleanup_receipt_sha256"]=digest(
-            (json.dumps(receipt,sort_keys=True,separators=(",",":"))+"\\n").encode())
+        lease["state"]="cleaned";lease["cleanup_receipt_sha256"]=digest(state_bytes(receipt))
         lease["cleaned_ns"]=time.time_ns()
         state_write(lease_path(args.request_id),lease)
         print(json.dumps({"request_id":args.request_id,"action":action,"status":"CLEANED"}))
