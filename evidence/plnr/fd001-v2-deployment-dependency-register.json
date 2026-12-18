@@ -12,7 +12,8 @@
     "cdx_verified_regression_commit": "9f21c5bf8185be496d6daa012350b6003ac1b0b0",
     "cdx_ci_run_id": 49865225413,
     "cdx_round33_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
-    "cdx_round35_evidence_commit": "258f40eeafba288312cd84dd16991eea31bf4c8d"
+    "cdx_round35_evidence_commit": "258f40eeafba288312cd84dd16991eea31bf4c8d",
+    "cdx_round37_evidence_commit": "3f35c08aa51aecb9e784cc34a205b65c73e22a8a"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -110,11 +111,26 @@
         "virtual_size_bytes": 3758096384
       },
       "independent_live_readback": "PASS",
-      "customization_status": "OWNER_AUTHORIZED_DETACHED_CUSTOMIZATION_PENDING_EXECUTION",
+      "customization_status": "CDX_DETACHED_CUSTOMIZATION_PASS_PENDING_INDEPENDENT_ENG",
       "customization_authorization": {
         "owner_statement": "من این مجوز سفارش سازی را می دهم",
         "record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
         "scope": "One fresh independent detached candidate copy, exact reviewed CDX recipe and payload; original immutable; <=4 GiB allocated per copy; >=20% host-wide free; no guest launch, production or protected work."
+      },
+      "customized_image_candidate": {
+        "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2",
+        "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+        "allocated_bytes": 2316279808,
+        "logical_bytes": 2316304384,
+        "virtual_bytes": 3758096384,
+        "mode": "0400",
+        "owner": "root:root",
+        "job": "job_7762ce0efe8d",
+        "root_available_after": 681367498752,
+        "guest_root_available_final": 381620224,
+        "offline_abi": "Ubuntu 24.04 amd64/glibc 2.39-0ubuntu8.13",
+        "cleanup": "unmounted and detached; original digest unchanged",
+        "eng_acceptance": "PENDING"
       }
     },
     "media_and_guest_storage": {
@@ -162,7 +178,7 @@
       }
     },
     "runtime": {
-      "status": "HOST_STAGE_REPRODUCED_VERIFIED_NOT_DEPLOYED",
+      "status": "OFFLINE_GUEST_PAYLOAD_VERIFIED_LIVE_BOOT_PENDING",
       "approved_python_path": null,
       "approved_python_version": null,
       "virtual_environment_identity": null,
@@ -234,10 +250,12 @@
       "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_PHYSICAL_NOT_ACCEPTED",
       "eng_watchdog_bundle": "CANDIDATE_DRY_RUN_PASS_NOT_DEPLOYED",
       "eng_host_runtime_image_binding": "PRISTINE_INTAKE_PASS_STAGED_RUNTIME_REVIEW_PASS_DEPLOYED_ABI_PENDING",
-      "res_cap_based_admissibility_ruling": "PENDING",
+      "res_cap_based_admissibility_ruling": "ADMISSIBLE_WITH_AMENDMENT_CONTRACT_APPROACH_ONLY",
       "formal_res_concurrence": "PENDING",
-      "researcher_adoption_of_any_required_amendment": "NOT_APPLICABLE_UNTIL_RES_RULING",
-      "eng_round34_review_commit": "61866550ddecf10f72a67aeb1a0fb0fa10dfc6e0"
+      "researcher_adoption_of_any_required_amendment": "REQUIRED_PENDING_EXACT_AMENDMENT_AND_INDEPENDENT_ACCEPTANCE",
+      "eng_round34_review_commit": "61866550ddecf10f72a67aeb1a0fb0fa10dfc6e0",
+      "res_ruling_commit": "d592b6731b53fade09ddde0272d7fa7d6515f5e7",
+      "amendment_working_draft_commit": "4787c8fea21f4bcbe4c773f8eb098bf72ef43ef3"
     }
   },
   "candidate_tuple": {
@@ -254,7 +272,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX affected regression and authenticated host staging PASS; owner authorization for detached copy customization recorded. Actual customized image SHA-256, filesystem/ABI readback and independent ENG acceptance pending; guest launch not authorized. Final empirical bounds pending."
+    "reason": "CDX offline customized candidate PASS; independent ENG digest/receipt review and separate generated-only guest launch authority needed. RES admits conditional cap contract only with amendment and renewed adoption; numerical engineering cap not empirical-ready. Physical envelope and factual provenance acceptance pending."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -295,7 +313,9 @@
     "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785",
     "eng_round34_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842775624",
     "cdx_round35": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7843494897",
-    "offline_customization_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925"
+    "offline_customization_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
+    "cdx_customized_image": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850270688",
+    "res_cap_ruling": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850127937"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
