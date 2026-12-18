@@ -1,9 +1,9 @@
 {
   "admin": {
     "bundle.py": {
-      "git_blob": "b5109dfcbb4b0f75d7e7d5d87a45573d1d69c87a",
-      "sha256": "d2ba30032fb8b7e97aae1ebe5448953e62a2261715d5dc99b99b02e5401be5b8",
-      "size": 15327
+      "git_blob": "5fe6f0ea5393c7b19003dc60f314cff33e3dea0f",
+      "sha256": "e75fd1807d88359ec00af0b4f6bf34bca3479b5beba564029b6c1c900ffdd74d",
+      "size": 16472
     },
     "prepare_runtime.py": {
       "git_blob": "4eda9ee972cb0a06dc8837391f69cdaebe4acc6c",
@@ -21,7 +21,49 @@
       "size": 725
     }
   },
-  "controller_source_manifest_sha256": "9ec8e1cb3cd0266e93eda34e0ec363bf6b18e1e27d5472950f91fc4c8b2773e4",
+  "controller_source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+  "guest_recipe": {
+    "operational/s2/guest-runtime/README.md": {
+      "git_blob": "27e9bd75443134531509f1f16c6552226e459301",
+      "sha256": "3f321ec9f5dbe717ab921c84f9e75e54c07ae18aa6f6b09f50ca3ddcb4d77786",
+      "size": 5918
+    },
+    "operational/s2/guest-runtime/prepare.py": {
+      "git_blob": "0566e46f911184bd7889c7a057bca38b4f618cfe",
+      "sha256": "bcdcc7e6da94ddbca767c4261f34d60e0524259fc8cf6ab35b84bed9ada23d00",
+      "size": 10310
+    },
+    "operational/s2/guest-runtime/rootfs/etc/cloud/cloud-init.disabled": {
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "operational/s2/guest-runtime/rootfs/etc/systemd/system/s2-trusted.service.d/10-fd001-v2-deadline.conf": {
+      "git_blob": "8cb2ccda2c997993c0fee75a6dc0ed2a57e11068",
+      "sha256": "77ae49bce0b1c94c29cf3d962a3e84832ecaa7b11612eb5aa0caf61a0ab41885",
+      "size": 32
+    },
+    "operational/s2/guest-runtime/rootfs/etc/sysusers.d/fd001-v2.conf": {
+      "git_blob": "a17ebb0850d41b052634200815e9f08e38a8efb1",
+      "sha256": "c087db45fc9f5347b829a9b0b7bca838977f5dc009cfd4bbf4c718a40561206f",
+      "size": 106
+    },
+    "operational/s2/guest-runtime/rootfs/etc/tmpfiles.d/fd001-v2.conf": {
+      "git_blob": "f82e38768db48129348c4b99de4e5700f85766ed",
+      "sha256": "e4630b72ba0342ad40fa54e3f83d506f753d237e840260d7e1fe93dea239732a",
+      "size": 105
+    },
+    "operational/s2/guest-runtime/storage.py": {
+      "git_blob": "aba76a77fb8d5c391e6f8f38e2a7d378eafe629f",
+      "sha256": "3688b8fdeb38403c0b6df8f8379d319a41da6c713a8e91041e65f67025e09070",
+      "size": 2701
+    },
+    "operational/s2/guest-runtime/verify_payload.py": {
+      "git_blob": "468d3abfea0f6942095772de225ad962f7304c86",
+      "sha256": "ae16741e48b44db8599bd81befb0fba52b6a51d7d1203303d4c6a18c569dba9d",
+      "size": 1935
+    }
+  },
   "members": {
     "configs/s1_prospective_settings.json": {
       "destination": "opt/fd001-v2-watchdog/code/configs/s1_prospective_settings.json",
@@ -82,6 +124,42 @@
       "git_blob": "10ebade04e345c566847e34d0029623d9ac88b11",
       "sha256": "1f115ccf08f91f63993a6a073fe5836e9bfbf0e4c32ad28ded216f7cd0356d57",
       "size": 967
+    },
+    "operational/s2/guest-runtime/build-inputs.json": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/build-inputs.json",
+      "git_blob": "c75f31fdcaec501c88988590b2c9cde3f73b41e6",
+      "sha256": "a574ce79cbdda83a13715025cfb291c42d3e5320f7864c3869c2f9714f2e3cc3",
+      "size": 1133
+    },
+    "operational/s2/guest-runtime/dependencies.json": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/dependencies.json",
+      "git_blob": "4f720852515f2cbe97fde44b59e8de225ea950e6",
+      "sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+      "size": 432
+    },
+    "operational/s2/guest-runtime/fstab.fragment": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/fstab.fragment",
+      "git_blob": "f225055db3f496006088d29434660b0bc5d10772",
+      "sha256": "28e0bf09962a9417b1618874562b210b8694713424232aa52110723d46395e5a",
+      "size": 143
+    },
+    "operational/s2/guest-runtime/layout.json": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/layout.json",
+      "git_blob": "d0340cf7a0dbbbd6ffed83b4f3c49e212742750e",
+      "sha256": "0eeaed9c96136475ef383f8308347dd13c1f16de710ec97adb0c604286423a53",
+      "size": 3099
+    },
+    "operational/s2/guest-runtime/requirements.lock": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/requirements.lock",
+      "git_blob": "25ed2b7ce9a7831320419f086694e0c810910267",
+      "sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+      "size": 1911
+    },
+    "operational/s2/guest-runtime/wheels.json": {
+      "destination": "opt/fd001-v2-watchdog/guest-profile/wheels.json",
+      "git_blob": "626f42579ab408fda34f155ec5884124c8826e1e",
+      "sha256": "80bb5d49c71c25d38b1367ad42d78958abcaed01f8ae62c39801b93314941210",
+      "size": 8267
     },
     "operational/s2/host-watchdog/fd001-v2-cleanup@.service": {
       "destination": "opt/fd001-v2-watchdog/units/fd001-v2-cleanup@.service",
@@ -307,9 +385,9 @@
     },
     "tools/run_s2_trusted.py": {
       "destination": "opt/fd001-v2-watchdog/code/tools/run_s2_trusted.py",
-      "git_blob": "d06544d9c4f4bf72d966a7a98a4e7618961520c0",
-      "sha256": "aa910833a11a64134e99951923bf8f2d93670332e1ce517cb13392a61000c316",
-      "size": 11067
+      "git_blob": "b58c1dfe28df633d9f274280ac118b9c8e1fabb3",
+      "sha256": "9908b6d35bc12e369118736cd9146def219a8273e57c4c0666ed4c611a53d504",
+      "size": 12165
     },
     "tools/s1_controller.py": {
       "destination": "opt/fd001-v2-watchdog/code/tools/s1_controller.py",

@@ -17,9 +17,15 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 
 def allowed(name):
     path = PurePosixPath(name)
-    return (path.as_posix() == name and not path.is_absolute() and ".." not in path.parts
-            and (name in EXACT or (name.startswith(PREFIXES) and path.suffix
-                 in {".py", ".json", ".sh", ".toml", ".service", ".xml", ".md", ".tmpfiles"})))
+    if path.as_posix() != name or path.is_absolute() or ".." in path.parts:
+        return False
+    if name.startswith("operational/s2/guest-runtime/") and path.suffix in {
+        ".lock", ".fragment", ".conf", ".disabled",
+    }:
+        return True
+    return name in EXACT or (name.startswith(PREFIXES) and path.suffix in {
+        ".py", ".json", ".sh", ".toml", ".service", ".xml", ".md", ".tmpfiles",
+    })
 
 
 def git(where, *args, data=None):

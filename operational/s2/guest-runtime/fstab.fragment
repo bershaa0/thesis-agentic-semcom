@@ -1,0 +1,2 @@
+LABEL=S1_RESERVE /run/s1/input iso9660 ro,nodev,nosuid,noexec,nofail 0 0
+LABEL=S1_OUTPUT /run/s1/output ext4 rw,nodev,nosuid,noexec,nofail 0 0

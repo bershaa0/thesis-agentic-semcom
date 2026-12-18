@@ -1,0 +1,20 @@
+{
+  "base_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+  "cpython": {
+    "abi": "CPython 3.13 regular GIL, x86_64 Linux GNU",
+    "architecture": "x86_64",
+    "archive_bytes": 35449370,
+    "archive_sha256": "e42827755c227d3ea31b0c887230db1cd411e8bddf84f16341a989de2d352c51",
+    "archive_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20250712/cpython-3.13.5%2B20250712-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "distribution": "Astral python-build-standalone",
+    "executable_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+    "release": "20250712",
+    "release_asset_id": 272281628,
+    "version": "3.13.5"
+  },
+  "dependency_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+  "profile": "candidate; no execution or deployment authority",
+  "schema": "fd001-v2-offline-build-inputs-v1",
+  "wheel_index_sha256": "80bb5d49c71c25d38b1367ad42d78958abcaed01f8ae62c39801b93314941210",
+  "wheel_lock_sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba"
+}

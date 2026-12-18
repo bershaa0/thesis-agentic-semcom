@@ -26,6 +26,9 @@ MEMBERS = {
 FILES = {
     **{f"tools/{name}": PREFIX / name for name in (*MEMBERS.values(), "s2_resource_admission.py")},
     "operational/s2/resource-admission/policy.json": PREFIX / "resource-policy.json",
+    **{f"operational/s2/guest-runtime/{name}": PREFIX / "guest-profile" / name
+       for name in ("build-inputs.json", "dependencies.json", "fstab.fragment", "layout.json",
+                    "requirements.lock", "wheels.json")},
     "operational/s2/preexecution-evidence/validate.py": PREFIX / "resource_calculator.py",
     "operational/s2/resource-admission/fold-proof.schema.json": PREFIX / "fold-proof.schema.json",
     **{f"operational/s2/host-watchdog/{name}": PREFIX / "units" / name
@@ -77,8 +80,14 @@ def emit_source_manifest():
               for path, dest in sorted({**FILES, **SHARED}.items())}
     admin = {name: pin((HERE / name).read_bytes()) for name in (
         "bundle.py", "prepare_runtime.py", "rollback.sh", "runtime-prerequisites.json")}
+    recipe = HERE.parent / "guest-runtime"
+    guest_recipe_paths = [recipe / name for name in ("README.md", "prepare.py", "storage.py", "verify_payload.py")]
+    guest_recipe_paths.extend(path for path in (recipe / "rootfs").rglob("*") if path.is_file())
+    guest_recipe = {path.relative_to(REPO).as_posix(): pin(path.read_bytes())
+                    for path in sorted(guest_recipe_paths)}
     return {"schema": "fd001-v2-bundle-source-v1", "watchdog_base": PINNED, "members": inputs,
-            "admin": admin, "controller_source_manifest_sha256": digest(controller_manifest(inputs))}
+            "admin": admin, "guest_recipe": guest_recipe,
+            "controller_source_manifest_sha256": digest(controller_manifest(inputs))}
 
 
 def controller_manifest(inputs):
@@ -154,6 +163,12 @@ def approvals(path, expected, source):
             "approved complete bundle source manifest differs")
     require(data["controller_source_manifest_sha256"] == source["controller_source_manifest_sha256"],
             "approved controller source differs from bundle")
+    profile = json.loads((HERE.parent / "guest-runtime/build-inputs.json").read_bytes())
+    require((data["python_version"], data["python_sha256"], data["requirements_sha256"],
+             data["dependency_inventory_sha256"]) ==
+            (profile["cpython"]["version"], profile["cpython"]["executable_sha256"],
+             profile["wheel_lock_sha256"], profile["dependency_inventory_sha256"]),
+            "approved host controller runtime differs from FD001 candidate")
     return data
 
 
