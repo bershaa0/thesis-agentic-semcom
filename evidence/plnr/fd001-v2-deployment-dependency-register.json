@@ -111,7 +111,7 @@
         "virtual_size_bytes": 3758096384
       },
       "independent_live_readback": "PASS",
-      "customization_status": "CDX_DETACHED_CUSTOMIZATION_PASS_PENDING_INDEPENDENT_ENG",
+      "customization_status": "CDX_OFFLINE_PASS_ENG_RECEIPT_PASS_PLNR_LIVE_HASH_PASS",
       "customization_authorization": {
         "owner_statement": "من این مجوز سفارش سازی را می دهم",
         "record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
@@ -130,7 +130,23 @@
         "guest_root_available_final": 381620224,
         "offline_abi": "Ubuntu 24.04 amd64/glibc 2.39-0ubuntu8.13",
         "cleanup": "unmounted and detached; original digest unchanged",
-        "eng_acceptance": "PENDING"
+        "eng_acceptance": "PENDING",
+        "plnr_live_readback": {
+          "observed_at_utc": "2026-12-18T19:03:43Z",
+          "actual_hash_matches": true,
+          "pristine_hash_matches": true,
+          "root_available_bytes": 681367515136,
+          "root_total_bytes": 982240026624,
+          "format": "qcow2 standalone, dirty=false, corrupt=false metadata",
+          "allocated_bytes": 2316279808,
+          "mode": "0400",
+          "pool_uuid": "1026e6e6-8374-48db-8783-ebca11bc410d",
+          "same_root_device": true,
+          "minikube_unchanged": true,
+          "controller_python_target": "ABSENT",
+          "production_watchdog_paths": "ABSENT",
+          "receipt": "499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7  /etc/machine-id\nce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2  /var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\n/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img 607870464 1187256 512 444 root:root\n{\n    \"children\": [\n        {\n            \"name\": \"file\",\n            \"info\": {\n                \"children\": [\n                ],\n                \"virtual-size\": 607870464,\n                \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\",\n                \"format\": \"file\",\n                \"actual-size\": 607875072,\n                \"format-specific\": {\n                    \"type\": \"file\",\n                    \"data\": {\n                    }\n                },\n                \"dirty-flag\": false\n            }\n        }\n    ],\n    \"virtual-size\": 3758096384,\n    \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\",\n    \"cluster-size\": 65536,\n    \"format\": \"qcow2\",\n    \"actual-size\": 607875072,\n    \"format-specific\": {\n        \"type\": \"qcow2\",\n        \"data\": {\n            \"compat\": \"1.1\",\n            \"compression-type\": \"zlib\",\n            \"lazy-refcounts\": false,\n            \"refcount-bits\": 16,\n            \"corrupt\": false,\n            \"extended-l2\": false\n        }\n    },\n    \"dirty-flag\": false\n}\ndc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c  /var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\n/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2 2316304384 4523984 512 400 root:root\n{\n    \"children\": [\n        {\n            \"name\": \"file\",\n            \"info\": {\n                \"children\": [\n                ],\n                \"virtual-size\": 2316304384,\n                \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\",\n                \"format\": \"file\",\n                \"actual-size\": 2316279808,\n                \"format-specific\": {\n                    \"type\": \"file\",\n                    \"data\": {\n                    }\n                },\n                \"dirty-flag\": false\n            }\n        }\n    ],\n    \"virtual-size\": 3758096384,\n    \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\",\n    \"cluster-size\": 65536,\n    \"format\": \"qcow2\",\n    \"actual-size\": 2316279808,\n    \"format-specific\": {\n        \"type\": \"qcow2\",\n        \"data\": {\n            \"compat\": \"1.1\",\n            \"compression-type\": \"zlib\",\n            \"lazy-refcounts\": false,\n            \"refcount-bits\": 16,\n            \"corrupt\": false,\n            \"extended-l2\": false\n        }\n    },\n    \"dirty-flag\": false\n}\n/dev/nvme0n1p2 ext4   /\n/dev/nvme0n1p2 ext4   /\n   1B-blocks        Avail Mounted on\n982240026624 681367515136 /\n982240026624 681367515136 /\n982240026624 681367515136 /\nName:           fd001-v2-architecture-c\nUUID:           1026e6e6-8374-48db-8783-ebca11bc410d\nState:          running\nPersistent:     yes\nAutostart:      no\nCapacity:       914.78 GiB\nAllocation:     233.67 GiB\nAvailable:      681.11 GiB\n\n Id   Name       State\n---------------------------\n -    minikube   shut off\n\n Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes\n\n/opt/fd001-v2-python/3.13.5-20250712/bin/python3.13 ABSENT\n/opt/fd001-v2-watchdog ABSENT\n/etc/fd001-v2-watchdog ABSENT"
+        }
       }
     },
     "media_and_guest_storage": {
@@ -205,7 +221,7 @@
       }
     },
     "controller": {
-      "status": "NEW_CANDIDATE_AUTHENTICATED_HOST_TRANSFER_AND_AFFECTED_REGRESSION_PASS_NOT_DEPLOYED",
+      "status": "AUTHENTICATED_SOURCE_AND_STAGED_RUNTIME_PASS_GENERATED_RUNNER_BINDING_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -247,15 +263,16 @@
       "offline_customization_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925"
     },
     "independent_acceptance": {
-      "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_PHYSICAL_NOT_ACCEPTED",
+      "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_NUMERIC_EMPIRICAL_ENVELOPE_NOT_ACCEPTED",
       "eng_watchdog_bundle": "CANDIDATE_DRY_RUN_PASS_NOT_DEPLOYED",
-      "eng_host_runtime_image_binding": "PRISTINE_INTAKE_PASS_STAGED_RUNTIME_REVIEW_PASS_DEPLOYED_ABI_PENDING",
+      "eng_host_runtime_image_binding": "ENG_OFFLINE_RECEIPT_PASS_PLNR_FRESH_HASH_PASS_LIVE_GUEST_ABI_AND_CONTROLLER_DEPLOYMENT_PENDING",
       "res_cap_based_admissibility_ruling": "ADMISSIBLE_WITH_AMENDMENT_CONTRACT_APPROACH_ONLY",
       "formal_res_concurrence": "PENDING",
       "researcher_adoption_of_any_required_amendment": "REQUIRED_PENDING_EXACT_AMENDMENT_AND_INDEPENDENT_ACCEPTANCE",
       "eng_round34_review_commit": "61866550ddecf10f72a67aeb1a0fb0fa10dfc6e0",
       "res_ruling_commit": "d592b6731b53fade09ddde0272d7fa7d6515f5e7",
-      "amendment_working_draft_commit": "4787c8fea21f4bcbe4c773f8eb098bf72ef43ef3"
+      "amendment_working_draft_commit": "4787c8fea21f4bcbe4c773f8eb098bf72ef43ef3",
+      "eng_prelaunch_review_commit": "dff0caad5f3e619cb6aea47ed218cf62c727f179"
     }
   },
   "candidate_tuple": {
@@ -272,7 +289,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX offline customized candidate PASS; independent ENG digest/receipt review and separate generated-only guest launch authority needed. RES admits conditional cap contract only with amendment and renewed adoption; numerical engineering cap not empirical-ready. Physical envelope and factual provenance acceptance pending."
+    "reason": "ENG offline receipt PASS; PLNR restored SentinelX read-only access and verified both image hashes, capacity, same backing filesystem and unchanged Minikube. Exact generated-only controller/media/runner binding, ENG review and separate launch authority needed. Numerical envelope and authenticated complete-input proof/consume ordering require CDX work; no empirical acceptance."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -315,7 +332,8 @@
     "cdx_round35": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7843494897",
     "offline_customization_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
     "cdx_customized_image": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850270688",
-    "res_cap_ruling": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850127937"
+    "res_cap_ruling": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850127937",
+    "eng_prelaunch_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850479914"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
