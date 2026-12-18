@@ -110,7 +110,12 @@
         "virtual_size_bytes": 3758096384
       },
       "independent_live_readback": "PASS",
-      "customization_status": "PENDING_EXPLICIT_OWNER_AUTHORIZATION_NO_IMAGE_WRITES"
+      "customization_status": "OWNER_AUTHORIZED_DETACHED_CUSTOMIZATION_PENDING_EXECUTION",
+      "customization_authorization": {
+        "owner_statement": "من این مجوز سفارش سازی را می دهم",
+        "record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
+        "scope": "One fresh independent detached candidate copy, exact reviewed CDX recipe and payload; original immutable; <=4 GiB allocated per copy; >=20% host-wide free; no guest launch, production or protected work."
+      }
     },
     "media_and_guest_storage": {
       "status": "CDX_LAYOUT_PROPOSED_NOT_DEPLOYED",
@@ -222,7 +227,8 @@
       "status": "OWNER_SCOPED_PROVISIONING_APPROVAL_RECORDED",
       "named_deployment_administrator": "Amir (project owner/operator declaration); host account iot privilege mapping independently read back",
       "approved_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
-      "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST."
+      "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST.",
+      "offline_customization_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925"
     },
     "independent_acceptance": {
       "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_PHYSICAL_NOT_ACCEPTED",
@@ -248,7 +254,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Affected regression 104 PASS; new authenticated 128-member selective transfer and 45-member controller manifest PASS; host staging reproduces accepted payload. Detached customization authority pending; live guest ABI, customized digest and launch not authorized, physical tuple remains not accepted."
+    "reason": "CDX affected regression and authenticated host staging PASS; owner authorization for detached copy customization recorded. Actual customized image SHA-256, filesystem/ABI readback and independent ENG acceptance pending; guest launch not authorized. Final empirical bounds pending."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -268,7 +274,8 @@
     "Only the owner-approved exact directory pool and official pinned image acquisition are permitted; no other infrastructure mutations or guest launch.",
     "Do not modify, mount, format, or repurpose /dev/sda NTFS partitions.",
     "Do not modify or repurpose the existing Minikube domain or networks.",
-    "No SHIFT, TEST, registry approval, custody release or PREREG lock."
+    "No SHIFT, TEST, registry approval, custody release or PREREG lock.",
+    "Owner additionally authorized exact detached offline customization of a new copy only; original pristine image and unrelated resources unchanged; no guest launch."
   ],
   "evidence_links": {
     "cdx_report": "https://github.com/bershaa0/thesis-agentic-semcom/blob/19130d85134b546e5ec27daa047c35b4ac9fc472/handoffs/CDX_FD001_V2_prospective_implementation.md",
@@ -287,7 +294,8 @@
     "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230",
     "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785",
     "eng_round34_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842775624",
-    "cdx_round35": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7843494897"
+    "cdx_round35": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7843494897",
+    "offline_customization_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
