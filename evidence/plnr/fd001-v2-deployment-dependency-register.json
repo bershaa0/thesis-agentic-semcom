@@ -107,7 +107,8 @@
         "source_url": "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
         "verified_signed_manifest": true,
         "virtual_size_bytes": 3758096384
-      }
+      },
+      "independent_live_readback": "PASS"
     },
     "media_and_guest_storage": {
       "status": "CDX_LAYOUT_PROPOSED_NOT_DEPLOYED",
@@ -142,6 +143,15 @@
           "shift": 41430646784,
           "test": 41339060224
         }
+      },
+      "independent_capacity_projection": {
+        "root_available_bytes": 684306214912,
+        "root_total_bytes": 982240026624,
+        "future_charges_bytes": 433175887872,
+        "after_charges_bytes": 251130327040,
+        "root_floor_bytes": 196448005325,
+        "margin_bytes": 54682321715,
+        "status": "CONDITIONAL_NOT_RESERVED"
       }
     },
     "runtime": {
@@ -196,12 +206,13 @@
       "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST."
     },
     "independent_acceptance": {
-      "eng_resource_contract": "PENDING",
-      "eng_watchdog_bundle": "PENDING",
-      "eng_host_runtime_image_binding": "PENDING",
+      "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_PHYSICAL_NOT_ACCEPTED",
+      "eng_watchdog_bundle": "CANDIDATE_DRY_RUN_PASS_NOT_DEPLOYED",
+      "eng_host_runtime_image_binding": "PRISTINE_INTAKE_PASS_STAGED_RUNTIME_REVIEW_PASS_DEPLOYED_ABI_PENDING",
       "res_cap_based_admissibility_ruling": "PENDING",
       "formal_res_concurrence": "PENDING",
-      "researcher_adoption_of_any_required_amendment": "NOT_APPLICABLE_UNTIL_RES_RULING"
+      "researcher_adoption_of_any_required_amendment": "NOT_APPLICABLE_UNTIL_RES_RULING",
+      "eng_round34_review_commit": "61866550ddecf10f72a67aeb1a0fb0fa10dfc6e0"
     }
   },
   "candidate_tuple": {
@@ -218,14 +229,14 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Pool and pristine image verified. CDX staged candidate preparation passed, but ENG independent review, offline detached image customization authorization, deployed runtime/media/platform bindings and explicit generated-only guest launch authorization remain open; physical tuple not accepted."
+    "reason": "ENG independent candidate preparation and conditional offline customization readiness PASS. Explicit owner authority for detached copy customization pending; new CDX source transfer and affected regression, actual guest ABI/media/platform identities and separately authorized generated-only launch pending. Final empirical five-fold bounds remain necessary."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
     "HOLD02": "CLOSED_BY_OWNER",
     "HOLD03": "CLOSED_BY_OWNER",
     "HOLD04": "CLOSED_BY_OWNER",
-    "eng_final_acceptance": "PENDING",
+    "eng_final_acceptance": "NOT_ISSUED",
     "res_formal_concurrence": "PENDING",
     "prereg_lock": "PENDING",
     "shift": "NOT_AUTHORIZED",
@@ -255,7 +266,8 @@
     "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689",
     "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
     "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230",
-    "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785"
+    "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785",
+    "eng_round34_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842775624"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
