@@ -11,7 +11,8 @@
     "cdx_source_transfer_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
     "cdx_verified_regression_commit": "9f21c5bf8185be496d6daa012350b6003ac1b0b0",
     "cdx_ci_run_id": 49865225413,
-    "cdx_round33_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47"
+    "cdx_round33_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
+    "cdx_round35_evidence_commit": "258f40eeafba288312cd84dd16991eea31bf4c8d"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -108,7 +109,8 @@
         "verified_signed_manifest": true,
         "virtual_size_bytes": 3758096384
       },
-      "independent_live_readback": "PASS"
+      "independent_live_readback": "PASS",
+      "customization_status": "PENDING_EXPLICIT_OWNER_AUTHORIZATION_NO_IMAGE_WRITES"
     },
     "media_and_guest_storage": {
       "status": "CDX_LAYOUT_PROPOSED_NOT_DEPLOYED",
@@ -155,7 +157,7 @@
       }
     },
     "runtime": {
-      "status": "CDX_STAGED_RUNTIME_REPRODUCED_PENDING_ENG_AND_DEPLOYMENT",
+      "status": "HOST_STAGE_REPRODUCED_VERIFIED_NOT_DEPLOYED",
       "approved_python_path": null,
       "approved_python_version": null,
       "virtual_environment_identity": null,
@@ -170,10 +172,19 @@
       "candidate_dependency_lock_sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
       "candidate_installed_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
       "candidate_canonical_runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
-      "candidate_payload_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3"
+      "candidate_payload_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+      "host_staging": {
+        "job": "job_74041e1a1ee9",
+        "allocated_bytes": 603496448,
+        "manifest_entries": 12991,
+        "manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+        "root_available_bytes": 683699994624,
+        "worker_unit_state": "disabled",
+        "workspace": "/tmp/fd001-v2-offline-runtime-gs778fr_"
+      }
     },
     "controller": {
-      "status": "NEW_CDX_CANDIDATE_STAGED_NOT_DEPLOYED",
+      "status": "NEW_CANDIDATE_AUTHENTICATED_HOST_TRANSFER_AND_AFFECTED_REGRESSION_PASS_NOT_DEPLOYED",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -182,7 +193,15 @@
       "controller_manifest_members": 45,
       "note": "Host verified the 112-member source transfer and 45-member controller manifest. Deployment root and immutable deployed manifest hash still need binding after guest/runtime qualification.",
       "candidate_implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
-      "candidate_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb"
+      "candidate_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+      "round35_transfer": {
+        "source_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+        "source_members": 128,
+        "controller_members": 45,
+        "archive_sha256": "a27d9704fdcd57239e8ffcf5fbefb6d91129ce5baf997a115dc38312d575310f",
+        "member_manifest_sha256": "d97b1f595bea6ccd3fe545073a167933f89d523134eb740339edd77fb45313e8",
+        "affected_tests_passed": 104
+      }
     },
     "watchdog": {
       "status": "REFRESHED_CDX_DRY_RUN_PASS_NOT_INSTALLED",
@@ -229,7 +248,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG independent candidate preparation and conditional offline customization readiness PASS. Explicit owner authority for detached copy customization pending; new CDX source transfer and affected regression, actual guest ABI/media/platform identities and separately authorized generated-only launch pending. Final empirical five-fold bounds remain necessary."
+    "reason": "Affected regression 104 PASS; new authenticated 128-member selective transfer and 45-member controller manifest PASS; host staging reproduces accepted payload. Detached customization authority pending; live guest ABI, customized digest and launch not authorized, physical tuple remains not accepted."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -267,7 +286,8 @@
     "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
     "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230",
     "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785",
-    "eng_round34_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842775624"
+    "eng_round34_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842775624",
+    "cdx_round35": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7843494897"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
