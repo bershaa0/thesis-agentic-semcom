@@ -1,0 +1,30 @@
+{
+  "schema": "fd001-v2-new-source-transfer-v1",
+  "transfer": {
+    "path": "/var/lib/sentinelx/uploads/fd001-v2-37d4c15-offline-source.zip",
+    "size": 456353,
+    "sha256": "a27d9704fdcd57239e8ffcf5fbefb6d91129ce5baf997a115dc38312d575310f",
+    "mode": "chunked"
+  },
+  "receiver": {
+    "archive_sha256": "a27d9704fdcd57239e8ffcf5fbefb6d91129ce5baf997a115dc38312d575310f",
+    "bundle_source_manifest_sha256": "dc628906fee07801e59abf5aec87fd06c33667e426dba85ba8c06bb8754779c8",
+    "commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+    "controller_export_members": 45,
+    "controller_source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+    "finished_at_utc": "2026-12-18T14:15:41.999102+00:00",
+    "host": "rancher-server",
+    "members": 128,
+    "python_version": "3.12.3",
+    "scope": "authenticated source staging only; no image, service or guest mutation",
+    "started_at_utc": "2026-12-18T14:15:41.720625+00:00",
+    "transfer_manifest_sha256": "d97b1f595bea6ccd3fe545073a167933f89d523134eb740339edd77fb45313e8",
+    "watchdog_dry_run_sha256": "3eabb4e8c93ea6d63018f92a404faf1b58679b89261b0357c993e68f7adb27b7",
+    "workspace": "/tmp/fd001-v2-offline-runtime-gs778fr_"
+  },
+  "verification": {
+    "duration_s": 0.3,
+    "returncode": 0,
+    "privileged": false
+  }
+}

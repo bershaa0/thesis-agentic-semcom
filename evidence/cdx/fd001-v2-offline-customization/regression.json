@@ -1,0 +1,47 @@
+{
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+  "observed_environment_receipt": "regression-runtime.json",
+  "python_options": [
+    "-B",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "schema": "fd001-v2-offline-customization-regression-v1",
+  "scope": "generated and unit fixtures in disposable local checkout",
+  "test_groups": {
+    "controller": {
+      "duration_seconds": 606.353,
+      "errors": 0,
+      "failures": 0,
+      "finished_successfully_at_utc": "2026-12-18T14:23:08Z",
+      "skipped": 0,
+      "started_at_utc": "2026-12-18T14:13:00Z",
+      "test_files": [
+        "tests/test_s2_controller.py",
+        "tests/test_s2_trusted.py",
+        "tests/test_s2_v2_output_reserve.py"
+      ],
+      "tests": 51
+    },
+    "custody-admission-runtime": {
+      "duration_seconds": 454.832,
+      "errors": 0,
+      "failures": 0,
+      "finished_successfully_at_utc": "2026-12-18T14:20:37Z",
+      "skipped": 0,
+      "started_at_utc": "2026-12-18T14:13:00Z",
+      "test_files": [
+        "operational/s2/guest-runtime/test_guest_runtime.py",
+        "operational/s2/resource-admission/test_admission.py",
+        "tests/test_s2_protected_controller.py",
+        "tests/test_s2_empirical_custody.py"
+      ],
+      "tests": 53
+    }
+  }
+}

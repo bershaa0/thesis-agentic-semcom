@@ -1,0 +1,46 @@
+{
+  "customization_status": "blocked_by_pending_owner_authorization",
+  "customized_image_readbacks": {
+    "cleanup_receipt": null,
+    "disabled_worker": null,
+    "filesystem_geometry": null,
+    "guest_abi": null,
+    "permissions": null,
+    "physical_allocation_bytes": null,
+    "runtime_identity": null,
+    "security_masks": null,
+    "sha256": null
+  },
+  "eng_review_commit": "61866550ddecf10f72a67aeb1a0fb0fa10dfc6e0",
+  "explicit_recorded_owner_authorization": {
+    "checked_at_utc": "2026-12-18 14:32:53 UTC",
+    "issue": 10,
+    "latest_observed_comment": {
+      "created_at": "2026-12-18T14:10:18Z",
+      "id": 7842824971,
+      "url": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842824971"
+    },
+    "recorded_scope": "Prior owner approval covers pool provisioning and original-image acquisition. The recorded owner decision for detached-copy customization remains pending.",
+    "status": "pending"
+  },
+  "guest_launch_performed": false,
+  "hold01_to_hold04": "CLOSED",
+  "host_source_verification": "source-transfer.json",
+  "host_staging_job": "job_74041e1a1ee9",
+  "host_staging_status": "succeeded",
+  "image_attachments_performed": false,
+  "image_writes_performed": false,
+  "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+  "plnr_register_commit": "8a9bf7dca13cd71b8dba3a32ae942d4dfb97fef9",
+  "production_activation_performed": false,
+  "protected_scientific_workload_executed": false,
+  "recorded_at_utc": "2026-12-18T14:32:53.413603+00:00",
+  "reviewed_profile_file_sha256": {
+    "README.md": "3f321ec9f5dbe717ab921c84f9e75e54c07ae18aa6f6b09f50ca3ddcb4d77786",
+    "build-inputs.json": "a574ce79cbdda83a13715025cfb291c42d3e5320f7864c3869c2f9714f2e3cc3",
+    "layout.json": "0eeaed9c96136475ef383f8308347dd13c1f16de710ec97adb0c604286423a53",
+    "requirements.lock": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+    "wheels.json": "80bb5d49c71c25d38b1367ad42d78958abcaed01f8ae62c39801b93314941210"
+  },
+  "schema": "fd001-v2-offline-customization-status-v1"
+}
