@@ -10,7 +10,8 @@
     "candidate_resource_policy_git_blob_sha1": "5208efb8557249c17c652184c0e57c05e1cc7522",
     "cdx_source_transfer_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
     "cdx_verified_regression_commit": "9f21c5bf8185be496d6daa012350b6003ac1b0b0",
-    "cdx_ci_run_id": 49865225413
+    "cdx_ci_run_id": 49865225413,
+    "cdx_round33_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -63,11 +64,11 @@
       }
     },
     "base_image": {
-      "status": "OWNER_APPROVED_ACQUISITION_ACTUAL_FILE_VERIFICATION_PENDING",
+      "status": "OWNER_APPROVED_ACQUIRED_ACTUAL_BYTES_VERIFIED",
       "approved_image_name": "ubuntu-24.04-server-cloudimg-amd64.img",
       "approved_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
       "build_recipe_sha256": null,
-      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified. The expected digest is authenticated from a moving release endpoint; immutable snapshot URL and actual artifact hash remain unverified. Owner authorized acquisition of the exact digest on 2026-12-18; this does not establish a deployed guest or independent ENG acceptance.",
+      "note": "Owner-approved exact official Canonical bytes downloaded, signature and actual SHA-256 verified. Release URL is mutable; exact bytes are pinned. Not customized or booted.",
       "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
       "candidate_release_snapshot": "20261213",
       "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
@@ -84,48 +85,97 @@
         "signer": "UEC Image Automatic Signing Key <cdimage@ubuntu.com>",
         "key_fingerprint": "D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81",
         "signature_time": "Mon 14 Dec 2026 08:03:59 PM +0330",
-        "image_sha256_matches_signed_manifest": null,
-        "download_performed": false,
+        "image_sha256_matches_signed_manifest": true,
+        "download_performed": true,
         "expected_digest_extracted_from_signed_manifest": true
       },
       "candidate_expected_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
-      "actual_image_sha256": null,
-      "immutable_snapshot_url_verified": false
+      "actual_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "immutable_snapshot_url_verified": false,
+      "actual_image_path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+      "actual_image_readback": {
+        "actual_allocated_bytes": 607875072,
+        "backing_file": false,
+        "bytes": 607870464,
+        "format": "qcow2",
+        "image_path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+        "mode": "0o444",
+        "root_filesystem_available_bytes": 684307226624,
+        "root_filesystem_total_bytes": 982240026624,
+        "root_free_fraction": 0.69668024930321,
+        "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+        "source_url": "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
+        "verified_signed_manifest": true,
+        "virtual_size_bytes": 3758096384
+      }
     },
     "media_and_guest_storage": {
-      "status": "UNRESOLVED",
+      "status": "CDX_LAYOUT_PROPOSED_NOT_DEPLOYED",
       "media_path": null,
       "guest_image_path": null,
       "output_filesystem_identity": null,
       "disk_reserve_readback": null,
       "note": "These paths are candidate layout only. Existing S1/S2 Architecture C docs describe similar private control/media sibling roots and labels; their S1/S2 scope is not automatic authorization or proof of FD001 V2 compatibility.",
       "proposed_control_root": "/home/iot/fd001-v2-architecture-c",
-      "proposed_media_root": "/home/iot/fd001-v2-architecture-c-media"
+      "proposed_media_root": "/home/iot/fd001-v2-architecture-c-media",
+      "proposed_layout_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
+      "capacity_projection": {
+        "charged_future_allocations_bytes": {
+          "additional_offline_image_build_copy": 4294967296,
+          "five_validation_and_five_final_slots": 413848535040,
+          "offline_master_and_two_independent_controller_base_copies": 12884901888,
+          "offline_runtime_staging_and_archives": 2147483648
+        },
+        "controller_floor_with_reserve_bytes": 111669149696,
+        "fits_readback": true,
+        "host_wide_reserve_percent": 20,
+        "minimum_initial_available_bytes": 629623893197,
+        "minimum_root_available_bytes": 196448005325,
+        "planning_margin_bytes": 54683333427,
+        "policy_sha256": "b16bed93a01dbf5db0a6e55490f389dfc55764a3ff8df27dd8890f2306cfcc3a",
+        "root_available_after_charges_bytes": 251131338752,
+        "root_available_bytes_from_df": 684307226624,
+        "root_total_bytes": 982240026624,
+        "schema": "fd001-v2-root-ext4-capacity-projection-v1",
+        "scope": "conditional capacity projection; recheck root df before each phase",
+        "shared_filesystem_phase_peak_bytes_by_role": {
+          "shift": 41430646784,
+          "test": 41339060224
+        }
+      }
     },
     "runtime": {
-      "status": "SOURCE_TEMPLATE_FOUND_RUNTIME_ARTIFACT_AND_LOCK_UNVERIFIED",
+      "status": "CDX_STAGED_RUNTIME_REPRODUCED_PENDING_ENG_AND_DEPLOYMENT",
       "approved_python_path": null,
       "approved_python_version": null,
       "virtual_environment_identity": null,
       "dependency_lock_sha256": null,
       "installed_package_manifest_sha256": null,
-      "note": "Repository template expects authenticated CPython 3.13.5 and a wheel ZIP with the above hash. The interpreter binary, wheel bundle provenance, FD001-specific dependency lock and installed manifest have not been independently recovered/verified. Host system Python 3.12.3 is not the guest runtime.",
+      "note": "Two offline staged builds reproduced 12991 entries, 20 hash-locked wheels; staging relocation and S2 validator PASS; actual Ubuntu guest ABI and deployed controller runtime still unverified.",
       "candidate_python_version": "3.13.5",
       "candidate_source": "Existing S1/S2 Architecture C guest builder in repository; not yet revalidated as the approved FD001 V2 runtime",
-      "candidate_wheel_bundle_sha256": "8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105"
+      "candidate_wheel_bundle_sha256": "8cff51bf09f5a57ebf80feabe1bdebebe3dc92b2083c0a341fe5a0f41222e105",
+      "candidate_python_executable_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+      "candidate_python_archive_sha256": "e42827755c227d3ea31b0c887230db1cd411e8bddf84f16341a989de2d352c51",
+      "candidate_dependency_lock_sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+      "candidate_installed_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+      "candidate_canonical_runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+      "candidate_payload_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3"
     },
     "controller": {
-      "status": "SOURCE_CANDIDATE_ONLY",
+      "status": "NEW_CDX_CANDIDATE_STAGED_NOT_DEPLOYED",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
       "transferred_source_commit": "19130d85134b546e5ec27daa047c35b4ac9fc472",
       "transferred_source_members": 112,
       "controller_manifest_members": 45,
-      "note": "Host verified the 112-member source transfer and 45-member controller manifest. Deployment root and immutable deployed manifest hash still need binding after guest/runtime qualification."
+      "note": "Host verified the 112-member source transfer and 45-member controller manifest. Deployment root and immutable deployed manifest hash still need binding after guest/runtime qualification.",
+      "candidate_implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+      "candidate_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb"
     },
     "watchdog": {
-      "status": "STAGING_VERIFIED_PRODUCTION_NOT_INSTALLED",
+      "status": "REFRESHED_CDX_DRY_RUN_PASS_NOT_INSTALLED",
       "production_fold_unit_present": false,
       "production_cleanup_unit_present": false,
       "production_dispatcher_path_present": false,
@@ -137,7 +187,7 @@
       "staging_restart": "no",
       "staging_active_state": "inactive",
       "candidate_bundle_installation": "disabled_and_not_installed",
-      "note": "Existing S1/S2 guest worker templates and current disabled-install/rollback bundle are source candidates only. Existing host units fd001-v2-qualification.service and fd001-v2-wrk02-staging@.service are static generated/staging units, not evidence of production fold/cleanup service. Need exact FD001 V2 disabled deployment package and independent ENG review."
+      "note": "Existing S1/S2 guest worker templates and current disabled-install/rollback bundle are source candidates only. Existing host units fd001-v2-qualification.service and fd001-v2-wrk02-staging@.service are static generated/staging units, not evidence of production fold/cleanup service. Need exact FD001 V2 disabled deployment package and independent ENG review. Round 33 dry-run PASS; worker disabled in staging. No host production install."
     },
     "deployment_authority": {
       "status": "OWNER_SCOPED_PROVISIONING_APPROVAL_RECORDED",
@@ -168,7 +218,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Owner approved scoped provisioning. Directory pool created and read back; base image acquisition/actual hash pending. Guest runtime, media/output binding and independent acceptance remain unresolved."
+    "reason": "Pool and pristine image verified. CDX staged candidate preparation passed, but ENG independent review, offline detached image customization authorization, deployed runtime/media/platform bindings and explicit generated-only guest launch authorization remain open; physical tuple not accepted."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -204,7 +254,8 @@
     "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg",
     "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689",
     "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
-    "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230"
+    "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230",
+    "cdx_round33": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842599785"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -410,12 +461,30 @@
   },
   "provisioning_2026_12_18": {
     "pool_created": true,
-    "actual_image_status": "SENTINELX_JOB_RUNNING_NOT_VERIFIED",
+    "actual_image_status": "VERIFIED_SUCCESS_EXIT_0",
     "guest_launched": false,
     "production_activated": false,
     "protected_data_access": false,
     "shift": false,
     "test": false,
-    "image_download_job": "job_9d1ad3f4ec0a"
+    "image_download_job": "job_9d1ad3f4ec0a",
+    "actual_image_receipt": {
+      "job_id": "job_9d1ad3f4ec0a",
+      "finished_at": "2026-12-18T13:48:14.478253+00:00",
+      "duration_seconds": 220.28,
+      "actual_allocated_bytes": 607875072,
+      "backing_file": false,
+      "bytes": 607870464,
+      "format": "qcow2",
+      "image_path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+      "mode": "0o444",
+      "root_filesystem_available_bytes": 684307226624,
+      "root_filesystem_total_bytes": 982240026624,
+      "root_free_fraction": 0.69668024930321,
+      "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "source_url": "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
+      "verified_signed_manifest": true,
+      "virtual_size_bytes": 3758096384
+    }
   }
 }
