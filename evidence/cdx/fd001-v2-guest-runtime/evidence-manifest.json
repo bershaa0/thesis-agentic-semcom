@@ -1,0 +1,145 @@
+{
+  "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+  "members": [
+    {
+      "bytes": 4358,
+      "git_blob": "94236297c39a6a1c563e36914adfa3a5d424fadc",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/controller-source.sha256",
+      "sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb"
+    },
+    {
+      "bytes": 453,
+      "git_blob": "0d85183c9de71a62729ab0a17a9388a72806de51",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/elf-requirements.json",
+      "sha256": "651695e07e72b3a9b79f5bc80ffbc68167a4db6c76fede6add271f1d56ead456"
+    },
+    {
+      "bytes": 98,
+      "git_blob": "4230c7b05e07f1b5a299b6954f2ef0980e75977f",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/focused-tests.txt",
+      "sha256": "adf3d23b861cfeb41fbff80be9b5cbcdbdce607d21afad2deafc16742dda7c6f"
+    },
+    {
+      "bytes": 1095,
+      "git_blob": "8835f7ddd5f811f4bb811768edde998d7ac90388",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/focused-tests.xml",
+      "sha256": "25820014a8d8e8a84a2a81b4b35e41d1e7dfeba70aec017df93a757f76202470"
+    },
+    {
+      "bytes": 28016,
+      "git_blob": "77e8c443875e56a1fb39f91f301ec27054b02fb2",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/local-source-transfer-manifest.json",
+      "sha256": "d97b1f595bea6ccd3fe545073a167933f89d523134eb740339edd77fb45313e8"
+    },
+    {
+      "bytes": 253,
+      "git_blob": "3151c832dee72985ac9b72a94e178a9f914e9da8",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/local-source-transfer-proof.json",
+      "sha256": "f659ebb641bfb34cc79f2684415b90bbd39ef865ecfb62c624b555a8d85f585d"
+    },
+    {
+      "bytes": 527179,
+      "git_blob": "62f87b54fe7826fa60f2c929ab2a0b10b9c5a2f7",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/payload-manifest.json.gz",
+      "sha256": "4c5666f422f88a26b30c458ff33a773b2746355a103dfd40a642926f0e2b901c"
+    },
+    {
+      "bytes": 122,
+      "git_blob": "3648964186e93d908a188b403f127ea86e2095e1",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/payload-verification.json",
+      "sha256": "a29d8d5fbb1d9c2a0314dfabde3cfd2f0c913155618ef0e9c4b942053f8d4eff"
+    },
+    {
+      "bytes": 3318,
+      "git_blob": "7b1f33f5c9fddbea104be66de2ff0b7f37f60989",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/plnr-pool-image-readback.json",
+      "sha256": "d85317e9b7cebfa4b773c1a340e80867eeff96be22c55099e64dcf7294c25239"
+    },
+    {
+      "bytes": 1235,
+      "git_blob": "4131381d49ec1a5df800e49a45588bc447aa3037",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/preparation-status.json",
+      "sha256": "1775385203efb8512170e4f110e178eecce414fdc10ace1d5f3ba1703edcbf22"
+    },
+    {
+      "bytes": 440,
+      "git_blob": "0ca5d6bf496d9831ec06de3e23a463742a2547d3",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/runtime.canonical.json",
+      "sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b"
+    },
+    {
+      "bytes": 1811,
+      "git_blob": "7d7c1a1afe9c9364ff18ae7a1de76d82717f3a35",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/stage-build-receipt.json",
+      "sha256": "92fbfc9ebb12ff012814b6f97b51154daf96f3af61de1e052ba9ca54456f5dc1"
+    },
+    {
+      "bytes": 9,
+      "git_blob": "7a68b11da8b136187d66cb2bed84c89208189324",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/staged-guest-unit-state.txt",
+      "sha256": "b5ea375becd3088862c16fc97fe379532c583079829fcf1fdcb549e6808262fb"
+    },
+    {
+      "bytes": 1016,
+      "git_blob": "2f0e5bb325e7e2c6bd9f6f0878cc637fa0941c46",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/storage-budget.json",
+      "sha256": "d7befdbe940cbacd33c6be074fbea97c9106ca12177e17a3dadba1cc5119dbf9"
+    },
+    {
+      "bytes": 973,
+      "git_blob": "977d937436404b7b3abb3f567fbb61a584d9cb0a",
+      "path": "evidence/cdx/fd001-v2-guest-runtime/watchdog-dry-run.json",
+      "sha256": "3eabb4e8c93ea6d63018f92a404faf1b58679b89261b0357c993e68f7adb27b7"
+    },
+    {
+      "bytes": 6372,
+      "git_blob": "0da0fb4f31e2b4e5fbb609642489218a3b7d4f79",
+      "path": "handoffs/CDX_FD001_V2_guest_runtime_preparation.md",
+      "sha256": "6ad33a24eb4de9bdbc2a9a4add18c165c4fa9347371a0f0b1c1b8fe3f97b9195"
+    },
+    {
+      "bytes": 21247,
+      "git_blob": "8513b501f3179e3e87f4cf2fafd22f80e4405f61",
+      "path": "operational/s2/host-watchdog/source-manifest.json",
+      "sha256": "dc628906fee07801e59abf5aec87fd06c33667e426dba85ba8c06bb8754779c8"
+    },
+    {
+      "bytes": 5918,
+      "git_blob": "27e9bd75443134531509f1f16c6552226e459301",
+      "path": "operational/s2/guest-runtime/README.md",
+      "sha256": "3f321ec9f5dbe717ab921c84f9e75e54c07ae18aa6f6b09f50ca3ddcb4d77786"
+    },
+    {
+      "bytes": 1133,
+      "git_blob": "c75f31fdcaec501c88988590b2c9cde3f73b41e6",
+      "path": "operational/s2/guest-runtime/build-inputs.json",
+      "sha256": "a574ce79cbdda83a13715025cfb291c42d3e5320f7864c3869c2f9714f2e3cc3"
+    },
+    {
+      "bytes": 432,
+      "git_blob": "4f720852515f2cbe97fde44b59e8de225ea950e6",
+      "path": "operational/s2/guest-runtime/dependencies.json",
+      "sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c"
+    },
+    {
+      "bytes": 3099,
+      "git_blob": "d0340cf7a0dbbbd6ffed83b4f3c49e212742750e",
+      "path": "operational/s2/guest-runtime/layout.json",
+      "sha256": "0eeaed9c96136475ef383f8308347dd13c1f16de710ec97adb0c604286423a53"
+    },
+    {
+      "bytes": 1911,
+      "git_blob": "25ed2b7ce9a7831320419f086694e0c810910267",
+      "path": "operational/s2/guest-runtime/requirements.lock",
+      "sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba"
+    },
+    {
+      "bytes": 8267,
+      "git_blob": "626f42579ab408fda34f155ec5884124c8826e1e",
+      "path": "operational/s2/guest-runtime/wheels.json",
+      "sha256": "80bb5d49c71c25d38b1367ad42d78958abcaed01f8ae62c39801b93314941210"
+    }
+  ],
+  "schema": "fd001-v2-guest-runtime-evidence-manifest-v1",
+  "scope": "candidate preparation, not production authority"
+}

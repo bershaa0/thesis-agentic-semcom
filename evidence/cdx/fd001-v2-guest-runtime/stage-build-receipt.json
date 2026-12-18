@@ -1,0 +1,31 @@
+{
+  "builds": [
+    {
+      "dependency_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+      "payload_files_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+      "python_executable_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+      "runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+      "scope": "local offline staging; no image customization or guest launch",
+      "source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+      "umask": "0077"
+    },
+    {
+      "dependency_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+      "payload_files_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+      "python_executable_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+      "runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+      "scope": "local offline staging; no image customization or guest launch",
+      "source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+      "umask": "0022"
+    }
+  ],
+  "calculated_payload_logical_bytes": 433214615,
+  "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+  "recorded_at_utc": "2026-12-18T14:00:15.023531+00:00",
+  "reproducible_manifest": true,
+  "reused_prior_ci": 49865225413,
+  "reused_prior_source_transfer": "19130d85134b546e5ec27daa047c35b4ac9fc472",
+  "runtime_unit_offline_state": "disabled",
+  "schema": "fd001-v2-offline-staging-receipt-v1",
+  "scope": "unprivileged local staged payload and relocated interpreter; no virtual machine, mounted guest image or host service"
+}

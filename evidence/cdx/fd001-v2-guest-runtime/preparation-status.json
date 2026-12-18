@@ -1,0 +1,30 @@
+{
+  "binding_scope": "candidate preparation, not production authority",
+  "decisions": {
+    "candidate_offline_payload_verified": true,
+    "candidate_watchdog_dry_run_verified": true,
+    "canonical_image_actual_bytes_verified": true,
+    "guest_launch_authorized": false,
+    "holds_01_through_04": "CLOSED",
+    "physical_qualification_performed": false,
+    "pool_owner_scope_provisioned": true,
+    "production_watchdog_installed": false,
+    "resource_tuple_accepted": false,
+    "staged_worker_enabled": false
+  },
+  "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+  "planned_host_controller_python_target": "/opt/fd001-v2-python/3.13.5-20250712/bin/python3.13",
+  "schema": "fd001-v2-guest-preparation-status-v1",
+  "unresolved": {
+    "actual_deployed_media_paths_and_pool_readback": null,
+    "approved_controller_platform_sha256": null,
+    "approved_controller_runtime_sha256": null,
+    "approved_watchdog_policy_sha256": null,
+    "customized_base_effective_allocated_bytes": null,
+    "customized_base_sha256": null,
+    "detached_ubuntu_guest_abi_and_worker_readback": null,
+    "eng_acceptance_sha256": null,
+    "physical_phase_receipts": null,
+    "plnr_guest_launch_authorization": null
+  }
+}

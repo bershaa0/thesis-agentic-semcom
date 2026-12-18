@@ -1,0 +1,18 @@
+{
+  "external_sonames": [
+    "ld-linux-x86-64.so.2",
+    "libc.so.6",
+    "libdl.so.2",
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libpthread.so.0",
+    "librt.so.1",
+    "libstdc++.so.6",
+    "libutil.so.1",
+    "libz.so.1"
+  ],
+  "max_required_glibc": "2.27",
+  "objects_checked": 293,
+  "observation_system": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"",
+  "scope": "static staged amd64 ELF requirements; Ubuntu guest ABI and boot not executed"
+}

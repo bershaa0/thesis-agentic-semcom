@@ -1,0 +1,24 @@
+{
+  "charged_future_allocations_bytes": {
+    "additional_offline_image_build_copy": 4294967296,
+    "five_validation_and_five_final_slots": 413848535040,
+    "offline_master_and_two_independent_controller_base_copies": 12884901888,
+    "offline_runtime_staging_and_archives": 2147483648
+  },
+  "controller_floor_with_reserve_bytes": 111669149696,
+  "fits_readback": true,
+  "host_wide_reserve_percent": 20,
+  "minimum_initial_available_bytes": 629623893197,
+  "minimum_root_available_bytes": 196448005325,
+  "planning_margin_bytes": 54683333427,
+  "policy_sha256": "b16bed93a01dbf5db0a6e55490f389dfc55764a3ff8df27dd8890f2306cfcc3a",
+  "root_available_after_charges_bytes": 251131338752,
+  "root_available_bytes_from_df": 684307226624,
+  "root_total_bytes": 982240026624,
+  "schema": "fd001-v2-root-ext4-capacity-projection-v1",
+  "scope": "conditional capacity projection; recheck root df before each phase",
+  "shared_filesystem_phase_peak_bytes_by_role": {
+    "shift": 41430646784,
+    "test": 41339060224
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "fd001-v2-plnr-pool-image-binding-v1",
+  "host": "rancher-server",
+  "owner_approval_issue_comment": 7842151142,
+  "assignment_issue_comment": 7842225230,
+  "plnr_register_commit": "44762327fd6e4686876bc0c0738a6ef1c3054b3f",
+  "pool": {
+    "name": "fd001-v2-architecture-c",
+    "uuid": "1026e6e6-8374-48db-8783-ebca11bc410d",
+    "root": "/var/lib/libvirt/images/fd001-v2-architecture-c",
+    "filesystem": "ext4",
+    "device": "/dev/nvme0n1p2",
+    "active": true,
+    "persistent": true,
+    "autostart": false,
+    "owner": "root:root",
+    "mode": "0755"
+  },
+  "image": {
+    "actual_allocated_bytes": 607875072,
+    "backing_file": false,
+    "bytes": 607870464,
+    "format": "qcow2",
+    "image_path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+    "mode": "0o444",
+    "root_filesystem_available_bytes": 684307226624,
+    "root_filesystem_total_bytes": 982240026624,
+    "root_free_fraction": 0.69668024930321,
+    "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+    "source_url": "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
+    "verified_signed_manifest": true,
+    "virtual_size_bytes": 3758096384,
+    "expected_signed_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+    "signer_fingerprint": "D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81",
+    "immutable_snapshot_url_verified": false
+  },
+  "receipt": {
+    "job_id": "job_9d1ad3f4ec0a",
+    "finished_at": "2026-12-18T13:48:14.478253+00:00",
+    "exit_code": 0,
+    "output": "gpgv: Signature made Mon Dec 14 20:03:59 2026 +0330\ngpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81\ngpgv: Good signature from \"UEC Image Automatic Signing Key <cdimage@ubuntu.com>\"\n\n{\"actual_allocated_bytes\": 607875072, \"backing_file\": false, \"bytes\": 607870464, \"format\": \"qcow2\", \"image_path\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\", \"mode\": \"0o444\", \"root_filesystem_available_bytes\": 684307226624, \"root_filesystem_total_bytes\": 982240026624, \"root_free_fraction\": 0.69668024930321, \"sha256\": \"ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2\", \"source_url\": \"https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img\", \"verified_signed_manifest\": true, \"virtual_size_bytes\": 3758096384}\nPool fd001-v2-architecture-c refreshed\n\n Name                                     Path                                                                                     Type   Capacity   Allocation\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------\n ubuntu-24.04-server-cloudimg-amd64.img   /var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img   file   3.50 GiB   579.71 MiB\n\n Id   Name       State\n---------------------------\n -    minikube   shut off\n\n Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes"
+  },
+  "physical_execution_authorized": false
+}
