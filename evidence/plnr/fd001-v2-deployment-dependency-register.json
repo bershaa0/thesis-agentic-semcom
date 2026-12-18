@@ -32,31 +32,42 @@
   },
   "dependencies": {
     "host_identity": {
-      "status": "HOST_IDENTITY_AND_ACCOUNT_PRIVILEGES_VERIFIED_HUMAN_CHANGE_AUTHORITY_PENDING",
+      "status": "HOST_IDENTITY_AND_ACCOUNT_PRIVILEGES_VERIFIED_OWNER_SCOPED_DESIGNATION",
       "required": "Exact host identity and approved Architecture C runner designation",
       "exact_host_id": "host_1681c0106c31b35e",
       "host_designation_proposal": "rancher-server / Architecture C generated-only physical qualification runner",
-      "note": "Hostname, host ID, OS, QEMU, machine-id digest and host capabilities are observed. Account iot is uid 1000 and has sudo ALL and libvirt group membership. Amir previously declared operating iot. No approved change record or explicit pool/image provisioning change authorization was located."
+      "note": "Hostname, host ID, OS, QEMU, machine-id digest and host capabilities are observed. Account iot is uid 1000 and has sudo ALL and libvirt group membership. Amir previously declared operating iot. No approved change record or explicit pool/image provisioning change authorization was located.",
+      "owner_designation": "rancher-server for scoped pool and image provisioning; no guest execution"
     },
     "storage_pool": {
-      "status": "PROPOSED_DIRECTORY_POOL_PENDING_EXPLICIT_INFRA_APPROVAL",
-      "configured_pool_id": null,
-      "approved_pool_name": null,
-      "approved_pool_path": null,
-      "note": "Candidate path is under existing libvirt images directory on root ext4; this would be a logical directory pool, not isolated physical storage. /dev/sda2 and /dev/sda3 are unmounted NTFS partitions and must not be touched. Minikube domain and networks must remain untouched. Read-only libvirt capability query confirms directory pools and qcow2 volume format are supported; no pool created.",
+      "status": "CREATED_AND_ACTIVE_NON_AUTOSTART",
+      "configured_pool_id": "1026e6e6-8374-48db-8783-ebca11bc410d",
+      "approved_pool_name": "fd001-v2-architecture-c",
+      "approved_pool_path": "/var/lib/libvirt/images/fd001-v2-architecture-c",
+      "note": "Candidate path is under existing libvirt images directory on root ext4; this would be a logical directory pool, not isolated physical storage. /dev/sda2 and /dev/sda3 are unmounted NTFS partitions and must not be touched. Minikube domain and networks must remain untouched. Read-only libvirt capability query confirms directory pools and qcow2 volume format are supported; no pool created. On 2026-12-18, scoped approval was recorded and pool created and started; no autostart, no guest.",
       "proposed_pool_name": "fd001-v2-architecture-c",
       "proposed_pool_type": "dir",
       "proposed_pool_path": "/var/lib/libvirt/images/fd001-v2-architecture-c",
       "proposed_backing_filesystem": "/dev/nvme0n1p2 ext4 (shared host root filesystem; not a separate physical volume)",
       "proposed_capacity_policy": "Do not set a fixed pool cap until the pinned base image, overlay, input ISO and output-disk allocation are measured. Preserve at least 20% free on the entire backing root filesystem at every phase. Current root free: 684850950144 bytes.",
-      "approval_status": "NOT_APPROVED_NOT_CREATED"
+      "approval_status": "OWNER_APPROVED_CREATED",
+      "readback": {
+        "persistent": true,
+        "active": true,
+        "autostart": false,
+        "owner": "root:root",
+        "mode": "0755",
+        "root_filesystem_total_bytes": 982240026624,
+        "root_filesystem_available_bytes": 684915187712,
+        "existing_domains_and_networks_unchanged": true
+      }
     },
     "base_image": {
-      "status": "OFFICIAL_DIGEST_AND_SIGNATURE_VERIFIED_CANDIDATE_NOT_DOWNLOADED_OR_APPROVED",
-      "approved_image_name": null,
-      "approved_image_sha256": null,
+      "status": "OWNER_APPROVED_ACQUISITION_ACTUAL_FILE_VERIFICATION_PENDING",
+      "approved_image_name": "ubuntu-24.04-server-cloudimg-amd64.img",
+      "approved_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
       "build_recipe_sha256": null,
-      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified. The expected digest is authenticated from a moving release endpoint; immutable snapshot URL and actual artifact hash remain unverified.",
+      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified. The expected digest is authenticated from a moving release endpoint; immutable snapshot URL and actual artifact hash remain unverified. Owner authorized acquisition of the exact digest on 2026-12-18; this does not establish a deployed guest or independent ENG acceptance.",
       "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
       "candidate_release_snapshot": "20261213",
       "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
@@ -129,10 +140,10 @@
       "note": "Existing S1/S2 guest worker templates and current disabled-install/rollback bundle are source candidates only. Existing host units fd001-v2-qualification.service and fd001-v2-wrk02-staging@.service are static generated/staging units, not evidence of production fold/cleanup service. Need exact FD001 V2 disabled deployment package and independent ENG review."
     },
     "deployment_authority": {
-      "status": "ACCOUNT_PRIVILEGES_VERIFIED_CHANGE_RECORD_AND_PROVISIONING_APPROVAL_PENDING",
+      "status": "OWNER_SCOPED_PROVISIONING_APPROVAL_RECORDED",
       "named_deployment_administrator": "Amir (project owner/operator declaration); host account iot privilege mapping independently read back",
-      "approved_change_record": null,
-      "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records."
+      "approved_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
+      "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST."
     },
     "independent_acceptance": {
       "eng_resource_contract": "PENDING",
@@ -157,7 +168,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Host KVM feasibility and account privileges verified; proposed pool awaits explicit infrastructure approval. Official signed manifest yielded an authenticated expected image checksum, but actual image has not been downloaded and checked, immutable snapshot URL is not verified, and guest runtime lock and media/output paths are not bound. No physical VM qualification can start."
+    "reason": "Owner approved scoped provisioning. Directory pool created and read back; base image acquisition/actual hash pending. Guest runtime, media/output binding and independent acceptance remain unresolved."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -174,7 +185,7 @@
     "Generated-only engineering workloads; no protected scientific payload access.",
     "No V1 artifact reuse, mutation, fitting, retuning, retry, pooling or scientific adaptation.",
     "No production service installation or activation.",
-    "No libvirt pool creation or base-image acquisition until exact identities and authority are approved.",
+    "Only the owner-approved exact directory pool and official pinned image acquisition are permitted; no other infrastructure mutations or guest launch.",
     "Do not modify, mount, format, or repurpose /dev/sda NTFS partitions.",
     "Do not modify or repurpose the existing Minikube domain or networks.",
     "No SHIFT, TEST, registry approval, custody release or PREREG lock."
@@ -191,7 +202,8 @@
     "canonical_ubuntu_candidate": "https://cloud-images.ubuntu.com/releases/noble/release/",
     "ubuntu_signed_sha256_manifest": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS",
     "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg",
-    "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689"
+    "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689",
+    "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -394,5 +406,14 @@
       "eng": "5ec91bbad064659d55a0dbfee17d16d901badc71",
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     }
+  },
+  "provisioning_2026_12_18": {
+    "pool_created": true,
+    "actual_image_status": "PENDING_RESULT",
+    "guest_launched": false,
+    "production_activated": false,
+    "protected_data_access": false,
+    "shift": false,
+    "test": false
   }
 }
