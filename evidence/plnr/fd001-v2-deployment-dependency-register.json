@@ -203,7 +203,8 @@
     "ubuntu_signed_sha256_manifest": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS",
     "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg",
     "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689",
-    "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142"
+    "owner_scoped_provisioning_approval": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
+    "round33_agent_dispatch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842225230"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -409,11 +410,12 @@
   },
   "provisioning_2026_12_18": {
     "pool_created": true,
-    "actual_image_status": "PENDING_RESULT",
+    "actual_image_status": "SENTINELX_JOB_RUNNING_NOT_VERIFIED",
     "guest_launched": false,
     "production_activated": false,
     "protected_data_access": false,
     "shift": false,
-    "test": false
+    "test": false,
+    "image_download_job": "job_9d1ad3f4ec0a"
   }
 }
