@@ -195,3 +195,73 @@ def test_cleanup_refuses_pending_intent_for_another_fold(tmp_path, monkeypatch):
     writer.assert_called_once()
     assert writer.call_args.args[1]["state"] == "cleanup_required"
     assert not (tmp_path / "receipt").exists()
+
+
+def test_signed_complete_input_attestation(tmp_path):
+    import hashlib
+    import json
+    from pathlib import Path
+    import shutil
+    import subprocess
+
+    import s2_admission_attestation as attestation
+
+    binary = shutil.which("openssl")
+    if binary is None:
+        pytest.skip("OpenSSL required for the prospective Ed25519 verifier")
+    binary = Path(binary).resolve()
+    private = tmp_path / "private.pem"
+    public = tmp_path / "public.pem"
+    raw = tmp_path / "message"
+    sig = tmp_path / "signature"
+    subprocess.run([binary, "genpkey", "-algorithm", "ED25519", "-out", private], check=True)
+    subprocess.run([binary, "pkey", "-in", private, "-pubout", "-out", public], check=True)
+    proof, binding, policy, observed = setup_proof("shift")
+    inputs = {group: {name: b"x" * size for name, size in members.items()}
+              for group, members in proof["input_bytes"].items()}
+    families = {"schema": "s2-c-estimator-families-v1", "scopes": []}
+    family = json.dumps(families).encode()
+    inputs["upstream"]["estimator-families.json"] = family
+    proof["input_bytes"]["upstream"]["estimator-families.json"] = len(family)
+    claim = "7" * 64
+    signed = dict(schema="fd001-v2-consumed-custody-attestation-v1", claim=claim, proof=proof,
+                  input_sha256={group: {name: hashlib.sha256(value).hexdigest()
+                                        for name, value in members.items()}
+                                for group, members in inputs.items()})
+    raw.write_text(json.dumps(signed))
+    subprocess.run([binary, "pkeyutl", "-sign", "-rawin", "-inkey", private,
+                    "-in", raw, "-out", sig], check=True)
+    key = public.read_bytes()
+    options = dict(expected_claim=claim, binding=binding, contract=policy, inputs=inputs,
+                   issuer=dict(public_key=key, public_key_sha256=hashlib.sha256(key).hexdigest(),
+                               openssl=binary, openssl_sha256=hashlib.sha256(binary.read_bytes()).hexdigest()),
+                   observed=observed)
+    assert attestation.verify_attestation(raw.read_bytes(), sig.read_bytes(), **options).scope == binding["scope"]
+    with pytest.raises(admission.Rejected, match="signature"):
+        attestation.verify_attestation(raw.read_bytes() + b" ", sig.read_bytes(), **options)
+    with pytest.raises(admission.Rejected, match="consumed claim"):
+        attestation.verify_attestation(raw.read_bytes(), sig.read_bytes(), **dict(options, expected_claim="8" * 64))
+    members = inputs["package"]
+    member = next(iter(members))
+    members[member] = b"y" * len(members[member])
+    with pytest.raises(admission.Rejected, match="input bytes changed"):
+        attestation.verify_attestation(raw.read_bytes(), sig.read_bytes(), **options)
+
+
+def test_support_encoding_bound_is_checked_against_frozen_rows():
+    import json
+    from s2_admission_attestation import check_support
+
+    rows = [[2**32 - 1, 2**32 - 1]]
+    family = {"forecasts": [[[], {"row_keys": rows}]]}
+    snapshot = {"schema": "s2-c-estimator-families-v1",
+                "scopes": [{"deployment": family, "diagnostics": family}]}
+    bounds = {"rows_per_array_upper": 1, "row_pair_encoded_bytes_upper": 23}
+    check_support(json.dumps(snapshot).encode(), bounds)
+    for changed in (dict(bounds, row_pair_encoded_bytes_upper=22),
+                    dict(bounds, rows_per_array_upper=0)):
+        with pytest.raises(admission.Rejected):
+            check_support(json.dumps(snapshot).encode(), changed)
+    rows[0][1] += 1
+    with pytest.raises(admission.Rejected, match="uint32"):
+        check_support(json.dumps(snapshot).encode(), bounds)

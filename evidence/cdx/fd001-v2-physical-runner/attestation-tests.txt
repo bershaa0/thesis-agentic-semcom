@@ -1,0 +1,5 @@
+CPython 3.13.5
+tests/test_s2_v2_output_reserve.py
+operational/s2/resource-admission/test_admission.py
+........................                                                 [100%]
+24 passed in 4.26s
