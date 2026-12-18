@@ -260,7 +260,14 @@
       "named_deployment_administrator": "Amir (project owner/operator declaration); host account iot privilege mapping independently read back",
       "approved_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7842151142",
       "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST.",
-      "offline_customization_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925"
+      "offline_customization_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
+      "generated_smoke_authorization": {
+        "status": "OWNER_AUTHORIZED_CONDITIONAL_ON_EXACT_ENG_PRELAUNCH_ACCEPTANCE",
+        "owner_statement": "بله من این اجازه را میدهم.",
+        "record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850583517",
+        "scope": "One isolated generated-only smoke invocation; fixed 4 vCPU, 12288 MiB RAM, 34359738368 B output, 1800/2400 s, one lane, zero automatic retry/expansion, both 20% reserves; no protected access, SHIFT/TEST, production or maximum-envelope campaign.",
+        "eng_exact_runner_acceptance": "PENDING"
+      }
     },
     "independent_acceptance": {
       "eng_resource_contract": "CONDITIONAL_PLANNING_PASS_NUMERIC_EMPIRICAL_ENVELOPE_NOT_ACCEPTED",
@@ -289,7 +296,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG offline receipt PASS; PLNR restored SentinelX read-only access and verified both image hashes, capacity, same backing filesystem and unchanged Minikube. Exact generated-only controller/media/runner binding, ENG review and separate launch authority needed. Numerical envelope and authenticated complete-input proof/consume ordering require CDX work; no empirical acceptance."
+    "reason": "Owner conditional generated-only single-smoke launch authorization recorded. Exact generated runner/controller/media/preflight and independent ENG acceptance remain necessary before launch; numerical envelope and empirical proof remain unaccepted.",
+    "generated_smoke_launch": "CONDITIONAL_OWNER_AUTHORIZATION_RECORDED_NOT_LAUNCHED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -333,7 +341,8 @@
     "offline_customization_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
     "cdx_customized_image": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850270688",
     "res_cap_ruling": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850127937",
-    "eng_prelaunch_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850479914"
+    "eng_prelaunch_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850479914",
+    "generated_smoke_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850583517"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
