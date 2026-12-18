@@ -1,0 +1,23 @@
+{
+  "status": "STAGED_PREFLIGHT_PASS_ENG_RELEASE_PENDING",
+  "host": "rancher-server",
+  "authorization_commit": "039aa19899d35799e69bc5f67b868d02ae0d9178",
+  "reviewed_manifest_sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+  "platform_sha256": "2a8d6e18a30372da08fefc28b994bf162e4b06042402e89d80bdfed4b99f7643",
+  "controller_source_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+  "runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+  "dependency_inventory_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+  "worker_and_controller_python_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+  "candidate_master_sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+  "root": "/home/iot/fd001-v2-physical-generated-smoke",
+  "deployment": "/opt/fd001-v2-generated-smoke",
+  "mode": "code-only telemetry challenge",
+  "effective_tuple_target": {"vcpu": 4, "ram_mib": 12288, "output_bytes": 34359738368, "guests": 1},
+  "worker_seconds": 1800,
+  "transient_watchdog_seconds": 2400,
+  "host_reserve_percent": 20,
+  "worker_usable_output_reserve_percent": 20,
+  "controller_memory_max_bytes": 5368709120,
+  "controller_cpu_percent": 400,
+  "automatic_retries": 0
+}

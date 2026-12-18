@@ -847,6 +847,9 @@ def main():
     empirical = args.control == str(EMPIRICAL_CONTROL)
     if empirical and args.action == "execute":
         require_empirical_watchdog_lane()
+        # The sizing-only V1 receipt is not authenticated complete-input custody.
+        # Keep empirical execution closed before consume or any protected read.
+        raise PermissionError("no independently accepted post-consume proof issuer is bound")
     if empirical and (not protected or args.action in {"execute-generated-logical", "telemetry-smoke", "smoke-cleanup"}):
         raise PermissionError("empirical protected stages are physical only")
     if args.action == "execute-generated-logical" and not protected:

@@ -234,6 +234,19 @@ def run_fixture(code_root: Path, python: str) -> dict:
     return json.loads(completed.stdout.strip())
 
 
+def check_host_reserve(root, media_root, *, pending_bytes=0):
+    host = os.statvfs("/")
+    if any(path.stat().st_dev != Path("/").stat().st_dev for path in (root, media_root)):
+        raise PermissionError("smoke workspace must use the approved shared root filesystem")
+    total = host.f_blocks * host.f_frsize
+    available = host.f_bavail * host.f_frsize
+    if available - pending_bytes < (total + 4) // 5:
+        raise PermissionError("host-wide 20 percent reserve would be breached")
+    return {"total_bytes": total, "available_bytes": available,
+            "pending_bytes": pending_bytes}
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True,
@@ -242,14 +255,17 @@ def main() -> int:
                         help="exact 45-member source export matching runtime.json")
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--outer-timeout-seconds", type=int, default=2400)
-    parser.add_argument("--cleanup-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--preflight-only", action="store_true")
+    mode.add_argument("--cleanup-only", action="store_true")
+    mode.add_argument("--run-once", action="store_true")
     args = parser.parse_args()
 
     root = args.root
     code_root = args.code_root
     if (os.getuid(), os.getgid()) != (1000, 1000):
         raise PermissionError("run as the approved iot operator UID/GID 1000:1000")
-    if (not root.is_absolute() or root.resolve() != root or root.name.endswith("-media")
+    if (not root.is_absolute() or root.resolve() != root or root != Path("/home/iot/fd001-v2-physical-generated-smoke")
             or not code_root.is_absolute() or code_root.resolve() != code_root
             or args.outer_timeout_seconds != 2400):
         raise PermissionError("noncanonical root/source or owner-approved 2400-second outer timeout required")
@@ -301,6 +317,21 @@ def main() -> int:
             or base_info.get("dirty-flag")):
         raise PermissionError("base must be a clean standalone qcow2 code-only image")
 
+    base_hash = media.file_hash(paths["base"])
+    if (base_hash != "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c"
+            or runtime_hash != "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b"
+            or runtime["code"] != "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb"
+            or Path(args.python).resolve() != Path(sys.executable).resolve()
+            or media.file_hash(Path(sys.executable)) !=
+            "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24"):
+        raise PermissionError("runtime, interpreter, source or base differs from offline acceptance")
+    # Charge the entire output, maximum overlay, and 2 GiB lifecycle overhead.
+    preflight = check_host_reserve(root, media_root, pending_bytes=38 * 2**30)
+    if args.preflight_only:
+        print(json.dumps(dict(preflight, base=base_hash, runtime=runtime_hash,
+                              source=runtime["code"], platform=platform_hash), sort_keys=True))
+        return 0
+
     fixture = run_fixture(code_root, args.python)
     if (fixture["stage"], fixture["mode"], fixture["engines"], fixture["cycles_per_engine"],
             fixture["fit_equals_rebuild"]) != ("S2-PRED", "synthetic-audit", 40, 34, True):
@@ -329,6 +360,17 @@ def main() -> int:
     try:
         media.prepare_media(root, paths, 32 * 2**30, runtime, original)
         phase("32-GiB-output-created-and-ext4-formatted")
+        # Boot only the disposable overlay. The reviewed master remains disabled.
+        overlay = Path(paths["overlay"])
+        worker_link = "/etc/systemd/system/multi-user.target.wants/s2-trusted.service"
+        worker_unit = "/etc/systemd/system/s2-trusted.service"
+        tools.call("guestfish", "--rw", "--format=qcow2", "-a", overlay,
+                   "-m", "/dev/sda1", "ln-s", worker_unit, worker_link, ":", "sync")
+        link = tools.call("guestfish", "--ro", "--format=qcow2", "-a", overlay,
+                          "-m", "/dev/sda1", "readlink", worker_link)
+        if link.decode().strip() != worker_unit or media.file_hash(paths["base"]) != base_hash:
+            raise PermissionError("overlay-only boot wiring failed verification")
+        phase("disposable-overlay-worker-wiring-verified")
         descriptor = dict(
             paths, schema=controller.SCHEMA, stage=SMOKE, fold=0,
             uuid=str(uuid4()), name="s1c-fd001-v2-generated-lifecycle",
@@ -358,6 +400,7 @@ def main() -> int:
         token = controller.SmokeLaunch(folder, descriptor, iso_hash)
         phase("generated-smoke-iso-created")
         metrics["launch_headroom"] = controller.headroom(descriptor)
+        check_host_reserve(root, media_root, pending_bytes=36 * 2**30)
         metrics["qemu"] = controller.observed_launch(
             token, token, descriptor, folder, iso_hash, tools
         )
@@ -368,7 +411,8 @@ def main() -> int:
         if media.pending_media(root) or media._active_thesis(original):
             raise PermissionError("guest or media cleanup remains pending")
         metrics["restored"] = media.record(folder, media.RESTORED)
-        metrics["disk"] = controller.detached_disk(descriptor, original)
+        metrics["disk"] = controller.detached_disk(descriptor, original, require_v2_reserve=True)
+        final_host_space = check_host_reserve(root, media_root)
         phase("32-GiB-detached-ext4-cleanliness-verified")
         outputs = controller.read_outputs(
             descriptor, folder, original, ("probe.bin", SIDECAR), True
@@ -457,6 +501,7 @@ def main() -> int:
             "worker_systemd": metrics["worker_systemd"],
             "qemu_systemd": metrics["qemu_systemd"],
             "host_sampler": host,
+            "host_reserve": {"preflight": preflight, "terminal": final_host_space},
             "cleanup": {
                 "active_thesis_guest": media._active_thesis(original),
                 "pending_media": media.pending_media(root),
