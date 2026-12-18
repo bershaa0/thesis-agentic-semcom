@@ -54,9 +54,9 @@
     "base_image": {
       "status": "OFFICIAL_DIGEST_AND_SIGNATURE_VERIFIED_CANDIDATE_NOT_DOWNLOADED_OR_APPROVED",
       "approved_image_name": null,
-      "approved_image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "approved_image_sha256": null,
       "build_recipe_sha256": null,
-      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified.",
+      "note": "Canonical 20261213 amd64 cloud image candidate identified. The live SHA256SUMS and detached SHA256SUMS.gpg were fetched in memory from the official release endpoint; gpgv verified GOOD_SIGNATURE with the installed Ubuntu cloud-image keyring and the artifact SHA-256 was extracted from the signed manifest. The image itself was NOT downloaded and is NOT yet approved for deployment. Host architecture x86_64 and QEMU/KVM capability checks are compatible at the basic architecture level; guest-level compatibility remains to be verified. The expected digest is authenticated from a moving release endpoint; immutable snapshot URL and actual artifact hash remain unverified.",
       "candidate_os": "Ubuntu Server 24.04 LTS amd64 cloud image",
       "candidate_release_snapshot": "20261213",
       "candidate_artifact": "ubuntu-24.04-server-cloudimg-amd64.img",
@@ -73,9 +73,13 @@
         "signer": "UEC Image Automatic Signing Key <cdimage@ubuntu.com>",
         "key_fingerprint": "D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81",
         "signature_time": "Mon 14 Dec 2026 08:03:59 PM +0330",
-        "image_sha256_matches_signed_manifest": true,
-        "download_performed": false
-      }
+        "image_sha256_matches_signed_manifest": null,
+        "download_performed": false,
+        "expected_digest_extracted_from_signed_manifest": true
+      },
+      "candidate_expected_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "actual_image_sha256": null,
+      "immutable_snapshot_url_verified": false
     },
     "media_and_guest_storage": {
       "status": "UNRESOLVED",
@@ -153,7 +157,7 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Fresh read-only host inventory verifies iot sudo ALL and libvirt membership, QEMU 8.2.2 and root ext4 free space. No libvirt pool exists; candidate pool path is on shared root filesystem and awaits explicit change approval. /dev/sda partitions are NTFS and not to be repurposed. Official Ubuntu 24.04 amd64 image candidate identified but exact snapshot signature/hash, guest runtime lock and media/output paths are not bound. No physical VM qualification can start."
+    "reason": "Host KVM feasibility and account privileges verified; proposed pool awaits explicit infrastructure approval. Official signed manifest yielded an authenticated expected image checksum, but actual image has not been downloaded and checked, immutable snapshot URL is not verified, and guest runtime lock and media/output paths are not bound. No physical VM qualification can start."
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -183,10 +187,11 @@
     "cdx_architecture_c_qualification": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/handoffs/CDX_FD001_V2_architecture_c_qualification.md",
     "cdx_manifest": "https://github.com/bershaa0/thesis-agentic-semcom/blob/81d578a65fd79362238acfee0182625720c1635d/evidence/cdx/fd001-v2-architecture-qualification/evidence-manifest.json",
     "cdx_ci": "https://github.com/bershaa0/thesis-agentic-semcom/actions/runs/49865225413",
-    "host_admin_readback": "pending issue update",
+    "host_admin_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783321080",
     "canonical_ubuntu_candidate": "https://cloud-images.ubuntu.com/releases/noble/release/",
     "ubuntu_signed_sha256_manifest": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS",
-    "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg"
+    "ubuntu_signed_sha256_signature": "https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS.gpg",
+    "latest_kvm_image_metadata_readback": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7783366689"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -374,11 +379,20 @@
           "cores": 8,
           "threads_per_core": 2
         },
-        "qemu_emulator": "/usr/bin/qemu-system-i386",
+        "qemu_emulator": "/usr/bin/qemu-system-x86_64",
         "machine_type_candidate": "pc-i440fx-noble-v2",
         "changes_performed": false,
-        "note": "virsh pool-capabilities and domcapabilities are read-only capability queries. These show libvirt can support a directory pool and qcow2 volumes; they do not create or approve the proposed pool."
+        "note": "virsh pool-capabilities and domcapabilities are read-only capability queries. These show libvirt can support a directory pool and qcow2 volumes; they do not create or approve the proposed pool. The x86_64 emulator is from the architecture-specific domcapabilities query; default reported machine type is not an approved guest machine type."
       }
+    }
+  },
+  "record_reconciliation": {
+    "date": "2026-12-18",
+    "scope": "Documentation correction only; no new observation or infrastructure approval.",
+    "reviewed_role_heads": {
+      "cdx": "81d578a65fd79362238acfee0182625720c1635d",
+      "eng": "5ec91bbad064659d55a0dbfee17d16d901badc71",
+      "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     }
   }
 }
