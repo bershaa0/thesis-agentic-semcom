@@ -1,0 +1,24 @@
+{
+  "id": "job_a3e1bfab3553",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "warning",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "failed",
+  "exit_code": 1,
+  "created_at": 1797619916.7556584,
+  "started_at": "2026-12-18T18:51:56.859701+00:00",
+  "finished_at": "2026-12-18T18:51:59.976539+00:00",
+  "duration_s": 3.12,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 600,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "receipt_directory=/var/tmp/fd001-v2-customization.tQP52dub\n2026-12-18T18:51:56Z\n/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img: OK\n[\n    {\n        \"children\": [\n            {\n                \"name\": \"file\",\n                \"info\": {\n                    \"children\": [\n                    ],\n                    \"virtual-size\": 607870464,\n                    \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\",\n                    \"format\": \"file\",\n                    \"actual-size\": 607875072,\n                    \"format-specific\": {\n                        \"type\": \"file\",\n                        \"data\": {\n                        }\n                    },\n                    \"dirty-flag\": false\n                }\n            }\n        ],\n        \"virtual-size\": 3758096384,\n        \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\",\n        \"cluster-size\": 65536,\n        \"format\": \"qcow2\",\n        \"actual-size\": 607875072,\n        \"format-specific\": {\n            \"type\": \"qcow2\",\n            \"data\": {\n                \"compat\": \"1.1\",\n                \"compression-type\": \"zlib\",\n                \"lazy-refcounts\": false,\n                \"refcount-bits\": 16,\n                \"corrupt\": false,\n                \"extended-l2\": false\n            }\n        },\n        \"dirty-flag\": false\n    }\n]\nhost_total=982240026624 host_available=683683917824 required_margin=4294967296\n634320b91165669917123e8e79cce1c4d00cee0a4aa4d662d7c0a8186479b3fb  /usr/bin/qemu-img\n61f2c1bc8fd801d817a969cbebc15de51bcccd77ba05747d38b41ca5c54d8423  /usr/bin/qemu-nbd\n1cee5384acfa8757cf523e19c7e7c0caca63e344eef34bfc32a682ab76b84387  /usr/bin/systemd-sysusers\nf79de86cdda039e58e70c00dcaac1004826ac4d56a9d65af6a987b5dbb785eb2  /usr/bin/systemctl\n6223260062b9042536f85ea6dbc575b4107ed96b5890cbf589289da349f7bbc2  /usr/bin/mount\n5250d7d6c7d9d432250f53ccd350634be1e11db8ce6b6dd9bbec210166454328  /usr/bin/umount\n{\"payload_entries_verified\": 12991, \"payload_sha256\": \"8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3\"}\n[\n    {\n        \"children\": [\n            {\n                \"name\": \"file\",\n                \"info\": {\n                    \"children\": [\n                    ],\n                    \"virtual-size\": 1851457536,\n                    \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\",\n                    \"format\": \"file\",\n                    \"actual-size\": 1851400192,\n                    \"format-specific\": {\n                        \"type\": \"file\",\n                        \"data\": {\n                        }\n                    },\n                    \"dirty-flag\": false\n                }\n            }\n        ],\n        \"virtual-size\": 3758096384,\n        \"filename\": \"/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\",\n        \"cluster-size\": 65536,\n        \"format\": \"qcow2\",\n        \"actual-size\": 1851400192,\n        \"format-specific\": {\n            \"type\": \"qcow2\",\n            \"data\": {\n                \"compat\": \"1.1\",\n                \"compression-type\": \"zlib\",\n                \"lazy-refcounts\": false,\n                \"refcount-bits\": 16,\n                \"corrupt\": false,\n                \"extended-l2\": false\n            }\n        },\n        \"dirty-flag\": false\n    }\n]\nhost_total=982240026624 host_available=681832513536 required_margin=1073741824\nPATH       TYPE SIZE FSTYPE LABEL PARTUUID\n/dev/nbd15 disk    0              \n/dev/nbd15 disconnected\nterminal_exit=1"
+}
