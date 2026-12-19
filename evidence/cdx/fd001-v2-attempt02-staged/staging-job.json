@@ -1,0 +1,24 @@
+{
+  "id": "job_7c2ec9f95002",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "info",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "succeeded",
+  "exit_code": 0,
+  "created_at": 1797698708.4895568,
+  "started_at": "2026-12-19T16:45:08.637558+00:00",
+  "finished_at": "2026-12-19T16:45:25.625919+00:00",
+  "duration_s": 16.99,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 580,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "{\"candidate\": \"02534d74bfaf4458bf416ee113c9eac68024ca68\", \"transferred_verified\": {\"fd001_attempt02.py\": \"00febf5650d1ffccbcb019ac99b0d6f904b63592603e5db661606a09d5a46ef1\", \"dispatch_fd001_attempt02.py\": \"c684a0f616fb3eebf3543ecc0bfbc585c88d81c855d80b61ce52ac1ef1e4c753\", \"fd001_v2_generated_guestfish.sh\": \"39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6\", \"stage_fd001_v2_generated_smoke.py\": \"9de1a39ef2528c062c988c9ec5e71f8800bb85684d1437bd89fabf2a0d396144\", \"run_fd001_v2_generated_lifecycle.py\": \"f75d34a9e1f53dac3919690063f52bda05fefe3cf321fbb61b4692c8c1102ec3\", \"run_fd001_v2_generated_watchdog.sh\": \"e29d794659e71c338ad0542fef4b3552f9695432885c16777aa16917bf7e4361\"}, \"attempt01_before\": {\"reviewed.sha256\": \"6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366\", \"smoke-attempt.claim\": \"297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec\", \"terminal-status.json\": \"8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6\", \"terminal-cleanup.json\": \"fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c\", \"terminal-journal.log\": \"b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3\"}}\n{\"available_bytes\": 675060232192, \"base\": \"dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c\", \"pending_bytes\": 40802189312, \"platform\": \"b623f51d41145721f2b3d3d27c9d701c1049268c1b31991a7dacc1eb19d95616\", \"runtime\": \"dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b\", \"source\": \"2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb\", \"total_bytes\": 982240026624}\n{\"master_sha256\": \"dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c\", \"platform\": {\"schema\": \"s1-c-platform-v1\", \"tools\": {\"getfacl\": {\"path\": \"/usr/bin/getfacl\", \"sha256\": \"91e889370c104d40a4f812c1a4527cfae01a6ab6b6ffa1f8f8a52cdeff7ef96f\"}, \"guestfish\": {\"path\": \"/opt/fd001-v2-generated-smoke-attempt02/fd001_v2_generated_guestfish.sh\", \"sha256\": \"39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6\"}, \"mkfs_ext4\": {\"path\": \"/usr/sbin/mkfs.ext4\", \"sha256\": \"07cd24ce58a410cc9cee93c55ae5ac95986df016c5907dc7a49b55389bd41ed2\"}, \"qemu_img\": {\"path\": \"/usr/bin/qemu-img\", \"sha256\": \"634320b91165669917123e8e79cce1c4d00cee0a4aa4d662d7c0a8186479b3fb\"}, \"setfacl\": {\"path\": \"/usr/bin/setfacl\", \"sha256\": \"8c6e90b674671cd3b9d0e61d9177cbd022e1eb9380a2241a189c3d9a51d15922\"}, \"virsh\": {\"path\": \"/usr/bin/virsh\", \"sha256\": \"eb372ec925445132a938e518eeecabaf76d2bd014510ea6a9aa45eb1784a11ea\"}, \"xorriso\": {\"path\": \"/usr/bin/xorriso\", \"sha256\": \"c66a5be11a674e97ed8983af520eae8fad900b47d104c92bc63e5cf254391922\"}}, \"versions\": {\"media_policy_sha256\": \"f2508ad0dfe4dd4c51882a2a34eb5b126b4456a535ddd1ef41c99da337e79759\", \"qemu_emulator_sha256\": \"8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854\"}}, \"reviewed_manifest_sha256\": \"37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec\"}\n{\"attempt01_after\": {\"reviewed.sha256\": \"6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366\", \"smoke-attempt.claim\": \"297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec\", \"terminal-status.json\": \"8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6\", \"terminal-cleanup.json\": \"fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c\", \"terminal-journal.log\": \"b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3\"}, \"staging_exit\": 0, \"reviewed_transfer_scratch_removed\": true}"
+}
