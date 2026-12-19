@@ -25,7 +25,8 @@
     "cdx_attempt02_blocker_correction_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
     "eng_attempt02_focused_blocker_review_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
     "cdx_attempt02_residual_fix_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
-    "eng_attempt02_final_pre_staging_acceptance_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc"
+    "eng_attempt02_final_pre_staging_acceptance_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
+    "cdx_attempt02_staging_blocked_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -233,7 +234,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_NO_LAUNCH_STAGING_AUTHORIZED_CDX_PENDING",
+      "status": "ATTEMPT02_STAGING_BLOCKED_LOCK_RESTORED_FRESH_ENG_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -718,7 +719,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_STAGING_PENDING",
+          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_LOCK_RESTORED_PENDING_ENG",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -1050,6 +1051,97 @@
             "host_id": "host_1681c0106c31b35e",
             "scope": "No-launch staging only in distinct attempt02 roots; verify reviewed transfers, durable runtime, fixed appliance and actual manifest; reuse existing shared lock, preserve spent first claim/evidence and immutable images. No guest launch or service activation.",
             "launch_authorized": false
+          },
+          "staging_attempt": {
+            "status": "FAILED_BEFORE_STAGING_BODY_MISSING_VOLATILE_LOCK",
+            "cdx_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
+            "job": "job_c600a9a57153",
+            "exit_code": 1,
+            "source_transfer_members": 6,
+            "attempt02_paths_absent": true,
+            "actual_manifest_sha256": null,
+            "post_failure_readback": {
+              "active_fd001": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": ""
+              },
+              "attempt01": {
+                "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+                "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+                "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+                "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+                "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6"
+              },
+              "attempt02_cgroup_absent": true,
+              "attempt02_paths_absent": {
+                "/home/iot/fd001-v2-physical-generated-smoke-attempt02": true,
+                "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media": true,
+                "/opt/fd001-v2-generated-smoke-attempt02": true
+              },
+              "attempt02_unit": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "LoadState=not-found\nActiveState=inactive"
+              },
+              "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
+              "capacity": {
+                "available_bytes": 678282727424,
+                "floor_bytes": 196448005325,
+                "margin_bytes": 441032532787,
+                "planned_bytes": 40802189312,
+                "total_bytes": 982240026624
+              },
+              "domains": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": " Id   Name       State\n---------------------------\n -    minikube   shut off"
+              },
+              "global_lock": {
+                "exists": false,
+                "path": "/run/lock/fd001-v2-protected-lane.lock"
+              },
+              "host": "rancher-server",
+              "image_sha256": {
+                "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2"
+              },
+              "lock_parent": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "tmpfs  tmpfs  /run/lock"
+              },
+              "machine_id_sha256": "499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7",
+              "networks": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes"
+              },
+              "observed_utc": "2026-12-19T16:34:52.663261+00:00",
+              "uptime": "1183.58 18553.97"
+            }
+          },
+          "shared_lock_restoration": {
+            "status": "RESTORED_PENDING_FRESH_ENG_CONFIRMATION",
+            "receipt": {
+              "ok": true,
+              "interpreter": "python3",
+              "sudo": true,
+              "cwd": null,
+              "cleanup": true,
+              "command": [
+                "sudo",
+                "python3",
+                "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_2ff4c13f979e4085b63f2d3466b874a0/script.py"
+              ],
+              "output": "{\"created\": true, \"lock\": \"/run/lock/fd001-v2-protected-lane.lock\", \"uid\": 0, \"gid\": 1000, \"mode\": \"0o660\", \"inode\": 11, \"device\": 29, \"links\": 1, \"size\": 0, \"prior_numeric_identity_matches\": true, \"boot_id_sha256\": \"148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747\", \"exclusive_flock_verified_and_released\": true, \"old_receipts_unchanged\": true, \"attempt02_paths_absent\": true, \"domains_and_networks_unchanged\": true, \"available_bytes\": 678282653696, \"total_bytes\": 982240026624, \"guest_launch\": false}",
+              "duration": 0.72,
+              "returncode": 0
+            },
+            "numeric_pin_matches": true,
+            "scope": "Same path only, O_EXCL|O_NOFOLLOW, zero length root:1000 0660; no old inode overwritten; exclusive flock acquired/released; restored inode 11/device 29 on new boot, not claimed same historical inode across reboot.",
+            "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747"
           }
         }
       }
@@ -1115,8 +1207,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "Owner explicitly authorized no-launch staging of exact ENG accepted Attempt02 candidate. CDX must stage in isolated new paths and publish actual manifest; fresh ENG review and separate one-use launch grant remain mandatory.",
-    "generated_smoke_launch": "ATTEMPT02_STAGING_AUTHORIZED_NOT_STAGED_NOT_LAUNCH_AUTHORIZED"
+    "reason": "CDX authorized no-launch staging failed before creating any paths due to missing tmpfs lane lock after recent reboot. PLNR restored only canonical shared lock with exact numeric pin and verified exclusive availability, retained evidence, clean lane. ENG fresh boot-specific verification then CDX may resume exact no-launch staging under existing staging grant. Actual staged manifest and launch authority absent.",
+    "generated_smoke_launch": "ATTEMPT02_STAGING_NOT_COMPLETED_LOCK_RESTORED_NO_LAUNCH"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1177,7 +1269,8 @@
     "cdx_attempt02_blocker_corrections": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865640026",
     "eng_attempt02_focused_blocker_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7866356549",
     "cdx_attempt02_residual_fix": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7869106728",
-    "eng_attempt02_final_pre_staging_acceptance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870485495"
+    "eng_attempt02_final_pre_staging_acceptance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870485495",
+    "cdx_attempt02_staging_blocked": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870674437"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1381,10 +1474,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 52,
-      "cdx_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
+      "round": 53,
+      "cdx_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
       "eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
-      "status": "OWNER_NO_LAUNCH_STAGING_AUTHORIZED_CDX_PENDING"
+      "status": "VOLATILE_LOCK_RESTORED_PENDING_ENG_FRESH_BOOT_CHECK"
     }
   },
   "provisioning_2026_12_18": {
