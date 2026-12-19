@@ -1,0 +1,61 @@
+{
+  "active_fd001": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "attempt01": {
+    "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+    "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+    "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+    "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+    "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6"
+  },
+  "attempt02_cgroup_absent": true,
+  "attempt02_paths_absent": {
+    "/home/iot/fd001-v2-physical-generated-smoke-attempt02": true,
+    "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media": true,
+    "/opt/fd001-v2-generated-smoke-attempt02": true
+  },
+  "attempt02_unit": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "LoadState=not-found\nActiveState=inactive"
+  },
+  "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
+  "capacity": {
+    "available_bytes": 678282727424,
+    "floor_bytes": 196448005325,
+    "margin_bytes": 441032532787,
+    "planned_bytes": 40802189312,
+    "total_bytes": 982240026624
+  },
+  "domains": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Id   Name       State\n---------------------------\n -    minikube   shut off"
+  },
+  "global_lock": {
+    "exists": false,
+    "path": "/run/lock/fd001-v2-protected-lane.lock"
+  },
+  "host": "rancher-server",
+  "image_sha256": {
+    "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+    "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+    "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2"
+  },
+  "lock_parent": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "tmpfs  tmpfs  /run/lock"
+  },
+  "machine_id_sha256": "499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7",
+  "networks": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes"
+  },
+  "observed_utc": "2026-12-19T16:34:52.663261+00:00",
+  "uptime": "1183.58 18553.97"
+}

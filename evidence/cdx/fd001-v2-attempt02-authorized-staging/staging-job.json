@@ -1,0 +1,24 @@
+{
+  "id": "job_c600a9a57153",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "warning",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "failed",
+  "exit_code": 1,
+  "created_at": 1797698019.992652,
+  "started_at": "2026-12-19T16:33:40.143595+00:00",
+  "finished_at": "2026-12-19T16:33:40.918291+00:00",
+  "duration_s": 0.77,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 580,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "{\"candidate\": \"02534d74bfaf4458bf416ee113c9eac68024ca68\", \"transferred_verified\": {\"fd001_attempt02.py\": \"00febf5650d1ffccbcb019ac99b0d6f904b63592603e5db661606a09d5a46ef1\", \"dispatch_fd001_attempt02.py\": \"c684a0f616fb3eebf3543ecc0bfbc585c88d81c855d80b61ce52ac1ef1e4c753\", \"fd001_v2_generated_guestfish.sh\": \"39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6\", \"stage_fd001_v2_generated_smoke.py\": \"9de1a39ef2528c062c988c9ec5e71f8800bb85684d1437bd89fabf2a0d396144\", \"run_fd001_v2_generated_lifecycle.py\": \"f75d34a9e1f53dac3919690063f52bda05fefe3cf321fbb61b4692c8c1102ec3\", \"run_fd001_v2_generated_watchdog.sh\": \"e29d794659e71c338ad0542fef4b3552f9695432885c16777aa16917bf7e4361\"}, \"attempt01_before\": {\"reviewed.sha256\": \"6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366\", \"smoke-attempt.claim\": \"297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec\", \"terminal-status.json\": \"8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6\", \"terminal-cleanup.json\": \"fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c\", \"terminal-journal.log\": \"b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3\"}}\nTraceback (most recent call last):\n  File \"/tmp/fd001-reviewed-source-zcucuczr/stage_fd001_v2_generated_smoke.py\", line 193, in <module>\n    main()\n  File \"/tmp/fd001-reviewed-source-zcucuczr/stage_fd001_v2_generated_smoke.py\", line 188, in main\n    with shared_lane() as lane:\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/fd001-reviewed-source-zcucuczr/fd001_attempt02.py\", line 27, in shared_lane\n    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/run/lock/fd001-v2-protected-lane.lock'\nTraceback (most recent call last):\n  File \"/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_c6824c59af3d402a8fa839ee7846af4f/script.py\", line 24, in <module>\n    subprocess.run([\"/usr/bin/python3\",\"-B\",root/\"stage_fd001_v2_generated_smoke.py\"],cwd=root,\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', PosixPath('/tmp/fd001-reviewed-source-zcucuczr/stage_fd001_v2_generated_smoke.py')]' returned non-zero exit status 1."
+}
