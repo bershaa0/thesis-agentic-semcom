@@ -24,3 +24,9 @@ Dispatcher success requires coherent initial and final unit status, successful E
 A failed or ambiguous unit wait or state triggers bounded stop and independent cleanup while the shared lock is held. The original ambiguity remains a failure even after a later clean readback. The claim stays consumed. The root terminal receipt records the attempts and the final observations. The tests use fixtures for the host's recorded systemctl field format and generated lifecycle evidence. No live successful service terminal query or post-workload rollback was exercised by this change.
 
 Attempt02 deployment, control and media paths remained absent. No launch, protected access, SHIFT, TEST, production activation, resource expansion or Minikube modification. HOLD01–HOLD04 remain CLOSED.
+
+## A02-B02 residual — initial cgroup readback
+
+ENG `4160c3d56470b79a0ed5b8ed4a7fab506091e561` and PLNR `fdc0cbb78f7791939a0827cfce233f28530f33af` identify a false PASS when the initial service fields indicate success but the cgroup still exists on disk. The dispatcher now records initial absence before reconciliation and requires that observation for PASS. Any recorded stop prevents PASS regardless of its exit code. The receipt preserves the stop status, final observations, and consumed claim.
+
+Exactly three focused dispatcher cases ran with temporary fixtures and mocked commands. Initial cgroup present with successful stop and later cleanup returned FAIL. Initial cgroup present with failed stop and later cleanup returned FAIL. A coherent execution without recovery returned PASS. These are local results. B01 remains closed. No runtime rebuild, staging or launch occurred.

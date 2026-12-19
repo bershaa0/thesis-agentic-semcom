@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/work/thesis
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+operational/s2/architecture_c/test_attempt02_terminal.py::test_dispatch_initial_cgroup_residual[stop-succeeds] PASSED [ 33%]
+operational/s2/architecture_c/test_attempt02_terminal.py::test_dispatch_initial_cgroup_residual[stop-fails] PASSED [ 66%]
+operational/s2/architecture_c/test_attempt02_terminal.py::test_dispatch_initial_cgroup_residual[coherent-success] PASSED [100%]
+
+============================== 3 passed in 0.18s ===============================

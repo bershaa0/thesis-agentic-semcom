@@ -14,8 +14,8 @@ def operation(stdout="", rc=0, stderr=""):
     return {"exit_code": rc, "stdout": stdout, "stderr": stderr}
 
 
-def unit_record():
-    entry = ("{ path=/usr/bin/timeout ; argv[]=" + " ".join(ARGV) +
+def unit_record(argv=ARGV):
+    entry = ("{ path=/usr/bin/timeout ; argv[]=" + " ".join(argv) +
              " ; ignore_errors=no ; start_time=[Sat 2026-12-19 13:47:27 +0330]"
              " ; stop_time=[Sat 2026-12-19 13:47:29 +0330] ; pid=25549 ; code=exited ; status=0 }")
     return (f"Id={UNIT}\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nResult=success\n"
@@ -47,7 +47,7 @@ def test_coherent_terminal_and_independent_presence_checks(tmp_path):
     assert ok
     terminal = dict(unit_wait=operation(), initial_unit_success=ok, final_unit_success=ok,
                     cleanup=operation('{"cleanup":"PASS","pending":[]}'), media_handles_absent=True,
-                    cgroup_absent=True, media_inventory_complete=True, journal=operation(), lifecycle={"sha256": EXPECTED})
+                    initial_cgroup_absent=True, cgroup_absent=True, media_inventory_complete=True, journal=operation(), lifecycle={"sha256": EXPECTED})
     assert module["terminal_success"](terminal)
     for check in ("initial_unit_success", "final_unit_success", "cgroup_absent", "media_handles_absent", "media_inventory_complete"):
         assert not module["terminal_success"](dict(terminal, **{check: False}))
@@ -90,3 +90,65 @@ def test_lifecycle_rejects_changed_identity_with_otherwise_coherent_evidence(tmp
     result["runtime_sha256"] = "9" * 64
     with pytest.raises(ValueError, match="identity mismatch"):
         fn(EXPECTED)
+
+@pytest.mark.parametrize("stop_exit", [0, 1, None], ids=["stop-succeeds", "stop-fails", "coherent-success"])
+def test_dispatch_initial_cgroup_residual(tmp_path, monkeypatch, stop_exit):
+    from contextlib import nullcontext
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    invoke = module["dispatch"]
+    env = invoke.__globals__
+    deployment = tmp_path / "deployment"
+    deployment.mkdir()
+    media = tmp_path / "media"
+    (media / "fold0").mkdir(parents=True)
+    for name in ("overlay.qcow2", "input.iso", "output.raw"):
+        (media / "fold0" / name).touch()
+    (media / "base.qcow2").touch()
+    cgroup = tmp_path / "cgroup"
+    if stop_exit is not None:
+        cgroup.mkdir()
+    monkeypatch.setitem(env, "os", SimpleNamespace(
+        geteuid=lambda: 0, uname=lambda: SimpleNamespace(nodename="rancher-server"), path=__import__("os").path))
+    for key, value in dict(DEPLOY=deployment, ROOT=tmp_path / "control", MEDIA=media, CGROUP=cgroup,
+                           shared_lane=lambda: nullcontext(object()), verify_manifest=Mock(),
+                           lifecycle_receipt=lambda expected: {"sha256": expected}).items():
+        monkeypatch.setitem(env, key, value)
+
+    cleanup_argv = None
+    stops = []
+
+    def command(args, seconds):
+        nonlocal cleanup_argv
+        if args[:2] == ["systemctl", "show"]:
+            return operation("not-found\n" if "--value" in args else unit_record(cleanup_argv))
+        if args[0] == "systemd-run":
+            cleanup_argv = next(arg.removeprefix("ExecStopPost=").split() for arg in args
+                                if arg.startswith("ExecStopPost="))
+            return operation()
+        if args[:2] == ["systemctl", "stop"]:
+            stops.append(seconds)
+            return operation(rc=stop_exit)
+        if args[0] == "timeout":
+            if cgroup.is_dir():
+                cgroup.rmdir()
+            return operation('{"cleanup":"PASS","pending":[]}')
+        if args[0] == "lsof":
+            return operation(rc=1)
+        return operation()
+
+    monkeypatch.setitem(env, "command", command)
+    assert invoke(EXPECTED) == int(stop_exit is not None)
+    terminal = json.loads((deployment / "terminal-status.json").read_bytes())
+    claim = json.loads((deployment / "smoke-attempt02.claim").read_bytes())
+    assert claim["manifest_sha256"] == EXPECTED
+    assert terminal["initial_cgroup_absent"] is (stop_exit is None)
+    assert terminal["cgroup_absent"] is True
+    assert terminal["cleanup"]["exit_code"] == 0
+    if stop_exit is None:
+        assert not stops and "stop" not in terminal
+    else:
+        assert stops == [20]
+        assert terminal["stop"]["exit_code"] == stop_exit

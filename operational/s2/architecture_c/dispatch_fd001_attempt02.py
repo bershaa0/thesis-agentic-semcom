@@ -147,6 +147,7 @@ def absent(path):
 
 def terminal_success(terminal):
     return (terminal["unit_wait"]["exit_code"] == 0 and terminal["initial_unit_success"]
+            and terminal["initial_cgroup_absent"] and "stop" not in terminal
             and terminal["final_unit_success"] and cleanup_success(terminal["cleanup"])
             and terminal["cgroup_absent"] and terminal["media_handles_absent"]
             and terminal["media_inventory_complete"]
@@ -194,8 +195,9 @@ def dispatch(expected):
             try:
                 terminal["initial_unit"] = command(unit_query, 15)
                 terminal["initial_unit_success"] = unit_success(terminal["initial_unit"], cleanup_argv)
+                terminal["initial_cgroup_absent"] = absent(CGROUP)
                 if (terminal.get("unit_wait", {}).get("exit_code", 125) != 0
-                        or not terminal["initial_unit_success"] or not absent(CGROUP)):
+                        or not terminal["initial_unit_success"] or not terminal["initial_cgroup_absent"]):
                     terminal["stop"] = command(["systemctl", "stop", UNIT], 20)
                 terminal["cleanup"] = command(["timeout", "--kill-after=2s", "12s", "runuser",
                                                "-u", "iot", "--", *args, "--cleanup-only"], 16)
