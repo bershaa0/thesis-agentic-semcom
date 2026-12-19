@@ -24,7 +24,8 @@
     "eng_attempt02_pre_staging_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
     "cdx_attempt02_blocker_correction_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
     "eng_attempt02_focused_blocker_review_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
-    "cdx_attempt02_residual_fix_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68"
+    "cdx_attempt02_residual_fix_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
+    "eng_attempt02_final_pre_staging_acceptance_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -232,7 +233,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_RESIDUAL_B02_FIX_REPORTED_PENDING_ENG",
+      "status": "ATTEMPT02_SOURCE_PRE_STAGING_ACCEPTED_OWNER_STAGING_CLEARANCE_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -705,9 +706,7 @@
         "master_base_unchanged": "PASS",
         "actual_deployment_manifest_sha256": null,
         "independent_correction_acceptance": "PENDING",
-        "remaining_source_blockers": [
-          "Independent ENG acceptance of exact residual B02 fix pending."
-        ],
+        "remaining_source_blockers": [],
         "proposed_new_namespace": {
           "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
           "control": "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
@@ -719,7 +718,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "B01_CLOSED_B02_RESIDUAL_CORRECTION_PENDING_ENG",
+          "status": "PRE_STAGING_ACCEPTED_NOT_STAGED_NOT_RELEASED",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -767,9 +766,9 @@
           },
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
-          "independent_pre_staging_acceptance": "PENDING_NARROW_RESIDUAL_REVIEW",
-          "staging_authorization": "PENDING",
-          "launch_authorization": "PENDING",
+          "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
+          "staging_authorization": "PENDING_EXPLICIT_OWNER_NO_LAUNCH_CLEARANCE",
+          "launch_authorization": "PENDING_AFTER_ACTUAL_STAGED_IDENTITY_AND_FRESH_ENG_RELEASE",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
           "eng_receipt": {
@@ -996,7 +995,7 @@
             },
             {
               "id": "A02-B02",
-              "status": "RESIDUAL_FIX_REPORTED_3_TARGETED_TESTS_PASS_PENDING_ENG",
+              "status": "CLOSED_INDEPENDENT_ENG_PASS",
               "finding": "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost.",
               "next": "Record initial cgroup absence; reject terminal PASS whenever stop/recovery was needed or initial unit/cgroup contradictory, retain stop outcome and spent claim. Two targeted negative cases (stop exit 0 and 1, later clean) and coherent positive.",
               "targeted_tests_passed": 18,
@@ -1013,11 +1012,36 @@
                   "initial cgroup present stop fails => FAIL",
                   "coherent success => PASS"
                 ]
+              },
+              "final_eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
+              "independent_regression": {
+                "scope": "Exact fetched dispatcher and claim module in isolated mock/temp Python standard-library harness, no real systemd or host claim",
+                "cases": [
+                  {
+                    "initial_cgroup_absent": true,
+                    "stop": null,
+                    "exit": 0
+                  },
+                  {
+                    "initial_cgroup_absent": false,
+                    "stop": 0,
+                    "exit": 1
+                  },
+                  {
+                    "initial_cgroup_absent": false,
+                    "stop": 1,
+                    "exit": 1
+                  }
+                ],
+                "fixture_claims_persisted": true,
+                "replay_rejected": true,
+                "changed_member_hashes_matched": 4
               }
             }
           ],
           "corrected_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
-          "focused_eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561"
+          "focused_eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
+          "final_eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc"
         }
       }
     },
@@ -1082,8 +1106,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX narrow residual fix recorded initial cgroup absence and rejects any stop/recovery branch from terminal PASS; three local mock tests passed. B01 closed. Independent ENG residual review and pre-staging acceptance pending, no staging or launch.",
-    "generated_smoke_launch": "ATTEMPT02_RESIDUAL_CORRECTION_PENDING_FINAL_ENG"
+    "reason": "ENG independent final pre-staging acceptance issued for exact CDX 02534d74...; A02-B01 and B02 closed. Three independent mock regressions and four changed member digest checks PASS. No physical deployment, actual staged manifest or new launch authorization; separate scoped owner staging clearance pending.",
+    "generated_smoke_launch": "ATTEMPT02_SOURCE_ACCEPTED_STAGING_AUTHORIZATION_PENDING"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1142,7 +1166,8 @@
     "eng_attempt02_pre_staging": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865539752",
     "cdx_attempt02_blocker_corrections": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865640026",
     "eng_attempt02_focused_blocker_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7866356549",
-    "cdx_attempt02_residual_fix": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7869106728"
+    "cdx_attempt02_residual_fix": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7869106728",
+    "eng_attempt02_final_pre_staging_acceptance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870485495"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1346,10 +1371,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 50,
+      "round": 51,
       "cdx_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
-      "eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
-      "status": "RESIDUAL_FIX_REPORTED_PASS_PENDING_ENG"
+      "eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
+      "status": "PRE_STAGING_ACCEPTED_OWNER_CLEARANCE_PENDING"
     }
   },
   "provisioning_2026_12_18": {
