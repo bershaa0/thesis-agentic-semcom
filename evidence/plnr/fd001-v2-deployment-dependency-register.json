@@ -16,7 +16,8 @@
     "cdx_round37_evidence_commit": "3f35c08aa51aecb9e784cc34a205b65c73e22a8a",
     "cdx_round40_runner_commit": "1cf568962c2b3fca450492e5ef7ff54c4b9b2f6b",
     "cdx_round40_attestation_commit": "d580703625bd466ffcb718bc586695de741fdc34",
-    "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7"
+    "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
+    "cdx_terminal_smoke_commit": "19585766027c06903f96f7793a6f96291f8e2c17"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -224,7 +225,7 @@
       }
     },
     "controller": {
-      "status": "GENERATED_RUNNER_STAGED_ENG_RELEASED_ONE_INVOCATION_NOT_LAUNCHED",
+      "status": "SMOKE_TERMINAL_FAIL_PRE_GUEST_WORKER_WIRING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -243,7 +244,7 @@
         "affected_tests_passed": 104
       },
       "generated_smoke_bindings": {
-        "status": "ENG_RELEASED_ONE_INVOCATION_NOT_LAUNCHED",
+        "status": "TERMINAL_FAIL_PRE_GUEST",
         "host": "rancher-server",
         "authorization_commit": "039aa19899d35799e69bc5f67b868d02ae0d9178",
         "reviewed_manifest_sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
@@ -298,7 +299,7 @@
         "note": "Exclusive create only, no existing inode overwritten, no concurrent activity observed, exclusive flock exercised and released; no guest launch or claim consumption."
       },
       "generated_smoke_release": {
-        "status": "RELEASED_CONDITIONAL_ON_UNCHANGED_STATE_AND_WRAPPER_ADMISSION",
+        "status": "CONSUMED_NO_RETRY_AUTHORIZED",
         "eng_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
         "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865110686",
         "independent_receipt": {
@@ -331,9 +332,38 @@
         },
         "exact_command": "sudo /opt/fd001-v2-generated-smoke/run_fd001_v2_generated_watchdog.sh /opt/fd001-v2-generated-smoke 6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
         "invocations_authorized": 1,
-        "invocations_observed": 0,
+        "invocations_observed": 1,
         "automatic_or_manual_retries": 0,
-        "scope": "Generated-only integration smoke, not physical maximum-envelope or production acceptance."
+        "scope": "Generated-only integration smoke, not physical maximum-envelope or production acceptance.",
+        "terminal_evidence_commit": "19585766027c06903f96f7793a6f96291f8e2c17"
+      },
+      "generated_smoke_terminal": {
+        "status": "FAIL_PRE_WORKLOAD_GUEST_LAUNCH",
+        "commit": "19585766027c06903f96f7793a6f96291f8e2c17",
+        "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347",
+        "job": "job_38caa2fdf390",
+        "exit_code": 1,
+        "one_use_claim_consumed": true,
+        "guest_launch_reached": false,
+        "failed_step": "guestfish --rw overlay mount /dev/sda1 ln-s worker unit into multi-user.target.wants: returned 1; underlying stderr not surfaced",
+        "root_cause": "UNDETERMINED",
+        "controller_peak_bytes": 237285376,
+        "controller_cpu_ns": 10033990000,
+        "unit_elapsed_seconds_approx": 8.74,
+        "prepared_output_logical_bytes": 34359738368,
+        "prepared_output_allocated_bytes": 273055744,
+        "prepared_output_free_blocks": 8179134,
+        "prepared_output_block_bytes": 4096,
+        "host_available_bytes": 678893658112,
+        "host_total_bytes": 982240026624,
+        "cleanup_report": "PASS_REPORTED_PENDING_INDEPENDENT_ENG",
+        "lock_reacquired": true,
+        "cgroup_absent": true,
+        "original_master_base_hashes_unchanged": true,
+        "failed_unit_retained": true,
+        "private_disposable_artifacts_retained": true,
+        "guest_worker_metrics": "NOT_MEASURED",
+        "retry_authorized": false
       }
     },
     "watchdog": {
@@ -358,11 +388,11 @@
       "note": "iot may run all commands via sudo and belongs to libvirt group. This technical privilege does not itself constitute an approved infrastructure change record. No change ticket or explicit pool/image provisioning approval was located in the inspected project records. The owner authorized directory pool creation and exact-digest official image acquisition, no guest launch, production, SHIFT or TEST.",
       "offline_customization_change_record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850126925",
       "generated_smoke_authorization": {
-        "status": "OWNER_AUTHORIZED_ENG_CONDITION_PRECEDENT_SATISFIED",
+        "status": "ONE_AUTHORIZED_ATTEMPT_CONSUMED_TERMINAL_FAIL",
         "owner_statement": "بله من این اجازه را میدهم.",
         "record": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850583517",
         "scope": "One isolated generated-only smoke invocation; fixed 4 vCPU, 12288 MiB RAM, 34359738368 B output, 1800/2400 s, one lane, zero automatic retry/expansion, both 20% reserves; no protected access, SHIFT/TEST, production or maximum-envelope campaign.",
-        "eng_exact_runner_acceptance": "RELEASED_ONE_UNCHANGED_INVOCATION",
+        "eng_exact_runner_acceptance": "RELEASE_CONSUMED_NO_RETRY",
         "eng_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7"
       }
     },
@@ -380,7 +410,7 @@
       "prospective_proof_verifier": "STANDALONE_ED25519_VERIFIER_TESTS_PASS_ISSUER_AND_DURABLE_CONSUME_INTEGRATION_PENDING",
       "numerical_envelope": "NOT_ACCEPTED_23_BYTE_WIDTH_EXCEEDS_ASSIGNED_ARRAY_BUDGET_COMPLETE_SOURCE_BOUNDS_PENDING",
       "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
-      "eng_exact_smoke_release": "RELEASED_NOT_PHYSICAL_OR_EMPIRICAL_ACCEPTANCE"
+      "eng_exact_smoke_release": "CONSUMED_TERMINAL_FAIL_POST_RUN_REVIEW_PENDING"
     }
   },
   "candidate_tuple": {
@@ -397,8 +427,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG independent final lock and clean-lane verification PASS; exact single generated-only smoke released. CDX terminal execution evidence and subsequent independent review pending. Maximum-envelope qualification remains unperformed.",
-    "generated_smoke_launch": "ENG_RELEASED_CDX_EXECUTION_PENDING"
+    "reason": "CDX one authorized invocation reached guestfish overlay wiring but failed before workload guest launch (exit 1). Underlying stderr not available; root cause unresolved. Reported cleanup PASS and hashes unchanged pending independent ENG review. No physical guest envelope measurement. Preserve spent claim and failure artifacts; no second invocation under prior grant.",
+    "generated_smoke_launch": "TERMINAL_FAIL_PRE_GUEST_NO_RETRY"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -420,7 +450,8 @@
     "Do not modify or repurpose the existing Minikube domain or networks.",
     "No SHIFT, TEST, registry approval, custody release or PREREG lock.",
     "Owner additionally authorized exact detached offline customization of a new copy only; original pristine image and unrelated resources unchanged; no guest launch.",
-    "The later owner-scoped generated-only smoke authorization supersedes earlier no-guest-launch provisioning limits solely for one unchanged exact runner invocation after ENG RELEASE; no retry or protected fallback. If state changes, stop and obtain ENG re-verification."
+    "The later owner-scoped generated-only smoke authorization supersedes earlier no-guest-launch provisioning limits solely for one unchanged exact runner invocation after ENG RELEASE; no retry or protected fallback. If state changes, stop and obtain ENG re-verification.",
+    "The exact generated-only physical smoke grant has been consumed by terminal exit 1. Do not retry, reset the claim, overwrite failed evidence or dispatch a new candidate under that grant."
   ],
   "evidence_links": {
     "cdx_report": "https://github.com/bershaa0/thesis-agentic-semcom/blob/19130d85134b546e5ec27daa047c35b4ac9fc472/handoffs/CDX_FD001_V2_prospective_implementation.md",
@@ -448,7 +479,8 @@
     "cdx_runner": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850678074",
     "cdx_proof_followup": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850726969",
     "eng_live_smoke_preflight": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865044286",
-    "eng_exact_smoke_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865110686"
+    "eng_exact_smoke_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865110686",
+    "cdx_terminal_smoke": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -652,11 +684,11 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 43,
-      "eng_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
-      "cdx_head": "d580703625bd466ffcb718bc586695de741fdc34",
-      "status": "RELEASED_NOT_EXECUTED",
-      "latest_independent_observation": "2026-12-19T10:04:43.717095+00:00"
+      "round": 44,
+      "cdx_terminal_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
+      "status": "FAILED_AT_PRE_GUEST_WIRING_CLAIM_CONSUMED",
+      "latest_cdx_observation": "2026-12-19T10:18:19Z",
+      "next": "Independent ENG terminal review and CDX detached diagnosis/repair preparation; no new smoke dispatch."
     }
   },
   "provisioning_2026_12_18": {
