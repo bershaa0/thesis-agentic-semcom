@@ -22,7 +22,8 @@
     "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
     "cdx_attempt02_source_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
     "eng_attempt02_pre_staging_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
-    "cdx_attempt02_blocker_correction_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff"
+    "cdx_attempt02_blocker_correction_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
+    "eng_attempt02_focused_blocker_review_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -230,7 +231,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_TWO_CORRECTIONS_PUBLISHED_ENG_FOCUSED_ACCEPTANCE_PENDING",
+      "status": "ATTEMPT02_B01_CLOSED_B02_ONE_RESIDUAL_BRANCH",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -704,7 +705,7 @@
         "actual_deployment_manifest_sha256": null,
         "independent_correction_acceptance": "PENDING",
         "remaining_source_blockers": [
-          "Independent ENG acceptance of corrected B01/B02 pending; actual new staging/manifest and live launch authorization remain separate."
+          "Prior two false PASS cases corrected. Local mock initial cgroup present despite coherent unit fields triggers stop, but later clean state returns terminal PASS regardless of stop exit 0 or 1. No observed live contradictory state."
         ],
         "proposed_new_namespace": {
           "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
@@ -717,7 +718,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "TWO_CORRECTIONS_REPORTED_PASS_PENDING_INDEPENDENT_ACCEPTANCE",
+          "status": "PRE_STAGING_NOT_ACCEPTED_ONE_RESIDUAL_B02",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -765,7 +766,7 @@
           },
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
-          "independent_pre_staging_acceptance": "PENDING_FOCUSED_REVIEW_OF_A02_B01_B02",
+          "independent_pre_staging_acceptance": "NOT_ISSUED_B01_CLOSED_B02_RESIDUAL",
           "staging_authorization": "PENDING",
           "launch_authorization": "PENDING",
           "prior_claim_remains_consumed": true,
@@ -899,7 +900,7 @@
           "blockers": [
             {
               "id": "A02-B01",
-              "status": "CDX_RECOVERED_EXACT_PAYLOAD_PENDING_ENG",
+              "status": "CLOSED_INDEPENDENT_ENG_PASS",
               "finding": "Authenticated temporary staging payload no longer exists on host; mandatory verifier and payload paths absent.",
               "prior_build_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
               "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
@@ -925,19 +926,86 @@
                 "duration": 0.99,
                 "returncode": 0,
                 "_notice": "You have 6 unread SentinelX notification(s) (job results and/or announcements). Call notifications_check to read them."
+              },
+              "eng_receipt": {
+                "returncode": 0,
+                "duration": 1.14,
+                "observations": [
+                  {
+                    "time": "2026-12-19T11:40:00.874858+00:00"
+                  },
+                  {
+                    "durable_path": {
+                      "path": "/var/lib/fd001-v2-runtime-preparation",
+                      "uid": 0,
+                      "gid": 0,
+                      "mode": "0o700",
+                      "inode": 27918359,
+                      "device": 66306
+                    }
+                  },
+                  {
+                    "durable_path": {
+                      "path": "/var/lib/fd001-v2-runtime-preparation/verified-37d4c15",
+                      "uid": 0,
+                      "gid": 0,
+                      "mode": "0o700",
+                      "inode": 27918360,
+                      "device": 66306
+                    }
+                  },
+                  {
+                    "payload_verified": {
+                      "manifest": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+                      "entries": 12991,
+                      "counts": {
+                        "regular": 11059,
+                        "directory": 885,
+                        "symlink": 1047
+                      }
+                    }
+                  },
+                  {
+                    "runtime_pins": {
+                      "runtime.json": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+                      "source.sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+                      "dependencies.json": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+                      "requirements.lock": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+                      "venv/bin/python3.13": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24"
+                    }
+                  },
+                  {
+                    "verifier_sha256": "ae16741e48b44db8599bd81befb0fba52b6a51d7d1203303d4c6a18c569dba9d"
+                  },
+                  {
+                    "attempt02_absent": {
+                      "/opt/fd001-v2-generated-smoke-attempt02": true,
+                      "/home/iot/fd001-v2-physical-generated-smoke-attempt02": true,
+                      "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media": true
+                    }
+                  },
+                  {
+                    "old_claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec"
+                  },
+                  {
+                    "decision": "PASS"
+                  }
+                ]
               }
             },
             {
               "id": "A02-B02",
-              "status": "CDX_CORRECTED_TARGETED_TEST_PASS_PENDING_ENG",
+              "status": "OPEN_ONE_RESIDUAL_BRANCH_INITIAL_CGROUP_AMBIGUITY",
               "finding": "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost.",
-              "next": "Strict reconciliation of unit/lifecycle/cleanup and binding receipt, cgroup and media handle checks, bounded stop and cleanup for ambiguous dispatch, preserve claim and fail closed; focused contradiction and coherent success tests.",
+              "next": "Record initial cgroup absence; reject terminal PASS whenever stop/recovery was needed or initial unit/cgroup contradictory, retain stop outcome and spent claim. Two targeted negative cases (stop exit 0 and 1, later clean) and coherent positive.",
               "targeted_tests_passed": 18,
               "tests_deselected": 6,
-              "scope": "Local mock and temporary fixtures only; no actual successful transient runtime terminal record exercised."
+              "scope": "Local mock and temporary fixtures only; no actual successful transient runtime terminal record exercised.",
+              "eng_finding": "Prior two false PASS cases corrected. Local mock initial cgroup present despite coherent unit fields triggers stop, but later clean state returns terminal PASS regardless of stop exit 0 or 1. No observed live contradictory state."
             }
           ],
-          "corrected_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff"
+          "corrected_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
+          "focused_eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561"
         }
       }
     },
@@ -1002,8 +1070,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX durable exact 12991-member recovered payload and strict terminal predicate corrections published at corrected commit. Separate readback and 18 focused tests reported PASS; no actual deployment or workload launch; independent ENG focused review pending.",
-    "generated_smoke_launch": "ATTEMPT02_CORRECTIONS_REPORTED_PENDING_ENG"
+    "reason": "ENG independent exact payload verification PASS (11059 files, 885 dirs, 1047 symlinks); B01 closed. Prior B02 contradictions fixed but one demonstrated local mock branch allows false PASS after initial cgroup inconsistency/stop. Narrow correction and independent acceptance pending.",
+    "generated_smoke_launch": "ATTEMPT02_B01_CLOSED_B02_RESIDUAL_PRE_STAGING_BLOCKED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1060,7 +1128,8 @@
     "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489",
     "cdx_attempt02": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
     "eng_attempt02_pre_staging": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865539752",
-    "cdx_attempt02_blocker_corrections": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865640026"
+    "cdx_attempt02_blocker_corrections": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865640026",
+    "eng_attempt02_focused_blocker_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7866356549"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1264,10 +1333,11 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 48,
+      "round": 49,
       "cdx_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
-      "eng_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
-      "status": "TWO_CORRECTIONS_REPORTED_PENDING_ENG"
+      "eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
+      "status": "B01_CLOSED_B02_SINGLE_RESIDUAL",
+      "latest_independent_observation": "2026-12-19T11:40:00.874858Z"
     }
   },
   "provisioning_2026_12_18": {
