@@ -17,7 +17,9 @@
     "cdx_round40_runner_commit": "1cf568962c2b3fca450492e5ef7ff54c4b9b2f6b",
     "cdx_round40_attestation_commit": "d580703625bd466ffcb718bc586695de741fdc34",
     "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
-    "cdx_terminal_smoke_commit": "19585766027c06903f96f7793a6f96291f8e2c17"
+    "cdx_terminal_smoke_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
+    "eng_terminal_smoke_review_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
+    "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -225,7 +227,7 @@
       }
     },
     "controller": {
-      "status": "SMOKE_TERMINAL_FAIL_PRE_GUEST_WORKER_WIRING",
+      "status": "DETACHED_WIRING_CORRECTION_PASS_NEW_CANDIDATE_PREPARATION_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -346,7 +348,7 @@
         "one_use_claim_consumed": true,
         "guest_launch_reached": false,
         "failed_step": "guestfish --rw overlay mount /dev/sda1 ln-s worker unit into multi-user.target.wants: returned 1; underlying stderr not surfaced",
-        "root_cause": "UNDETERMINED",
+        "root_cause": "CDX_DETACHED_REPRODUCTION_SUPERMIN_KERNEL_READ_PERMISSION_DENIED_ORIGINAL_STDERR_UNAVAILABLE",
         "controller_peak_bytes": 237285376,
         "controller_cpu_ns": 10033990000,
         "unit_elapsed_seconds_approx": 8.74,
@@ -356,14 +358,363 @@
         "prepared_output_block_bytes": 4096,
         "host_available_bytes": 678893658112,
         "host_total_bytes": 982240026624,
-        "cleanup_report": "PASS_REPORTED_PENDING_INDEPENDENT_ENG",
+        "cleanup_report": "INDEPENDENT_ENG_PASS_OBSERVED_PRE_LAUNCH_FAILURE_ONLY",
         "lock_reacquired": true,
         "cgroup_absent": true,
         "original_master_base_hashes_unchanged": true,
         "failed_unit_retained": true,
         "private_disposable_artifacts_retained": true,
         "guest_worker_metrics": "NOT_MEASURED",
-        "retry_authorized": false
+        "retry_authorized": false,
+        "eng_terminal_review_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
+        "independent_host_receipt": {
+          "returncode": 0,
+          "duration": 3.23,
+          "observations": [
+            {
+              "observed_utc": "2026-12-19T10:23:59.611284+00:00"
+            },
+            {
+              "lock_acquired": {
+                "uid": 0,
+                "gid": 1000,
+                "mode": "0o660",
+                "links": 1,
+                "bytes": 0,
+                "allocated": 0,
+                "inode": 11,
+                "device": 29
+              }
+            },
+            {
+              "terminal_file": {
+                "name": "smoke-attempt.claim",
+                "sha256": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 86,
+                  "allocated": 4096,
+                  "inode": 58473411,
+                  "device": 66306
+                },
+                "matches_cdx": true
+              }
+            },
+            {
+              "terminal_file": {
+                "name": "terminal-status.json",
+                "sha256": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 110,
+                  "allocated": 4096,
+                  "inode": 58473414,
+                  "device": 66306
+                },
+                "matches_cdx": true
+              }
+            },
+            {
+              "terminal_file": {
+                "name": "terminal-cleanup.json",
+                "sha256": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 35,
+                  "allocated": 4096,
+                  "inode": 58473413,
+                  "device": 66306
+                },
+                "matches_cdx": true
+              }
+            },
+            {
+              "terminal_file": {
+                "name": "terminal-journal.log",
+                "sha256": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 4115,
+                  "allocated": 8192,
+                  "inode": 58473412,
+                  "device": 66306
+                },
+                "matches_cdx": true
+              }
+            },
+            {
+              "terminal_file": {
+                "name": "development-pred-fixture.json",
+                "sha256": "3febc7499666cc03202da66e536f9c05d9a2f99ece928060e05dff8986ca4ac3",
+                "metadata": {
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": "0o400",
+                  "links": 1,
+                  "bytes": 1349,
+                  "allocated": 4096,
+                  "inode": 12583215,
+                  "device": 66306
+                },
+                "matches_cdx": true
+              }
+            },
+            {
+              "terminal_status": {
+                "exit_code": 1,
+                "reviewed_manifest_sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366"
+              }
+            },
+            {
+              "cleanup_receipt": {
+                "cleanup": "PASS",
+                "pending": []
+              }
+            },
+            {
+              "manifest_sha": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366"
+            },
+            {
+              "unit": "Restart=no\nTimeoutStopUSec=15s\nRuntimeMaxUSec=40min\nMainPID=0\nResult=exit-code\nOOMPolicy=kill\nExecMainStartTimestamp=Sat 2026-12-19 13:47:21 +0330\nExecMainExitTimestamp=Sat 2026-12-19 13:47:27 +0330\nExecMainStatus=1\nExecStopPost={ path=/opt/fd001-v2-generated-smoke/venv/bin/python3.13 ; argv[]=/opt/fd001-v2-generated-smoke/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke --code-root /opt/fd001-v2-generated-smoke/source --python /opt/fd001-v2-generated-smoke/venv/bin/python3.13 --cleanup-only ; ignore_errors=no ; start_time=[Sat 2026-12-19 13:47:27 +0330] ; stop_time=[Sat 2026-12-19 13:47:29 +0330] ; pid=25549 ; code=exited ; status=0 }\nControlGroup=\nMemoryPeak=237285376\nCPUUsageNSec=10033990000\nCPUQuotaPerSecUSec=4s\nMemoryMax=5368709120\nKillMode=control-group\nLoadState=loaded\nActiveState=failed\nSubState=failed"
+            },
+            {
+              "cgroup_present": false
+            },
+            {
+              "active_fd001": ""
+            },
+            {
+              "domains": "Id   Name       State\n---------------------------\n -    minikube   shut off"
+            },
+            {
+              "networks": "Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes"
+            },
+            {
+              "immutable_image": {
+                "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2",
+                "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o400",
+                  "links": 1,
+                  "bytes": 2316304384,
+                  "allocated": 2316279808,
+                  "inode": 27792257,
+                  "device": 66306
+                }
+              }
+            },
+            {
+              "immutable_image": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2",
+                "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                "metadata": {
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": "0o400",
+                  "links": 1,
+                  "bytes": 2316304384,
+                  "allocated": 2316308480,
+                  "inode": 12583554,
+                  "device": 66306
+                }
+              }
+            },
+            {
+              "immutable_image": {
+                "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+                "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+                "metadata": {
+                  "uid": 0,
+                  "gid": 0,
+                  "mode": "0o444",
+                  "links": 1,
+                  "bytes": 607870464,
+                  "allocated": 607875072,
+                  "inode": 27792250,
+                  "device": 66306
+                }
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke/fold0",
+                "entries": [
+                  "development-pred-fixture.json"
+                ]
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke/fold1",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke/fold2",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke/fold3",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke/fold4",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold0",
+                "entries": [
+                  "output.raw",
+                  "overlay.qcow2"
+                ]
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold1",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold2",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold3",
+                "entries": []
+              }
+            },
+            {
+              "fold_inventory": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold4",
+                "entries": []
+              }
+            },
+            {
+              "retained_media": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold0/output.raw",
+                "metadata": {
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 34359738368,
+                  "allocated": 273055744,
+                  "inode": 12583472,
+                  "device": 66306
+                }
+              }
+            },
+            {
+              "retained_media": {
+                "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold0/overlay.qcow2",
+                "metadata": {
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": "0o600",
+                  "links": 1,
+                  "bytes": 196664,
+                  "allocated": 200704,
+                  "inode": 12583285,
+                  "device": 66306
+                }
+              }
+            },
+            {
+              "private_acls": "user::rwx\ngroup::---\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---"
+            },
+            {
+              "overlay_info": {
+                "virtual": 3758096384,
+                "backing": "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2",
+                "dirty": false,
+                "corrupt": false
+              }
+            },
+            {
+              "output_ext4": {
+                "Filesystem volume name": "S1_OUTPUT",
+                "Filesystem state": "clean",
+                "Block count": "8388608",
+                "Reserved block count": "0",
+                "Free blocks": "8179134",
+                "Block size": "4096"
+              }
+            },
+            {
+              "media_open_pids": {
+                "rc": 1,
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            {
+              "host_capacity": {
+                "available": 678893494272,
+                "total": 982240026624
+              }
+            },
+            {
+              "lock_released": true
+            },
+            {
+              "terminal_readback": "PASS"
+            }
+          ]
+        }
+      },
+      "generated_smoke_correction": {
+        "status": "DETACHED_COMPONENT_PASS_NOT_DEPLOYED_NOT_RELEASED",
+        "cdx_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
+        "reproduction_job": "job_34ef13111b64",
+        "component_job": "job_a04b00645192",
+        "reproduced_error": "supermin cp cannot open /boot/vmlinuz-7.0.0-44-generic for reading: Permission denied under iot",
+        "original_failed_stderr": "NOT_RETAINED",
+        "fix": "Root-built fixed libguestfs appliance with pinned kernel/modules, README.fixed, manifest-bound shim and bounded guestfish stderr.",
+        "focused_tests_passed": 15,
+        "backing_chain_and_link_readback": "PASS",
+        "master_base_unchanged": "PASS",
+        "actual_deployment_manifest_sha256": null,
+        "independent_correction_acceptance": "PENDING",
+        "remaining_source_blockers": [
+          "Stager DEPLOY/ROOT constants still point to spent namespace and stager tries O_EXCL create of already-existing shared lock.",
+          "Watchdog deployment/control root and transient unit name still hardcoded to spent namespace.",
+          "ENG requested complete failure-phase persistence, verified root mapping, bounded error/cleanup and targeted negative tests not yet evidenced by correction."
+        ],
+        "proposed_new_namespace": {
+          "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
+          "control": "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
+          "media": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media",
+          "unit": "fd001-v2-generated-smoke-attempt02.service",
+          "global_lock": "/run/lock/fd001-v2-protected-lane.lock",
+          "state": "PROPOSED_SOURCE_ONLY_NOT_CREATED"
+        },
+        "new_owner_authorization": "PENDING",
+        "retry_old_claim": false
       }
     },
     "watchdog": {
@@ -410,7 +761,7 @@
       "prospective_proof_verifier": "STANDALONE_ED25519_VERIFIER_TESTS_PASS_ISSUER_AND_DURABLE_CONSUME_INTEGRATION_PENDING",
       "numerical_envelope": "NOT_ACCEPTED_23_BYTE_WIDTH_EXCEEDS_ASSIGNED_ARRAY_BUDGET_COMPLETE_SOURCE_BOUNDS_PENDING",
       "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
-      "eng_exact_smoke_release": "CONSUMED_TERMINAL_FAIL_POST_RUN_REVIEW_PENDING"
+      "eng_exact_smoke_release": "CONSUMED_TERMINAL_FAIL_CONTAINMENT_PASS_NO_NEW_RELEASE"
     }
   },
   "candidate_tuple": {
@@ -427,8 +778,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX one authorized invocation reached guestfish overlay wiring but failed before workload guest launch (exit 1). Underlying stderr not available; root cause unresolved. Reported cleanup PASS and hashes unchanged pending independent ENG review. No physical guest envelope measurement. Preserve spent claim and failure artifacts; no second invocation under prior grant.",
-    "generated_smoke_launch": "TERMINAL_FAIL_PRE_GUEST_NO_RETRY"
+    "reason": "ENG independent observed pre-launch failure containment PASS. CDX reproduced supermin kernel permission failure in detached fixture and verified fixed appliance wiring; original stderr unavailable. Corrected source still needs fresh attempt-specific namespace, shared lock reuse, failure phase evidence and additional independent review. No new staging or physical launch authorized.",
+    "generated_smoke_launch": "FAIL_CONTAINED_DETACHED_CORRECTION_PASS_NEW_CANDIDATE_BLOCKED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -480,7 +831,9 @@
     "cdx_proof_followup": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850726969",
     "eng_live_smoke_preflight": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865044286",
     "eng_exact_smoke_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865110686",
-    "cdx_terminal_smoke": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347"
+    "cdx_terminal_smoke": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347",
+    "eng_terminal_smoke_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865367105",
+    "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -684,11 +1037,11 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 44,
-      "cdx_terminal_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
-      "status": "FAILED_AT_PRE_GUEST_WIRING_CLAIM_CONSUMED",
-      "latest_cdx_observation": "2026-12-19T10:18:19Z",
-      "next": "Independent ENG terminal review and CDX detached diagnosis/repair preparation; no new smoke dispatch."
+      "round": 45,
+      "cdx_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
+      "eng_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
+      "status": "CONTAINMENT_PASS_CORRECTION_COMPONENT_PASS_NEW_CANDIDATE_NOT_READY",
+      "latest_independent_observation": "2026-12-19T10:23:59.611284Z"
     }
   },
   "provisioning_2026_12_18": {
