@@ -30,7 +30,8 @@
     "eng_attempt02_restored_lane_clearance_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
     "cdx_attempt02_staged_evidence_commit": "2a989bb1b641bb49be8d0f7da0b28a43701b0cee",
     "eng_attempt02_live_prelaunch_commit": "0f49a39877f2ba2acd9e647b3eb92d521c69e524",
-    "eng_attempt02_launch_release_commit": "82f0792ace05852e09c562aa514657ea2ff19f7a"
+    "eng_attempt02_launch_release_commit": "82f0792ace05852e09c562aa514657ea2ff19f7a",
+    "cdx_attempt02_terminal_commit": "b6750dcb5aaae629d18d61ca14d4f245445c59b2"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -773,7 +774,7 @@
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
           "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
           "staging_authorization": "CONSUMED_BY_COMPLETED_NO_LAUNCH_STAGING",
-          "launch_authorization": "OWNER_CONDITION_SATISFIED_ENG_RELEASED_ONE_INVOCATION_NOT_OBSERVED",
+          "launch_authorization": "CONSUMED_NO_RETRY_OR_NEW_LAUNCH_AUTHORIZED",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
           "eng_receipt": {
@@ -1383,7 +1384,7 @@
             "next": "Explicit owner one-use launch grant and ENG release; fresh admission checks. No launch authorized."
           },
           "owner_single_use_launch_grant": {
-            "status": "EXPLICIT_OWNER_CONDITIONAL_GRANT_ENG_FRESH_RELEASE_PENDING",
+            "status": "CONSUMED_TERMINAL_FAILURE_NO_RETRY",
             "statement": "I, Amir, authorize exactly one generated-only Attempt02 physical smoke on rancher-server, candidate 02534d74bfaf4458bf416ee113c9eac68024ca68, manifest 37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec, under the fixed resource limits, conditional on fresh ENG release. No retries, protected access, SHIFT, TEST or production activation.",
             "host": "rancher-server",
             "host_id": "host_1681c0106c31b35e",
@@ -1391,7 +1392,7 @@
             "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
             "prelaunch_readiness_commit": "0f49a39877f2ba2acd9e647b3eb92d521c69e524",
             "invocations_authorized": 1,
-            "invocations_observed": 0,
+            "invocations_observed": 1,
             "conditional_on": "fresh independent ENG explicit release and unchanged admission state",
             "vcpus": 4,
             "ram_mib": 12288,
@@ -1413,7 +1414,7 @@
             "production": false
           },
           "fresh_eng_launch_release": {
-            "status": "RELEASED_ONE_INVOCATION_CONDITIONAL_ON_FRESH_UNCHANGED_ADMISSION",
+            "status": "CONSUMED_TERMINAL_FAILURE_NO_RETRY",
             "commit": "82f0792ace05852e09c562aa514657ea2ff19f7a",
             "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871331337",
             "observed_utc": "2026-12-19T17:17:18Z",
@@ -1426,8 +1427,418 @@
             "receipt_scope": "Scope-limited summary; detailed host metadata omitted",
             "exact_invocation": "sudo /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_watchdog.sh /opt/fd001-v2-generated-smoke-attempt02 37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
             "invocations_authorized": 1,
-            "invocations_observed": 0,
+            "invocations_observed": 1,
             "retries": 0
+          },
+          "terminal_attempt02": {
+            "status": "TERMINAL_FAIL_POST_WORKLOAD_LAUNCH_READ_ONLY_HARVEST",
+            "cdx_commit": "b6750dcb5aaae629d18d61ca14d4f245445c59b2",
+            "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871429214",
+            "job": "job_60643a7e9ef3",
+            "exit_code": 1,
+            "invocations_observed": 1,
+            "claim_consumed": true,
+            "retry_authorized": false,
+            "guest_launched": true,
+            "guest_shutdown_observed": true,
+            "guest_uuid": "f85bbe44-842b-49c3-8e5f-cf290282499a",
+            "qemu_args": {
+              "vcpus": 4,
+              "ram_kib": 12582912
+            },
+            "failure": "PermissionError: missing or extra stage output; detached output only lost+found; probe and worker sidecar absent.",
+            "root_cause": "UNRESOLVED; do not infer OOM or worker startup cause from missing output alone.",
+            "measurements": {
+              "controller_cgroup_peak_bytes": 5368709120,
+              "controller_cgroup_limit_bytes": 5368709120,
+              "controller_cpu_seconds": 43.315562,
+              "controller_process_rss_high_water_bytes": 207335424,
+              "sampled_qemu_rss_peak_bytes": 1153576960,
+              "cotimed_samples": 1427,
+              "minimum_sampled_host_memavailable_bytes": 59710468096,
+              "output_logical_bytes": 34359738368,
+              "output_allocated_bytes": 273055744,
+              "output_free_blocks": 8179134,
+              "output_block_bytes": 4096,
+              "host_available_bytes": 674768465920,
+              "host_total_bytes": 982240026624,
+              "wrapper_elapsed_seconds_approx": 91,
+              "guest_visible_allocation_abi_worker_metrics": "NOT_VALIDATED",
+              "memory_cap_saturation_cause": "UNRESOLVED"
+            },
+            "cleanup": "CDX_REPORTED_PASS_PENDING_INDEPENDENT_ENG",
+            "old_evidence_and_images": "CDX_REPORTED_UNCHANGED",
+            "terminal_receipt": {
+              "candidate": "attempt02",
+              "cgroup_absent": true,
+              "cleanup": {
+                "argv": [
+                  "timeout",
+                  "--kill-after=2s",
+                  "12s",
+                  "runuser",
+                  "-u",
+                  "iot",
+                  "--",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "-IB",
+                  "/opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py",
+                  "--root",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
+                  "--code-root",
+                  "/opt/fd001-v2-generated-smoke-attempt02/source",
+                  "--python",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "--cleanup-only"
+                ],
+                "elapsed_ns": 2174580965,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "{\"cleanup\": \"PASS\", \"pending\": []}\n"
+              },
+              "exit_code": 1,
+              "final_unit_success": false,
+              "initial_cgroup_absent": true,
+              "initial_unit": {
+                "argv": [
+                  "systemctl",
+                  "show",
+                  "fd001-v2-generated-smoke-attempt02.service",
+                  "-p",
+                  "Id",
+                  "-p",
+                  "LoadState",
+                  "-p",
+                  "ActiveState",
+                  "-p",
+                  "SubState",
+                  "-p",
+                  "Result",
+                  "-p",
+                  "ExecMainCode",
+                  "-p",
+                  "ExecMainStatus",
+                  "-p",
+                  "ExecStopPost",
+                  "-p",
+                  "MainPID",
+                  "-p",
+                  "ControlGroup"
+                ],
+                "elapsed_ns": 3323130,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "MainPID=0\nResult=exit-code\nExecMainCode=1\nExecMainStatus=1\nExecStopPost={ path=/usr/bin/timeout ; argv[]=/usr/bin/timeout --kill-after=2s 12s /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --cleanup-only ; ignore_errors=no ; start_time=[Sat 2026-12-19 20:52:37 +0330] ; stop_time=[Sat 2026-12-19 20:52:39 +0330] ; pid=21843 ; code=exited ; status=0 }\nControlGroup=\nId=fd001-v2-generated-smoke-attempt02.service\nLoadState=loaded\nActiveState=failed\nSubState=failed\n"
+              },
+              "initial_unit_success": false,
+              "journal": {
+                "argv": [
+                  "journalctl",
+                  "--no-pager",
+                  "-u",
+                  "fd001-v2-generated-smoke-attempt02.service",
+                  "-n",
+                  "200",
+                  "-o",
+                  "short-iso-precise"
+                ],
+                "elapsed_ns": 163593701,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "2026-12-19T20:51:17.528417+03:30 rancher-server systemd[1]: Starting fd001-v2-generated-smoke-attempt02.service - /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --run-once...\n2026-12-19T20:51:17.529115+03:30 rancher-server systemd[1]: Started fd001-v2-generated-smoke-attempt02.service - /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --run-once.\n2026-12-19T20:52:37.009865+03:30 rancher-server python3.13[21186]: Traceback (most recent call last):\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:   File \"/opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py\", line 646, in <module>\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:     raise SystemExit(main())\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:                      ~~~~^^\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:   File \"/opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py\", line 490, in main\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:     outputs = controller.read_outputs(\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:         descriptor, folder, original, (\"probe.bin\", SIDECAR), True\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:     )\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:   File \"/opt/fd001-v2-generated-smoke-attempt02/source/tools/s2_trusted_controller.py\", line 476, in read_outputs\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]:     raise PermissionError(\"missing or extra stage output\")\n2026-12-19T20:52:37.011326+03:30 rancher-server python3.13[21186]: PermissionError: missing or extra stage output\n2026-12-19T20:52:37.116311+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-attempt02.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T20:52:39.311576+03:30 rancher-server timeout[21844]: {\"cleanup\": \"PASS\", \"pending\": []}\n2026-12-19T20:52:39.415631+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-attempt02.service: Failed with result 'exit-code'.\n2026-12-19T20:52:39.415894+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-attempt02.service: Consumed 43.315s CPU time, 5.0G memory peak, 0B memory swap peak.\n"
+              },
+              "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+              "media_handles": {
+                "argv": [
+                  "lsof",
+                  "-t",
+                  "--",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/base.qcow2",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/input.iso",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/overlay.qcow2",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/output.raw"
+                ],
+                "elapsed_ns": 150666640,
+                "exit_code": 1,
+                "stderr": "",
+                "stdout": ""
+              },
+              "media_handles_absent": true,
+              "media_inventory_complete": true,
+              "preflight": {
+                "argv": [
+                  "runuser",
+                  "-u",
+                  "iot",
+                  "--",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "-IB",
+                  "/opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py",
+                  "--root",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
+                  "--code-root",
+                  "/opt/fd001-v2-generated-smoke-attempt02/source",
+                  "--python",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "--preflight-only"
+                ],
+                "elapsed_ns": 3210274029,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "{\"available_bytes\": 675059445760, \"base\": \"dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c\", \"pending_bytes\": 40802189312, \"platform\": \"b623f51d41145721f2b3d3d27c9d701c1049268c1b31991a7dacc1eb19d95616\", \"runtime\": \"dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b\", \"source\": \"2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb\", \"total_bytes\": 982240026624}\n"
+              },
+              "stop": {
+                "argv": [
+                  "systemctl",
+                  "stop",
+                  "fd001-v2-generated-smoke-attempt02.service"
+                ],
+                "elapsed_ns": 2345814,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": ""
+              },
+              "unit": {
+                "argv": [
+                  "systemctl",
+                  "show",
+                  "fd001-v2-generated-smoke-attempt02.service",
+                  "-p",
+                  "Id",
+                  "-p",
+                  "LoadState",
+                  "-p",
+                  "ActiveState",
+                  "-p",
+                  "SubState",
+                  "-p",
+                  "Result",
+                  "-p",
+                  "ExecMainCode",
+                  "-p",
+                  "ExecMainStatus",
+                  "-p",
+                  "ExecStopPost",
+                  "-p",
+                  "MainPID",
+                  "-p",
+                  "ControlGroup"
+                ],
+                "elapsed_ns": 3564366,
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "MainPID=0\nResult=exit-code\nExecMainCode=1\nExecMainStatus=1\nExecStopPost={ path=/usr/bin/timeout ; argv[]=/usr/bin/timeout --kill-after=2s 12s /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --cleanup-only ; ignore_errors=no ; start_time=[Sat 2026-12-19 20:52:37 +0330] ; stop_time=[Sat 2026-12-19 20:52:39 +0330] ; pid=21843 ; code=exited ; status=0 }\nControlGroup=\nId=fd001-v2-generated-smoke-attempt02.service\nLoadState=loaded\nActiveState=failed\nSubState=failed\n"
+              },
+              "unit_wait": {
+                "argv": [
+                  "systemd-run",
+                  "--quiet",
+                  "--wait",
+                  "--unit=fd001-v2-generated-smoke-attempt02.service",
+                  "-p",
+                  "User=iot",
+                  "-p",
+                  "Group=iot",
+                  "-p",
+                  "Slice=system.slice",
+                  "-p",
+                  "Type=exec",
+                  "-p",
+                  "Restart=no",
+                  "-p",
+                  "RuntimeMaxSec=2400s",
+                  "-p",
+                  "TimeoutStartSec=15s",
+                  "-p",
+                  "TimeoutStopSec=15s",
+                  "-p",
+                  "KillMode=control-group",
+                  "-p",
+                  "MemoryMax=5G",
+                  "-p",
+                  "CPUQuota=400%",
+                  "-p",
+                  "OOMPolicy=kill",
+                  "-p",
+                  "ExecStopPost=/usr/bin/timeout --kill-after=2s 12s /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --cleanup-only",
+                  "--setenv=FD001_ATTEMPT02_MANIFEST=37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "-IB",
+                  "/opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py",
+                  "--root",
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
+                  "--code-root",
+                  "/opt/fd001-v2-generated-smoke-attempt02/source",
+                  "--python",
+                  "/opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13",
+                  "--run-once"
+                ],
+                "elapsed_ns": 81904069276,
+                "exit_code": 1,
+                "stderr": "",
+                "stdout": ""
+              }
+            },
+            "host_readback": {
+              "attempt01": {
+                "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+                "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+                "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+                "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+                "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6"
+              },
+              "boot_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
+              "cgroup_absent": true,
+              "detached_output_ext4": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "tune2fs 1.47.0 (5-Feb-2023)\nFilesystem volume name:   S1_OUTPUT\nLast mounted on:          <not available>\nFilesystem UUID:          5e064f3f-5421-4b17-87a9-3d8ad832d358\nFilesystem magic number:  0xEF53\nFilesystem revision #:    1 (dynamic)\nFilesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum\nFilesystem flags:         signed_directory_hash \nDefault mount options:    user_xattr acl\nFilesystem state:         clean\nErrors behavior:          Continue\nFilesystem OS type:       Linux\nInode count:              2097152\nBlock count:              8388608\nReserved block count:     0\nOverhead clusters:        209468\nFree blocks:              8179134\nFree inodes:              2097141\nFirst block:              0\nBlock size:               4096\nFragment size:            4096\nGroup descriptor size:    64\nReserved GDT blocks:      1024\nBlocks per group:         32768\nFragments per group:      32768\nInodes per group:         8192\nInode blocks per group:   512\nFlex block group size:    16\nFilesystem created:       Sat Dec 19 20:51:23 2026\nLast mount time:          Sat Dec 19 20:51:58 2026\nLast write time:          Sat Dec 19 20:52:02 2026\nMount count:              1\nMaximum mount count:      -1\nLast checked:             Sat Dec 19 20:51:23 2026\nCheck interval:           0 (<none>)\nLifetime writes:          4218 kB\nReserved blocks uid:      0 (user root)\nReserved blocks gid:      0 (group root)\nFirst inode:              11\nInode size:\t          256\nRequired extra isize:     32\nDesired extra isize:      32\nJournal inode:            8\nDefault directory hash:   half_md4\nDirectory Hash Seed:      6d65d22a-7f74-4bba-ac3e-d434170db745\nJournal backup:           inode blocks\nChecksum type:            crc32c\nChecksum:                 0xa309f571\n"
+              },
+              "df": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "Filesystem        1B-blocks         Used    Available Use% Mounted on\n/dev/nvme0n1p2 982240026624 257501044736 674768465920  28% /\n"
+              },
+              "domains": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": " Id   Name       State\n---------------------------\n -    minikube   shut off\n\n"
+              },
+              "image_readback": [
+                {
+                  "allocated_bytes": 607875072,
+                  "bytes": 607870464,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 27792250,
+                  "links": 1,
+                  "mode": "0o444",
+                  "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+                  "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+                  "uid": 0
+                },
+                {
+                  "allocated_bytes": 2316279808,
+                  "bytes": 2316304384,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 27792257,
+                  "links": 1,
+                  "mode": "0o400",
+                  "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "uid": 0
+                },
+                {
+                  "allocated_bytes": 2316308480,
+                  "bytes": 2316304384,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583554,
+                  "links": 1,
+                  "mode": "0o400",
+                  "path": "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "uid": 1000
+                },
+                {
+                  "allocated_bytes": 2316308480,
+                  "bytes": 2316304384,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583191,
+                  "links": 1,
+                  "mode": "0o400",
+                  "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/base.qcow2",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "uid": 1000
+                }
+              ],
+              "lock": {
+                "allocated_bytes": 0,
+                "bytes": 0,
+                "device": 29,
+                "gid": 1000,
+                "inode": 11,
+                "links": 1,
+                "mode": "0o660",
+                "path": "/run/lock/fd001-v2-protected-lane.lock",
+                "uid": 0
+              },
+              "lock_reacquired": true,
+              "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+              "media": [
+                {
+                  "allocated_bytes": 376832,
+                  "bytes": 376832,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583203,
+                  "links": 1,
+                  "mode": "0o400",
+                  "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/input.iso",
+                  "uid": 1000
+                },
+                {
+                  "allocated_bytes": 273055744,
+                  "bytes": 34359738368,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583196,
+                  "links": 1,
+                  "mode": "0o600",
+                  "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/output.raw",
+                  "uid": 1000
+                },
+                {
+                  "allocated_bytes": 16654336,
+                  "bytes": 16711680,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583195,
+                  "links": 1,
+                  "mode": "0o600",
+                  "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/overlay.qcow2",
+                  "uid": 1000
+                }
+              ],
+              "media_acls": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "user::rwx\ngroup::---\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\n"
+              },
+              "media_handles": {
+                "exit_code": 1,
+                "stderr": "",
+                "stdout": ""
+              },
+              "networks": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes\n\n"
+              },
+              "unit": {
+                "exit_code": 0,
+                "stderr": "",
+                "stdout": "Result=exit-code\nExecMainStartTimestamp=Sat 2026-12-19 20:51:17 +0330\nExecMainExitTimestamp=Sat 2026-12-19 20:52:37 +0330\nExecMainStatus=1\nExecStopPost={ path=/usr/bin/timeout ; argv[]=/usr/bin/timeout --kill-after=2s 12s /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --cleanup-only ; ignore_errors=no ; start_time=[Sat 2026-12-19 20:52:37 +0330] ; stop_time=[Sat 2026-12-19 20:52:39 +0330] ; pid=21843 ; code=exited ; status=0 }\nControlGroup=\nMemoryPeak=5368709120\nCPUUsageNSec=43315562000\nLoadState=loaded\nActiveState=failed\nSubState=failed\n"
+              },
+              "utc": "2026-12-19T17:22:57.550207+00:00"
+            },
+            "allocation_output_readback": {
+              "ok": true,
+              "interpreter": "bash",
+              "sudo": true,
+              "cwd": null,
+              "cleanup": true,
+              "command": [
+                "sudo",
+                "bash",
+                "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_c1b83cf05c494492bc5d85d4eb56436b/script.sh"
+              ],
+              "output": "{\"pid\":21481,\"scope\":\"8f9b693ca968a1af9f9bba772334943d87d15831f7d0deda390a0f32ee9d4de7\",\"start\":400267}60772818c3648ff34f95ff9107b45b282d5feedbfe6945f95afaaf02fd2d016c  /var/log/libvirt/qemu/s1c-fd001-v2-generated-attempt02.log\n-m size=12582912k \\\n-smp 4,sockets=4,cores=1,threads=1 \\\n-uuid f85bbe44-842b-49c3-8e5f-cf290282499a \\\n2026-12-19 17:22:33.144+0000: shutting down, reason=shutdown\n      2   40755 (2)      0      0    4096 19-Dec-2026 20:51 .\n      2   40755 (2)      0      0    4096 19-Dec-2026 20:51 ..\n     11   40700 (2)      0      0   16384 19-Dec-2026 20:51 lost+found\ndebugfs 1.47.0 (5-Feb-2023)",
+              "duration": 0.02,
+              "returncode": 0
+            }
           }
         }
       }
@@ -1560,7 +1971,8 @@
     "eng_attempt02_restored_lane_clearance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870756313",
     "cdx_attempt02_staged": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870860994",
     "eng_attempt02_live_prelaunch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870947599",
-    "eng_attempt02_launch_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871331337"
+    "eng_attempt02_launch_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871331337",
+    "cdx_attempt02_terminal": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871429214"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1789,6 +2201,11 @@
       "round": 58,
       "status": "ENG_RELEASED_SINGLE_ATTEMPT02_CDX_EXECUTION_PENDING",
       "latest_independent_observation": "2026-12-19T17:17:18Z"
+    },
+    "round59_terminal": {
+      "round": 59,
+      "status": "ATTEMPT02_TERMINAL_FAIL_POST_BOOT_HARVEST_PENDING_ENG_AND_CDX_FORENSICS",
+      "latest_cdx_observation": "2026-12-19T17:22:57.550207Z"
     }
   },
   "provisioning_2026_12_18": {
