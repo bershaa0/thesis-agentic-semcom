@@ -772,7 +772,7 @@
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
           "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
           "staging_authorization": "CONSUMED_BY_COMPLETED_NO_LAUNCH_STAGING",
-          "launch_authorization": "NOT_AUTHORIZED",
+          "launch_authorization": "OWNER_CONDITIONAL_GRANT_FRESH_ENG_RELEASE_PENDING",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
           "eng_receipt": {
@@ -1380,6 +1380,36 @@
             "clean_lane": true,
             "receipt_scope": "Summary only; detailed host metadata excluded",
             "next": "Explicit owner one-use launch grant and ENG release; fresh admission checks. No launch authorized."
+          },
+          "owner_single_use_launch_grant": {
+            "status": "EXPLICIT_OWNER_CONDITIONAL_GRANT_ENG_FRESH_RELEASE_PENDING",
+            "statement": "I, Amir, authorize exactly one generated-only Attempt02 physical smoke on rancher-server, candidate 02534d74bfaf4458bf416ee113c9eac68024ca68, manifest 37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec, under the fixed resource limits, conditional on fresh ENG release. No retries, protected access, SHIFT, TEST or production activation.",
+            "host": "rancher-server",
+            "host_id": "host_1681c0106c31b35e",
+            "candidate": "02534d74bfaf4458bf416ee113c9eac68024ca68",
+            "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+            "prelaunch_readiness_commit": "0f49a39877f2ba2acd9e647b3eb92d521c69e524",
+            "invocations_authorized": 1,
+            "invocations_observed": 0,
+            "conditional_on": "fresh independent ENG explicit release and unchanged admission state",
+            "vcpus": 4,
+            "ram_mib": 12288,
+            "output_bytes": 34359738368,
+            "inner_seconds": 1800,
+            "outer_seconds": 2400,
+            "controller_memory_max_bytes": 5368709120,
+            "controller_cpu_percent": 400,
+            "stop_grace_seconds": 15,
+            "host_reserve_percent": 20,
+            "worker_usable_reserve_percent": 20,
+            "concurrent_lanes": 1,
+            "retries": 0,
+            "resource_expansion": false,
+            "maximum_envelope_campaign_authorized": false,
+            "protected_access": false,
+            "shift": false,
+            "test": false,
+            "production": false
           }
         }
       }
@@ -1731,6 +1761,10 @@
         "status": "ATTEMPT02_STAGED_PREFLIGHT_PASS_PENDING_ENG",
         "latest_cdx_observation": "2026-12-19T16:45:53.423873+00:00"
       }
+    },
+    "round57_owner_grant": {
+      "round": 57,
+      "status": "OWNER_CONDITIONAL_SINGLE_USE_GRANT_RECORDED_PENDING_ENG_RELEASE"
     }
   },
   "provisioning_2026_12_18": {
