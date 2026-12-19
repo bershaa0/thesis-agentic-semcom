@@ -233,7 +233,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_SOURCE_PRE_STAGING_ACCEPTED_OWNER_STAGING_CLEARANCE_PENDING",
+      "status": "ATTEMPT02_NO_LAUNCH_STAGING_AUTHORIZED_CDX_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -718,7 +718,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "PRE_STAGING_ACCEPTED_NOT_STAGED_NOT_RELEASED",
+          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_STAGING_PENDING",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -767,7 +767,7 @@
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
           "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
-          "staging_authorization": "PENDING_EXPLICIT_OWNER_NO_LAUNCH_CLEARANCE",
+          "staging_authorization": "OWNER_AUTHORIZED_NO_LAUNCH_EXACT_ACCEPTED_CANDIDATE",
           "launch_authorization": "PENDING_AFTER_ACTUAL_STAGED_IDENTITY_AND_FRESH_ENG_RELEASE",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
@@ -1041,7 +1041,16 @@
           ],
           "corrected_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
           "focused_eng_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
-          "final_eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc"
+          "final_eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
+          "owner_staging_grant": {
+            "statement": "I, Amir, authorize no-launch staging of exact accepted Attempt02 candidate 02534d74bfaf4458bf416ee113c9eac68024ca68 on rancher-server, preserving Attempt01, fixed resource limits and all protected boundaries.",
+            "candidate_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
+            "eng_pre_staging_acceptance": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
+            "host": "rancher-server",
+            "host_id": "host_1681c0106c31b35e",
+            "scope": "No-launch staging only in distinct attempt02 roots; verify reviewed transfers, durable runtime, fixed appliance and actual manifest; reuse existing shared lock, preserve spent first claim/evidence and immutable images. No guest launch or service activation.",
+            "launch_authorized": false
+          }
         }
       }
     },
@@ -1106,8 +1115,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG independent final pre-staging acceptance issued for exact CDX 02534d74...; A02-B01 and B02 closed. Three independent mock regressions and four changed member digest checks PASS. No physical deployment, actual staged manifest or new launch authorization; separate scoped owner staging clearance pending.",
-    "generated_smoke_launch": "ATTEMPT02_SOURCE_ACCEPTED_STAGING_AUTHORIZATION_PENDING"
+    "reason": "Owner explicitly authorized no-launch staging of exact ENG accepted Attempt02 candidate. CDX must stage in isolated new paths and publish actual manifest; fresh ENG review and separate one-use launch grant remain mandatory.",
+    "generated_smoke_launch": "ATTEMPT02_STAGING_AUTHORIZED_NOT_STAGED_NOT_LAUNCH_AUTHORIZED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1130,7 +1139,8 @@
     "No SHIFT, TEST, registry approval, custody release or PREREG lock.",
     "Owner additionally authorized exact detached offline customization of a new copy only; original pristine image and unrelated resources unchanged; no guest launch.",
     "The later owner-scoped generated-only smoke authorization supersedes earlier no-guest-launch provisioning limits solely for one unchanged exact runner invocation after ENG RELEASE; no retry or protected fallback. If state changes, stop and obtain ENG re-verification.",
-    "The exact generated-only physical smoke grant has been consumed by terminal exit 1. Do not retry, reset the claim, overwrite failed evidence or dispatch a new candidate under that grant."
+    "The exact generated-only physical smoke grant has been consumed by terminal exit 1. Do not retry, reset the claim, overwrite failed evidence or dispatch a new candidate under that grant.",
+    "Owner authorized exact Attempt02 no-launch staging only; does not authorize physical workload invocation, claim consume, protected execution or activation."
   ],
   "evidence_links": {
     "cdx_report": "https://github.com/bershaa0/thesis-agentic-semcom/blob/19130d85134b546e5ec27daa047c35b4ac9fc472/handoffs/CDX_FD001_V2_prospective_implementation.md",
@@ -1371,10 +1381,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 51,
+      "round": 52,
       "cdx_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
       "eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
-      "status": "PRE_STAGING_ACCEPTED_OWNER_CLEARANCE_PENDING"
+      "status": "OWNER_NO_LAUNCH_STAGING_AUTHORIZED_CDX_PENDING"
     }
   },
   "provisioning_2026_12_18": {
