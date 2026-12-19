@@ -119,6 +119,8 @@ def test_early_failure_writes_terminal_and_blocks_repeat(tmp_path, monkeypatch):
         dict(exit_code=0, stdout="not-found\n"),
         dict(exit_code=0),  # preflight
         dict(exit_code=1, stderr="entry failure"),
+        dict(exit_code=0, stdout="Result=exit-code\n"),
+        dict(exit_code=0),  # bounded stop
         dict(exit_code=0, stdout='{"cleanup":"PASS","pending":[]}'),
         dict(exit_code=0, stdout="MainPID=0\nControlGroup=\n"),
         dict(exit_code=0, stdout="early failure journal"),
@@ -133,4 +135,4 @@ def test_early_failure_writes_terminal_and_blocks_repeat(tmp_path, monkeypatch):
     assert sum(call.args[0][0] == "systemd-run" for call in replies.call_args_list) == 1
     with pytest.raises(PermissionError, match="already used"):
         invoke("a" * 64)
-    assert replies.call_count == 7
+    assert replies.call_count == 9

@@ -26,7 +26,7 @@ from uuid import uuid4
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fd001_attempt02 import DEPLOY, ROOT, durable_new
+from fd001_attempt02 import DEPLOY, ROOT, UNIT, durable_new
 
 ROOT_DEVICE = "/dev/sda1"
 ROOT_UUID = "49f4dbbd-3903-43fd-a853-f3182dc12f52"
@@ -319,6 +319,10 @@ def main() -> int:
     mode.add_argument("--run-once", action="store_true")
     args = parser.parse_args()
 
+    manifest_binding = os.environ.get("FD001_ATTEMPT02_MANIFEST")
+    if args.run_once and (not manifest_binding or len(manifest_binding) != 64
+                          or any(c not in "0123456789abcdef" for c in manifest_binding)):
+        raise PermissionError("missing exact watchdog manifest identity")
     root = args.root
     code_root = args.code_root
     if (os.getuid(), os.getgid()) != (1000, 1000):
@@ -524,6 +528,11 @@ def main() -> int:
         disk = metrics["disk"]
         result = {
             "schema": "fd001-v2-generated-full-lifecycle-v1",
+            "status": "PASS",
+            "candidate": "attempt02",
+            "unit": UNIT,
+            "reviewed_manifest_sha256": manifest_binding,
+            "descriptor_scope": token.scope,
             "host": os.uname().nodename,
             "kernel": os.uname().release,
             "architecture": os.uname().machine,

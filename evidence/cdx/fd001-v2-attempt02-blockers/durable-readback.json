@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "interpreter": "bash",
+  "sudo": true,
+  "cwd": null,
+  "cleanup": true,
+  "command": [
+    "sudo",
+    "bash",
+    "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_341191ab1a78480ea155ccf56624df0a/script.sh"
+  ],
+  "output": "0:0:700 /var/lib/fd001-v2-runtime-preparation/verified-37d4c15\n0:0:700 /var/lib/fd001-v2-runtime-preparation\nae16741e48b44db8599bd81befb0fba52b6a51d7d1203303d4c6a18c569dba9d  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/source/operational/s2/guest-runtime/verify_payload.py\n{\"payload_entries_verified\": 12991, \"payload_sha256\": \"8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3\"}\ndc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/runtime.json\n2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/source.sha256\n30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/dependencies.json\n988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/requirements.lock\nc243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/venv/bin/python3.13\n297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec  /opt/fd001-v2-generated-smoke/smoke-attempt.claim\nLoadState=not-found\nActiveState=inactive\nAttempt02 paths absent",
+  "duration": 0.99,
+  "returncode": 0,
+  "_notice": "You have 6 unread SentinelX notification(s) (job results and/or announcements). Call notifications_check to read them."
+}

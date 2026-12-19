@@ -17,7 +17,15 @@ SUPERMIN_SHA = "a683ea949d30fce4d509ead38491ed8bcb831d7684f7d65adb007cd889770029
 KERNEL_SHA = "b9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9"
 MASTER = Path("/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2")
 BASE = "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c"
-STAGING = Path("/tmp/fd001-v2-offline-runtime-gs778fr_")
+STAGING = Path("/var/lib/fd001-v2-runtime-preparation/verified-37d4c15")
+VERIFIER_SHA = "ae16741e48b44db8599bd81befb0fba52b6a51d7d1203303d4c6a18c569dba9d"
+RUNTIME_PINS = {
+    "runtime.json": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+    "source.sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+    "dependencies.json": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+    "requirements.lock": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+    "venv/bin/python3.13": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+}
 PAYLOAD = "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3"
 TOOLS = dict(virsh="/usr/bin/virsh", qemu_img="/usr/bin/qemu-img",
              mkfs_ext4="/usr/sbin/mkfs.ext4", guestfish="/usr/bin/guestfish",
@@ -95,9 +103,21 @@ def stage(lane):
     fs = os.statvfs("/")
     require(Path("/home/iot").stat().st_dev == MASTER.stat().st_dev == Path("/").stat().st_dev)
     require((fs.f_bavail * fs.f_frsize) - 42 * 2**30 >= (fs.f_blocks * fs.f_frsize + 4) // 5)
-    subprocess.run(["runuser", "-u", "sentinelx", "--", "/usr/bin/python3", "-B",
-                    STAGING / "source/operational/s2/guest-runtime/verify_payload.py",
-                    STAGING / "payload", PAYLOAD], check=True, timeout=120)
+    for directory in (STAGING.parent, STAGING):
+        info = directory.lstat()
+        require(directory.resolve() == directory and stat.S_ISDIR(info.st_mode) and
+                (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
+    verifier = STAGING / "source/operational/s2/guest-runtime/verify_payload.py"
+    require(digest(verifier) == VERIFIER_SHA)
+    verification = json.loads(subprocess.check_output(
+        ["/usr/bin/python3", "-BI", "-c",
+         "import runpy,sys; from pathlib import Path; "
+         "sys.path.insert(0,str(Path(sys.argv[1]).parent)); "
+         "sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')",
+         verifier, STAGING / "payload", PAYLOAD], timeout=120))
+    require(verification == {"payload_entries_verified": 12991, "payload_sha256": PAYLOAD})
+    payload = STAGING / "payload/opt/s1"
+    require(all(digest(payload / name) == expected for name, expected in RUNTIME_PINS.items()))
     source_dir = Path(__file__).resolve().parent
     runner = source_dir / "run_fd001_v2_generated_lifecycle.py"
     launcher = source_dir / "run_fd001_v2_generated_watchdog.sh"
@@ -105,7 +125,6 @@ def stage(lane):
     DEPLOY.mkdir(mode=0o755)
     DEPLOY.chmod(0o755)
     guestfish = build_guestfish_appliance(DEPLOY, shim)
-    payload = STAGING / "payload/opt/s1"
     for name in ("source", "venv"):
         shutil.copytree(payload / name, DEPLOY / name, symlinks=True)
     for source, name in ((runner, "run_fd001_v2_generated_lifecycle.py"),
@@ -139,6 +158,7 @@ def stage(lane):
     write(DEPLOY / "candidate-binding.json", dict(
         attempt="attempt02", lock_device=lane.st_dev, lock_inode=lane.st_ino,
         links=links, master=BASE, staged_payload=PAYLOAD,
+        recovered_preparation=str(STAGING), requirements=RUNTIME_PINS["requirements.lock"],
         appliance={name: digest(DEPLOY / "guestfish-appliance" / name)
                    for name in ("README.fixed", "kernel", "initrd", "root")},
         runtime=digest(ROOT / "runtime.json"), source=digest(ROOT / "source.sha256"),
