@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "interpreter": "bash",
+  "sudo": true,
+  "cwd": null,
+  "cleanup": true,
+  "command": [
+    "sudo",
+    "bash",
+    "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_59239b13e1fe45c48eb211db5d1a2ce5/script.sh"
+  ],
+  "output": "exclusive_lock_reacquired=true\ninode=11 device=29 mode=660 owner=0:1000\n/opt/fd001-v2-generated-smoke/smoke-attempt.claim 86 600 0:0\ndevelopment-pred-fixture.json\noutput.raw\noverlay.qcow2\nFilesystem volume name:   S1_OUTPUT\nFilesystem state:         clean\nBlock count:              8388608\nReserved block count:     0\nFree blocks:              8179134\nBlock size:               4096\n{\n    \"children\": [\n        {\n            \"name\": \"file\",\n            \"info\": {\n                \"children\": [\n                ],\n                \"virtual-size\": 197120,\n                \"filename\": \"/home/iot/fd001-v2-physical-generated-smoke-media/fold0/overlay.qcow2\",\n                \"format\": \"file\",\n                \"actual-size\": 200704,\n                \"format-specific\": {\n                    \"type\": \"file\",\n                    \"data\": {\n                    }\n                },\n                \"dirty-flag\": false\n            }\n        }\n    ],\n    \"backing-filename-format\": \"qcow2\",\n    \"virtual-size\": 3758096384,\n    \"filename\": \"/home/iot/fd001-v2-physical-generated-smoke-media/fold0/overlay.qcow2\",\n    \"cluster-size\": 65536,\n    \"format\": \"qcow2\",\n    \"actual-size\": 200704,\n    \"format-specific\": {\n        \"type\": \"qcow2\",\n        \"data\": {\n            \"compat\": \"1.1\",\n            \"compression-type\": \"zlib\",\n            \"lazy-refcounts\": false,\n            \"refcount-bits\": 16,\n            \"corrupt\": false,\n            \"extended-l2\": false\n        }\n    },\n    \"full-backing-filename\": \"/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2\",\n    \"backing-filename\": \"/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2\",\n    \"dirty-flag\": false\n}\nwatchdog_cgroup_absent=true\n2026-12-19T10:18:19Z",
+  "duration": 0.03,
+  "returncode": 0
+}

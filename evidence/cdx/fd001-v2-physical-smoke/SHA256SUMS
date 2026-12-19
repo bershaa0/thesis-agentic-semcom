@@ -1,0 +1,10 @@
+3931e8ba89c57b9e79ffcc2e69e851a4efaefbd2e79f0b280a2336c99ec05b39  evidence/cdx/fd001-v2-physical-smoke/README.md
+3febc7499666cc03202da66e536f9c05d9a2f99ece928060e05dff8986ca4ac3  evidence/cdx/fd001-v2-physical-smoke/development-pred-fixture.json
+43e58962de7c9ff5c2a6cd55720ce57133289c2e520ca2dd342b07959a3bebd9  evidence/cdx/fd001-v2-physical-smoke/dispatch.sh
+06f83e096ce4fb4e8ff9fd22c85b7d88edd5fcc6b9694895fc0d601d2d935111  evidence/cdx/fd001-v2-physical-smoke/post-run-cleanup.json
+55e37445a3b8ab92aec4b33a475ac1d5affe806ca2d6320a0c1535385ee7d755  evidence/cdx/fd001-v2-physical-smoke/post-run-host.json
+b1ee0029e38616c7211aa25790e7b230b2fe24e06449b0262bbdbf92106792e3  evidence/cdx/fd001-v2-physical-smoke/sentinelx-job.json
+297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec  evidence/cdx/fd001-v2-physical-smoke/smoke-attempt.claim
+fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c  evidence/cdx/fd001-v2-physical-smoke/terminal-cleanup.json
+b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3  evidence/cdx/fd001-v2-physical-smoke/terminal-journal.log
+8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6  evidence/cdx/fd001-v2-physical-smoke/terminal-status.json

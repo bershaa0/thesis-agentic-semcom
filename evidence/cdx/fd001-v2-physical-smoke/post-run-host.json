@@ -1,0 +1,89 @@
+{
+  "df": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Filesystem        1B-blocks         Used    Available Use% Mounted on\n/dev/nvme0n1p2 982240026624 253375852544 678893658112  28% /\n"
+  },
+  "domains": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Id   Name       State\n---------------------------\n -    minikube   shut off\n\n"
+  },
+  "image_readback": [
+    {
+      "allocated_bytes": 607875072,
+      "bytes": 607870464,
+      "gid": 0,
+      "links": 1,
+      "mode": "0o444",
+      "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+      "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "uid": 0
+    },
+    {
+      "allocated_bytes": 2316279808,
+      "bytes": 2316304384,
+      "gid": 0,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2",
+      "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+      "uid": 0
+    },
+    {
+      "allocated_bytes": 2316308480,
+      "bytes": 2316304384,
+      "gid": 1000,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2",
+      "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+      "uid": 1000
+    }
+  ],
+  "lock": {
+    "allocated_bytes": 0,
+    "bytes": 0,
+    "gid": 1000,
+    "links": 1,
+    "mode": "0o660",
+    "path": "/run/lock/fd001-v2-protected-lane.lock",
+    "uid": 0
+  },
+  "media": [
+    {
+      "allocated_bytes": 273055744,
+      "bytes": 34359738368,
+      "gid": 1000,
+      "links": 1,
+      "mode": "0o600",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold0/output.raw",
+      "uid": 1000
+    },
+    {
+      "allocated_bytes": 200704,
+      "bytes": 196664,
+      "gid": 1000,
+      "links": 1,
+      "mode": "0o600",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-media/fold0/overlay.qcow2",
+      "uid": 1000
+    }
+  ],
+  "media_acls": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "user::rwx\ngroup::---\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\n"
+  },
+  "networks": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes\n\n"
+  },
+  "unit": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Result=exit-code\nExecMainStatus=1\nControlGroup=\nMemoryPeak=237285376\nCPUUsageNSec=10033990000\nLoadState=loaded\nActiveState=failed\nSubState=failed\n"
+  },
+  "utc": "2026-12-19T10:17:49.779930+00:00"
+}

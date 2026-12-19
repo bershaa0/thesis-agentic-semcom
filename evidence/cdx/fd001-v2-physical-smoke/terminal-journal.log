@@ -1,0 +1,24 @@
+2026-12-19T13:47:21.128620+03:30 rancher-server systemd[1]: Starting fd001-v2-generated-smoke-once.service - /opt/fd001-v2-generated-smoke/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke --code-root /opt/fd001-v2-generated-smoke/source --python /opt/fd001-v2-generated-smoke/venv/bin/python3.13 --run-once...
+2026-12-19T13:47:21.129308+03:30 rancher-server systemd[1]: Started fd001-v2-generated-smoke-once.service - /opt/fd001-v2-generated-smoke/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke --code-root /opt/fd001-v2-generated-smoke/source --python /opt/fd001-v2-generated-smoke/venv/bin/python3.13 --run-once.
+2026-12-19T13:47:27.506959+03:30 rancher-server python3.13[25447]: Traceback (most recent call last):
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:   File "/opt/fd001-v2-generated-smoke/run_fd001_v2_generated_lifecycle.py", line 554, in <module>
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:     raise SystemExit(main())
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                      ~~~~^^
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:   File "/opt/fd001-v2-generated-smoke/run_fd001_v2_generated_lifecycle.py", line 367, in main
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:     tools.call("guestfish", "--rw", "--format=qcow2", "-a", overlay,
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                "-m", "/dev/sda1", "ln-s", worker_unit, worker_link, ":", "sync")
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:   File "/opt/fd001-v2-generated-smoke/source/tools/s1_controller.py", line 52, in call
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:     return subprocess.run((program, *map(str, args)), check=True, capture_output=True,
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                           env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C"}).stdout
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:   File "/opt/fd001-v2-generated-smoke/venv/lib/python3.13/subprocess.py", line 577, in run
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:     raise CalledProcessError(retcode, process.args,
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]:                              output=stdout, stderr=stderr)
+2026-12-19T13:47:27.509154+03:30 rancher-server python3.13[25447]: subprocess.CalledProcessError: Command '('/usr/bin/guestfish', '--rw', '--format=qcow2', '-a', '/home/iot/fd001-v2-physical-generated-smoke-media/fold0/overlay.qcow2', '-m', '/dev/sda1', 'ln-s', '/etc/systemd/system/s2-trusted.service', '/etc/systemd/system/multi-user.target.wants/s2-trusted.service', ':', 'sync')' returned non-zero exit status 1.
+2026-12-19T13:47:27.603186+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-once.service: Main process exited, code=exited, status=1/FAILURE
+2026-12-19T13:47:29.774328+03:30 rancher-server python3.13[25549]: {"cleanup": "PASS", "pending": []}
+2026-12-19T13:47:29.871242+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-once.service: Failed with result 'exit-code'.
+2026-12-19T13:47:29.871524+03:30 rancher-server systemd[1]: fd001-v2-generated-smoke-once.service: Consumed 10.033s CPU time, 226.2M memory peak, 0B memory swap peak.
