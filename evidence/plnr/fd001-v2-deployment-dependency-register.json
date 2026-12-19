@@ -29,7 +29,8 @@
     "cdx_attempt02_staging_blocked_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
     "eng_attempt02_restored_lane_clearance_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
     "cdx_attempt02_staged_evidence_commit": "2a989bb1b641bb49be8d0f7da0b28a43701b0cee",
-    "eng_attempt02_live_prelaunch_commit": "0f49a39877f2ba2acd9e647b3eb92d521c69e524"
+    "eng_attempt02_live_prelaunch_commit": "0f49a39877f2ba2acd9e647b3eb92d521c69e524",
+    "eng_attempt02_launch_release_commit": "82f0792ace05852e09c562aa514657ea2ff19f7a"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -772,7 +773,7 @@
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
           "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
           "staging_authorization": "CONSUMED_BY_COMPLETED_NO_LAUNCH_STAGING",
-          "launch_authorization": "OWNER_CONDITIONAL_GRANT_FRESH_ENG_RELEASE_PENDING",
+          "launch_authorization": "OWNER_CONDITION_SATISFIED_ENG_RELEASED_ONE_INVOCATION_NOT_OBSERVED",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
           "eng_receipt": {
@@ -1410,6 +1411,23 @@
             "shift": false,
             "test": false,
             "production": false
+          },
+          "fresh_eng_launch_release": {
+            "status": "RELEASED_ONE_INVOCATION_CONDITIONAL_ON_FRESH_UNCHANGED_ADMISSION",
+            "commit": "82f0792ace05852e09c562aa514657ea2ff19f7a",
+            "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871331337",
+            "observed_utc": "2026-12-19T17:17:18Z",
+            "exit_code": 0,
+            "manifest_members": 11079,
+            "internal_symlinks": 1047,
+            "unused_claim": true,
+            "clean_lane": true,
+            "exclusive_lock_acquired_released": true,
+            "receipt_scope": "Scope-limited summary; detailed host metadata omitted",
+            "exact_invocation": "sudo /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_watchdog.sh /opt/fd001-v2-generated-smoke-attempt02 37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+            "invocations_authorized": 1,
+            "invocations_observed": 0,
+            "retries": 0
           }
         }
       }
@@ -1541,7 +1559,8 @@
     "cdx_attempt02_staging_blocked": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870674437",
     "eng_attempt02_restored_lane_clearance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870756313",
     "cdx_attempt02_staged": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870860994",
-    "eng_attempt02_live_prelaunch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870947599"
+    "eng_attempt02_live_prelaunch": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870947599",
+    "eng_attempt02_launch_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7871331337"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1765,6 +1784,11 @@
     "round57_owner_grant": {
       "round": 57,
       "status": "OWNER_CONDITIONAL_SINGLE_USE_GRANT_RECORDED_PENDING_ENG_RELEASE"
+    },
+    "round58_launch_release": {
+      "round": 58,
+      "status": "ENG_RELEASED_SINGLE_ATTEMPT02_CDX_EXECUTION_PENDING",
+      "latest_independent_observation": "2026-12-19T17:17:18Z"
     }
   },
   "provisioning_2026_12_18": {
