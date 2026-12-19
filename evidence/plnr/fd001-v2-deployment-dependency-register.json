@@ -21,7 +21,8 @@
     "eng_terminal_smoke_review_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
     "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
     "cdx_attempt02_source_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
-    "eng_attempt02_pre_staging_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe"
+    "eng_attempt02_pre_staging_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
+    "cdx_attempt02_blocker_correction_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -229,7 +230,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_PRE_STAGING_REJECTED_TWO_CONCRETE_BLOCKERS",
+      "status": "ATTEMPT02_TWO_CORRECTIONS_PUBLISHED_ENG_FOCUSED_ACCEPTANCE_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -703,8 +704,7 @@
         "actual_deployment_manifest_sha256": null,
         "independent_correction_acceptance": "PENDING",
         "remaining_source_blockers": [
-          "Authenticated temporary staging payload no longer exists on host; mandatory verifier and payload paths absent.",
-          "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost."
+          "Independent ENG acceptance of corrected B01/B02 pending; actual new staging/manifest and live launch authorization remain separate."
         ],
         "proposed_new_namespace": {
           "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
@@ -717,7 +717,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "PRE_STAGING_NOT_ACCEPTED",
+          "status": "TWO_CORRECTIONS_REPORTED_PASS_PENDING_INDEPENDENT_ACCEPTANCE",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -765,7 +765,7 @@
           },
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
-          "independent_pre_staging_acceptance": "NOT_ISSUED_TWO_CONCRETE_BLOCKERS",
+          "independent_pre_staging_acceptance": "PENDING_FOCUSED_REVIEW_OF_A02_B01_B02",
           "staging_authorization": "PENDING",
           "launch_authorization": "PENDING",
           "prior_claim_remains_consumed": true,
@@ -899,7 +899,7 @@
           "blockers": [
             {
               "id": "A02-B01",
-              "status": "OPEN",
+              "status": "CDX_RECOVERED_EXACT_PAYLOAD_PENDING_ENG",
               "finding": "Authenticated temporary staging payload no longer exists on host; mandatory verifier and payload paths absent.",
               "prior_build_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
               "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
@@ -907,15 +907,37 @@
               "expected_payload_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
               "expected_python_archive_sha256": "e42827755c227d3ea31b0c887230db1cd411e8bddf84f16341a989de2d352c51",
               "expected_lock_sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
-              "next": "Recover or reproduce authenticated inputs and verify all prior bindings, bind durable isolated preparation location instead of mutable tmp path; no attempt02 deployment or spent namespace mutation."
+              "next": "Recover or reproduce authenticated inputs and verify all prior bindings, bind durable isolated preparation location instead of mutable tmp path; no attempt02 deployment or spent namespace mutation.",
+              "recovery_job": "job_547f32fc0675",
+              "durable_path": "/var/lib/fd001-v2-runtime-preparation/verified-37d4c15",
+              "readback": {
+                "ok": true,
+                "interpreter": "bash",
+                "sudo": true,
+                "cwd": null,
+                "cleanup": true,
+                "command": [
+                  "sudo",
+                  "bash",
+                  "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_341191ab1a78480ea155ccf56624df0a/script.sh"
+                ],
+                "output": "0:0:700 /var/lib/fd001-v2-runtime-preparation/verified-37d4c15\n0:0:700 /var/lib/fd001-v2-runtime-preparation\nae16741e48b44db8599bd81befb0fba52b6a51d7d1203303d4c6a18c569dba9d  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/source/operational/s2/guest-runtime/verify_payload.py\n{\"payload_entries_verified\": 12991, \"payload_sha256\": \"8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3\"}\ndc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/runtime.json\n2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/source.sha256\n30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/dependencies.json\n988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/requirements.lock\nc243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24  /var/lib/fd001-v2-runtime-preparation/verified-37d4c15/payload/opt/s1/venv/bin/python3.13\n297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec  /opt/fd001-v2-generated-smoke/smoke-attempt.claim\nLoadState=not-found\nActiveState=inactive\nAttempt02 paths absent",
+                "duration": 0.99,
+                "returncode": 0,
+                "_notice": "You have 6 unread SentinelX notification(s) (job results and/or announcements). Call notifications_check to read them."
+              }
             },
             {
               "id": "A02-B02",
-              "status": "OPEN",
+              "status": "CDX_CORRECTED_TARGETED_TEST_PASS_PENDING_ENG",
               "finding": "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost.",
-              "next": "Strict reconciliation of unit/lifecycle/cleanup and binding receipt, cgroup and media handle checks, bounded stop and cleanup for ambiguous dispatch, preserve claim and fail closed; focused contradiction and coherent success tests."
+              "next": "Strict reconciliation of unit/lifecycle/cleanup and binding receipt, cgroup and media handle checks, bounded stop and cleanup for ambiguous dispatch, preserve claim and fail closed; focused contradiction and coherent success tests.",
+              "targeted_tests_passed": 18,
+              "tests_deselected": 6,
+              "scope": "Local mock and temporary fixtures only; no actual successful transient runtime terminal record exercised."
             }
-          ]
+          ],
+          "corrected_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff"
         }
       }
     },
@@ -980,8 +1002,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG independent pre-staging review rejects exact attempt02 for missing authenticated host staging payload and false-success terminal predicate demonstrated in local mocked contradictory receipts. Prior component, lock, namespace and other checks accepted in scope; no staging, launch or retry.",
-    "generated_smoke_launch": "ATTEMPT02_PRE_STAGING_REJECTED_PAYLOAD_AND_TERMINAL_PREDICATE"
+    "reason": "CDX durable exact 12991-member recovered payload and strict terminal predicate corrections published at corrected commit. Separate readback and 18 focused tests reported PASS; no actual deployment or workload launch; independent ENG focused review pending.",
+    "generated_smoke_launch": "ATTEMPT02_CORRECTIONS_REPORTED_PENDING_ENG"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1037,7 +1059,8 @@
     "eng_terminal_smoke_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865367105",
     "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489",
     "cdx_attempt02": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
-    "eng_attempt02_pre_staging": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865539752"
+    "eng_attempt02_pre_staging": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865539752",
+    "cdx_attempt02_blocker_corrections": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865640026"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1241,11 +1264,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 47,
-      "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
+      "round": 48,
+      "cdx_commit": "09ace2ba4adb2dbca49aaf83461cb036f573d1ff",
       "eng_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
-      "status": "TWO_CONCRETE_PRE_STAGING_BLOCKERS",
-      "latest_independent_observation": "2026-12-19T10:37:15.981771Z"
+      "status": "TWO_CORRECTIONS_REPORTED_PENDING_ENG"
     }
   },
   "provisioning_2026_12_18": {
