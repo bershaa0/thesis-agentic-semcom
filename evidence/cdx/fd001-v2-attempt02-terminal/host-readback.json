@@ -1,0 +1,145 @@
+{
+  "attempt01": {
+    "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+    "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+    "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+    "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+    "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6"
+  },
+  "boot_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
+  "cgroup_absent": true,
+  "detached_output_ext4": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "tune2fs 1.47.0 (5-Feb-2023)\nFilesystem volume name:   S1_OUTPUT\nLast mounted on:          <not available>\nFilesystem UUID:          5e064f3f-5421-4b17-87a9-3d8ad832d358\nFilesystem magic number:  0xEF53\nFilesystem revision #:    1 (dynamic)\nFilesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum\nFilesystem flags:         signed_directory_hash \nDefault mount options:    user_xattr acl\nFilesystem state:         clean\nErrors behavior:          Continue\nFilesystem OS type:       Linux\nInode count:              2097152\nBlock count:              8388608\nReserved block count:     0\nOverhead clusters:        209468\nFree blocks:              8179134\nFree inodes:              2097141\nFirst block:              0\nBlock size:               4096\nFragment size:            4096\nGroup descriptor size:    64\nReserved GDT blocks:      1024\nBlocks per group:         32768\nFragments per group:      32768\nInodes per group:         8192\nInode blocks per group:   512\nFlex block group size:    16\nFilesystem created:       Sat Dec 19 20:51:23 2026\nLast mount time:          Sat Dec 19 20:51:58 2026\nLast write time:          Sat Dec 19 20:52:02 2026\nMount count:              1\nMaximum mount count:      -1\nLast checked:             Sat Dec 19 20:51:23 2026\nCheck interval:           0 (<none>)\nLifetime writes:          4218 kB\nReserved blocks uid:      0 (user root)\nReserved blocks gid:      0 (group root)\nFirst inode:              11\nInode size:\t          256\nRequired extra isize:     32\nDesired extra isize:      32\nJournal inode:            8\nDefault directory hash:   half_md4\nDirectory Hash Seed:      6d65d22a-7f74-4bba-ac3e-d434170db745\nJournal backup:           inode blocks\nChecksum type:            crc32c\nChecksum:                 0xa309f571\n"
+  },
+  "df": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Filesystem        1B-blocks         Used    Available Use% Mounted on\n/dev/nvme0n1p2 982240026624 257501044736 674768465920  28% /\n"
+  },
+  "domains": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Id   Name       State\n---------------------------\n -    minikube   shut off\n\n"
+  },
+  "image_readback": [
+    {
+      "allocated_bytes": 607875072,
+      "bytes": 607870464,
+      "device": 66306,
+      "gid": 0,
+      "inode": 27792250,
+      "links": 1,
+      "mode": "0o444",
+      "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img",
+      "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+      "uid": 0
+    },
+    {
+      "allocated_bytes": 2316279808,
+      "bytes": 2316304384,
+      "device": 66306,
+      "gid": 0,
+      "inode": 27792257,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2",
+      "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+      "uid": 0
+    },
+    {
+      "allocated_bytes": 2316308480,
+      "bytes": 2316304384,
+      "device": 66306,
+      "gid": 1000,
+      "inode": 12583554,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2",
+      "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+      "uid": 1000
+    },
+    {
+      "allocated_bytes": 2316308480,
+      "bytes": 2316304384,
+      "device": 66306,
+      "gid": 1000,
+      "inode": 12583191,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/base.qcow2",
+      "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+      "uid": 1000
+    }
+  ],
+  "lock": {
+    "allocated_bytes": 0,
+    "bytes": 0,
+    "device": 29,
+    "gid": 1000,
+    "inode": 11,
+    "links": 1,
+    "mode": "0o660",
+    "path": "/run/lock/fd001-v2-protected-lane.lock",
+    "uid": 0
+  },
+  "lock_reacquired": true,
+  "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+  "media": [
+    {
+      "allocated_bytes": 376832,
+      "bytes": 376832,
+      "device": 66306,
+      "gid": 1000,
+      "inode": 12583203,
+      "links": 1,
+      "mode": "0o400",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/input.iso",
+      "uid": 1000
+    },
+    {
+      "allocated_bytes": 273055744,
+      "bytes": 34359738368,
+      "device": 66306,
+      "gid": 1000,
+      "inode": 12583196,
+      "links": 1,
+      "mode": "0o600",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/output.raw",
+      "uid": 1000
+    },
+    {
+      "allocated_bytes": 16654336,
+      "bytes": 16711680,
+      "device": 66306,
+      "gid": 1000,
+      "inode": 12583195,
+      "links": 1,
+      "mode": "0o600",
+      "path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/fold0/overlay.qcow2",
+      "uid": 1000
+    }
+  ],
+  "media_acls": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "user::rwx\ngroup::---\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::r--\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\nuser::rw-\ngroup::---\nother::---\n\n"
+  },
+  "media_handles": {
+    "exit_code": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "networks": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes\n\n"
+  },
+  "unit": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Result=exit-code\nExecMainStartTimestamp=Sat 2026-12-19 20:51:17 +0330\nExecMainExitTimestamp=Sat 2026-12-19 20:52:37 +0330\nExecMainStatus=1\nExecStopPost={ path=/usr/bin/timeout ; argv[]=/usr/bin/timeout --kill-after=2s 12s /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 -IB /opt/fd001-v2-generated-smoke-attempt02/run_fd001_v2_generated_lifecycle.py --root /home/iot/fd001-v2-physical-generated-smoke-attempt02 --code-root /opt/fd001-v2-generated-smoke-attempt02/source --python /opt/fd001-v2-generated-smoke-attempt02/venv/bin/python3.13 --cleanup-only ; ignore_errors=no ; start_time=[Sat 2026-12-19 20:52:37 +0330] ; stop_time=[Sat 2026-12-19 20:52:39 +0330] ; pid=21843 ; code=exited ; status=0 }\nControlGroup=\nMemoryPeak=5368709120\nCPUUsageNSec=43315562000\nLoadState=loaded\nActiveState=failed\nSubState=failed\n"
+  },
+  "utc": "2026-12-19T17:22:57.550207+00:00"
+}

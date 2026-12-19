@@ -1,0 +1,128 @@
+{
+  "development-pred-fixture.json": {
+    "bytes": 1349,
+    "gzip_bytes": 791,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/development-pred-fixture.json",
+    "sha256": "54c0a1489006c9f8b78f41bd8491604c19a76b06a37825b1d0dca9c0d7fd44cc"
+  },
+  "media-acl-intent.json": {
+    "bytes": 2249,
+    "gzip_bytes": 656,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/media-acl-intent.json",
+    "sha256": "939660437c2c548b4a2051f94aeab43f6ec56688b1a7f88291b6d0baf39dc222"
+  },
+  "media-acl-restored.json": {
+    "bytes": 77,
+    "gzip_bytes": 87,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/media-acl-restored.json",
+    "sha256": "b91ffd121bae6aa8576a68fefd23ab6fd9663eae23f5c11ae03cb1365a284e34"
+  },
+  "media-create-attempt.json": {
+    "bytes": 76,
+    "gzip_bytes": 86,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/media-create-attempt.json",
+    "sha256": "93ac36042cb1c73ee0b87d12a18bf464c2eaa464e1e386beba21ebf69cda315e"
+  },
+  "media-create-returned.json": {
+    "bytes": 96,
+    "gzip_bytes": 101,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/media-create-returned.json",
+    "sha256": "8b46d2691b49823b3d808e5a05b3aa2324e634ed4673a8962a8e094e2c1a598b"
+  },
+  "phase-00.json": {
+    "bytes": 66,
+    "gzip_bytes": 85,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-00.json",
+    "sha256": "0109d8eae7851fdf5f27bbe7dfefaf90197f3b3ea83d30646f45e7905b3351a4"
+  },
+  "phase-01.json": {
+    "bytes": 51,
+    "gzip_bytes": 70,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-01.json",
+    "sha256": "55d52343c15113a6a553112b0165f051944ccfbfb83d77b0959d984be7be7952"
+  },
+  "phase-02.json": {
+    "bytes": 78,
+    "gzip_bytes": 95,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-02.json",
+    "sha256": "9180da32e50807a0186a8120ec5c40e815e75eaae83f6b6a4b2aafcff6fc4a2d"
+  },
+  "phase-03.json": {
+    "bytes": 77,
+    "gzip_bytes": 95,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-03.json",
+    "sha256": "10784812638a83c0b77d90b0c6db1b8943c9a32ef67baff529141842e058cfe0"
+  },
+  "phase-04.json": {
+    "bytes": 79,
+    "gzip_bytes": 96,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-04.json",
+    "sha256": "5d0672154a9d5dfabd8904bee09521597d126182327048c21da884edde01a308"
+  },
+  "phase-05.json": {
+    "bytes": 63,
+    "gzip_bytes": 82,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-05.json",
+    "sha256": "0b0b06148910da19b513cd317fc09cfe9f2fc4b65d5e4e527c3a72f92260ec65"
+  },
+  "phase-06.json": {
+    "bytes": 65,
+    "gzip_bytes": 81,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-06.json",
+    "sha256": "3794f6f816abe6d1fc84cf934a242cd1126c90e898fd2623f2666792cc11c0a4"
+  },
+  "phase-07.json": {
+    "bytes": 53,
+    "gzip_bytes": 72,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-07.json",
+    "sha256": "ee9e15a5b7358f6a06ffe04d5e8039015a870e8fae9c42eaaba5c40ea88ee33b"
+  },
+  "phase-08.json": {
+    "bytes": 78,
+    "gzip_bytes": 97,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-08.json",
+    "sha256": "6df78ab23ca7dc08a229f5577adf6ff7725f53b13def175e8d4575e240e5fc05"
+  },
+  "phase-09.json": {
+    "bytes": 75,
+    "gzip_bytes": 93,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-09.json",
+    "sha256": "19d12dd3aa29bec3953bd341723939acd3605de2b3c57d0c3126f59aed2cd00f"
+  },
+  "phase-10.json": {
+    "bytes": 79,
+    "gzip_bytes": 98,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-10.json",
+    "sha256": "b9fd0fad3230cf9b33142fcff512778436ae3059f61b42942f9d888b31ad00b9"
+  },
+  "phase-11.json": {
+    "bytes": 55,
+    "gzip_bytes": 74,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/phase-11.json",
+    "sha256": "646aac2ca2c91364951543b6d57a062bc81b556671e31fb23f48611fff23d223"
+  },
+  "runner-failure.json": {
+    "bytes": 719701,
+    "gzip_bytes": 23873,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/runner-failure.json",
+    "sha256": "a700788d07da8140a9b5a77b0eb73366f9391a8eb9ff12969775b8eb4499f112"
+  },
+  "smoke-attempt02.claim": {
+    "bytes": 205,
+    "gzip_bytes": 175,
+    "host_path": "/opt/fd001-v2-generated-smoke-attempt02/smoke-attempt02.claim",
+    "sha256": "71d344f4499ff0ad3936e767bc42c1be659a1e4430e3cacc50615d8e0a9458bc"
+  },
+  "smoke-launch.json": {
+    "bytes": 1512,
+    "gzip_bytes": 780,
+    "host_path": "/home/iot/fd001-v2-physical-generated-smoke-attempt02/fold0/smoke-launch.json",
+    "sha256": "96db298790f5a9429bd150a05ac3e348d79a72ef9a95436ceb2127272ffb888d"
+  },
+  "terminal-status.json": {
+    "bytes": 9054,
+    "gzip_bytes": 1926,
+    "host_path": "/opt/fd001-v2-generated-smoke-attempt02/terminal-status.json",
+    "sha256": "ea89c03408c09dd13d97abf1c9e1f23dd678d7769f657c448cb061e9b0e5da15"
+  }
+}

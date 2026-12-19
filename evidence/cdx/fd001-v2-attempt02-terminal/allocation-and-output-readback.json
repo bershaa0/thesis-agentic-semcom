@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "interpreter": "bash",
+  "sudo": true,
+  "cwd": null,
+  "cleanup": true,
+  "command": [
+    "sudo",
+    "bash",
+    "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_c1b83cf05c494492bc5d85d4eb56436b/script.sh"
+  ],
+  "output": "{\"pid\":21481,\"scope\":\"8f9b693ca968a1af9f9bba772334943d87d15831f7d0deda390a0f32ee9d4de7\",\"start\":400267}60772818c3648ff34f95ff9107b45b282d5feedbfe6945f95afaaf02fd2d016c  /var/log/libvirt/qemu/s1c-fd001-v2-generated-attempt02.log\n-m size=12582912k \\\n-smp 4,sockets=4,cores=1,threads=1 \\\n-uuid f85bbe44-842b-49c3-8e5f-cf290282499a \\\n2026-12-19 17:22:33.144+0000: shutting down, reason=shutdown\n      2   40755 (2)      0      0    4096 19-Dec-2026 20:51 .\n      2   40755 (2)      0      0    4096 19-Dec-2026 20:51 ..\n     11   40700 (2)      0      0   16384 19-Dec-2026 20:51 lost+found\ndebugfs 1.47.0 (5-Feb-2023)",
+  "duration": 0.02,
+  "returncode": 0
+}
