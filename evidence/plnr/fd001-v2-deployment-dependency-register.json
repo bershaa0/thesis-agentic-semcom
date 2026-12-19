@@ -19,7 +19,8 @@
     "eng_exact_smoke_release_commit": "ba5a4571816ebb0a61e136bbf06d6779dc5e71b7",
     "cdx_terminal_smoke_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
     "eng_terminal_smoke_review_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
-    "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96"
+    "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
+    "cdx_attempt02_source_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -227,7 +228,7 @@
       }
     },
     "controller": {
-      "status": "DETACHED_WIRING_CORRECTION_PASS_NEW_CANDIDATE_PREPARATION_PENDING",
+      "status": "ATTEMPT02_SOURCE_CANDIDATE_PRE_STAGING_ENG_REVIEW_PENDING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -701,9 +702,7 @@
         "actual_deployment_manifest_sha256": null,
         "independent_correction_acceptance": "PENDING",
         "remaining_source_blockers": [
-          "Stager DEPLOY/ROOT constants still point to spent namespace and stager tries O_EXCL create of already-existing shared lock.",
-          "Watchdog deployment/control root and transient unit name still hardcoded to spent namespace.",
-          "ENG requested complete failure-phase persistence, verified root mapping, bounded error/cleanup and targeted negative tests not yet evidenced by correction."
+          "CDX reports addressed in attempt02 sources; independent ENG review of exact commit pending, including actual systemctl absent-unit exit behavior, binding and cleanup failure semantics."
         ],
         "proposed_new_namespace": {
           "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
@@ -711,10 +710,64 @@
           "media": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media",
           "unit": "fd001-v2-generated-smoke-attempt02.service",
           "global_lock": "/run/lock/fd001-v2-protected-lane.lock",
-          "state": "PROPOSED_SOURCE_ONLY_NOT_CREATED"
+          "state": "IMPLEMENTED_IN_SOURCE_NOT_CREATED"
         },
         "new_owner_authorization": "PENDING",
-        "retry_old_claim": false
+        "retry_old_claim": false,
+        "attempt02": {
+          "status": "SOURCE_CANDIDATE_NOT_STAGED_NOT_RELEASED",
+          "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
+          "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
+          "binding_plan": {
+            "status": "SOURCE_CANDIDATE_PRE_STAGING_REVIEW",
+            "eng_requirements_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
+            "plnr_register_commit": "72cb66c80d2d94a6677d2f5983debacfc6a5b139",
+            "accepted_detached_component_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
+            "spent_attempt_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
+            "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
+            "control": "/home/iot/fd001-v2-physical-generated-smoke-attempt02",
+            "media": "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media",
+            "unit": "fd001-v2-generated-smoke-attempt02.service",
+            "claim": "smoke-attempt02.claim",
+            "lock": {
+              "path": "/run/lock/fd001-v2-protected-lane.lock",
+              "device": 29,
+              "inode": 11
+            },
+            "root_mapping": {
+              "device": "/dev/sda1",
+              "label": "cloudimg-rootfs",
+              "uuid": "49f4dbbd-3903-43fd-a853-f3182dc12f52",
+              "other_ext4_device": "/dev/sda16",
+              "other_ext4_label": "BOOT"
+            },
+            "guest": {
+              "vcpus": 4,
+              "memory_mib": 12288,
+              "output_bytes": 34359738368,
+              "inner_seconds": 1800,
+              "outer_seconds": 2400,
+              "host_and_output_reserve_percent": 20,
+              "retries": 0
+            },
+            "immutable_master_sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+            "guestfish_sha256": "65739abd86dbf919cbdff5ef9bb144079bd0e97dc4c9023c9455d6b8538add8c",
+            "supermin_sha256": "a683ea949d30fce4d509ead38491ed8bcb831d7684f7d65adb007cd889770029",
+            "appliance_kernel_sha256": "b9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9",
+            "python_sha256": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+            "runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+            "controller_source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+            "dependencies_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+            "actual_staged_manifest_sha256": null,
+            "new_launch_authorization": null
+          },
+          "new_local_targeted_tests_passed": 7,
+          "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
+          "independent_pre_staging_acceptance": "PENDING",
+          "staging_authorization": "PENDING",
+          "launch_authorization": "PENDING",
+          "prior_claim_remains_consumed": true
+        }
       }
     },
     "watchdog": {
@@ -778,8 +831,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG independent observed pre-launch failure containment PASS. CDX reproduced supermin kernel permission failure in detached fixture and verified fixed appliance wiring; original stderr unavailable. Corrected source still needs fresh attempt-specific namespace, shared lock reuse, failure phase evidence and additional independent review. No new staging or physical launch authorized.",
-    "generated_smoke_launch": "FAIL_CONTAINED_DETACHED_CORRECTION_PASS_NEW_CANDIDATE_BLOCKED"
+    "reason": "CDX attempt02 source candidate separates namespace, service, and claim; reuses common lane; adds mapping checks and failure receipts. Seven targeted local tests pass. No actual staging, new authorization, live manifest, or physical acceptance; ENG pre-staging review pending.",
+    "generated_smoke_launch": "ATTEMPT01_FAILED_ATTEMPT02_SOURCE_READY_PENDING_ENG"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -833,7 +886,8 @@
     "eng_exact_smoke_release": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865110686",
     "cdx_terminal_smoke": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347",
     "eng_terminal_smoke_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865367105",
-    "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489"
+    "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489",
+    "cdx_attempt02": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1037,11 +1091,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 45,
-      "cdx_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
+      "round": 46,
+      "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
       "eng_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
-      "status": "CONTAINMENT_PASS_CORRECTION_COMPONENT_PASS_NEW_CANDIDATE_NOT_READY",
-      "latest_independent_observation": "2026-12-19T10:23:59.611284Z"
+      "status": "ATTEMPT02_SOURCE_CANDIDATE_READY_FOR_INDEPENDENT_PRE_STAGING_REVIEW"
     }
   },
   "provisioning_2026_12_18": {
