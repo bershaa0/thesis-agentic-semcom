@@ -12,6 +12,8 @@ and rebuilt separately before the physical smoke.
 from __future__ import annotations
 
 import argparse
+import errno
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -34,6 +36,49 @@ WORKER = "/etc/systemd/system/s2-trusted.service"
 WANTS = "/etc/systemd/system/multi-user.target.wants"
 WORKER_LINK = WANTS + "/s2-trusted.service"
 WORKER_SHA = "1f115ccf08f91f63993a6a073fe5836e9bfbf0e4c32ad28ded216f7cd0356d57"
+
+
+def sparse_output_hash(path):
+    """Hash the complete logical image without reading sparse holes into cache."""
+    digest = sha256()
+    zeros = bytes(1024 * 1024)
+    with path.open("rb", buffering=0) as stream:
+        fd = stream.fileno()
+        initial = os.fstat(fd)
+        offset = 0
+        while offset < initial.st_size:
+            try:
+                data = os.lseek(fd, offset, os.SEEK_DATA)
+            except OSError as error:
+                if error.errno != errno.ENXIO:
+                    raise
+                data = initial.st_size
+            if not offset <= data <= initial.st_size:
+                raise OSError("invalid initial output data extent")
+            while offset < data:
+                count = min(data - offset, len(zeros))
+                digest.update(memoryview(zeros)[:count])
+                offset += count
+            if offset == initial.st_size:
+                break
+            hole = os.lseek(fd, data, os.SEEK_HOLE)
+            if not data < hole <= initial.st_size:
+                raise OSError("invalid initial output hole extent")
+            os.lseek(fd, data, os.SEEK_SET)
+            while offset < hole:
+                block = stream.read(min(hole - offset, len(zeros)))
+                if not block:
+                    raise OSError("initial output changed during hashing")
+                digest.update(block)
+                offset += len(block)
+            # Drop file data we just read, without changing global cache policy.
+            os.posix_fadvise(fd, data, hole - data, os.POSIX_FADV_DONTNEED)
+        final = os.fstat(fd)
+        if ((final.st_size, final.st_mtime_ns, final.st_ctime_ns) !=
+                (initial.st_size, initial.st_mtime_ns, initial.st_ctime_ns)):
+            raise OSError("initial output changed during hashing")
+    return digest.hexdigest()
+
 
 
 def wire_overlay(tools, overlay):
@@ -172,6 +217,15 @@ def cgroup_memory(pid: int) -> dict:
             raw = (root/filename).read_text().strip()
             values[key] = int(raw) if raw.isdigit() else raw
         values["path"] = str(root)
+        for label, filename, selected in (
+            ("accounting", "memory.stat", ("anon", "file", "kernel", "shmem")),
+            ("events", "memory.events", ("low", "high", "max", "oom", "oom_kill", "oom_group_kill")),
+        ):
+            try:
+                counters = dict(line.split() for line in (root / filename).read_text().splitlines())
+                values[label] = {key: int(counters[key]) for key in selected if key in counters}
+            except (OSError, ValueError) as error:
+                values[label] = {"unavailable": type(error).__name__}
         return values
     except Exception as error:
         return {"unavailable": type(error).__name__}
@@ -450,7 +504,7 @@ def main() -> int:
             media_policy=media.policy_record(root)[1],
             base_hash=media.file_hash(paths["base"]),
             overlay_hash=media.file_hash(paths["overlay"]),
-            output_hash=media.file_hash(paths["output"]),
+            output_hash=sparse_output_hash(Path(paths["output"])),
         )
         phase("build-generated-challenge")
         challenge = dict(kind=SMOKE, scope=identity(descriptor),

@@ -1,0 +1,10 @@
+{
+  "scope": "local generated sparse fixture, mincore residency only",
+  "fixture_bytes": 268435456,
+  "fixture_allocated": 4096,
+  "buffered_before": 0,
+  "buffered_after": 268435456,
+  "sparse_before": 0,
+  "sparse_after": 12288,
+  "sha256": "7838218237400902898d2db81fed72ca7da6828c3032091cd47f0deb8acee9b3"
+}

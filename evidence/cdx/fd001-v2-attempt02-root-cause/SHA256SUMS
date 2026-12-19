@@ -1,0 +1,7 @@
+e90679f6dcadd1b88882a83a76589df225235fc47778bddb7cdb6b08ef191619  evidence/cdx/fd001-v2-attempt02-root-cause/cache-fixture.json
+f6386488ff4c7813f49461434b4d38fa7f08e82d28aa7e1030827c8bef98abcf  evidence/cdx/fd001-v2-attempt02-root-cause/sentinelx-forensics-attempts.json
+4b409d2a437b7ec803de13a2f5ecab90ac4af30e386f87bd5dc48c5014b3cb06  evidence/cdx/fd001-v2-attempt02-root-cause/README.md
+57bbc8ec853a22c0d0adfe77c98753254157f0ec5eed712c8882171422fb25d5  evidence/cdx/fd001-v2-attempt02-root-cause/cache-fixture.py
+6a145783a5cbfd88733842418703ac7d87dd27ec619e724919231c769528467e  evidence/cdx/fd001-v2-attempt02-root-cause/targeted-tests.txt
+a267fc4b1facf124517d1532968197550b17d64f14377f4da49789a5fb71fe75  operational/s2/architecture_c/run_fd001_v2_generated_lifecycle.py
+953a17b9150c5ba97489625e9816132d4fa5ee226b0520e4fa62ae09727cbdeb  operational/s2/architecture_c/test_generated_sparse_output.py
