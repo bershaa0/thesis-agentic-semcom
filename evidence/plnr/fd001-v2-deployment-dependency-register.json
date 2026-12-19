@@ -20,7 +20,8 @@
     "cdx_terminal_smoke_commit": "19585766027c06903f96f7793a6f96291f8e2c17",
     "eng_terminal_smoke_review_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
     "cdx_detached_wiring_correction_commit": "1dac295aba0edca4df7d046c23cf594e468baa96",
-    "cdx_attempt02_source_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822"
+    "cdx_attempt02_source_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
+    "eng_attempt02_pre_staging_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -228,7 +229,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_SOURCE_CANDIDATE_PRE_STAGING_ENG_REVIEW_PENDING",
+      "status": "ATTEMPT02_PRE_STAGING_REJECTED_TWO_CONCRETE_BLOCKERS",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -702,7 +703,8 @@
         "actual_deployment_manifest_sha256": null,
         "independent_correction_acceptance": "PENDING",
         "remaining_source_blockers": [
-          "CDX reports addressed in attempt02 sources; independent ENG review of exact commit pending, including actual systemctl absent-unit exit behavior, binding and cleanup failure semantics."
+          "Authenticated temporary staging payload no longer exists on host; mandatory verifier and payload paths absent.",
+          "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost."
         ],
         "proposed_new_namespace": {
           "deployment": "/opt/fd001-v2-generated-smoke-attempt02",
@@ -715,7 +717,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "SOURCE_CANDIDATE_NOT_STAGED_NOT_RELEASED",
+          "status": "PRE_STAGING_NOT_ACCEPTED",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -763,10 +765,157 @@
           },
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
-          "independent_pre_staging_acceptance": "PENDING",
+          "independent_pre_staging_acceptance": "NOT_ISSUED_TWO_CONCRETE_BLOCKERS",
           "staging_authorization": "PENDING",
           "launch_authorization": "PENDING",
-          "prior_claim_remains_consumed": true
+          "prior_claim_remains_consumed": true,
+          "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
+          "eng_receipt": {
+            "returncode": 0,
+            "duration": 0.69,
+            "observations": [
+              {
+                "time": "2026-12-19T10:37:15.981771+00:00"
+              },
+              {
+                "identity": {
+                  "host": "rancher-server",
+                  "machine": "499c3dc2365ce33323100ab57b0e29acc5581ea8a3a2b49aea06b6722e0384f7"
+                }
+              },
+              {
+                "shared_lock": {
+                  "device": 29,
+                  "inode": 11,
+                  "exclusive_acquired": true
+                }
+              },
+              {
+                "absent_attempt02": {
+                  "/opt/fd001-v2-generated-smoke-attempt02": true,
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02": true,
+                  "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media": true
+                }
+              },
+              {
+                "exact_absent_unit_query": {
+                  "rc": 0,
+                  "out": "not-found\n",
+                  "err": ""
+                }
+              },
+              {
+                "absent_unit_state": {
+                  "rc": 0,
+                  "out": "LoadState=not-found\nActiveState=inactive\n",
+                  "err": ""
+                }
+              },
+              {
+                "attempt01_unit": {
+                  "rc": 0,
+                  "out": "MainPID=0\nResult=exit-code\nControlGroup=\nActiveState=failed\n",
+                  "err": ""
+                }
+              },
+              {
+                "attempt01_hashes": {
+                  "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+                  "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+                  "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6",
+                  "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+                  "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3"
+                }
+              },
+              {
+                "attempt01_fixture_sha": "3febc7499666cc03202da66e536f9c05d9a2f99ece928060e05dff8986ca4ac3"
+              },
+              {
+                "attempt01_retained_media": {
+                  "overlay.qcow2": {
+                    "bytes": 196664,
+                    "allocated": 200704,
+                    "mode": "0o600"
+                  },
+                  "output.raw": {
+                    "bytes": 34359738368,
+                    "allocated": 273055744,
+                    "mode": "0o600"
+                  }
+                }
+              },
+              {
+                "domains": {
+                  "rc": 0,
+                  "out": " Id   Name       State\n---------------------------\n -    minikube   shut off\n\n",
+                  "err": ""
+                }
+              },
+              {
+                "active_fd001": {
+                  "rc": 0,
+                  "out": "",
+                  "err": ""
+                }
+              },
+              {
+                "guestfish_inputs": {
+                  "/usr/bin/guestfish": "65739abd86dbf919cbdff5ef9bb144079bd0e97dc4c9023c9455d6b8538add8c",
+                  "/usr/bin/supermin": "a683ea949d30fce4d509ead38491ed8bcb831d7684f7d65adb007cd889770029",
+                  "/boot/vmlinuz-7.0.0-44-generic": "b9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9"
+                }
+              },
+              {
+                "appliance_inputs_exist": {
+                  "/lib/modules/7.0.0-44-generic": true,
+                  "/usr/lib/x86_64-linux-gnu/guestfs/supermin.d": true
+                }
+              },
+              {
+                "staging_input_paths": {
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/source/operational/s2/guest-runtime/verify_payload.py": false,
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/payload/opt/s1/source": false,
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/payload/opt/s1/venv": false,
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/payload/opt/s1/runtime.json": false,
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/payload/opt/s1/source.sha256": false,
+                  "/tmp/fd001-v2-offline-runtime-gs778fr_/payload/opt/s1/dependencies.json": false
+                }
+              },
+              {
+                "staging_input_hashes": {}
+              },
+              {
+                "lock_released": true
+              }
+            ]
+          },
+          "accepted_scope": [
+            "Ten evidence hashes independently matched",
+            "Distinct roots/unit/claim and shared existing lock accepted",
+            "Prior attempt evidence preserved",
+            "Actual absent unit query exit0/not-found",
+            "Detached fixed-appliance component accepted; actual staged output pending"
+          ],
+          "blockers": [
+            {
+              "id": "A02-B01",
+              "status": "OPEN",
+              "finding": "Authenticated temporary staging payload no longer exists on host; mandatory verifier and payload paths absent.",
+              "prior_build_evidence_commit": "234e6196e19f3dd6391e3d8fe8f4cdd018118e47",
+              "implementation_commit": "37d4c15396efd3f6564c2915af40b8413a01f637",
+              "expected_payload_entries": 12991,
+              "expected_payload_manifest_sha256": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3",
+              "expected_python_archive_sha256": "e42827755c227d3ea31b0c887230db1cd411e8bddf84f16341a989de2d352c51",
+              "expected_lock_sha256": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+              "next": "Recover or reproduce authenticated inputs and verify all prior bindings, bind durable isolated preparation location instead of mutable tmp path; no attempt02 deployment or spent namespace mutation."
+            },
+            {
+              "id": "A02-B02",
+              "status": "OPEN",
+              "finding": "ENG local mock probes show zero transport status can falsely permit terminal PASS on failed unit or cleanup FAIL/pending and failed ExecStopPost.",
+              "next": "Strict reconciliation of unit/lifecycle/cleanup and binding receipt, cgroup and media handle checks, bounded stop and cleanup for ambiguous dispatch, preserve claim and fail closed; focused contradiction and coherent success tests."
+            }
+          ]
         }
       }
     },
@@ -831,8 +980,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX attempt02 source candidate separates namespace, service, and claim; reuses common lane; adds mapping checks and failure receipts. Seven targeted local tests pass. No actual staging, new authorization, live manifest, or physical acceptance; ENG pre-staging review pending.",
-    "generated_smoke_launch": "ATTEMPT01_FAILED_ATTEMPT02_SOURCE_READY_PENDING_ENG"
+    "reason": "ENG independent pre-staging review rejects exact attempt02 for missing authenticated host staging payload and false-success terminal predicate demonstrated in local mocked contradictory receipts. Prior component, lock, namespace and other checks accepted in scope; no staging, launch or retry.",
+    "generated_smoke_launch": "ATTEMPT02_PRE_STAGING_REJECTED_PAYLOAD_AND_TERMINAL_PREDICATE"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -887,7 +1036,8 @@
     "cdx_terminal_smoke": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865278347",
     "eng_terminal_smoke_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865367105",
     "cdx_wiring_correction": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865369489",
-    "cdx_attempt02": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558"
+    "cdx_attempt02": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
+    "eng_attempt02_pre_staging": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865539752"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1091,10 +1241,11 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 46,
+      "round": 47,
       "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
-      "eng_commit": "142431d28ceca0a4e3bb571eee7e6b9d489fb5a7",
-      "status": "ATTEMPT02_SOURCE_CANDIDATE_READY_FOR_INDEPENDENT_PRE_STAGING_REVIEW"
+      "eng_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
+      "status": "TWO_CONCRETE_PRE_STAGING_BLOCKERS",
+      "latest_independent_observation": "2026-12-19T10:37:15.981771Z"
     }
   },
   "provisioning_2026_12_18": {
