@@ -25,6 +25,54 @@ import time
 from uuid import uuid4
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fd001_attempt02 import DEPLOY, ROOT, durable_new
+
+ROOT_DEVICE = "/dev/sda1"
+ROOT_UUID = "49f4dbbd-3903-43fd-a853-f3182dc12f52"
+WORKER = "/etc/systemd/system/s2-trusted.service"
+WANTS = "/etc/systemd/system/multi-user.target.wants"
+WORKER_LINK = WANTS + "/s2-trusted.service"
+WORKER_SHA = "1f115ccf08f91f63993a6a073fe5836e9bfbf0e4c32ad28ded216f7cd0356d57"
+
+
+def wire_overlay(tools, overlay):
+    disk = ("--format=qcow2", "-a", overlay)
+    mapped = tools.call("guestfish", "--ro", *disk, "run", ":", "list-filesystems", ":",
+                        "vfs-label", ROOT_DEVICE, ":", "vfs-uuid", ROOT_DEVICE, ":",
+                        "vfs-label", "/dev/sda16").decode().splitlines()
+    filesystems = [line for line in mapped[:-3] if line.endswith(": ext4")]
+    if (filesystems != ["/dev/sda1: ext4", "/dev/sda16: ext4"]
+            or mapped[-3:] != ["cloudimg-rootfs", ROOT_UUID, "BOOT"]):
+        raise PermissionError("unexpected or ambiguous overlay root filesystem mapping")
+    mount = (*disk, "-m", ROOT_DEVICE)
+    identity = tools.call("guestfish", "--ro", *mount, "is-file", WORKER, ":",
+                          "is-symlink", WORKER, ":", "is-dir", WANTS, ":",
+                          "is-symlink", WANTS, ":", "exists", WORKER_LINK, ":",
+                          "is-symlink", WORKER_LINK, ":", "checksum", "sha256", WORKER)
+    if identity.decode().splitlines() != ["true", "false", "true", "false",
+                                         "false", "false", WORKER_SHA]:
+        raise PermissionError("unexpected overlay worker unit, directory or existing link")
+    tools.call("guestfish", "--rw", *mount, "ln-s", WORKER, WORKER_LINK, ":", "sync")
+    readback = tools.call("guestfish", "--ro", *mount, "readlink", WORKER_LINK)
+    if readback.decode().strip() != WORKER:
+        raise PermissionError("overlay worker link readback differed")
+
+
+def command_failure(error):
+    def tail(value):
+        if isinstance(value, bytes):
+            value = value.decode("utf-8", errors="replace")
+        return (value or "")[-16384:]
+
+    record = {"exception": type(error).__name__, "message": str(error)[-4096:]}
+    if isinstance(error, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+        record.update(argv=error.cmd, exit_code=getattr(error, "returncode", None),
+                      timeout_seconds=getattr(error, "timeout", None),
+                      stdout=tail(error.stdout), stderr=tail(error.stderr))
+    return record
+
+
 FIXTURE_SCRIPT = r'''
 import json, resource, sys, time
 from pathlib import Path
@@ -275,8 +323,8 @@ def main() -> int:
     code_root = args.code_root
     if (os.getuid(), os.getgid()) != (1000, 1000):
         raise PermissionError("run as the approved iot operator UID/GID 1000:1000")
-    if (not root.is_absolute() or root.resolve() != root or root != Path("/home/iot/fd001-v2-physical-generated-smoke")
-            or not code_root.is_absolute() or code_root.resolve() != code_root
+    if (not root.is_absolute() or root.resolve() != root or root != ROOT
+            or code_root != DEPLOY / "source" or code_root.resolve() != code_root
             or args.outer_timeout_seconds != 2400):
         raise PermissionError("noncanonical root/source or owner-approved 2400-second outer timeout required")
 
@@ -294,7 +342,19 @@ def main() -> int:
 
     media_root = root.with_name(root.name + "-media")
     folder, paths = media.media_paths(root, 0)
-    original, platform_hash = media.pinned_tools(root)
+    pinned, platform_hash = media.pinned_tools(root)
+    deadline = time.monotonic() + (10 if args.cleanup_only else 1800)
+
+    class BoundedMediaTools(media.MediaTools):
+        def call(self, kind, *items):
+            seconds = min(90, deadline - time.monotonic())
+            if seconds <= 0:
+                raise TimeoutError("media command deadline exhausted")
+            return subprocess.run((getattr(self, kind), *map(str, items)), check=True,
+                                  env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C"},
+                                  capture_output=True, timeout=seconds).stdout
+
+    original = BoundedMediaTools(**vars(pinned))
 
     if args.cleanup_only:
         pending = media.pending_media(root)
@@ -320,9 +380,7 @@ def main() -> int:
 
     runtime_hash, runtime, settings = controller.config(root)
     media.media_inventory(root, original)
-    base_info = json.loads(subprocess.check_output(
-        [original.qemu_img, "info", "--output=json", paths["base"]], text=True
-    ))
+    base_info = json.loads(original.call("qemu_img", "info", "--output=json", paths["base"]))
     if (base_info.get("format") != "qcow2" or base_info.get("backing-filename")
             or base_info.get("dirty-flag")):
         raise PermissionError("base must be a clean standalone qcow2 code-only image")
@@ -342,12 +400,6 @@ def main() -> int:
                               source=runtime["code"], platform=platform_hash), sort_keys=True))
         return 0
 
-    fixture = run_fixture(code_root, args.python)
-    if (fixture["stage"], fixture["mode"], fixture["engines"], fixture["cycles_per_engine"],
-            fixture["fit_equals_rebuild"]) != ("S2-PRED", "synthetic-audit", 40, 34, True):
-        raise PermissionError("development-derived fixture differs from the accepted test contract")
-    media._durable_record(folder, "development-pred-fixture.json", fixture)
-
     start_ns = time.monotonic_ns()
     outer_deadline_ns = start_ns + args.outer_timeout_seconds * SECOND
 
@@ -365,25 +417,29 @@ def main() -> int:
 
     def phase(name: str) -> None:
         check_deadline()
-        phases.append({"phase": name, "at_ns": time.monotonic_ns()})
+        item = {"phase": name, "at_ns": time.monotonic_ns()}
+        durable_new(folder / f"phase-{len(phases):02d}.json", item)
+        phases.append(item)
 
     try:
+        phase("generated-controller-fixture")
+        fixture = run_fixture(code_root, args.python)
+        if (fixture["stage"], fixture["mode"], fixture["engines"], fixture["cycles_per_engine"],
+                fixture["fit_equals_rebuild"]) != ("S2-PRED", "synthetic-audit", 40, 34, True):
+            raise PermissionError("development-derived fixture differs from the accepted test contract")
+        media._durable_record(folder, "development-pred-fixture.json", fixture)
+
+        phase("prepare-media")
         media.prepare_media(root, paths, 32 * 2**30, runtime, original)
         phase("32-GiB-output-created-and-ext4-formatted")
-        # Boot only the disposable overlay. The reviewed master remains disabled.
-        overlay = Path(paths["overlay"])
-        worker_link = "/etc/systemd/system/multi-user.target.wants/s2-trusted.service"
-        worker_unit = "/etc/systemd/system/s2-trusted.service"
-        tools.call("guestfish", "--rw", "--format=qcow2", "-a", overlay,
-                   "-m", "/dev/sda1", "ln-s", worker_unit, worker_link, ":", "sync")
-        link = tools.call("guestfish", "--ro", "--format=qcow2", "-a", overlay,
-                          "-m", "/dev/sda1", "readlink", worker_link)
-        if link.decode().strip() != worker_unit or media.file_hash(paths["base"]) != base_hash:
-            raise PermissionError("overlay-only boot wiring failed verification")
+        phase("verify-root-and-wire-disposable-overlay")
+        wire_overlay(original, Path(paths["overlay"]))
+        if media.file_hash(paths["base"]) != base_hash:
+            raise PermissionError("immutable base changed during overlay-only wiring")
         phase("disposable-overlay-worker-wiring-verified")
         descriptor = dict(
             paths, schema=controller.SCHEMA, stage=SMOKE, fold=0,
-            uuid=str(uuid4()), name="s1c-fd001-v2-generated-lifecycle",
+            uuid=str(uuid4()), name="s1c-fd001-v2-generated-attempt02",
             code=runtime["code"], runtime=runtime_hash, config=settings.fingerprint,
             platform=platform_hash, vcpus=4, memory=12288, output_bytes=32 * 2**30,
             template=media.file_hash(media.TEMPLATE),
@@ -392,11 +448,12 @@ def main() -> int:
             overlay_hash=media.file_hash(paths["overlay"]),
             output_hash=media.file_hash(paths["output"]),
         )
+        phase("build-generated-challenge")
         challenge = dict(kind=SMOKE, scope=identity(descriptor),
                          code=descriptor["code"], runtime=runtime_hash)
         metrics["headroom"] = controller.headroom(descriptor)
         tools = controller.BudgetTools(
-            **vars(original), start=start_ns,
+            **vars(pinned), start=start_ns,
             observer=controller.Observer(folder, descriptor, challenge["scope"]),
         )
         image = Path(paths["input"])
@@ -411,6 +468,7 @@ def main() -> int:
         phase("generated-smoke-iso-created")
         metrics["launch_headroom"] = controller.headroom(descriptor)
         check_host_reserve(root, media_root, pending_bytes=36 * 2**30)
+        phase("observed-launch")
         metrics["qemu"] = controller.observed_launch(
             token, token, descriptor, folder, iso_hash, tools
         )
@@ -424,6 +482,7 @@ def main() -> int:
         metrics["disk"] = controller.detached_disk(descriptor, original, require_v2_reserve=True)
         final_host_space = check_host_reserve(root, media_root)
         phase("32-GiB-detached-ext4-cleanliness-verified")
+        phase("read-only-harvest")
         outputs = controller.read_outputs(
             descriptor, folder, original, ("probe.bin", SIDECAR), True
         )
@@ -547,13 +606,25 @@ def main() -> int:
         return 0
     except BaseException as error:
         report_guestfish_stderr(error, original.guestfish)
-        if token is not None and descriptor is not None:
-            try:
-                if 0 in media.pending_media(root):
-                    media.restore_media(folder, token.scope, descriptor, token, original,
-                                        stop=True, schema=controller.SCHEMA)
-            except BaseException:
-                pass
+        # ExecStopPost independently reconciles exact pending grants under a hard timeout.
+        try:
+            telemetry = sampler.finish()
+        except TimeoutError as sampler_error:
+            telemetry = command_failure(sampler_error)
+        media_state = {}
+        for name in ("base", "overlay", "input", "output"):
+            path = Path(paths[name])
+            if path.is_file():
+                info = path.stat()
+                # Output is a sparse 32 GiB image. Never extend failure cleanup by hashing it.
+                media_state[name] = {"logical_bytes": info.st_size,
+                                     "allocated_bytes": info.st_blocks * 512,
+                                     "sha256": (descriptor.get(f"{name}_hash") if descriptor else
+                                                base_hash if name == "base" else None)}
+        record = dict(command_failure(error), phase=phases[-1] if phases else None,
+                      elapsed_ns=time.monotonic_ns() - start_ns, descriptor=descriptor,
+                      media_preparation_identities=media_state, telemetry=telemetry)
+        durable_new(folder / "runner-failure.json", record)
         raise
     finally:
         if sampler.thread.is_alive():
@@ -562,4 +633,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (Exception, KeyboardInterrupt) as error:
+        folder = ROOT / "fold0"
+        if "--run-once" in sys.argv and folder.is_dir() and not (folder / "runner-failure.json").exists():
+            durable_new(folder / "runner-failure.json", dict(command_failure(error), phase="runner-entry"))
+        raise
