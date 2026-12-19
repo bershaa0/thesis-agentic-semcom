@@ -35,6 +35,32 @@ def write(path, data):
     path.chmod(0o444)
 
 
+def build_guestfish_appliance(deploy, shim):
+    version = "7.0.0-44-generic"
+    kernel = Path(f"/boot/vmlinuz-{version}")
+    modules = Path(f"/lib/modules/{version}")
+    appliance = deploy / "guestfish-appliance"
+    subprocess.run(
+        ["/usr/bin/supermin", "--build", "--format", "ext2", "--copy-kernel",
+         "/usr/lib/x86_64-linux-gnu/guestfs/supermin.d", "-o", appliance],
+        env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C", "SUPERMIN_KERNEL": str(kernel),
+             "SUPERMIN_KERNEL_VERSION": version, "SUPERMIN_MODULES": str(modules)},
+        check=True,
+    )
+    appliance.chmod(0o755)
+    marker = appliance / "README.fixed"
+    marker.write_text("Fixed libguestfs appliance for generated-only FD001 V2.\n")
+    marker.chmod(0o444)
+    for name in ("kernel", "initrd", "root"):
+        member = appliance / name
+        require(member.is_file() and not member.is_symlink())
+        member.chmod(0o444)
+    require(digest(appliance / "kernel") == digest(kernel))
+    target = deploy / "fd001_v2_generated_guestfish.sh"
+    shutil.copyfile(shim, target).chmod(0o555)
+    return target
+
+
 def main():
     require(os.geteuid() == 0 and os.uname().nodename == "rancher-server")
     require(all(not os.path.lexists(p) for p in (DEPLOY, ROOT, MEDIA)))
@@ -46,9 +72,10 @@ def main():
     subprocess.run(["runuser", "-u", "sentinelx", "--", "/usr/bin/python3", "-B",
                     STAGING / "source/operational/s2/guest-runtime/verify_payload.py",
                     STAGING / "payload", PAYLOAD], check=True)
-    runner, launcher = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
+    runner, launcher, shim = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
     DEPLOY.mkdir(mode=0o755)
     DEPLOY.chmod(0o755)
+    guestfish = build_guestfish_appliance(DEPLOY, shim)
     payload = STAGING / "payload/opt/s1"
     for name in ("source", "venv"):
         shutil.copytree(payload / name, DEPLOY / name, symlinks=True)
@@ -65,7 +92,7 @@ def main():
                             operator_uid=1000, operator_gid=1000, qemu_uid=64055, qemu_gid=993))
     write(ROOT / "platform.json", dict(
         schema="s1-c-platform-v1",
-        tools={name: dict(path=path, sha256=digest(Path(path))) for name, path in TOOLS.items()},
+        tools={name: dict(path=path, sha256=digest(Path(path))) for name, path in dict(TOOLS, guestfish=str(guestfish)).items()},
         versions=dict(media_policy_sha256=digest(media_policy),
                       qemu_emulator_sha256=digest(Path("/usr/bin/qemu-system-x86_64")))))
     base = MEDIA / "base.qcow2"
@@ -85,6 +112,7 @@ def main():
     members = [DEPLOY / runner.name, DEPLOY / launcher.name, base,
                *(p for p in ROOT.iterdir() if p.is_file()),
                *(p for p in DEPLOY.rglob("*") if p.is_file() and not p.is_symlink())]
+    members.append(Path(TOOLS["guestfish"]))
     manifest = DEPLOY / "reviewed.sha256"
     manifest.write_text("".join(f"{digest(p)}  {p}\n" for p in sorted(set(members))))
     manifest.chmod(0o444)

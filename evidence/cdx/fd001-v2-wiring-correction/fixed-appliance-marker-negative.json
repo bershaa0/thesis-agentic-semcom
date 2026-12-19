@@ -1,0 +1,24 @@
+{
+  "id": "job_48ed1b93539a",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "warning",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "failed",
+  "exit_code": 1,
+  "created_at": 1797675859.8695924,
+  "started_at": "2026-12-19T10:24:19.979961+00:00",
+  "finished_at": "2026-12-19T10:24:27.088933+00:00",
+  "duration_s": 7.11,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 240,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "Component tooling and fixed appliance bytes\n65739abd86dbf919cbdff5ef9bb144079bd0e97dc4c9023c9455d6b8538add8c  /usr/bin/guestfish\na683ea949d30fce4d509ead38491ed8bcb831d7684f7d65adb007cd889770029  /usr/bin/supermin\nb9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9  /var/tmp/fd001-wiring-component-9yfqv86a/guestfish-appliance/kernel\nccfe1c8d1e20930093d1eab01eaedb45cea47d31777d1b03eb8fd54fa85ab370  /var/tmp/fd001-wiring-component-9yfqv86a/guestfish-appliance/initrd\naeb019e52db1bfbc8de7fcf4a614d338060e078fc41ae71a22c59a7d6fb33ea8  /var/tmp/fd001-wiring-component-9yfqv86a/guestfish-appliance/root\nc8d414a8ec1558f79f196aca0943f742ae27aa2a5a9356b0a497ca5eb22ffa71  /var/tmp/fd001-wiring-component-9yfqv86a/fd001_v2_generated_guestfish.sh\n/var/tmp/fd001-wiring-component-9yfqv86a/fixture/base.qcow2: OK\nFormatting '/var/tmp/fd001-wiring-component-9yfqv86a/fixture/overlay.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=3758096384 backing_file=/var/tmp/fd001-wiring-component-9yfqv86a/fixture/base.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16\nbacking chain verified\nlibguestfs: error: cannot find any suitable libguestfs supermin, fixed or old-style appliance on LIBGUESTFS_PATH (search path: /var/tmp/fd001-wiring-component-9yfqv86a/guestfish-appliance)\nTraceback (most recent call last):\n  File \"/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_361b011f6139484d9398873b7f48dfe2/script.py\", line 7, in <module>\n    subprocess.run(['/usr/bin/bash',p/'component.sh',p],check=True)\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/bash', PosixPath('/var/tmp/fd001-wiring-component-9yfqv86a/component.sh'), PosixPath('/var/tmp/fd001-wiring-component-9yfqv86a')]' returned non-zero exit status 1."
+}

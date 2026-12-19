@@ -1,0 +1,24 @@
+{
+  "id": "job_a04b00645192",
+  "type": "job_result",
+  "source": "script_run@host_1681c0106c31b35e",
+  "severity": "info",
+  "tool": "script_run",
+  "host": "host_1681c0106c31b35e",
+  "status": "succeeded",
+  "exit_code": 0,
+  "created_at": 1797675906.9329991,
+  "started_at": "2026-12-19T10:25:07.044199+00:00",
+  "finished_at": "2026-12-19T10:25:17.321121+00:00",
+  "duration_s": 10.28,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 240,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "Component tooling and fixed appliance bytes\n65739abd86dbf919cbdff5ef9bb144079bd0e97dc4c9023c9455d6b8538add8c  /usr/bin/guestfish\na683ea949d30fce4d509ead38491ed8bcb831d7684f7d65adb007cd889770029  /usr/bin/supermin\nb9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9  /var/tmp/fd001-wiring-component-42j33szo/guestfish-appliance/kernel\n4f323320cf83c48dee84365c3fee139e6a03440d31e2bf225103e07a4fa5bea9  /var/tmp/fd001-wiring-component-42j33szo/guestfish-appliance/initrd\n5ca160c2b375f713cb1d0ad1d111d305c9f8d36c34ecd7520e95277c9ba6184e  /var/tmp/fd001-wiring-component-42j33szo/guestfish-appliance/root\n39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6  /var/tmp/fd001-wiring-component-42j33szo/fd001_v2_generated_guestfish.sh\n/var/tmp/fd001-wiring-component-42j33szo/fixture/base.qcow2: OK\nFormatting '/var/tmp/fd001-wiring-component-42j33szo/fixture/overlay.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=3758096384 backing_file=/var/tmp/fd001-wiring-component-42j33szo/fixture/base.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16\nbacking chain verified\ntrue\nfalse\n/etc/systemd/system/s2-trusted.service\nfalse\n/var/tmp/fd001-wiring-component-42j33szo/fixture/base.qcow2: OK\nNo errors were found on the image.\n8/57344 = 0.01% allocated, 12.50% fragmented, 0.00% compressed clusters\nImage end offset: 917504\ncomponent_checks=PASS\nprivate fixture removed"
+}

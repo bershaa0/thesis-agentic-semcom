@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "interpreter": "bash",
+  "sudo": true,
+  "cwd": null,
+  "cleanup": true,
+  "command": [
+    "sudo",
+    "bash",
+    "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_fa95ff4fef2a48cfbd6c511abdf5446d/script.sh"
+  ],
+  "output": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366  /opt/fd001-v2-generated-smoke/reviewed.sha256\n297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec  /opt/fd001-v2-generated-smoke/smoke-attempt.claim\n8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6  /opt/fd001-v2-generated-smoke/terminal-status.json\nce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2  /var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img\ndc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c  /var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2\ndc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c  /home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2\n Id   Name       State\n---------------------------\n -    minikube   shut off",
+  "duration": 2.33,
+  "returncode": 0,
+  "_notice": "You have 7 unread SentinelX notification(s) (job results and/or announcements). Call notifications_check to read them."
+}

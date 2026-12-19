@@ -234,6 +234,16 @@ def run_fixture(code_root: Path, python: str) -> dict:
     return json.loads(completed.stdout.strip())
 
 
+def report_guestfish_stderr(error, executable):
+    if (isinstance(error, subprocess.CalledProcessError) and
+            error.cmd and error.cmd[0] == executable):
+        stderr = error.stderr or b""
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", errors="replace")
+        print(f"guestfish exit {error.returncode} stderr:\n{stderr[-16384:]}", file=sys.stderr, flush=True)
+
+
+
 def check_host_reserve(root, media_root, *, pending_bytes=0):
     host = os.statvfs("/")
     if any(path.stat().st_dev != Path("/").stat().st_dev for path in (root, media_root)):
@@ -535,7 +545,8 @@ def main() -> int:
             "host_sampler_samples": host["sample_count"],
         }, sort_keys=True))
         return 0
-    except BaseException:
+    except BaseException as error:
+        report_guestfish_stderr(error, original.guestfish)
         if token is not None and descriptor is not None:
             try:
                 if 0 in media.pending_media(root):
