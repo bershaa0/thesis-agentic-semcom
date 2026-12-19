@@ -275,6 +275,26 @@
         "available_bytes": 678587170816,
         "total_bytes": 982240026624,
         "pending_bytes": 40802189312
+      },
+      "generated_smoke_lock_restoration": {
+        "status": "PLNR_RESTORED_PENDING_INDEPENDENT_ENG",
+        "eng_review_commit": "978deae314ef9dab22cf1925f920b26188f7e66c",
+        "receipt": {
+          "ok": true,
+          "interpreter": "bash",
+          "sudo": true,
+          "cwd": null,
+          "cleanup": true,
+          "command": [
+            "sudo",
+            "bash",
+            "/var/lib/sentinelx/uploads/.sentinelx_uploads/script_job_d56f92a89489493188b7a71212ee5c02/script.sh"
+          ],
+          "output": "{\"created\": true, \"path\": \"/run/lock/fd001-v2-protected-lane.lock\", \"uid\": 0, \"gid\": 1000, \"mode\": \"0660\", \"links\": 1, \"size\": 0, \"inode\": 11, \"device\": 29, \"exclusive_flock_verified_and_released\": true, \"preflight_root_available_bytes\": 679167025152, \"preflight_root_total_bytes\": 982240026624}\nUNCHANGED_DOMAINS_NETWORKS_UNUSED_CLAIM_NO_LAUNCH",
+          "duration": 0.68,
+          "returncode": 0
+        },
+        "note": "Exclusive create only, no existing inode overwritten, no concurrent activity observed, exclusive flock exercised and released; no guest launch or claim consumption."
       }
     },
     "watchdog": {
@@ -335,8 +355,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX staged isolated runner and passed preflight, 24 targeted tests and prospective standalone verifier. ENG exact manifest and fresh capacity/preflight acceptance pending; smoke owner authority recorded. Empirical issuer/consume integration and complete envelope unresolved.",
-    "generated_smoke_launch": "STAGED_PREFLIGHT_PASS_OWNER_CONDITIONAL_AUTHORIZATION_ENG_EXACT_RELEASE_PENDING_NOT_LAUNCHED"
+    "reason": "ENG independent live preflight PASS except absent volatile lock. PLNR restored only exact lock with O_EXCL and verified ownership/mode/link count, no competing lane observed, claim unused. ENG independent final lock/clean-lane verification and explicit RELEASE pending.",
+    "generated_smoke_launch": "LOCK_RESTORED_ENG_EXACT_RELEASE_PENDING_NOT_LAUNCHED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -383,7 +403,8 @@
     "eng_prelaunch_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850479914",
     "generated_smoke_owner_authorization": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850583517",
     "cdx_runner": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850678074",
-    "cdx_proof_followup": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850726969"
+    "cdx_proof_followup": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7850726969",
+    "eng_live_smoke_preflight": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865044286"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
