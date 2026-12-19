@@ -26,7 +26,8 @@
     "eng_attempt02_focused_blocker_review_commit": "4160c3d56470b79a0ed5b8ed4a7fab506091e561",
     "cdx_attempt02_residual_fix_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
     "eng_attempt02_final_pre_staging_acceptance_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
-    "cdx_attempt02_staging_blocked_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4"
+    "cdx_attempt02_staging_blocked_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
+    "eng_attempt02_restored_lane_clearance_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -234,7 +235,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_STAGING_BLOCKED_LOCK_RESTORED_FRESH_ENG_PENDING",
+      "status": "ATTEMPT02_CDX_RESUME_NO_LAUNCH_STAGING",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -719,7 +720,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_LOCK_RESTORED_PENDING_ENG",
+          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_ENG_CLEARED_RESUME",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -1123,7 +1124,7 @@
             }
           },
           "shared_lock_restoration": {
-            "status": "RESTORED_PENDING_FRESH_ENG_CONFIRMATION",
+            "status": "INDEPENDENT_ENG_CLEARANCE_REPORTED_CURRENT_BOOT",
             "receipt": {
               "ok": true,
               "interpreter": "python3",
@@ -1141,7 +1142,9 @@
             },
             "numeric_pin_matches": true,
             "scope": "Same path only, O_EXCL|O_NOFOLLOW, zero length root:1000 0660; no old inode overwritten; exclusive flock acquired/released; restored inode 11/device 29 on new boot, not claimed same historical inode across reboot.",
-            "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747"
+            "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
+            "eng_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
+            "eng_scope": "Independent current boot, numeric lock identity, exclusive availability and clean namespace PASS per report; detailed independent host receipt not included in repository publication. PLNR raw restoration receipt preserved."
           }
         }
       }
@@ -1207,8 +1210,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "CDX authorized no-launch staging failed before creating any paths due to missing tmpfs lane lock after recent reboot. PLNR restored only canonical shared lock with exact numeric pin and verified exclusive availability, retained evidence, clean lane. ENG fresh boot-specific verification then CDX may resume exact no-launch staging under existing staging grant. Actual staged manifest and launch authority absent.",
-    "generated_smoke_launch": "ATTEMPT02_STAGING_NOT_COMPLETED_LOCK_RESTORED_NO_LAUNCH"
+    "reason": "ENG reported independent current-boot lock, numeric identity, exclusive availability and clean namespace PASS. Existing owner no-launch staging grant usable for unchanged current boot; CDX reacquires verifies and resumes exact stager. No actual manifest or launch authority yet. Detailed ENG host receipt not published.",
+    "generated_smoke_launch": "ATTEMPT02_STAGING_RESUME_CLEARED_NOT_LAUNCHED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1270,7 +1273,8 @@
     "eng_attempt02_focused_blocker_review": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7866356549",
     "cdx_attempt02_residual_fix": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7869106728",
     "eng_attempt02_final_pre_staging_acceptance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870485495",
-    "cdx_attempt02_staging_blocked": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870674437"
+    "cdx_attempt02_staging_blocked": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870674437",
+    "eng_attempt02_restored_lane_clearance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870756313"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1474,10 +1478,10 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 53,
+      "round": 54,
       "cdx_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
-      "eng_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
-      "status": "VOLATILE_LOCK_RESTORED_PENDING_ENG_FRESH_BOOT_CHECK"
+      "eng_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
+      "status": "ENG_CLEARED_CDX_RESUME_NO_LAUNCH_STAGING"
     }
   },
   "provisioning_2026_12_18": {
