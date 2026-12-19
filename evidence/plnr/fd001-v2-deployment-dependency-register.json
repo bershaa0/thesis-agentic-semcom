@@ -27,7 +27,8 @@
     "cdx_attempt02_residual_fix_commit": "02534d74bfaf4458bf416ee113c9eac68024ca68",
     "eng_attempt02_final_pre_staging_acceptance_commit": "d7b98e7f43fbc9d21a3475b39acc99620f6b0ccc",
     "cdx_attempt02_staging_blocked_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
-    "eng_attempt02_restored_lane_clearance_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca"
+    "eng_attempt02_restored_lane_clearance_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
+    "cdx_attempt02_staged_evidence_commit": "2a989bb1b641bb49be8d0f7da0b28a43701b0cee"
   },
   "runner": {
     "intended_role": "Architecture C generated-only qualification candidate",
@@ -235,7 +236,7 @@
       }
     },
     "controller": {
-      "status": "ATTEMPT02_CDX_RESUME_NO_LAUNCH_STAGING",
+      "status": "ATTEMPT02_STAGED_ACTUAL_MANIFEST_PENDING_ENG",
       "source_commit": "0202dc91d51a081215c9566d5c612e3dd7bc78f5",
       "deployed_source_root": null,
       "deployed_source_manifest_sha256": null,
@@ -720,7 +721,7 @@
         "new_owner_authorization": "PENDING",
         "retry_old_claim": false,
         "attempt02": {
-          "status": "PRE_STAGING_ACCEPTED_OWNER_AUTHORIZED_ENG_CLEARED_RESUME",
+          "status": "STAGED_NO_LAUNCH_PREFLIGHT_PASS_PENDING_INDEPENDENT_ENG",
           "cdx_commit": "f379881fdff3b44f88ee7ade77e6f8a24063d822",
           "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7865469558",
           "binding_plan": {
@@ -763,14 +764,14 @@
             "runtime_sha256": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
             "controller_source_manifest_sha256": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
             "dependencies_sha256": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
-            "actual_staged_manifest_sha256": null,
+            "actual_staged_manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
             "new_launch_authorization": null
           },
           "new_local_targeted_tests_passed": 7,
           "tests_scope": "Temporary files and mock tools only; reused detached fixed-appliance wiring evidence",
           "independent_pre_staging_acceptance": "ISSUED_EXACT_CDX_02534d74",
-          "staging_authorization": "OWNER_AUTHORIZED_NO_LAUNCH_EXACT_ACCEPTED_CANDIDATE",
-          "launch_authorization": "PENDING_AFTER_ACTUAL_STAGED_IDENTITY_AND_FRESH_ENG_RELEASE",
+          "staging_authorization": "CONSUMED_BY_COMPLETED_NO_LAUNCH_STAGING",
+          "launch_authorization": "NOT_AUTHORIZED",
           "prior_claim_remains_consumed": true,
           "eng_review_commit": "8e40e11d2eb6adbb843f8eccbd1750f1253228fe",
           "eng_receipt": {
@@ -1145,6 +1146,223 @@
             "boot_id_sha256": "148137f1c9f6389b83b53071e4b47586e85d946ddd66d264647323b88c55e747",
             "eng_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
             "eng_scope": "Independent current boot, numeric lock identity, exclusive availability and clean namespace PASS per report; detailed independent host receipt not included in repository publication. PLNR raw restoration receipt preserved."
+          },
+          "stage_completed": {
+            "status": "CDX_STAGED_NO_LAUNCH_PREFLIGHT_PASS_PENDING_ENG",
+            "cdx_commit": "2a989bb1b641bb49be8d0f7da0b28a43701b0cee",
+            "issue_comment": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870860994",
+            "job": {
+              "id": "job_7c2ec9f95002",
+              "type": "job_result",
+              "source": "script_run@host_1681c0106c31b35e",
+              "severity": "info",
+              "tool": "script_run",
+              "host": "host_1681c0106c31b35e",
+              "status": "succeeded",
+              "exit_code": 0,
+              "created_at": 1797698708.4895568,
+              "started_at": "2026-12-19T16:45:08.637558+00:00",
+              "finished_at": "2026-12-19T16:45:25.625919+00:00",
+              "duration_s": 16.99,
+              "error": null,
+              "output_truncated": false,
+              "timeout_s": 580,
+              "read": false,
+              "notified": {
+                "telegram": null,
+                "resend": null
+              },
+              "notify_spec": {},
+              "output": "{\"candidate\": \"02534d74bfaf4458bf416ee113c9eac68024ca68\", \"transferred_verified\": {\"fd001_attempt02.py\": \"00febf5650d1ffccbcb019ac99b0d6f904b63592603e5db661606a09d5a46ef1\", \"dispatch_fd001_attempt02.py\": \"c684a0f616fb3eebf3543ecc0bfbc585c88d81c855d80b61ce52ac1ef1e4c753\", \"fd001_v2_generated_guestfish.sh\": \"39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6\", \"stage_fd001_v2_generated_smoke.py\": \"9de1a39ef2528c062c988c9ec5e71f8800bb85684d1437bd89fabf2a0d396144\", \"run_fd001_v2_generated_lifecycle.py\": \"f75d34a9e1f53dac3919690063f52bda05fefe3cf321fbb61b4692c8c1102ec3\", \"run_fd001_v2_generated_watchdog.sh\": \"e29d794659e71c338ad0542fef4b3552f9695432885c16777aa16917bf7e4361\"}, \"attempt01_before\": {\"reviewed.sha256\": \"6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366\", \"smoke-attempt.claim\": \"297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec\", \"terminal-status.json\": \"8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6\", \"terminal-cleanup.json\": \"fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c\", \"terminal-journal.log\": \"b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3\"}}\n{\"available_bytes\": 675060232192, \"base\": \"dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c\", \"pending_bytes\": 40802189312, \"platform\": \"b623f51d41145721f2b3d3d27c9d701c1049268c1b31991a7dacc1eb19d95616\", \"runtime\": \"dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b\", \"source\": \"2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb\", \"total_bytes\": 982240026624}\n{\"master_sha256\": \"dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c\", \"platform\": {\"schema\": \"s1-c-platform-v1\", \"tools\": {\"getfacl\": {\"path\": \"/usr/bin/getfacl\", \"sha256\": \"91e889370c104d40a4f812c1a4527cfae01a6ab6b6ffa1f8f8a52cdeff7ef96f\"}, \"guestfish\": {\"path\": \"/opt/fd001-v2-generated-smoke-attempt02/fd001_v2_generated_guestfish.sh\", \"sha256\": \"39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6\"}, \"mkfs_ext4\": {\"path\": \"/usr/sbin/mkfs.ext4\", \"sha256\": \"07cd24ce58a410cc9cee93c55ae5ac95986df016c5907dc7a49b55389bd41ed2\"}, \"qemu_img\": {\"path\": \"/usr/bin/qemu-img\", \"sha256\": \"634320b91165669917123e8e79cce1c4d00cee0a4aa4d662d7c0a8186479b3fb\"}, \"setfacl\": {\"path\": \"/usr/bin/setfacl\", \"sha256\": \"8c6e90b674671cd3b9d0e61d9177cbd022e1eb9380a2241a189c3d9a51d15922\"}, \"virsh\": {\"path\": \"/usr/bin/virsh\", \"sha256\": \"eb372ec925445132a938e518eeecabaf76d2bd014510ea6a9aa45eb1784a11ea\"}, \"xorriso\": {\"path\": \"/usr/bin/xorriso\", \"sha256\": \"c66a5be11a674e97ed8983af520eae8fad900b47d104c92bc63e5cf254391922\"}}, \"versions\": {\"media_policy_sha256\": \"f2508ad0dfe4dd4c51882a2a34eb5b126b4456a535ddd1ef41c99da337e79759\", \"qemu_emulator_sha256\": \"8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854\"}}, \"reviewed_manifest_sha256\": \"37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec\"}\n{\"attempt01_after\": {\"reviewed.sha256\": \"6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366\", \"smoke-attempt.claim\": \"297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec\", \"terminal-status.json\": \"8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6\", \"terminal-cleanup.json\": \"fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c\", \"terminal-journal.log\": \"b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3\"}, \"staging_exit\": 0, \"reviewed_transfer_scratch_removed\": true}"
+            },
+            "readback": {
+              "appliance": {
+                "README.fixed": {
+                  "allocated_bytes": 4096,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 58473422,
+                  "links": 1,
+                  "mode": "0o444",
+                  "sha256": "b597f7227c2b77bc4baa4206bdeb593c22c5db2d57781d433d1e62d7f2723af0",
+                  "size": 56,
+                  "uid": 0
+                },
+                "initrd": {
+                  "allocated_bytes": 1142784,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 58473421,
+                  "links": 1,
+                  "mode": "0o444",
+                  "sha256": "c440d415205f72114a2fe8ee0dae2e09fb70ee23b571cfc68eec892d3e8c78d1",
+                  "size": 1142272,
+                  "uid": 0
+                },
+                "kernel": {
+                  "allocated_bytes": 17080320,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 58473419,
+                  "links": 1,
+                  "mode": "0o444",
+                  "sha256": "b9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9",
+                  "size": 17078664,
+                  "uid": 0
+                },
+                "root": {
+                  "allocated_bytes": 422215680,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 58473420,
+                  "links": 1,
+                  "mode": "0o444",
+                  "sha256": "16546b0b997a366ef8674e9ce0108508e7c583b8f2169c5363c3b1591c24d3db",
+                  "size": 4294967296,
+                  "uid": 0
+                }
+              },
+              "appliance_host_packages_sha256": "e0404fae161b5403332ad0d4501d109da209be440c497e7ab0b3cb230fcea43f",
+              "appliance_shim_sha256": "39a91c00654056d9720b3d56e704f19811ea45e6d0517a7c99408d903d6927b6",
+              "binding": {
+                "appliance": {
+                  "README.fixed": "b597f7227c2b77bc4baa4206bdeb593c22c5db2d57781d433d1e62d7f2723af0",
+                  "initrd": "c440d415205f72114a2fe8ee0dae2e09fb70ee23b571cfc68eec892d3e8c78d1",
+                  "kernel": "b9bf9d1463a63a53512e473f3589e66097eb6d40981d6059af231b6ef251a3b9",
+                  "root": "16546b0b997a366ef8674e9ce0108508e7c583b8f2169c5363c3b1591c24d3db"
+                },
+                "attempt": "attempt02",
+                "dependencies": "30868dbb9b137f3b7e4654406799789415a0f8c50d79eceeaecfb36a5447180c",
+                "lock_device": 29,
+                "lock_inode": 11,
+                "master": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                "platform": "b623f51d41145721f2b3d3d27c9d701c1049268c1b31991a7dacc1eb19d95616",
+                "python": "c243a3ad6dc86fcde244245aca621adee9766759c7524ca89f1b3a44ff4fdc24",
+                "recovered_preparation": "/var/lib/fd001-v2-runtime-preparation/verified-37d4c15",
+                "requirements": "988aa2dab080afe68de76a0c79f063c9b3059717e2d3e7c423af9321ecfc94ba",
+                "runtime": "dc3703298345e2d5ace3f0c5b20ba40d7e1305fba534052aa7a309713ac3f00b",
+                "source": "2e786fbd409fdd759e2d03cfda55c645d9f4f61d35d4926d7aa880c5bd6e3deb",
+                "staged_payload": "8e8daeb48c1d3e527aa8900f65963debb1e1e30b6caf505ec1dee16d7f9199b3"
+              },
+              "binding_sha256": "795845d0d38fc5b5b519abfc3a537fc222f7e1f174e9d14b8a20207b6f99e60b",
+              "build_inputs_sha256": "2c79f32dbcc624da03aa847a4e95a3e52b8d2c00f0b7a33b7ae0249c12577988",
+              "capacity": {
+                "available_bytes": 675060289536,
+                "charged_future_bytes": 40802189312,
+                "floor_bytes": 196448005325,
+                "margin_bytes": 437810094899,
+                "mem_available": "MemAvailable:   59619044 kB",
+                "total_bytes": 982240026624
+              },
+              "cgroup_absent": true,
+              "claim_unused": true,
+              "domains": " Id   Name       State\n---------------------------\n -    minikube   shut off\n\n",
+              "empty_fold_directories": 10,
+              "guestfish_sha256": "65739abd86dbf919cbdff5ef9bb144079bd0e97dc4c9023c9455d6b8538add8c",
+              "immutable_images": {
+                "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media/base.qcow2": {
+                  "allocated_bytes": 2316304384,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583191,
+                  "links": 1,
+                  "mode": "0o400",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "size": 2316304384,
+                  "uid": 1000
+                },
+                "/home/iot/fd001-v2-physical-generated-smoke-media/base.qcow2": {
+                  "allocated_bytes": 2316308480,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583554,
+                  "links": 1,
+                  "mode": "0o400",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "size": 2316304384,
+                  "uid": 1000
+                },
+                "/var/lib/libvirt/images/fd001-v2-architecture-c/fd001-v2-worker-candidate.qcow2": {
+                  "allocated_bytes": 2316279808,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 27792257,
+                  "links": 1,
+                  "mode": "0o400",
+                  "sha256": "dc1f6002cb6c0d97d52a99231cf9628f2def1429db1c5b3ae208cc34eae65d3c",
+                  "size": 2316304384,
+                  "uid": 0
+                },
+                "/var/lib/libvirt/images/fd001-v2-architecture-c/ubuntu-24.04-server-cloudimg-amd64.img": {
+                  "allocated_bytes": 607875072,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 27792250,
+                  "links": 1,
+                  "mode": "0o444",
+                  "sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+                  "size": 607870464,
+                  "uid": 0
+                }
+              },
+              "lock": {
+                "allocated_bytes": 0,
+                "device": 29,
+                "gid": 1000,
+                "inode": 11,
+                "links": 1,
+                "mode": "0o660",
+                "size": 0,
+                "uid": 0
+              },
+              "manifest_gzip_bytes": 495698,
+              "manifest_members": 11079,
+              "manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec",
+              "networks": " Name          State    Autostart   Persistent\n------------------------------------------------\n default       active   yes         yes\n mk-minikube   active   yes         yes\n\n",
+              "observed_utc": "2026-12-19T16:45:53.423873+00:00",
+              "paths": {
+                "/home/iot/fd001-v2-physical-generated-smoke-attempt02": {
+                  "allocated_bytes": 4096,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583175,
+                  "links": 7,
+                  "mode": "0o700",
+                  "size": 4096,
+                  "uid": 1000
+                },
+                "/home/iot/fd001-v2-physical-generated-smoke-attempt02-media": {
+                  "allocated_bytes": 4096,
+                  "device": 66306,
+                  "gid": 1000,
+                  "inode": 12583176,
+                  "links": 7,
+                  "mode": "0o700",
+                  "size": 4096,
+                  "uid": 1000
+                },
+                "/opt/fd001-v2-generated-smoke-attempt02": {
+                  "allocated_bytes": 4096,
+                  "device": 66306,
+                  "gid": 0,
+                  "inode": 58473415,
+                  "links": 5,
+                  "mode": "0o755",
+                  "size": 4096,
+                  "uid": 0
+                }
+              },
+              "preserved_attempt01": {
+                "reviewed.sha256": "6e1593e91910128d8f278c4b81b65fcd235c85bcde0113e4107e5196c32d2366",
+                "smoke-attempt.claim": "297e518360826c39d7688ea09482c64f8e6ba76903ba23fb6d7fb62801a415ec",
+                "terminal-cleanup.json": "fdad719f8ceafea3f6e1bc7aefeb79855f56e19c55f4aa5524e9c5b56944938c",
+                "terminal-journal.log": "b0f2569cfcfd1574a14521f160415dee6cf54fa51e1a62ca6b0c669bb161e6e3",
+                "terminal-status.json": "8d4a0b135f6c17fe6159a2e46456ee8fe34a97f1a9b92990685fc17185d76ac6"
+              },
+              "symlinks_verified": 1047,
+              "unit": "LoadState=not-found\nActiveState=inactive\n"
+            },
+            "actual_manifest_sha256": "37d74217ce52560e5f73f2ea956e1adc9c69b68fdf9edf008df87f2e1b66bcec"
           }
         }
       }
@@ -1210,8 +1428,8 @@
     "co_timed_worker_controller_qemu_host_memory": "NOT_MEASURED",
     "physical_disk_high_water_and_reserve": "NOT_MEASURED",
     "live_effective_guest_allocation": "NOT_MEASURED",
-    "reason": "ENG reported independent current-boot lock, numeric identity, exclusive availability and clean namespace PASS. Existing owner no-launch staging grant usable for unchanged current boot; CDX reacquires verifies and resumes exact stager. No actual manifest or launch authority yet. Detailed ENG host receipt not published.",
-    "generated_smoke_launch": "ATTEMPT02_STAGING_RESUME_CLEARED_NOT_LAUNCHED"
+    "reason": "CDX exact authorized no-launch staging and preflight exit0 on rancher-server, actual manifest bound and separate live readback 11079 file hashes, 1047 symlinks, fixed appliance and pins, clean unused claim. Independent ENG actual live verification pending; no new launch grant.",
+    "generated_smoke_launch": "ATTEMPT02_STAGED_NOT_LAUNCHED"
   },
   "gate_state": {
     "HOLD01": "CLOSED_BY_OWNER",
@@ -1274,7 +1492,8 @@
     "cdx_attempt02_residual_fix": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7869106728",
     "eng_attempt02_final_pre_staging_acceptance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870485495",
     "cdx_attempt02_staging_blocked": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870674437",
-    "eng_attempt02_restored_lane_clearance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870756313"
+    "eng_attempt02_restored_lane_clearance": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870756313",
+    "cdx_attempt02_staged": "https://github.com/bershaa0/thesis-agentic-semcom/issues/10#issuecomment-7870860994"
   },
   "host_inventory": {
     "observed_at_utc": "2026-12-16T18:08:00Z",
@@ -1478,10 +1697,11 @@
       "res": "51112d6f3a60a7d539e5a50daba36b1fb5078212"
     },
     "latest_round": {
-      "round": 54,
-      "cdx_commit": "54b4482321709f1baa4b60a32d52473b09d0f4b4",
+      "round": 55,
+      "cdx_commit": "2a989bb1b641bb49be8d0f7da0b28a43701b0cee",
       "eng_commit": "5a41a9f7b2afc4156a2c280b75ff74ac8b7e5aca",
-      "status": "ENG_CLEARED_CDX_RESUME_NO_LAUNCH_STAGING"
+      "status": "ATTEMPT02_STAGED_PREFLIGHT_PASS_PENDING_ENG",
+      "latest_cdx_observation": "2026-12-19T16:45:53.423873+00:00"
     }
   },
   "provisioning_2026_12_18": {
